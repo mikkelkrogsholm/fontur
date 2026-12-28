@@ -21,3 +21,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 02 · Share the A and E stem in Æ
 
 **Keep** All five now have 29 distinct letters. The E arms remain separate, even in heavy cuts. The A counter is small in Heavy. Æ scores 46.94–68.78%, adding 15 to 33 points per font. The old alphabet is unchanged. [Five design measurements](02.json)
+
+### 03 · Give the ring on Å optical weight
+
+**Keep** The ring reads more clearly above the A in each sample including the square Relay. All five Å scores rise by 0.38–1.78 percentage points. The TTF costs no more bytes or points and the counter remains open. [Five design measurements](03.json)

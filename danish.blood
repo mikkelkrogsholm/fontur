@@ -29,15 +29,16 @@ fn ring_a(a: u64, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
         right = std.num.max(right,words[p])
     }
     let advance = words[a+1]
-    let bottom = peak.to_f64()+std.num.clamp(style.round_side*0.19,24.0,36.0)
-    let ry = (890.0-bottom)/2.0
-    let rx = std.num.min(ry*std.num.clamp(style.round_width/CAP_HEIGHT,0.95,1.20),
+    let bottom = peak.to_f64()+std.num.clamp(style.round_side*0.13,18.0,25.0)
+    let ry = (900.0-bottom)/2.0
+    let rx = std.num.min(ry*std.num.clamp(style.round_width/CAP_HEIGHT+0.08,1.0,1.19),
                          (advance/2-gap).to_f64())
     if ry < 20.0 || rx < 4.0 { return }
     let cx = std.num.clamp((left+right).to_f64()/2.0,gap.to_f64()+rx,(advance-gap).to_f64()-rx)
     let cy = bottom+ry
-    let wall = std.num.clamp(style.round_side*ry*2.0/CAP_HEIGHT,12.0,ry*0.64)
-    let crown = std.num.clamp(style.horizontal*ry*2.0/CAP_HEIGHT,11.0,ry*0.64)
+    // A reduced O needs optical compensation to stay legible in small sizes.
+    let wall = std.num.clamp(style.round_side*0.38,18.0,ry*0.64)
+    let crown = std.num.clamp(style.horizontal*0.28+style.round_side*0.10,16.0,ry*0.64)
 
     let base = words.len()
     words.push(197)
