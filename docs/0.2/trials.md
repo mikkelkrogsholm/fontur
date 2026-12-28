@@ -54,3 +54,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 09 · Make room for both valleys in W
 
 **Keep** Let W reach its natural width sooner and raise its minimum expansion. This recovers the full Narrow W loss and gives Mono W another 9.40 points. The other designs stay unchanged. [Five design measurements](09.json)
+
+### 10 · Carry stem serifs into B, D and P
+
+**Keep** Measuring the left overhang improves hidden overlap by 3.62 points in Slab and 4.21 in Serif. This costs 14 points and 72 font bytes each. The other three designs are unaffected. Removing an unnecessary Copy annotation cleared a Blood lint notice and a full rerun confirmed unchanged results. [Five design measurements](10.json)

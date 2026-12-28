@@ -2,7 +2,6 @@ namespace fontur
 
 const CAP_HEIGHT: f64 = 720.0
 
-@derive(Copy)
 struct CapitalStyle {
     width: f64 = 0.0
     upright: f64 = 0.0
@@ -11,6 +10,7 @@ struct CapitalStyle {
     round_width: f64 = 0.0
     round_side: f64 = 0.0
     round_control: f64 = 0.414
+    serif: f64 = 0.0
     extension: f64 = 1.0
 }
 
@@ -225,6 +225,8 @@ priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: 
         // upright suggest a design with limited expansion for broad forms.
         extension: if s.left*32 > stem.h { 1.0 }
                    else { std.num.clamp((round_width/cap_width-0.94)/0.22,0.0,1.0) },
+        serif: if s.left*60 > stem.h { std.num.min(upright*0.9,s.left.to_f64()*CAP_HEIGHT/stem.h.to_f64()) }
+               else { 0.0 },
         round_side: round_side,
         round_control: std.num.clamp(0.414+1.15*(shoulder-0.714),0.23,0.68)
     }
