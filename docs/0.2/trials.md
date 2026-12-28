@@ -86,3 +86,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 17 · Make space for the projected serifs on A and V
 
 **Keep** Adding one and a half times the measured projection to the total advance avoids squeezing the diagonals. Against 15, Slab gains 21.35 on A and 9.45 on V. Serif gains 14.13 and 24.48. The other three designs are unchanged. The two serif fonts add 80 bytes each. [Five design measurements](17.json)
+
+### 18 · Carry a broad crossbar into I and J
+
+**Keep** When the T extends well beyond the O with a bare stem, fit shorter bars to I and J and allow the hook to spread. Mono I gains 38.56 points and J gains 45.03, improving on both previous attempts. This costs ten points and 52 font bytes on Mono. The remaining four sets stay the same. [Five design measurements](18.json)

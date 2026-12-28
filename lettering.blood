@@ -79,6 +79,21 @@ priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, n: Sample, s: Stro
     let stem = s.right-s.left
     let bar = std.num.max<u64>(1,s.depth*h/top.h)
     let top_width = top.w*h/top.h
+    // A broad T often accompanies bars on I and J. Centre the I stem
+    // between shorter versions of the measured bar.
+    if cp == 73 && broad_bar > 0.6 {
+        let span = std.num.max(2*stem,top_width*7/10)
+        if span > h*3 || span*h > 3000000 { return false }
+        let pixels = Vec.filled<u8>(span*h,0)
+        let start = (span-stem)/2
+        for y in 0..h {
+            let beam = y < bar || y >= h-bar
+            let left = if beam { 0 } else { start }
+            let end = if beam { span } else { start+stem }
+            for x in left..end { pixels[y*span+x] = 255 }
+        }
+        return draw(pixels,span,cut,cp,1,opts[1].to_i32(),720.0,mut words)
+    }
     // T can overhang the rest of the design. Keep the arms inside the
     // normal body width from N when the upright has no projecting foot.
     let body = if n.h > 0 && s.left*60 <= h { std.num.min(top_width,n.w*h/n.h) }

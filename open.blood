@@ -33,6 +33,13 @@ priv fn letter_j(w: f64, style: CapitalStyle, hook: f64, sweep_bias: f64, gap: f
         round_point(xy(w,CAP_HEIGHT),gap,1,mut words)
         round_point(xy(w,CAP_HEIGHT-thick),gap,1,mut words)
         round_point(xy(stem_right,CAP_HEIGHT-thick),gap,1,mut words)
+    } else if style.broad_bar > 0.6 {
+        let depth = CAP_HEIGHT-style.horizontal
+        let end = stem_left*0.18
+        round_point(xy(stem_left,depth),gap,1,mut words)
+        round_point(xy(end,depth),gap,1,mut words)
+        round_point(xy(end,CAP_HEIGHT),gap,1,mut words)
+        round_point(xy(stem_right,CAP_HEIGHT),gap,1,mut words)
     } else {
         round_point(xy(stem_left,CAP_HEIGHT),gap,1,mut words)
         round_point(xy(stem_right,CAP_HEIGHT),gap,1,mut words)
@@ -96,7 +103,7 @@ priv fn letter_s(w: f64, style: CapitalStyle, wall: f64, gap: f64, mut words: Ve
 priv fn j_sweep_bias(style: CapitalStyle) -> f64 {
     let lightness = std.num.clamp((CAP_HEIGHT*0.16-style.upright)/(CAP_HEIGHT*0.085),0.0,1.0)
     let balance = std.num.clamp(style.horizontal/(style.upright*0.74),0.30,1.0)
-    lightness*balance*(1.0-0.7*style.serif/(style.upright+style.serif))
+    std.num.max(style.broad_bar,lightness*balance*(1.0-0.7*style.serif/(style.upright+style.serif)))
 }
 
 fn open_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {

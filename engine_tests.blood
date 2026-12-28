@@ -424,3 +424,38 @@ test "diagonal serifs fit the advance with open A and V shapes" {
         }
     }
 }
+
+test "broad top bars can support a barred I and the top arm of J" {
+    let image = Vec.filled<u8>(80*40,0)
+    for y in 0..40 {
+        for x in 0..80 {
+            let t = x < 30 && (y < 5 || (x >= 12 && x < 18))
+            let o = x >= 32 && x < 56 && (y < 5 || y >= 35 || x < 37 || x >= 51)
+            let n = x >= 58 && (x < 64 || x >= 74 || x-58 == y/2)
+            if t || o || n { image[y*80+x] = 255 }
+        }
+    }
+    let boxes: [u32; 12] = [0,0,30,40,32,0,56,40,58,0,80,40]
+    let codes: [u32; 3] = [84,79,78]
+    let opts: [u32; 6] = [128,26,90,80,44,40]
+    let words = Vec.filled<i32>(4096,0)
+    let n = build(image,80,boxes,codes,opts,mut words).to_u64()
+    let at: u64 = 0
+    let bars: i32 = 0
+    while at < n {
+        if words[at] == 73 || words[at] == 74 {
+            let left = 720
+            let right = 0
+            for i in 0..words[at+2].to_u64() {
+                let p = at+4+i*3
+                if words[p+1] == 720 {
+                    left = std.num.min(left,words[p])
+                    right = std.num.max(right,words[p])
+                }
+            }
+            if right-left > 216 { bars += 1 }
+        }
+        at += 4+words[at+2].to_u64()*3
+    }
+    assert bars == 2
+}
