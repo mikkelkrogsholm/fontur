@@ -8,14 +8,66 @@ fn close_round(mut words: Vec<i32>) {
     words[words.len()-1] += 2
 }
 
+@derive(Copy)
+struct Quarter {
+    start: Point = Point {}
+    lead: Point = Point {}
+    trail: Point = Point {}
+    end: Point = Point {}
+}
+
+priv fn interpolate(a: Point, b: Point, t: f64) -> Point {
+    xy(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)
+}
+
 // Two controls meeting at an implied on-curve point give continuous
 // tangents from one extremum to the next.
+fn quarter(start: Point, corner: Point, end: Point, control: f64) -> Quarter {
+    Quarter { start: start, lead: interpolate(start,corner,control),
+              trail: interpolate(end,corner,control), end: end }
+}
+
+fn quarter_controls(q: Quarter, gap: f64, mut words: Vec<i32>) {
+    round_point(q.lead,gap,0,mut words)
+    round_point(q.trail,gap,0,mut words)
+}
+
 fn quadrant(start: Point, corner: Point, end: Point, control: f64, gap: f64, mut words: Vec<i32>) {
-    round_point(xy(start.x+(corner.x-start.x)*control,start.y+(corner.y-start.y)*control),
-                gap,0,mut words)
-    round_point(xy(end.x+(corner.x-end.x)*control,end.y+(corner.y-end.y)*control),
-                gap,0,mut words)
+    quarter_controls(quarter(start,corner,end,control),gap,mut words)
     round_point(end,gap,1,mut words)
+}
+
+priv fn bezier(a: Point, b: Point, c: Point, t: f64) -> Point {
+    interpolate(interpolate(a,b,t),interpolate(b,c,t),t)
+}
+
+fn quarter_at(q: Quarter, t: f64) -> Point {
+    let middle = interpolate(q.lead,q.trail,0.5)
+    if t <= 0.5 { bezier(q.start,q.lead,middle,t*2.0) }
+    else { bezier(middle,q.trail,q.end,t*2.0-1.0) }
+}
+
+priv fn quadratic_slice(a: Point, b: Point, c: Point, from: f64, to: f64, gap: f64, mut words: Vec<i32>) {
+    let control = interpolate(interpolate(a,b,from),interpolate(b,c,from),to)
+    round_point(control,gap,0,mut words)
+    round_point(bezier(a,b,c,to),gap,1,mut words)
+}
+
+// Keep the original curve when a terminal or a tail cuts the quadrant.
+fn quarter_slice(q: Quarter, from: f64, to: f64, gap: f64, mut words: Vec<i32>) {
+    if from == to { return }
+    if from > to {
+        let reversed = Quarter { start: q.end, lead: q.trail, trail: q.lead, end: q.start }
+        quarter_slice(reversed,1.0-from,1.0-to,gap,mut words)
+        return
+    }
+    let middle = interpolate(q.lead,q.trail,0.5)
+    if from < 0.5 {
+        quadratic_slice(q.start,q.lead,middle,from*2.0,std.num.min(to*2.0,1.0),gap,mut words)
+    }
+    if to > 0.5 {
+        quadratic_slice(middle,q.trail,q.end,std.num.max(from*2.0-1.0,0.0),to*2.0-1.0,gap,mut words)
+    }
 }
 
 priv fn right_bowl(start: Point, outer: Point, end: Point, control: f64, gap: f64, mut words: Vec<i32>) {

@@ -115,18 +115,20 @@ test "extended mode keeps original glyphs and needs a usable donor set" {
     for i in 0..original { assert baseline[i] == words[i] }
 
     let at = original
-    let ids: [i32; 10] = [65,77,86,87,88,89,90,66,68,80]
+    let ids: [i32; 13] = [65,77,86,87,88,89,90,66,68,80,67,71,81]
     for cp in ids {
         assert words[at] == cp && words[at+3] == 1
         let end = at+4+3*words[at+2].to_u64()
-        if cp == 66 || cp == 68 || cp == 80 {
+        if cp == 66 || cp == 68 || cp == 80 || cp == 67 || cp == 71 || cp == 81 {
             let start = at+4
             let rings: u32 = 0
             let controls: u32 = 0
+            let baseline = 720
             for i in 0..words[at+2].to_u64() {
                 let p = at+4+3*i
                 assert words[p] >= 26 && words[p] <= words[at+1]-26
                 assert words[p+1] >= 0 && words[p+1] <= 720
+                baseline = std.num.min(baseline,words[p+1])
                 if (words[p+2] & 1) == 0 { controls += 1 }
                 if (words[p+2] & 2) != 0 {
                     assert has_counter(words[start..(p+3)]) == (rings > 0)
@@ -134,7 +136,8 @@ test "extended mode keeps original glyphs and needs a usable donor set" {
                     start = p+3
                 }
             }
-            assert rings == (if cp == 66 { 3 } else { 2 }) && controls >= 8
+            let expected = if cp == 66 { 3 } else if cp == 67 || cp == 71 { 1 } else { 2 }
+            assert rings == expected && controls >= 8 && baseline == 0
         }
         at = end
     }

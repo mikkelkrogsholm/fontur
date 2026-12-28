@@ -42,3 +42,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 06 · Make M joins continuous
 
 **Keep** Place the meeting point further into each upright and use the outer pen edge at the shoulder. The previously pinched junction opens. M improves on all five and uses the same point count. Mono still needs a narrower advance. [Five design measurements](06.json)
+
+### 07 · Open the oval for C and G and splice a tail into Q
+
+**Keep** All five now reach 24 capitals. Clipped quadratic arcs keep the G counter open and Q distinct from the O sample. The 91 extra points per design increase hidden overlap by 9.48 points. Q is less convincing in Serif and Mono. [Five design measurements](07.json)

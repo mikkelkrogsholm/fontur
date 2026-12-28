@@ -1,0 +1,102 @@
+namespace fontur
+
+priv const APERTURE_T: f64 = 0.68
+
+priv struct Oval {
+    top: Point = Point {}
+    right: Point = Point {}
+    bottom: Point = Point {}
+    left: Point = Point {}
+    control: f64 = 0.414
+}
+
+priv fn oval(left: f64, right: f64, bottom: f64, top: f64, control: f64) -> Oval {
+    let x = (left+right)/2.0
+    let y = (bottom+top)/2.0
+    Oval { top: xy(x,top), right: xy(right,y), bottom: xy(x,bottom), left: xy(left,y), control: control }
+}
+
+priv fn right_quarter(o: Oval, edge: Point) -> Quarter {
+    quarter(edge,xy(o.right.x,edge.y),o.right,o.control)
+}
+
+priv fn left_half(o: Oval, from: Point, to: Point, gap: f64, mut words: Vec<i32>) {
+    quadrant(from,xy(o.left.x,from.y),o.left,o.control,gap,mut words)
+    quadrant(o.left,xy(o.left.x,to.y),to,o.control,gap,mut words)
+}
+
+priv fn open_oval(cp: u32, outer: Oval, inner: Oval, style: CapitalStyle, gap: f64, mut words: Vec<i32>) {
+    let lower = right_quarter(outer,outer.bottom)
+    let upper = right_quarter(outer,outer.top)
+    let inner_top = right_quarter(inner,inner.top)
+    let inner_bottom = right_quarter(inner,inner.bottom)
+    let g = cp == 71
+    let bar = std.num.min(style.horizontal,(inner.right.y-inner.bottom.y)*0.95)
+    let bar_top = inner.right.y+bar*0.14
+    let lower_edge = if g { 1.0 } else { APERTURE_T }
+    if g { round_point(xy(outer.right.x,bar_top),gap,1,mut words) }
+    round_point(quarter_at(lower,lower_edge),gap,1,mut words)
+    quarter_slice(lower,lower_edge,0.0,gap,mut words)
+    left_half(outer,outer.bottom,outer.top,gap,mut words)
+    quarter_slice(upper,0.0,APERTURE_T,gap,mut words)
+    round_point(quarter_at(inner_top,APERTURE_T),gap,1,mut words)
+    quarter_slice(inner_top,APERTURE_T,0.0,gap,mut words)
+    left_half(inner,inner.top,inner.bottom,gap,mut words)
+    if g {
+        // Find the level where the bar meets the rising counter edge.
+        let bottom = bar_top-bar
+        let lo = 0.0
+        let hi = 1.0
+        for i in 0..16 {
+            let at = (lo+hi)/2.0
+            if quarter_at(inner_bottom,at).y < bottom { lo = at } else { hi = at }
+        }
+        let x = inner.bottom.x-(inner.right.x-inner.bottom.x)*0.18
+        quarter_slice(inner_bottom,0.0,(lo+hi)/2.0,gap,mut words)
+        round_point(xy(x,bottom),gap,1,mut words)
+        round_point(xy(x,bar_top),gap,1,mut words)
+    } else {
+        quarter_slice(inner_bottom,0.0,APERTURE_T,gap,mut words)
+    }
+    close_round(mut words)
+}
+
+priv fn letter_q(w: f64, outer: Oval, inner: Oval, wall: f64, gap: f64, mut words: Vec<i32>) {
+    let lower = right_quarter(outer,outer.bottom)
+    let width = w*0.10+wall*0.39
+    round_point(xy(w-width,0.0),gap,1,mut words)
+    round_point(quarter_at(lower,0.29),gap,1,mut words)
+    quarter_slice(lower,0.29,0.0,gap,mut words)
+    left_half(outer,outer.bottom,outer.top,gap,mut words)
+    quadrant(outer.top,xy(outer.right.x,outer.top.y),outer.right,outer.control,gap,mut words)
+    quarter_slice(lower,1.0,0.57,gap,mut words)
+    round_point(xy(w,outer.bottom.y*0.37),gap,1,mut words)
+    close_round(mut words)
+
+    round_point(inner.right,gap,1,mut words)
+    quadrant(inner.right,xy(inner.right.x,inner.top.y),inner.top,inner.control,gap,mut words)
+    left_half(inner,inner.top,inner.bottom,gap,mut words)
+    // The final controls join back to the initial right extremum.
+    quarter_controls(right_quarter(inner,inner.bottom),gap,mut words)
+    close_round(mut words)
+}
+
+fn oval_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let wall = style.round_side*0.74+style.upright*0.26
+    let q = cp == 81
+    let lift = if q { std.num.clamp(wall*0.50,48.0,100.0) } else { 0.0 }
+    let tail = if q { std.num.clamp(wall*0.37,30.0,84.0) } else { 0.0 }
+    let w = std.num.max(style.round_width,wall*2.0+tail+CAP_HEIGHT*0.14)
+    let bar = std.num.min(style.horizontal,(CAP_HEIGHT-lift)*0.31)
+    let outer = oval(0.0,w-tail,lift,CAP_HEIGHT,style.round_control)
+    let inner = oval(wall,w-tail-wall,lift+bar,CAP_HEIGHT-bar,style.round_control)
+    let right = if cp == 67 { quarter_at(right_quarter(outer,outer.top),APERTURE_T).x } else { w }
+    let base = words.len()
+    words.push(cp.to_i32())
+    words.push((right+0.5).to_i32()+2*gap)
+    words.push(0)
+    words.push(1)
+    if q { letter_q(w,outer,inner,wall,gap.to_f64(),mut words) }
+    else { open_oval(cp,outer,inner,style,gap.to_f64(),mut words) }
+    words[base+2] = ((words.len()-base-4)/3).to_i32()
+}

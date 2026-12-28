@@ -299,6 +299,10 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             for code in bowls {
                 if seen[code.to_u64()] == 0 { round_capital(code,style,opts[1].to_i32(),mut words) }
             }
+            let ovals: [u32; 3] = [67,71,81]
+            for code in ovals {
+                if seen[code.to_u64()] == 0 { oval_capital(code,style,opts[1].to_i32(),mut words) }
+            }
             break
         }
     }
