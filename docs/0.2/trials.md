@@ -78,3 +78,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 15 · Share the fallback upright between manual and full construction
 
 **Keep** A broken K previously stopped F, E, L, I and H even when N had a straight stem. The new native case constructs all twenty missing shapes in the artificial four-donor test and still supports manual F. All five standard SVG and TTF pairs are byte-identical to trial 14. [Five design measurements](15.json)
+
+### 16 · Fit serif feet on A and V inside the original advance
+
+**Reject** The new contrast suits the Slab drawing but compresses the opening. V loses 8.23 points in Slab and 4.11 in Serif. Serif A also loses 10.80 points. This adds 16 points and 80 font bytes to each serif design. Restore 15 and try allowing room for the projecting ends. [Five design measurements](16.json)
