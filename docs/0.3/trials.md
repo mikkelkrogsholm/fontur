@@ -33,3 +33,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 05 · Share the dot and support true descenders
 
 **Keep** Period, comma, colon, hyphen and exclamation mark add 72 points per font. The comma descends below the baseline in both exports. All 81 sample settings passed. At 112 px the Narrow export average fell to 94.31%. Shifting the origin to a whole pixel changed it to 95.41% with identical files. A separate 448 px comparison scored 99.86% and confirmed even the Narrow comma at 99.81%. From here on, keep the 112 px metric and flag low matches for review. Also require ≥99% mean and ≥98% per shape at 448 px. All original scores were reproduced before adding this check. Mono could use squarer, smaller dots. [Five design measurements](05.json)
+
+### 06 · Draw a question mark from the bowl and stem measurements
+
+**Keep** The softened terminal, tapered neck and matching dot read clearly in “HVAD SÅ?” across the original samples. The five question marks score 44.74–67.82%, adding 34 points and 116 TTF bytes each. A–Z stays identical. The low-resolution Narrow alert is unchanged in cause and the 448 px check passes. [Five design measurements](06.json)

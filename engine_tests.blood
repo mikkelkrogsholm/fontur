@@ -690,7 +690,7 @@ test "punctuation shares a baseline and the TTF header includes the comma tail" 
         let style = CapitalStyle { width: 590.0, upright: weight, horizontal: weight*0.8, round_control: 0.52 }
         let words: Vec<i32> = []
         let low = 0
-        for cp in [46u32,44,58,45,33] {
+        for cp in [46u32,44,58,45,33,63] {
             let at = words.len()
             punctuation(cp,style,28,mut words)
             let bottom = 720
@@ -704,7 +704,7 @@ test "punctuation shares a baseline and the TTF header includes the comma tail" 
             if cp == 44 { assert bottom < 0 && bottom >= -180 }
             else if cp == 45 { assert bottom > 0 }
             else { assert bottom == 0 }
-            assert rings == (if cp == 58 || cp == 33 { 2 } else { 1 })
+            assert rings == (if cp == 58 || cp == 33 || cp == 63 { 2 } else { 1 })
             low = std.num.min(low,bottom)
         }
         let ttf = Vec.filled<u8>(16000,0)
