@@ -18,6 +18,8 @@ const types = {
   '.js': 'text/javascript',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.fontur': 'application/octet-stream',
   '.ttf': 'font/ttf',
   '.zip': 'application/zip'
 };
@@ -25,9 +27,9 @@ const types = {
 function serveLibrary(stage) {
   return http.createServer((request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
-    const name = pathname === '/fontur/' ? 'index.html' : pathname.split('/').pop();
+    const name = pathname === '/fontur/' ? 'index.html' : pathname.slice('/fontur/'.length);
     const file = path.join(stage, name);
-    if (!/^\/fontur\/(?:[a-zA-Z0-9._-]+)?$/.test(pathname) ||
+    if (!/^\/fontur\/(?:(?:examples\/)?[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+)?$/.test(pathname) ||
         !types[path.extname(name)] || !fs.existsSync(file)) {
       response.writeHead(404).end();
       return;
@@ -45,7 +47,7 @@ async function checkDownload(page, selector, filename) {
     page.waitForEvent('download'),
     page.locator(selector).click()
   ]);
-  assert.equal(download.suggestedFilename(), filename);
+  assert.equal(download.suggestedFilename(), path.basename(filename));
   assert.deepEqual(fs.readFileSync(await download.path()), fs.readFileSync(path.join(root, 'docs', filename)));
 }
 
@@ -69,6 +71,26 @@ async function run(engineName, base) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base);
+    const film = page.locator('#film-image');
+    const stop = page.getByRole('button', { name: 'Stop animation' });
+    await stop.waitFor();
+    assert.equal(await film.getAttribute('src'), 'fontur.gif');
+    await stop.press('Enter');
+    assert.equal(await film.getAttribute('src'), 'fontur-poster.png');
+    await page.getByRole('button', { name: 'Play animation' }).press('Space');
+    assert.equal(await film.getAttribute('src'), 'fontur.gif');
+
+    const reduced = await browser.newPage({ reducedMotion: 'reduce' });
+    const requested = [];
+    reduced.on('request', request => requested.push(request.url()));
+    await reduced.goto(base);
+    await reduced.getByRole('button', { name: 'Play animation' }).waitFor();
+    assert.equal(await reduced.locator('#film-image').getAttribute('src'), 'fontur-poster.png');
+    assert.ok(!requested.some(url => url.endsWith('/fontur.gif')));
+    await reduced.getByRole('button', { name: 'Play animation' }).click();
+    assert.equal(await reduced.locator('#film-image').getAttribute('src'), 'fontur.gif');
+    await reduced.close();
+
     const input = page.getByLabel('Try your text');
     await page.evaluate(() => document.fonts.ready);
     const loaded = await page.evaluate(() =>
@@ -109,7 +131,29 @@ async function run(engineName, base) {
       const download = `#${id} a[download]`;
       await checkDownload(page, download, `Fontur-${name}.ttf`);
     }
-    await checkDownload(page, '.intro a[download]', 'Fontur-Fonts.zip');
+    await checkDownload(page, '#library .section-head a[download]', 'Fontur-Fonts.zip');
+    for (const name of ['letters.png', 'letters.svg', 'Trace.fontur', 'Hello.fontur']) {
+      const file = `examples/${name}`;
+      await checkDownload(page, `a[href="${file}"]`, file);
+    }
+
+    const projectPage = await browser.newPage();
+    await projectPage.goto(new URL('Fontur.html', base).href);
+    for (const [file, text, alternates] of [['Trace.fontur', 'FONTUR', {}], ['Hello.fontur', 'Hello Hello Hello', { H: 2, l: 2 }]]) {
+      const [chooser] = await Promise.all([
+        projectPage.waitForEvent('filechooser'),
+        projectPage.getByRole('button', { name: 'Open project' }).press('Enter')
+      ]);
+      await chooser.setFiles(path.join(root, 'docs', 'examples', file));
+      await projectPage.waitForFunction(text => document.querySelector('#text').value === text, text);
+      assert.equal(await projectPage.locator('#contextEnabled').isChecked(), Object.keys(alternates).length > 0);
+      assert.equal(await projectPage.locator('#glyphCount').textContent(), '348');
+      const saved = await projectPage.evaluate(() => Object.fromEntries(
+        Object.entries(reviewWorkspace().context?.forms ?? {}).map(([letter, forms]) => [letter, forms.length])
+      ));
+      assert.deepEqual(saved, alternates);
+    }
+    await projectPage.close();
 
     await page.getByRole('button', { name: 'Reset' }).click();
     assert.equal(await input.inputValue(), '');
@@ -135,11 +179,13 @@ async function run(engineName, base) {
     const offline = await browser.newPage({ javaScriptEnabled: false });
     await offline.goto(`${base}#ink`);
     assert.equal(await offline.locator(':target').getAttribute('id'), 'ink');
+    assert.equal(await offline.locator('#film-image').getAttribute('src'), 'fontur-poster.png');
+    assert.equal(await offline.locator('#film-control').isVisible(), false);
     assert.equal(await offline.locator('#ink .sample').textContent(), 'NORDHAVET');
     assert.equal(await offline.locator('#ink .workshop-link').getAttribute('href'), 'Fontur.html#ink?text=NORDHAVET');
     await checkDownload(offline, '#ink a[download]', 'Fontur-Ink.ttf');
     await checkDownload(offline, '.making-actions a[download]', 'Fontur.zip');
-    console.log(`${engineName}: fonts, downloads with and without JavaScript, workshop links, validation, reset and 320px fit passed`);
+    console.log(`${engineName}: film controls, reduced motion, fonts, downloads, example projects, workshop links and 320px fit passed`);
   } finally {
     await browser.close();
   }

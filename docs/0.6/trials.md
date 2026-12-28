@@ -1,6 +1,6 @@
-# Fontur 0.6 development trials
+# Fontur 0.6.0 trials and verification
 
-This local preview adds opt-in contextual alternates. The workshop previews the chosen forms and their advances, exports them as SVG paths or OpenType `calt` substitutions, and saves approved forms in `.fontur` v4 projects. Alternates support A–Z, Æ, Ø and Å and their independent lowercase forms in Full Latin. Each letter can have five extra forms. The compact repertoire shares capitals with lowercase keys. See the [workshop guide](workshop.md) and [engine rules](engine.md).
+Fontur 0.6.0 adds opt-in contextual alternates. Stage 06 was selected and verified on the fixed bench and both independent sets. The workshop previews the chosen forms and their advances, exports them as SVG paths or OpenType `calt` substitutions, and saves approved forms in `.fontur` v4 projects. Alternates support A–Z, Æ, Ø and Å and their independent lowercase forms in Full Latin. Each letter can have five extra forms. The compact repertoire shares capitals with lowercase keys. See the [workshop guide](workshop.md) and [engine rules](engine.md).
 
 ## Protocol and decisions
 
@@ -14,7 +14,7 @@ The five [fixed designs](../../tests/designs/five.json) supplied the same six KO
 | 03 | `68d275d` | Added rotation across neighboring words. HarfBuzz rejected the initial build's GSUB for a sparse Full Latin font. Compact coverage fixed ordinary sparse inputs, then interleaved records exposed a second coverage limit. Sharing coverage by lookback distance resolved that case. [Word rotation trials](word-trial.md) |
 | 04 | `2ea405f` | Added offline import, fitting, and approval of one isolated drawing as an alternate, including for protected and locked letters |
 | 05 | `da4fbf4` | Fixed the inherited self-crossing in the initial holdout Slab `m` and its two proportional alternates. The first candidate also fixed the crossing and moved a fixed Serif point by one unit. The selected revision preserved the fixed Serif output. [Lowercase shoulder trials](arch.md) |
-| 06 | This revision | Preserved keyboard focus on **Save SVG** when a valid proof repaints. Chromium, Firefox and WebKit retained focus through a viewport resize and saved the SVG with Enter. |
+| 06 | `4820cd9` | Preserved keyboard focus on **Save SVG** when a valid proof repaints. Chromium, Firefox and WebKit retained focus through a viewport resize and saved the SVG with Enter. |
 
 ## Fixed benchmark
 

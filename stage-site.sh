@@ -5,7 +5,12 @@ cd -- "$(dirname -- "$0")"
 output=${1:-build/site/fontur}
 mkdir -p "$output"
 cp Fontur.html "$output/"
-for file in index.html library.css library.js mark.svg Symmetry.svg fontur.png \
+for file in index.html library.css library.js mark.svg Symmetry.svg fontur.png fontur.gif fontur-poster.png \
     Fontur-Ink.ttf Fontur-Display.ttf Fontur-Slab.ttf Fontur-Relay.ttf Fontur-Fonts.zip Fontur.zip; do
     cp "docs/$file" "$output/"
+done
+
+mkdir -p "$output/examples"
+for file in letters.png letters.svg Trace.fontur Hello.fontur; do
+    cp "docs/examples/$file" "$output/examples/"
 done

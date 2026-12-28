@@ -1,26 +1,28 @@
 # Fontur
 
-**Draw KONTUR. Type København.** Fontur measures your six capitals and uses their strokes and curves to draw the rest, from the diagonal in ø and the ring on å to the digits in **Blåbærgrød – 29,95 €**.
+**There’s no F in KONTUR.**
 
-Proof your lettering in the browser, then save an SVG wordmark or an installable TrueType display font. The [Blood](https://blood-lang.org/) (blood-lang) engine runs as WebAssembly inside one offline HTML file.
+I built Fontur in [Blood](https://blood-lang.org/). I gave it six drawn capitals, and it built the F from the K’s upright and the cut at the end of the T. The same six shapes can give you a typeface for **København** or **Blåbærgrød – 29,95 €**.
 
-*[Local 0.6 development preview](docs/0.6/trials.md)* · Contextual alternates and local artwork import in this checkout.
+![A KONTUR drawing is traced and gains an F. Fontur Display, Slab, Relay and Ink give way to three handwritten versions of the word “letter”, then the name Blood.](docs/fontur.gif)
 
-## Try the 0.5 workshop
+[Open the 0.6 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
 
-[Open the 0.5 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Browse the font library](https://mikkelkrogsholm.github.io/fontur/)
+## From six drawings to 350 characters
 
-For offline use, extract the ZIP and open `Fontur.html`. Images and projects stay on your device.
+I rasterised the project’s own KONTUR Display drawing to a 2472 × 480 PNG, traced it in standalone [Kontur](https://github.com/mikkelkrogsholm/kontur) using **Logo** mode, and saved the SVG. I opened the SVG in Fontur, assigned **KONTUR**, enabled **Full Latin** and exported a 350-character TrueType font. Fontur rasterises SVGs and traces monochrome outlines itself, so you can also open the PNG directly.
 
-1. Choose **Kontur Display** and type **København** or pick **Blåbærgrød – 29,95 €** under **Try a phrase**. Switch to **Kontur Slab** to see how the same characters change with the source drawing.
-2. With **Full Latin** active, choose **Lowercase** in the glyph grid or search for a character or Unicode code such as `U+00E5`. **Outlines** shows the curves and points.
-3. Adjust **Letter width**, **Middle arm**, **Crossbar height** or **Letter spacing** on an editable example. **Save SVG** exports the current proof as paths. **Export TTF** saves the active repertoire, including glyphs outside the preview.
+[Source PNG](https://mikkelkrogsholm.github.io/fontur/examples/letters.png) · [Traced SVG](https://mikkelkrogsholm.github.io/fontur/examples/letters.svg) · [Trace.fontur project](https://mikkelkrogsholm.github.io/fontur/examples/Trace.fontur)
 
-![Fontur 0.5 proofing København in Kontur Display with the Lowercase glyph category open.](docs/0.5/workshop.png)
+Download the project and load it with **Open project**. Type in **Preview text**, choose **Save SVG** for outlined lettering or use **Export TTF** for an installable font. For offline use, extract the workshop ZIP and open `Fontur.html`. The Blood engine traces outlines, constructs glyphs, chooses alternates and writes TrueType. It runs locally as WebAssembly inside that one file.
 
-Full Latin is active by default on a fresh workshop when all 46 base glyphs are available. Turn it off to use the original repertoire of 46 drawings plus space, with lowercase keys using the capital outlines. Existing library links open the original mode and pass the face and proof text in the URL fragment.
+## When the same letter needs another shape
 
-![BLÅBÆR 29,95, SØNDAG 10:30 and HEJ@FONTUR.DK. The dark letters come from the six drawings. Fontur made the orange ones.](docs/phrases.svg)
+I made Fontur Ink as an independent lettering study inspired by MYRKUR’s logo. It combines five traced shapes and 41 stroke plans in Blood. A full X in the H looked too much like the M in **HIMMEL**, so I gave it a short upright through the crossbar. Lowering the shallow X in the T let the stem run continuously through it. The two Rs in the logo could share one shape.
+
+Then I tried my own handwriting. When I typed **letter letter letter**, I wanted the opening l to change. That private study appears only as rendered pixels in the film.
+
+The 0.6 workshop lets you save up to five extra drawings per letter. Propose a variation or use **Import alternate** to fit an isolated drawing to a glyph. **Contextual alternates** can vary repeated letters and words in the preview and in TrueType through OpenType `calt`. For a public example, open [Hello.fontur](https://mikkelkrogsholm.github.io/fontur/examples/Hello.fontur) to see alternate H and l drawings in **Hello Hello Hello**. [Workshop guide](docs/0.6/workshop.md) · [Engine rules](docs/0.6/engine.md) · [0.6.0 verification](docs/0.6/trials.md)
 
 ## Review drawings and save projects
 
@@ -29,7 +31,7 @@ Full Latin is active by default on a fresh workshop when all 46 base glyphs are 
 3. Click **Accept** to use the proposal throughout the workshop and in exports, or **Discard** to return to the last accepted drawing. **Revert to original** restores the drawing generated at the current settings. Unlock a revision before reverting it.
 4. Click **Save project** to keep the source, tracing sample, settings, preview and review decisions in a local `.fontur` file. Use **Open project** to resume and save again after making changes. The project size limit is 24 MiB, including the upload and sample.
 
-Version 1 and 2 projects open in the original mode. Version 1 traces the source in the receiving browser and saves the resulting sample on the next save. Version 2 restores its saved sample. Enable Full Latin and save to upgrade either to version 3. Version 3 keeps decisions for expanded glyphs even when Full Latin is off or unavailable. Saves confined to the original repertoire remain version 2 where compatible.
+Version 1 and 2 projects open in the original mode. Version 1 traces the source in the receiving browser and saves the resulting sample on the next save. Version 2 restores its saved sample. Version 3 keeps decisions for expanded glyphs even when Full Latin is off or unavailable. Version 4 also stores alternate drawings and advances. The workshop uses earlier project versions when the saved features are compatible.
 
 The original-mode defaults reproduce 0.3 and 0.4. The figures share an advance by default. **Wide** can extend an individual advance and break tabular spacing.
 
@@ -39,17 +41,9 @@ Type once to proof all four faces. The specimens accept up to 48 characters from
 
 [Download all four fonts (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur-Fonts.zip) · [Ink TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Ink.ttf) · [Display TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Display.ttf) · [Slab TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Slab.ttf) · [Relay TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Relay.ttf)
 
-The public Ink face combines five traced source shapes with 41 glyphs made from hand-authored Blood stroke plans. The 0.5 workshop offers **Fontur Ink Latin** with Full Latin enabled and adds **Workshop** to the family name after accepted revisions. The construction study shows the H and T that emerged from proofing words and follows the symmetry beneath the uneven ink edges. Display, Slab and Relay are editable examples based on three drawings of **KONTUR**.
+Display, Slab and Relay are editable examples based on three drawings of **KONTUR**. Look for the cut on the first F, the little serifs on the second and the square ends on the third. The first F became the workshop icon. The three source drawings live in [examples](examples/), and the [browser test](tests/browser.cjs) checks the icon against the exported outline.
 
-![Fontur Ink construction study showing symmetry guides on A, H, T, V and W above NORDHAVET.](docs/Symmetry.svg)
-
-## Fontur drew its own F
-
-None of the original drawings contains an F. Fontur borrows the upright from the K and the end of the crossbar from the T. Look for the cut on the first F, the little serifs on the second and the square ends on the third.
-
-![Three original KONTUR drawings next to the FONTUR wordmarks built from their strokes.](docs/specimen.svg)
-
-The app uses the first F as its icon. All three source drawings live in [examples](examples/). The [browser test](tests/browser.cjs) checks that the icon and the exported F share the same outline.
+[See the three KONTUR drawings and FONTUR wordmarks](docs/specimen.svg) · [Fontur Ink construction study](docs/Symmetry.svg)
 
 ## Bring your own letters
 
@@ -71,9 +65,9 @@ Characters outside that subset include `ư` and `ờ`. The workshop normalizes i
 
 [0.5 trials](docs/0.5/trials.md) · [0.5 validation](docs/0.5/validation.md) · [0.4 workshop trials](docs/0.4/trials.md) · [0.4 project validation](docs/0.4/validation.md)
 
-## What changed in 0.3?
+## Drawing the compact library in 0.3
 
-We gave both versions the same six drawings from each of five reference fonts. Every existing A–Z path and advance stayed identical. The 0.3 additions are design proposals. For instance, Ø borrows the actual O, while @ has to be designed from stroke measurements alone.
+Both versions received the same six drawings from each of five reference fonts. Every existing A–Z path and advance stayed identical. The 0.3 additions are design proposals. For instance, Ø borrows the actual O, while @ has to be designed from stroke measurements alone.
 
 | Mean across the five designs | 0.2.0 | 0.3.0 |
 | --- | ---: | ---: |
@@ -93,7 +87,7 @@ Across the five original designs, overlap for the 20 new characters averaged **6
 
 ## Inside the Blood engine
 
-Fontur is a sister project to [Kontur](https://github.com/mikkelkrogsholm/kontur), an image tracer built with Blood. Fontur has its own tracing path for monochrome type. It fits quadratic curves directly, so the SVG and font can use the same points.
+Fontur fits quadratic curves directly to monochrome type, so the SVG and font can use the same points.
 
 | Source | What it does |
 | --- | --- |
@@ -105,6 +99,7 @@ Fontur is a sister project to [Kontur](https://github.com/mikkelkrogsholm/kontur
 | [numbers.blood](numbers.blood), [open_figures.blood](open_figures.blood) | Build all ten digits on one tabular grid. |
 | [marks.blood](marks.blood) | Draws punctuation and the open spiral of the at sign. |
 | [latin.blood](latin.blood), [latin_accents.blood](latin_accents.blood), [latin_symbols.blood](latin_symbols.blood) | Infer lowercase proportions from the base outlines and add accents and symbols. |
+| [alternate.blood](alternate.blood), [context.blood](context.blood) | Prepare alternate shapes and choose forms in context. |
 | [truetype.blood](truetype.blood) | Writes TrueType glyphs, character maps, metrics, names and table checksums. |
 | [web](web/) | JavaScript handles image decoding, the WebAssembly interface, interactive previews, SVG serialization and downloads. |
 
@@ -126,7 +121,7 @@ npx playwright-core install chromium firefox webkit
 npm test
 ```
 
-The browser suite loads the offline app in Chromium, Firefox and WebKit. It checks the original character groups and four example faces, renders the exported fonts against matching SVGs and verifies font checksums. The Full Latin checks cover Unicode mappings, contour validity, settings extremes, offline export and byte-exact project handoff across browsers. See [the reproduction commands](docs/0.5/validation.md#reproducing-the-tests) for the development and independent benchmarks.
+The browser suite loads the offline app in Chromium, Firefox and WebKit. It checks the original character groups and four example faces, renders the exported fonts against matching SVGs and verifies font checksums. The Full Latin checks cover Unicode mappings, contour validity, settings extremes, offline export and byte-exact project handoff across browsers. See the [0.6 reproduction commands](docs/0.6/trials.md#reproduce-the-automated-checks) for the contextual, offline and independent benchmarks.
 
 Run `node tests/browser.cjs chromium --assets` when refreshing the original-mode specimen assets and example downloads.
 

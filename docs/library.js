@@ -108,3 +108,19 @@ if (context) {
   document.fonts.ready.then(queueFit);
   update();
 }
+
+const film = document.querySelector('#film-image');
+const filmControl = document.querySelector('#film-control');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let playing = false;
+
+function setFilmPlaying(play) {
+  playing = play;
+  film.src = play ? 'fontur.gif' : 'fontur-poster.png';
+  filmControl.textContent = play ? 'Stop animation' : 'Play animation';
+}
+
+filmControl.addEventListener('click', () => setFilmPlaying(!playing));
+reducedMotion.addEventListener('change', event => setFilmPlaying(!event.matches));
+filmControl.hidden = false;
+if (!reducedMotion.matches) setFilmPlaying(true);
