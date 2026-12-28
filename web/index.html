@@ -54,6 +54,46 @@
     <button id="clear" class="icon" aria-label="Clear preview text" title="Clear preview text"><i data-icon="close"></i></button>
   </div>
   <div id="message" role="status" hidden></div>
+  <section id="reviewPanel" aria-labelledby="reviewHeading" hidden>
+    <div class="review-heading row">
+      <div class="review-title"><h2 id="reviewHeading" tabindex="-1">Review letters</h2><span id="reviewStatus" class="sub" role="status"></span></div>
+      <button id="reviewLock" aria-pressed="false">Lock drawing</button>
+    </div>
+    <div class="review-body">
+      <div class="review-specimens">
+        <figure><div id="reviewCurrent"></div><figcaption id="reviewCurrentCaption">Current</figcaption></figure>
+        <figure id="reviewProposedFigure" hidden><div id="reviewProposed"></div><figcaption id="reviewProposedCaption">Proposed</figcaption></figure>
+      </div>
+      <div class="review-options">
+        <div id="reviewKinds" class="tabs" role="group" aria-label="Propose a drawing">
+          <button data-proposal="Narrow" aria-pressed="false">Narrow</button>
+          <button data-proposal="Wide" aria-pressed="false">Wide</button>
+          <button data-proposal="Pen" aria-pressed="false">Pen</button>
+        </div>
+        <div id="reviewPen" hidden>
+          <div class="row"><label for="pressure">Pen pressure</label><output for="pressure">50%</output></div>
+          <input id="pressure" type="range" min="0" max="100" value="50">
+          <div class="review-checks">
+            <label class="check"><input id="symmetric" type="checkbox" checked>Mirror strokes</label>
+            <label class="check"><input id="crossing" type="checkbox">Cross strokes</label>
+          </div>
+        </div>
+        <p id="reviewNote" class="sub"></p>
+        <div class="review-decisions">
+          <button id="reviewAccept" class="primary" hidden>Accept</button>
+          <button id="reviewDiscard" hidden>Discard</button>
+          <button id="reviewRevert" hidden>Revert to original</button>
+        </div>
+      </div>
+    </div>
+    <div class="review-proof row">
+      <div class="review-phrases" role="group" aria-label="Proof phrases">
+        <button data-proof="HIMMEL">HIMMEL</button><button data-proof="NORDHAVET">NORDHAVET</button>
+      </div>
+      <p class="sub" id="reviewWord"></p>
+      <button class="plain" id="reviewShow">Show letter</button>
+    </div>
+  </section>
   <div class="collection">
     <div class="row">
       <h2>Glyphs <span id="glyphCount"></span></h2>
@@ -61,14 +101,15 @@
         <button id="lettersTab" aria-pressed="true">Letters</button>
         <button id="signsTab" aria-pressed="false">Numbers &amp; signs</button>
       </div>
-      <span class="sub">Click a glyph to type it</span>
+      <span class="sub" id="glyphHint">Click a glyph to type it</span>
+      <button id="reviewToggle" aria-controls="reviewPanel" aria-pressed="false" disabled>Review letters</button>
     </div>
     <div id="glyphs"></div>
   </div>
 </section>
 <aside aria-label="Font settings">
   <section class="source">
-    <div class="row"><h2 id="styleHeading">Source lettering</h2><button id="reset" class="icon" title="Reset settings" aria-label="Reset settings"><i data-icon="reset"></i></button></div>
+    <div class="row"><h2 id="styleHeading">Source lettering</h2><button id="reset" class="icon" title="Reset family settings" aria-label="Reset family settings"><i data-icon="reset"></i></button></div>
     <select id="style" aria-label="Font example">
       <option value="0">Kontur Display</option><option value="1">Kontur Slab</option><option value="2">Kontur Relay</option>
       <option value="ink">Fontur Ink</option>
@@ -121,7 +162,8 @@
   <p>Start with a sample or open a PNG, JPEG, WebP or SVG. Use one horizontal row of dark, separate capitals on a light or transparent background.</p>
   <p>Label each shape from left to right. Fontur supports A–Z, Æ, Ø, Å and digits. A dash skips an unwanted shape. The first occurrence of each letter wins.</p>
   <p>Draw KONTUR in your own style for 29 capitals, ten digits and seven signs. The signs are . , : - ! ? @. Fontur draws the missing characters in orange. Extra letters and digits in the source always override suggestions.</p>
-  <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing affects every letter.</p>
+  <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
+  <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Lowercase keys type capitals. Unavailable characters are left out.</p>
   <p>Images and fonts stay in your browser. The Blood engine runs offline as WebAssembly.</p>
   <form method="dialog"><button class="primary">Got it</button></form>

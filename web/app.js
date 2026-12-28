@@ -101,25 +101,41 @@ function setFixed(active){
   $('madeLegend').textContent=active?'Designed glyph':'Constructed';
   $('family').readOnly=active;
 }
+function captureSettings(){
+  return {
+    values:customFields.map(id=>$(id).value),
+    checks:switches.map(id=>$(id).checked),
+    recipes:buttons.map(b=>b.getAttribute('aria-pressed')),
+    view,showSigns
+  };
+}
+function saveCustomSettings(){
+  if(!fixed&&custom&&source?.url===custom.url)custom.settings=captureSettings();
+}
+function captureWorkshop(){
+  return JSON.parse(JSON.stringify({
+    source:fixed?'ink':reviewState.source,
+    image:reviewState.source==='custom'?{url:custom.url,name:custom.name}:null,
+    settings:captureSettings(),
+    guides:$('guides').checked,
+    family:$('family').value,
+    review:reviewState
+  }));
+}
 function loadInk(linkedText){
   ++revision;
-  if(!fixed&&custom&&source?.url===custom.url){
-    custom.settings={
-      values:customFields.map(id=>$(id).value),
-      checks:switches.map(id=>$(id).checked),
-      recipes:buttons.map(b=>b.getAttribute('aria-pressed')),
-      view,showSigns
-    };
-  }
+  saveCustomSettings();
   const text=$('text').value;
   const keepPreview=(fixed||source&&source.url!==custom?.url)&&allowed.test(text.normalize('NFC').toUpperCase());
   $('text').value=linkedText??(keepPreview?text:'FONTUR');
   $('style').value='ink';
   $('family').value='Fontur Ink';
   setFixed(true);
-  showSigns=false;
+  reviewSource('ink');
   const packet=Int32Array.from(inkPacket);
-  face={packet,glyphs:unpack(packet)};
+  face=resolveFace({packet,glyphs:unpack(packet)});
+  showSigns=reviewState.active&&signs.includes(reviewSelection());
+  updateInkName();
   $('export').disabled=false;
   showGlyphs();
   changeView('type');
@@ -132,6 +148,7 @@ async function load(url,index,name,{linkedText,restore}={}){
   if(ticket!==revision)return;
   const user=index==='custom';
   const keepPreview=!user&&(fixed||source&&source.url!==custom?.url)&&allowed.test($('text').value.normalize('NFC').toUpperCase());
+  saveCustomSettings();
   source=next;
   setFixed(false);
   if(user){
@@ -153,8 +170,9 @@ async function load(url,index,name,{linkedText,restore}={}){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',restore.recipes[i]));
     showSigns=restore.showSigns;
   }
+  reviewSource(index,user&&!restore);
+  refresh(true);
   changeView(restore?.view??(user?'source':'type'));
-  refresh();
   if(user&&!restore)$('labels').focus();
 }
 function upload(file){
@@ -215,7 +233,7 @@ function showGlyphs(){
   $('glyphs').replaceChildren();
   $('glyphCount').textContent=face?.glyphs.size||0;
   $('groups').hidden=$('examples').hidden=true;
-  if(!face)return;
+  if(!face){renderReview();return}
   const hasLetters=[...alphabet].some(c=>face.glyphs.has(c));
   const hasSigns=[...signs].some(c=>face.glyphs.has(c));
   $('groups').hidden=!hasLetters||!hasSigns;
@@ -235,18 +253,35 @@ function showGlyphs(){
     const btn=document.createElement('button');
     if(g.made&&!fixed)btn.className='constructed';
     btn.hidden=showSigns!==signs.includes(g.char);
-    btn.setAttribute('aria-label','Append '+g.char);
-    btn.title='Append '+g.char+' · '+g.count+' points';
+    const reviewing=reviewState.active;
+    const action=reviewing?'Review ':'Append ';
+    btn.dataset.char=g.char;
+    btn.setAttribute('aria-label',action+g.char);
+    btn.title=action+g.char+' · '+g.count+' points';
+    if(reviewing){
+      const lock=reviewWorkspace().edits[g.char]?.locked;
+      btn.setAttribute('aria-pressed',String(g.char===reviewSelection()));
+      btn.classList.toggle('protected',!g.made);
+      btn.classList.toggle('locked',!!lock);
+      if(lock||!g.made)btn.setAttribute('aria-description',[lock?'Locked':'',!g.made?'Protected source':''].filter(Boolean).join(', '));
+    }
     btn.innerHTML='<svg viewBox="-35 -190 '+(g.advance+70)+' 1080" aria-hidden="true"><path fill="currentColor" d="'+g.d+'"/></svg><span>'+g.char+'</span>';
-    btn.onclick=()=>{
+    btn.onclick=event=>{
+      if(reviewing){
+        selectReviewGlyph(g.char);
+        if(!event.detail)$('reviewHeading').focus();
+        else $('reviewHeading').scrollIntoView({block:'nearest'});
+        return;
+      }
       if($('text').value.length>=48)return;
       $('text').value+=g.char;
       changeView('type');
     };
     $('glyphs').append(btn);
   }
+  renderReview();
 }
-function refresh(){
+function refresh(sourceChanged=false){
   if(!source||fixed)return;
   for(const key of ranges){
     const value=+$(key).value;
@@ -254,9 +289,10 @@ function refresh(){
   }
   report();$('found').textContent='';
   try {
-    face=collect();
+    face=resolveFace(collect());
+    reconcileReview(sourceChanged);
   } catch(e) {
-    face=null;
+    face=resolveFace(null);
     report(e instanceof WebAssembly.RuntimeError?'Image too complex. Try a cleaner crop.':e.message);
     $('sets').hidden=$('toggle').hidden=$('contributions').hidden=true;
     $('recipes').hidden=false;
@@ -270,7 +306,7 @@ function refresh(){
 }
 function schedule(){
   cancelAnimationFrame(settingsFrame);
-  settingsFrame=requestAnimationFrame(refresh);
+  settingsFrame=requestAnimationFrame(()=>refresh());
 }
 function changeView(next){
   view=next;
@@ -279,7 +315,7 @@ function changeView(next){
   $('legend').hidden=fixed&&view!=='outline';
   paint();
 }
-function layout(){
+function layout(live=false){
   const str=$('text').value.normalize('NFC').toUpperCase().trim();
   if(!str||!face)return;
   if(!allowed.test(str))throw Error('Use letters, digits, spaces or . , : - ! ? @');
@@ -288,7 +324,7 @@ function layout(){
   let width=0,points=0;
   for(const ch of str){
     if(ch===' '){width+=290;continue}
-    const g=face.glyphs.get(ch);
+    const g=glyphForPreview(ch,live);
     if(!g){missing.add(ch);continue}
     items.push({g,x:width});
     width+=g.advance;points+=g.count;
@@ -308,6 +344,7 @@ function paths(proof,outline=false,radius=0){
   }).join('');
 }
 function paint(){
+  updateReviewWord();
   $('raw').hidden=view!=='source';
   $('art').hidden=$('empty').hidden=true;
   $('stats').textContent='';
@@ -318,7 +355,7 @@ function paint(){
     return;
   }
   report();
-  try{preview=layout()}catch(e){report(e.message)}
+  try{preview=layout(true)}catch(e){report(e.message)}
   $('save').disabled=!preview;
   if(view==='source')return;
   if(!preview)return showEmpty($('text').value.trim()?'Choose letters from the glyphs below.':'Type a word or select a glyph below.');
@@ -347,7 +384,9 @@ function wordmark(proof){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -190 '+proof.width+' '+height+'" role="img" aria-label="'+proof.str+'">'+paths(proof)+'</svg>';
 }
 $('save').onclick=()=>{
-  if(preview)download(wordmark(preview),'image/svg+xml',(preview.str.replace(/[^A-ZÆØÅ0-9]+/g,'-').replace(/^-|-$/g,'')||'Fontur')+'.svg');
+  if(!preview)return;
+  const proof=reviewDraft?layout():preview;
+  download(wordmark(proof),'image/svg+xml',(proof.str.replace(/[^A-ZÆØÅ0-9]+/g,'-').replace(/^-|-$/g,'')||'Fontur')+'.svg');
 };
 let currentFont;
 $('export').onclick=async()=>{
@@ -388,8 +427,8 @@ $('labels').oninput=()=>{
   }
 };
 $('guides').onchange=paint;
-$('extend').onchange=refresh;
-for(const [id] of groups)$(id).onchange=refresh;
+$('extend').onchange=()=>refresh();
+for(const [id] of groups)$(id).onchange=()=>refresh();
 $('lettersTab').onclick=()=>{showSigns=false;showGlyphs()};
 $('signsTab').onclick=()=>{showSigns=true;showGlyphs()};
 $('examples').onchange=()=>{
@@ -398,7 +437,7 @@ $('examples').onchange=()=>{
   $('examples').value='';
   changeView('type');
 };
-$('invert').onchange=refresh;
+$('invert').onchange=()=>refresh();
 $('style').onchange=()=>{
   const id=$('style').value;
   if(id==='ink')loadInk();
@@ -410,6 +449,7 @@ $('reset').onclick=()=>{
   if($('style').value!=='custom'){
     $('labels').value='KONTUR';$('text').value='FONTUR';
   }
+  reviewDraft=null;
   refresh();changeView(face?'type':'source');
 };
 ranges.forEach(id=>$(id).oninput=schedule);
@@ -431,4 +471,5 @@ function openPreset(){
   return true;
 }
 window.addEventListener('hashchange',openPreset);
+beginReview();
 if(!openPreset())load(samples[0],'0');

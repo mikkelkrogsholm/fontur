@@ -180,6 +180,44 @@ dialog p.sub{margin:7px 0}
   #groups button{font-size:11px;padding:0 7px}
   .collection .row{justify-content:space-between;gap:4px}
 }
+
+#reviewToggle{margin-left:auto;min-height:34px;padding-inline:12px}
+#reviewToggle[aria-pressed=true]{color:var(--deep);background:var(--wash);border-color:#e6bcac}
+#reviewPanel{padding:18px 28px;background:#faf9f5;border-bottom:1px solid var(--border)}
+.review-heading{align-items:flex-start;margin-bottom:12px}
+.review-title{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+#reviewHeading{font-size:20px}
+#reviewLock{min-height:34px}
+#reviewLock[aria-pressed=true]{color:var(--deep);border-color:#e6bcac;background:var(--wash)}
+.review-body{display:grid;grid-template-columns:minmax(180px,1fr) minmax(265px,1fr);gap:18px}
+.review-specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}
+.review-specimens figure{margin:0;background:white;min-width:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.review-specimens figure:has(+ figure[hidden]){grid-column:1/-1}
+#reviewProposedFigure{border-color:#eed6ce;color:var(--deep);background:#fffaf6}
+.review-specimens svg{display:block;width:100%;height:98px}
+.review-specimens figcaption{padding:4px 6px 7px;text-align:center;font:11px var(--mono);color:var(--muted)}
+.review-guides{fill:none;stroke:#d9dad2;stroke-width:6}
+.review-options .tabs{width:max-content;max-width:100%}
+#reviewNote{margin-top:8px}
+#reviewPen{margin-top:8px}
+#reviewPen label{font-size:13px}
+.review-checks{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:8px}
+.review-decisions{display:flex;gap:8px;flex-wrap:wrap}
+.review-decisions button{margin-top:10px;min-height:33px;padding-inline:12px}
+.review-proof{justify-content:flex-start;gap:5px 12px;flex-wrap:wrap;margin-top:12px}
+.review-phrases{display:flex;gap:5px}
+.review-phrases button{min-height:29px;font:11px var(--mono);padding-inline:7px}
+#reviewShow{min-height:29px;color:var(--deep);text-decoration:underline;text-underline-offset:2px}
+#glyphs button[aria-pressed=true]{border-color:#c84225;box-shadow:0 0 0 1px #c84225;background:var(--wash)}
+#glyphs .protected::after,#glyphs .locked::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border:1px solid var(--muted);border-radius:50%}
+#glyphs .locked::after{background:var(--muted)}
+@media(max-width:600px){
+  #reviewPanel{padding:13px 15px}
+  .review-body{grid-template-columns:1fr;gap:10px}
+  .review-specimens svg{height:74px}
+  #reviewToggle{padding-inline:7px;font-size:12px;min-height:31px}
+  #reviewLock{padding-inline:9px}
+}
 </style>
 </head>
 <body>
@@ -227,6 +265,46 @@ dialog p.sub{margin:7px 0}
     <button id="clear" class="icon" aria-label="Clear preview text" title="Clear preview text"><i data-icon="close"></i></button>
   </div>
   <div id="message" role="status" hidden></div>
+  <section id="reviewPanel" aria-labelledby="reviewHeading" hidden>
+    <div class="review-heading row">
+      <div class="review-title"><h2 id="reviewHeading" tabindex="-1">Review letters</h2><span id="reviewStatus" class="sub" role="status"></span></div>
+      <button id="reviewLock" aria-pressed="false">Lock drawing</button>
+    </div>
+    <div class="review-body">
+      <div class="review-specimens">
+        <figure><div id="reviewCurrent"></div><figcaption id="reviewCurrentCaption">Current</figcaption></figure>
+        <figure id="reviewProposedFigure" hidden><div id="reviewProposed"></div><figcaption id="reviewProposedCaption">Proposed</figcaption></figure>
+      </div>
+      <div class="review-options">
+        <div id="reviewKinds" class="tabs" role="group" aria-label="Propose a drawing">
+          <button data-proposal="Narrow" aria-pressed="false">Narrow</button>
+          <button data-proposal="Wide" aria-pressed="false">Wide</button>
+          <button data-proposal="Pen" aria-pressed="false">Pen</button>
+        </div>
+        <div id="reviewPen" hidden>
+          <div class="row"><label for="pressure">Pen pressure</label><output for="pressure">50%</output></div>
+          <input id="pressure" type="range" min="0" max="100" value="50">
+          <div class="review-checks">
+            <label class="check"><input id="symmetric" type="checkbox" checked>Mirror strokes</label>
+            <label class="check"><input id="crossing" type="checkbox">Cross strokes</label>
+          </div>
+        </div>
+        <p id="reviewNote" class="sub"></p>
+        <div class="review-decisions">
+          <button id="reviewAccept" class="primary" hidden>Accept</button>
+          <button id="reviewDiscard" hidden>Discard</button>
+          <button id="reviewRevert" hidden>Revert to original</button>
+        </div>
+      </div>
+    </div>
+    <div class="review-proof row">
+      <div class="review-phrases" role="group" aria-label="Proof phrases">
+        <button data-proof="HIMMEL">HIMMEL</button><button data-proof="NORDHAVET">NORDHAVET</button>
+      </div>
+      <p class="sub" id="reviewWord"></p>
+      <button class="plain" id="reviewShow">Show letter</button>
+    </div>
+  </section>
   <div class="collection">
     <div class="row">
       <h2>Glyphs <span id="glyphCount"></span></h2>
@@ -234,14 +312,15 @@ dialog p.sub{margin:7px 0}
         <button id="lettersTab" aria-pressed="true">Letters</button>
         <button id="signsTab" aria-pressed="false">Numbers &amp; signs</button>
       </div>
-      <span class="sub">Click a glyph to type it</span>
+      <span class="sub" id="glyphHint">Click a glyph to type it</span>
+      <button id="reviewToggle" aria-controls="reviewPanel" aria-pressed="false" disabled>Review letters</button>
     </div>
     <div id="glyphs"></div>
   </div>
 </section>
 <aside aria-label="Font settings">
   <section class="source">
-    <div class="row"><h2 id="styleHeading">Source lettering</h2><button id="reset" class="icon" title="Reset settings" aria-label="Reset settings"><i data-icon="reset"></i></button></div>
+    <div class="row"><h2 id="styleHeading">Source lettering</h2><button id="reset" class="icon" title="Reset family settings" aria-label="Reset family settings"><i data-icon="reset"></i></button></div>
     <select id="style" aria-label="Font example">
       <option value="0">Kontur Display</option><option value="1">Kontur Slab</option><option value="2">Kontur Relay</option>
       <option value="ink">Fontur Ink</option>
@@ -294,7 +373,8 @@ dialog p.sub{margin:7px 0}
   <p>Start with a sample or open a PNG, JPEG, WebP or SVG. Use one horizontal row of dark, separate capitals on a light or transparent background.</p>
   <p>Label each shape from left to right. Fontur supports A–Z, Æ, Ø, Å and digits. A dash skips an unwanted shape. The first occurrence of each letter wins.</p>
   <p>Draw KONTUR in your own style for 29 capitals, ten digits and seven signs. The signs are . , : - ! ? @. Fontur draws the missing characters in orange. Extra letters and digits in the source always override suggestions.</p>
-  <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing affects every letter.</p>
+  <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
+  <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Lowercase keys type capitals. Unavailable characters are left out.</p>
   <p>Images and fonts stay in your browser. The Blood engine runs offline as WebAssembly.</p>
   <form method="dialog"><button class="primary">Got it</button></form>
@@ -403,6 +483,263 @@ function unpack(packet){
   return map;
 }
 
+// Records in the session are plain arrays so accepted and locked drawings can
+// round-trip independently of the current family settings.
+const reviewState={active:false,source:null,workspaces:{}};
+let baseFace, reviewDraft;
+const proposalButtons=()=>document.querySelectorAll('[data-proposal]');
+function reviewSource(key, fresh=false){
+  if(fresh){
+    for(const workspace of Object.keys(reviewState.workspaces)){
+      if(workspace.startsWith(key+'/'))delete reviewState.workspaces[workspace];
+    }
+  }
+  reviewState.source=key;
+  reviewDraft=null;
+  resetPenControls();
+}
+function reviewKey(){
+  return reviewState.source==='ink'?'ink':reviewState.source+'/'+letters();
+}
+function reviewWorkspace(){
+  return reviewState.workspaces[reviewKey()]??={selected:'H',edits:{}};
+}
+function resetPenControls(){
+  $('pressure').value=50;
+  $('symmetric').checked=true;
+  $('crossing').checked=false;
+}
+function activeRecord(edit){
+  return edit?.locked??edit?.accepted;
+}
+function resolveFace(base){
+  baseFace=base;
+  if(!base){reviewDraft=null;return null}
+  const {edits}=reviewWorkspace();
+  const records=new Map();
+  let changed=false;
+  for(let i=0;i<base.packet.length;){
+    const end=i+4+base.packet[i+2]*3;
+    const ch=String.fromCodePoint(base.packet[i]);
+    const edit=edits[ch];
+    const replacement=base.packet[i+3]?activeRecord(edit):edit?.locked;
+    records.set(ch,base.packet.subarray(i,end));
+    if(replacement)changed=true;
+    i=end;
+  }
+  base.records=records;
+  if(!changed)return base;
+  const active=Array.from(records,([ch,record])=>{
+    const edit=edits[ch];
+    return (record[3]?activeRecord(edit):edit?.locked)??record;
+  });
+  const packet=new Int32Array(active.reduce((sum,record)=>sum+record.length,0));
+  let offset=0;
+  for(const record of active){
+    packet.set(record,offset);
+    offset+=record.length;
+  }
+  return {packet,glyphs:unpack(packet)};
+}
+function reviewSelection(){
+  const workspace=reviewWorkspace();
+  const ch=workspace.selected;
+  if(face?.glyphs.has(ch))return ch;
+  return face?.glyphs.has('H')?'H':face?.glyphs.keys().next().value;
+}
+function glyphForPreview(ch,live){
+  return (live&&reviewState.active&&reviewDraft?.glyph.char===ch?reviewDraft.glyph:face.glyphs.get(ch));
+}
+function updateInkName(){
+  if(!fixed)return;
+  const revised=Object.values(reviewWorkspace().edits).some(edit=>edit.accepted);
+  $('family').value=revised?'Fontur Ink Workshop':'Fontur Ink';
+  $('inkAbout').textContent=revised?'Workshop copy with your accepted revisions.':
+    'A finished typeface with 5 source drawings and 41 individually designed glyphs.';
+}
+function drawReviewGlyph(g,width,left){
+  return '<svg viewBox="-25 -190 '+(width+50)+' 1080" aria-hidden="true">'+
+    '<path d="M-25 0H'+(width+25)+'M-25 720H'+(width+25)+'" class="review-guides"/>'+
+    '<path fill="currentColor" d="'+g.d+'" transform="translate('+left+' 0)"/></svg>';
+}
+function renderReview(){
+  const open=reviewState.active&&!!face;
+  $('reviewToggle').disabled=!face;
+  $('reviewToggle').setAttribute('aria-pressed',String(open));
+  $('reviewToggle').textContent=open?'Finish review':'Review letters';
+  $('glyphHint').textContent=open?'Select a glyph to review it':'Click a glyph to type it';
+  $('reviewPanel').hidden=!open;
+  if(!open)return;
+  const ch=reviewSelection(), g=face.glyphs.get(ch), edit=reviewWorkspace().edits[ch];
+  const proposed=reviewDraft?.glyph;
+  const locked=!!edit?.locked, revised=!!edit?.accepted;
+  $('reviewHeading').textContent='Review '+ch;
+  $('reviewStatus').textContent=[g.made?(fixed?'Designed glyph':'Constructed'):'Protected source',
+    revised?'Revised':'',locked?'Locked':''].filter(Boolean).join(' · ');
+  $('reviewLock').setAttribute('aria-pressed',String(locked));
+  $('reviewLock').textContent=locked?'Unlock drawing':'Lock drawing';
+  const width=Math.max(g.advance,proposed?.advance??0);
+  $('reviewCurrent').innerHTML=drawReviewGlyph(g,width,(width-g.advance)/2);
+  $('reviewCurrentCaption').textContent='Current · '+g.advance+' units';
+  $('reviewProposedFigure').hidden=!proposed;
+  $('reviewProposed').innerHTML=proposed?drawReviewGlyph(proposed,width,(width-proposed.advance)/2):'';
+  if(proposed)$('reviewProposedCaption').textContent='Proposed · '+proposed.advance+' units';
+  $('reviewKinds').hidden=!g.made||locked;
+  for(const button of proposalButtons()){
+    button.hidden=button.dataset.proposal==='Pen'&&!['A','H','V'].includes(ch);
+    button.setAttribute('aria-pressed',String(button.dataset.proposal===reviewDraft?.options.kind));
+  }
+  $('reviewPen').hidden=reviewDraft?.options.kind!=='Pen';
+  document.querySelector('output[for=pressure]').textContent=$('pressure').value+'%';
+  $('reviewAccept').hidden=$('reviewDiscard').hidden=!proposed;
+  $('reviewRevert').hidden=!revised||locked||!!proposed;
+  $('reviewNote').textContent=locked?'The outline and advance stay fixed as family settings change.':
+    !g.made?'This drawing comes from the source and is protected from proposals.':
+    proposed?((proposed.advance!==g.advance?'Advance changes by '+(proposed.advance-g.advance)+' units. ':'')+
+      'Exports use the current drawing until you accept.'):
+    'Wide may increase the advance and change spacing.';
+  for(const button of document.querySelectorAll('[data-proof]')){
+    button.disabled=[...button.dataset.proof].some(c=>!face.glyphs.has(c));
+  }
+  updateReviewWord();
+}
+function updateReviewWord(){
+  if($('reviewPanel').hidden)return;
+  const ch=reviewSelection();
+  if(!ch)return;
+  const contains=$('text').value.normalize('NFC').toUpperCase().includes(ch);
+  $('reviewShow').hidden=contains;
+  $('reviewShow').textContent='Show '+ch;
+  $('reviewWord').textContent=contains?(reviewDraft?'Preview shows the proposal.':''):
+    ch+' is absent from the preview.';
+}
+function updateReviewDraft(kind){
+  reviewDraft=null;
+  const ch=reviewSelection(), record=baseFace?.records.get(ch);
+  if(!record?.[3]||reviewWorkspace().edits[ch]?.locked)return;
+  const options={kind,pressure:+$('pressure').value,symmetric:$('symmetric').checked,crossing:$('crossing').checked};
+  try{
+    const proposal=proposeGlyph(record,options);
+    reviewDraft={key:reviewKey(),options,record:proposal,glyph:unpack(proposal).get(ch)};
+  }catch(e){notify(e.message)}
+}
+function reconcileReview(sourceChanged){
+  if(!reviewState.active||!face)return;
+  const workspace=reviewWorkspace(), ch=reviewSelection();
+  if(sourceChanged||ch!==workspace.selected)showSigns=signs.includes(ch);
+  workspace.selected=ch;
+  if(reviewDraft){
+    if(reviewDraft.key===reviewKey()&&reviewDraft.glyph.char===ch)updateReviewDraft(reviewDraft.options.kind);
+    else reviewDraft=null;
+  }
+}
+function refreshReview(){
+  face=resolveFace(baseFace);
+  updateInkName();
+  showGlyphs();
+  paint();
+}
+function setReview(active){
+  reviewState.active=active;
+  reviewDraft=null;
+  if(active){
+    showSigns=signs.includes(reviewSelection());
+    if(view==='source')changeView('type');
+  }
+  showGlyphs();
+  paint();
+}
+function selectReviewGlyph(ch){
+  if(ch!==reviewSelection()){
+    reviewDraft=null;
+    resetPenControls();
+  }
+  reviewWorkspace().selected=ch;
+  for(const button of $('glyphs').children){
+    button.setAttribute('aria-pressed',String(button.dataset.char===ch));
+  }
+  renderReview();
+  paint();
+}
+function beginReview(){
+  $('reviewToggle').onclick=()=>{
+    setReview(!reviewState.active);
+    if(reviewState.active)$('reviewHeading').focus();
+  };
+  for(const button of proposalButtons())button.onclick=()=>{
+    const kind=button.dataset.proposal;
+    if(kind==='Pen'&&reviewDraft?.options.kind!=='Pen'){
+      const accepted=reviewWorkspace().edits[reviewSelection()]?.options;
+      if(accepted?.kind==='Pen'){
+        $('pressure').value=accepted.pressure;
+        $('symmetric').checked=accepted.symmetric;
+        $('crossing').checked=accepted.crossing;
+      }else resetPenControls();
+    }
+    updateReviewDraft(kind);
+    renderReview();
+    if(view==='source')changeView('type');
+    else paint();
+  };
+  const adjustPen=()=>{
+    updateReviewDraft('Pen');
+    renderReview();
+    paint();
+  };
+  $('pressure').oninput=adjustPen;
+  $('symmetric').onchange=$('crossing').onchange=adjustPen;
+  for(const button of document.querySelectorAll('[data-proof]'))button.onclick=()=>{
+    $('text').value=button.dataset.proof;
+    changeView('type');
+  };
+  $('reviewShow').onclick=()=>{
+    $('text').value=reviewSelection();
+    changeView('type');
+    $('text').focus();
+  };
+  $('reviewLock').onclick=()=>{
+    const ch=reviewSelection(), edits=reviewWorkspace().edits;
+    const edit=edits[ch]??={};
+    if(edit.locked){
+      delete edit.locked;
+      if(!edit.accepted&&!edit.discarded)delete edits[ch];
+    }else{
+      edit.locked=Array.from(edit.accepted??baseFace.records.get(ch));
+    }
+    reviewDraft=null;
+    refreshReview();
+  };
+  $('reviewAccept').onclick=()=>{
+    if(!reviewDraft)return;
+    const ch=reviewDraft.glyph.char;
+    const edit=reviewWorkspace().edits[ch]??={};
+    edit.accepted=Array.from(reviewDraft.record);
+    edit.options=reviewDraft.options;
+    reviewDraft=null;
+    refreshReview();
+    $('reviewLock').focus();
+  };
+  $('reviewDiscard').onclick=()=>{
+    if(!reviewDraft)return;
+    const ch=reviewDraft.glyph.char;
+    const edit=reviewWorkspace().edits[ch]??={};
+    edit.discarded=reviewDraft.options;
+    const {kind}=reviewDraft.options;
+    reviewDraft=null;
+    renderReview();
+    paint();
+    for(const button of proposalButtons())if(button.dataset.proposal===kind)button.focus();
+  };
+  $('reviewRevert').onclick=()=>{
+    const edits=reviewWorkspace().edits, ch=reviewSelection(), edit=edits[ch];
+    delete edit.accepted;
+    delete edit.options;
+    if(!edit.discarded)delete edits[ch];
+    refreshReview();
+    $('reviewLock').focus();
+  };
+}
+
 const $ = id=>document.getElementById(id);
 const icons={
   folder:'M3 19V5h7l2 3h9v4M3 19l3-8h16l-3 8Z',
@@ -506,25 +843,41 @@ function setFixed(active){
   $('madeLegend').textContent=active?'Designed glyph':'Constructed';
   $('family').readOnly=active;
 }
+function captureSettings(){
+  return {
+    values:customFields.map(id=>$(id).value),
+    checks:switches.map(id=>$(id).checked),
+    recipes:buttons.map(b=>b.getAttribute('aria-pressed')),
+    view,showSigns
+  };
+}
+function saveCustomSettings(){
+  if(!fixed&&custom&&source?.url===custom.url)custom.settings=captureSettings();
+}
+function captureWorkshop(){
+  return JSON.parse(JSON.stringify({
+    source:fixed?'ink':reviewState.source,
+    image:reviewState.source==='custom'?{url:custom.url,name:custom.name}:null,
+    settings:captureSettings(),
+    guides:$('guides').checked,
+    family:$('family').value,
+    review:reviewState
+  }));
+}
 function loadInk(linkedText){
   ++revision;
-  if(!fixed&&custom&&source?.url===custom.url){
-    custom.settings={
-      values:customFields.map(id=>$(id).value),
-      checks:switches.map(id=>$(id).checked),
-      recipes:buttons.map(b=>b.getAttribute('aria-pressed')),
-      view,showSigns
-    };
-  }
+  saveCustomSettings();
   const text=$('text').value;
   const keepPreview=(fixed||source&&source.url!==custom?.url)&&allowed.test(text.normalize('NFC').toUpperCase());
   $('text').value=linkedText??(keepPreview?text:'FONTUR');
   $('style').value='ink';
   $('family').value='Fontur Ink';
   setFixed(true);
-  showSigns=false;
+  reviewSource('ink');
   const packet=Int32Array.from(inkPacket);
-  face={packet,glyphs:unpack(packet)};
+  face=resolveFace({packet,glyphs:unpack(packet)});
+  showSigns=reviewState.active&&signs.includes(reviewSelection());
+  updateInkName();
   $('export').disabled=false;
   showGlyphs();
   changeView('type');
@@ -537,6 +890,7 @@ async function load(url,index,name,{linkedText,restore}={}){
   if(ticket!==revision)return;
   const user=index==='custom';
   const keepPreview=!user&&(fixed||source&&source.url!==custom?.url)&&allowed.test($('text').value.normalize('NFC').toUpperCase());
+  saveCustomSettings();
   source=next;
   setFixed(false);
   if(user){
@@ -558,8 +912,9 @@ async function load(url,index,name,{linkedText,restore}={}){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',restore.recipes[i]));
     showSigns=restore.showSigns;
   }
+  reviewSource(index,user&&!restore);
+  refresh(true);
   changeView(restore?.view??(user?'source':'type'));
-  refresh();
   if(user&&!restore)$('labels').focus();
 }
 function upload(file){
@@ -620,7 +975,7 @@ function showGlyphs(){
   $('glyphs').replaceChildren();
   $('glyphCount').textContent=face?.glyphs.size||0;
   $('groups').hidden=$('examples').hidden=true;
-  if(!face)return;
+  if(!face){renderReview();return}
   const hasLetters=[...alphabet].some(c=>face.glyphs.has(c));
   const hasSigns=[...signs].some(c=>face.glyphs.has(c));
   $('groups').hidden=!hasLetters||!hasSigns;
@@ -640,18 +995,35 @@ function showGlyphs(){
     const btn=document.createElement('button');
     if(g.made&&!fixed)btn.className='constructed';
     btn.hidden=showSigns!==signs.includes(g.char);
-    btn.setAttribute('aria-label','Append '+g.char);
-    btn.title='Append '+g.char+' · '+g.count+' points';
+    const reviewing=reviewState.active;
+    const action=reviewing?'Review ':'Append ';
+    btn.dataset.char=g.char;
+    btn.setAttribute('aria-label',action+g.char);
+    btn.title=action+g.char+' · '+g.count+' points';
+    if(reviewing){
+      const lock=reviewWorkspace().edits[g.char]?.locked;
+      btn.setAttribute('aria-pressed',String(g.char===reviewSelection()));
+      btn.classList.toggle('protected',!g.made);
+      btn.classList.toggle('locked',!!lock);
+      if(lock||!g.made)btn.setAttribute('aria-description',[lock?'Locked':'',!g.made?'Protected source':''].filter(Boolean).join(', '));
+    }
     btn.innerHTML='<svg viewBox="-35 -190 '+(g.advance+70)+' 1080" aria-hidden="true"><path fill="currentColor" d="'+g.d+'"/></svg><span>'+g.char+'</span>';
-    btn.onclick=()=>{
+    btn.onclick=event=>{
+      if(reviewing){
+        selectReviewGlyph(g.char);
+        if(!event.detail)$('reviewHeading').focus();
+        else $('reviewHeading').scrollIntoView({block:'nearest'});
+        return;
+      }
       if($('text').value.length>=48)return;
       $('text').value+=g.char;
       changeView('type');
     };
     $('glyphs').append(btn);
   }
+  renderReview();
 }
-function refresh(){
+function refresh(sourceChanged=false){
   if(!source||fixed)return;
   for(const key of ranges){
     const value=+$(key).value;
@@ -659,9 +1031,10 @@ function refresh(){
   }
   report();$('found').textContent='';
   try {
-    face=collect();
+    face=resolveFace(collect());
+    reconcileReview(sourceChanged);
   } catch(e) {
-    face=null;
+    face=resolveFace(null);
     report(e instanceof WebAssembly.RuntimeError?'Image too complex. Try a cleaner crop.':e.message);
     $('sets').hidden=$('toggle').hidden=$('contributions').hidden=true;
     $('recipes').hidden=false;
@@ -675,7 +1048,7 @@ function refresh(){
 }
 function schedule(){
   cancelAnimationFrame(settingsFrame);
-  settingsFrame=requestAnimationFrame(refresh);
+  settingsFrame=requestAnimationFrame(()=>refresh());
 }
 function changeView(next){
   view=next;
@@ -684,7 +1057,7 @@ function changeView(next){
   $('legend').hidden=fixed&&view!=='outline';
   paint();
 }
-function layout(){
+function layout(live=false){
   const str=$('text').value.normalize('NFC').toUpperCase().trim();
   if(!str||!face)return;
   if(!allowed.test(str))throw Error('Use letters, digits, spaces or . , : - ! ? @');
@@ -693,7 +1066,7 @@ function layout(){
   let width=0,points=0;
   for(const ch of str){
     if(ch===' '){width+=290;continue}
-    const g=face.glyphs.get(ch);
+    const g=glyphForPreview(ch,live);
     if(!g){missing.add(ch);continue}
     items.push({g,x:width});
     width+=g.advance;points+=g.count;
@@ -713,6 +1086,7 @@ function paths(proof,outline=false,radius=0){
   }).join('');
 }
 function paint(){
+  updateReviewWord();
   $('raw').hidden=view!=='source';
   $('art').hidden=$('empty').hidden=true;
   $('stats').textContent='';
@@ -723,7 +1097,7 @@ function paint(){
     return;
   }
   report();
-  try{preview=layout()}catch(e){report(e.message)}
+  try{preview=layout(true)}catch(e){report(e.message)}
   $('save').disabled=!preview;
   if(view==='source')return;
   if(!preview)return showEmpty($('text').value.trim()?'Choose letters from the glyphs below.':'Type a word or select a glyph below.');
@@ -752,7 +1126,9 @@ function wordmark(proof){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -190 '+proof.width+' '+height+'" role="img" aria-label="'+proof.str+'">'+paths(proof)+'</svg>';
 }
 $('save').onclick=()=>{
-  if(preview)download(wordmark(preview),'image/svg+xml',(preview.str.replace(/[^A-ZÆØÅ0-9]+/g,'-').replace(/^-|-$/g,'')||'Fontur')+'.svg');
+  if(!preview)return;
+  const proof=reviewDraft?layout():preview;
+  download(wordmark(proof),'image/svg+xml',(proof.str.replace(/[^A-ZÆØÅ0-9]+/g,'-').replace(/^-|-$/g,'')||'Fontur')+'.svg');
 };
 let currentFont;
 $('export').onclick=async()=>{
@@ -793,8 +1169,8 @@ $('labels').oninput=()=>{
   }
 };
 $('guides').onchange=paint;
-$('extend').onchange=refresh;
-for(const [id] of groups)$(id).onchange=refresh;
+$('extend').onchange=()=>refresh();
+for(const [id] of groups)$(id).onchange=()=>refresh();
 $('lettersTab').onclick=()=>{showSigns=false;showGlyphs()};
 $('signsTab').onclick=()=>{showSigns=true;showGlyphs()};
 $('examples').onchange=()=>{
@@ -803,7 +1179,7 @@ $('examples').onchange=()=>{
   $('examples').value='';
   changeView('type');
 };
-$('invert').onchange=refresh;
+$('invert').onchange=()=>refresh();
 $('style').onchange=()=>{
   const id=$('style').value;
   if(id==='ink')loadInk();
@@ -815,6 +1191,7 @@ $('reset').onclick=()=>{
   if($('style').value!=='custom'){
     $('labels').value='KONTUR';$('text').value='FONTUR';
   }
+  reviewDraft=null;
   refresh();changeView(face?'type':'source');
 };
 ranges.forEach(id=>$(id).oninput=schedule);
@@ -836,6 +1213,7 @@ function openPreset(){
   return true;
 }
 window.addEventListener('hashchange',openPreset);
+beginReview();
 if(!openPreset())load(samples[0],'0');
 
 </script>

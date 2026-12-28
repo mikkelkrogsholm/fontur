@@ -8,7 +8,7 @@ const samples = ['kontur','slab','relay'].map(name=>'data:image/svg+xml;base64,'
 // Ink stores the same glyph headers and quadratic point triples used by ft_build.
 const ink = JSON.parse(text('examples/ink.json')).flat();
 const script = 'const binary = "'+wasm+'", samples = '+JSON.stringify(samples)+', inkPacket = '+JSON.stringify(ink)+';\n'
-  +text('web/engine.js')+'\n'+text('web/app.js');
+  +text('web/engine.js')+'\n'+text('web/review.js')+'\n'+text('web/app.js');
 const html = text('web/index.html')
   .replace('/* STYLE */',()=>text('web/style.css'))
   .replace('/* APP */',()=>script);

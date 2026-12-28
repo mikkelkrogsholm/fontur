@@ -57,3 +57,25 @@ node tests/measure.cjs build/04/01 --extended
 node tests/extended.cjs build/04/01/measure.json docs/0.4/00.json docs/0.3/00.json --complete --reproduce
 node tests/proposals.cjs build/04/01
 ```
+
+## 02 · Review letters
+
+The lead kept 02. Review mode leaves the preview text in place and switches the glyph grid from typing to selection. Each proposal starts with the base drawing. Current and proposed drawings show their advances side by side, and the proposed drawing appears wherever the letter occurs in the word proof. The user can set HIMMEL, NORDHAVET or a proof of the selected letter. Drafts are excluded from both exports until accepted. Wide can increase the advance of a digit and break tabular spacing.
+
+Accepting stores the complete drawing record. Locking stores the current outline and advance and holds them through family settings and resets. Protected source drawings support locking. The selected character, locks and accepted records are scoped to the source and its labels. A new upload clears the previous upload’s workspaces. A disappearing selection or relabelled source clears its draft. A global setting change can regenerate a draft for the same glyph. Discard restores the current accepted drawing and revert restores the original generated drawing at the current settings.
+
+Ink uses the fixed source controls and protects K, M, R, U and Y. With revisions it exports as Fontur Ink Workshop. A lock on its own does not change font bytes. Locally reverting all revisions restores the official Fontur Ink TTF byte for byte.
+
+The [default measurements](02.json) reproduce 00 and 01 for every field apart from elapsed time. All five designs retained 46 distinct paths, matching input and output fingerprints and identical SVG and TTF bytes. The two sheets were visually checked against 00. Their SHA-256s match 00 and 01, including the Narrow 112 px result of 94.64% and the 448 px result of 99.86%. The uncached build passed all 24 Blood tests with zero lint findings. Runtime in the five default rows ranged from 3.6 to 5.7 ms. The bundled HTML grew by 16,331 bytes relative to 01.
+
+The offline Chromium review test uses only KONTUR raster uploads of the five development designs. It checks keyboard navigation at 375 and 1300 px, exact T and H outlines and advances after global spacing and width changes, protected source drawings, repeated uppercase and lowercase H, discard and revert, a digit proposal, relabelling, draft export isolation, source switching, replacement uploads and both exports. Ink runs at both widths and checks byte equality with the official TTF before edits and after reversion. The SVG and TTF raster agreement at 448 px is 99.86–99.93% for the five revised fixtures and 99.31% for revised Ink. The existing Chromium suite also passed. Its unedited Display, Slab and Relay exports matched the shipped TTFs byte for byte.
+
+The in-memory handoff is `captureWorkshop()`. It returns a detached JSON-compatible snapshot with the active source, embedded upload and original filename when applicable, the settings from `captureSettings()`, guides, family name, and the review workspaces. Workspace entries carry the selected character, accepted and locked packet records, accepted proposal options and the most recently discarded options for each reviewed letter. The pending draft is temporary. Saving and reopening this state is the next trial.
+
+```sh
+BLOOD_NO_VERDICT_CACHE=1 ./build.sh
+node tests/measure.cjs build/04/02 --extended
+node tests/extended.cjs build/04/02/measure.json docs/0.4/01.json docs/0.3/00.json --complete --reproduce
+node tests/review.cjs build/04/02
+node tests/browser.cjs chromium
+```

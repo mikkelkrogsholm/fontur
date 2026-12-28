@@ -171,3 +171,41 @@ dialog p.sub{margin:7px 0}
   #groups button{font-size:11px;padding:0 7px}
   .collection .row{justify-content:space-between;gap:4px}
 }
+
+#reviewToggle{margin-left:auto;min-height:34px;padding-inline:12px}
+#reviewToggle[aria-pressed=true]{color:var(--deep);background:var(--wash);border-color:#e6bcac}
+#reviewPanel{padding:18px 28px;background:#faf9f5;border-bottom:1px solid var(--border)}
+.review-heading{align-items:flex-start;margin-bottom:12px}
+.review-title{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+#reviewHeading{font-size:20px}
+#reviewLock{min-height:34px}
+#reviewLock[aria-pressed=true]{color:var(--deep);border-color:#e6bcac;background:var(--wash)}
+.review-body{display:grid;grid-template-columns:minmax(180px,1fr) minmax(265px,1fr);gap:18px}
+.review-specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}
+.review-specimens figure{margin:0;background:white;min-width:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.review-specimens figure:has(+ figure[hidden]){grid-column:1/-1}
+#reviewProposedFigure{border-color:#eed6ce;color:var(--deep);background:#fffaf6}
+.review-specimens svg{display:block;width:100%;height:98px}
+.review-specimens figcaption{padding:4px 6px 7px;text-align:center;font:11px var(--mono);color:var(--muted)}
+.review-guides{fill:none;stroke:#d9dad2;stroke-width:6}
+.review-options .tabs{width:max-content;max-width:100%}
+#reviewNote{margin-top:8px}
+#reviewPen{margin-top:8px}
+#reviewPen label{font-size:13px}
+.review-checks{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:8px}
+.review-decisions{display:flex;gap:8px;flex-wrap:wrap}
+.review-decisions button{margin-top:10px;min-height:33px;padding-inline:12px}
+.review-proof{justify-content:flex-start;gap:5px 12px;flex-wrap:wrap;margin-top:12px}
+.review-phrases{display:flex;gap:5px}
+.review-phrases button{min-height:29px;font:11px var(--mono);padding-inline:7px}
+#reviewShow{min-height:29px;color:var(--deep);text-decoration:underline;text-underline-offset:2px}
+#glyphs button[aria-pressed=true]{border-color:#c84225;box-shadow:0 0 0 1px #c84225;background:var(--wash)}
+#glyphs .protected::after,#glyphs .locked::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border:1px solid var(--muted);border-radius:50%}
+#glyphs .locked::after{background:var(--muted)}
+@media(max-width:600px){
+  #reviewPanel{padding:13px 15px}
+  .review-body{grid-template-columns:1fr;gap:10px}
+  .review-specimens svg{height:74px}
+  #reviewToggle{padding-inline:7px;font-size:12px;min-height:31px}
+  #reviewLock{padding-inline:9px}
+}
