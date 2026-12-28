@@ -77,3 +77,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 16 · Test a lower hyphen and matching dots on the tall marks
 
 **Reject** The square dots on ! and ? work and make Mono smaller. Moving the hyphen toward the middle of the colon is a poor trade. It improves Mono but loses 7.20–32.42 points in all four other designs. Revert to 15 and evaluate the placement again. [Five design measurements](16.json)
+
+### 17 · Raise the hyphen for serif faces
+
+**Reject** Moving in the other direction gives Heavy and Mono a better hyphen but costs Narrow and Serif 22.81 and 34.81 points. The mark is highly sensitive to vertical placement. Use the base of the stroke as the guide instead of offsetting its center for serifs. [Five design measurements](17.json)
