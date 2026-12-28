@@ -1,0 +1,5273 @@
+{
+  "repertoire": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+  "options": [
+    128,
+    28,
+    90,
+    82,
+    51,
+    511
+  ],
+  "designs": [
+    {
+      "name": "Humanist",
+      "sourceHash": "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780",
+      "expanded": true,
+      "coreHash": "f72043a9b1b36e14230167c32aa7e87fd6f8aab6891a7a1c4b50911fe0db0c9c",
+      "exportCoreHash": "03704c6898c25e64b53d0e6b2e51d20cccca6eccc9cd106eb59203b1715aab4b",
+      "recordCount": 348,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@bdhijlmnopqruacefgkstvwxyzåæøÀÈÌÒÙàèìòùÁÉÍÓÚÝáéíóúýĆćĹĺŃńŔŕŚśŹźÂÊÎÔÛâêîôûĈĉĜĝĤĥĴĵŜŝŴŵŶŷÃÑÕãñõĨĩŨũĀāĒēĪīŌōŪūĂăĔĕĞğĬĭŎŏŬŭĊċĖėĠġİŻżÄËÏÖÜäëïöüÿŸŮůŐőŰűČčĎďĚěĽľŇňŘřŠšŤťŽžȘșȚțÇçĢģĶķĻļŅņŖŗŞşŢţĄąĘęĮįŲųªµºÐÞßðþĐđĦħıĲĳĸĿŀŁłŉŊŋŒœŦŧſẞ\"'()*/;<>[\\]^_`{|}~¡¦¨«­¯°´·¸»¿–—‘’‚“”„•…‹›†‡←→#$%&+=¢£¤¥§©¬®±²³¶¹¼½¾×÷€−∞≠≤≥≈√™‰",
+      "coverage": {
+        "mapped": 350,
+        "mappedCharacters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "missing": "",
+        "outsideRepertoire": "",
+        "inked": 348,
+        "drawingRecords": 348,
+        "distinctDrawings": 348,
+        "aliases": [],
+        "duplicateDrawings": [],
+        "caseAliases": {},
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          }
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 9487,
+      "ttfBytes": 37536,
+      "svgBytes": 101840,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 126,
+          "aliasCount": 0,
+          "mean": 55.52,
+          "visibleMean": 55.52,
+          "aliasMean": null
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 26,
+          "aliasCount": 0,
+          "mean": 56.51,
+          "visibleMean": 56.51,
+          "aliasMean": null
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 3,
+          "aliasCount": 0,
+          "mean": 51.79,
+          "visibleMean": 51.79,
+          "aliasMean": null
+        },
+        "byChar": {
+          "a": {
+            "status": "drawn",
+            "score": 43.76,
+            "visible": 43.76
+          },
+          "b": {
+            "status": "drawn",
+            "score": 46.73,
+            "visible": 46.73
+          },
+          "c": {
+            "status": "drawn",
+            "score": 52.83,
+            "visible": 52.83
+          },
+          "d": {
+            "status": "drawn",
+            "score": 51.19,
+            "visible": 51.19
+          },
+          "e": {
+            "status": "drawn",
+            "score": 57.75,
+            "visible": 57.75
+          },
+          "f": {
+            "status": "drawn",
+            "score": 16.72,
+            "visible": 16.72
+          },
+          "g": {
+            "status": "drawn",
+            "score": 34.99,
+            "visible": 34.99
+          },
+          "h": {
+            "status": "drawn",
+            "score": 72.81,
+            "visible": 72.81
+          },
+          "i": {
+            "status": "drawn",
+            "score": 85.64,
+            "visible": 85.64
+          },
+          "j": {
+            "status": "drawn",
+            "score": 52.58,
+            "visible": 52.58
+          },
+          "k": {
+            "status": "drawn",
+            "score": 37.95,
+            "visible": 37.95
+          },
+          "l": {
+            "status": "drawn",
+            "score": 80.31,
+            "visible": 80.31
+          },
+          "m": {
+            "status": "drawn",
+            "score": 70.85,
+            "visible": 70.85
+          },
+          "n": {
+            "status": "drawn",
+            "score": 74.61,
+            "visible": 74.61
+          },
+          "o": {
+            "status": "drawn",
+            "score": 67.82,
+            "visible": 67.82
+          },
+          "p": {
+            "status": "drawn",
+            "score": 43.54,
+            "visible": 43.54
+          },
+          "q": {
+            "status": "drawn",
+            "score": 54.91,
+            "visible": 54.91
+          },
+          "r": {
+            "status": "drawn",
+            "score": 55.3,
+            "visible": 55.3
+          },
+          "s": {
+            "status": "drawn",
+            "score": 53.47,
+            "visible": 53.47
+          },
+          "t": {
+            "status": "drawn",
+            "score": 28.97,
+            "visible": 28.97
+          },
+          "u": {
+            "status": "drawn",
+            "score": 77.27,
+            "visible": 77.27
+          },
+          "v": {
+            "status": "drawn",
+            "score": 52.75,
+            "visible": 52.75
+          },
+          "w": {
+            "status": "drawn",
+            "score": 53.25,
+            "visible": 53.25
+          },
+          "x": {
+            "status": "drawn",
+            "score": 65.63,
+            "visible": 65.63
+          },
+          "y": {
+            "status": "drawn",
+            "score": 58.84,
+            "visible": 58.84
+          },
+          "z": {
+            "status": "drawn",
+            "score": 78.84,
+            "visible": 78.84
+          },
+          "µ": {
+            "status": "drawn",
+            "score": 65.62,
+            "visible": 65.62
+          },
+          "ß": {
+            "status": "drawn",
+            "score": 44.02,
+            "visible": 44.02
+          },
+          "à": {
+            "status": "drawn",
+            "score": 43.12,
+            "visible": 43.12
+          },
+          "á": {
+            "status": "drawn",
+            "score": 43.05,
+            "visible": 43.05
+          },
+          "â": {
+            "status": "drawn",
+            "score": 41.93,
+            "visible": 41.93
+          },
+          "ã": {
+            "status": "drawn",
+            "score": 41.18,
+            "visible": 41.18
+          },
+          "ä": {
+            "status": "drawn",
+            "score": 38.57,
+            "visible": 38.57
+          },
+          "å": {
+            "status": "drawn",
+            "score": 40.07,
+            "visible": 40.07
+          },
+          "æ": {
+            "status": "drawn",
+            "score": 52.33,
+            "visible": 52.33
+          },
+          "ç": {
+            "status": "drawn",
+            "score": 48.83,
+            "visible": 48.83
+          },
+          "è": {
+            "status": "drawn",
+            "score": 56,
+            "visible": 56
+          },
+          "é": {
+            "status": "drawn",
+            "score": 53.87,
+            "visible": 53.87
+          },
+          "ê": {
+            "status": "drawn",
+            "score": 53.93,
+            "visible": 53.93
+          },
+          "ë": {
+            "status": "drawn",
+            "score": 50.05,
+            "visible": 50.05
+          },
+          "ì": {
+            "status": "drawn",
+            "score": 76.35,
+            "visible": 76.35
+          },
+          "í": {
+            "status": "drawn",
+            "score": 75.15,
+            "visible": 75.15
+          },
+          "î": {
+            "status": "drawn",
+            "score": 60.51,
+            "visible": 60.51
+          },
+          "ï": {
+            "status": "drawn",
+            "score": 59.85,
+            "visible": 59.85
+          },
+          "ð": {
+            "status": "drawn",
+            "score": 61.64,
+            "visible": 61.64
+          },
+          "ñ": {
+            "status": "drawn",
+            "score": 66.49,
+            "visible": 66.49
+          },
+          "ò": {
+            "status": "drawn",
+            "score": 65.11,
+            "visible": 65.11
+          },
+          "ó": {
+            "status": "drawn",
+            "score": 64.74,
+            "visible": 64.74
+          },
+          "ô": {
+            "status": "drawn",
+            "score": 62.46,
+            "visible": 62.46
+          },
+          "õ": {
+            "status": "drawn",
+            "score": 61.46,
+            "visible": 61.46
+          },
+          "ö": {
+            "status": "drawn",
+            "score": 58.16,
+            "visible": 58.16
+          },
+          "ø": {
+            "status": "drawn",
+            "score": 62.97,
+            "visible": 62.97
+          },
+          "ù": {
+            "status": "drawn",
+            "score": 72.82,
+            "visible": 72.82
+          },
+          "ú": {
+            "status": "drawn",
+            "score": 72.57,
+            "visible": 72.57
+          },
+          "û": {
+            "status": "drawn",
+            "score": 67.07,
+            "visible": 67.07
+          },
+          "ü": {
+            "status": "drawn",
+            "score": 63.87,
+            "visible": 63.87
+          },
+          "ý": {
+            "status": "drawn",
+            "score": 55.74,
+            "visible": 55.74
+          },
+          "þ": {
+            "status": "drawn",
+            "score": 43.68,
+            "visible": 43.68
+          },
+          "ÿ": {
+            "status": "drawn",
+            "score": 46.58,
+            "visible": 46.58
+          },
+          "ā": {
+            "status": "drawn",
+            "score": 37.46,
+            "visible": 37.46
+          },
+          "ă": {
+            "status": "drawn",
+            "score": 45.08,
+            "visible": 45.08
+          },
+          "ą": {
+            "status": "drawn",
+            "score": 40.56,
+            "visible": 40.56
+          },
+          "ć": {
+            "status": "drawn",
+            "score": 46.28,
+            "visible": 46.28
+          },
+          "ĉ": {
+            "status": "drawn",
+            "score": 48.74,
+            "visible": 48.74
+          },
+          "ċ": {
+            "status": "drawn",
+            "score": 43.24,
+            "visible": 43.24
+          },
+          "č": {
+            "status": "drawn",
+            "score": 48.75,
+            "visible": 48.75
+          },
+          "ď": {
+            "status": "drawn",
+            "score": 51.65,
+            "visible": 51.65
+          },
+          "đ": {
+            "status": "drawn",
+            "score": 49.35,
+            "visible": 49.35
+          },
+          "ē": {
+            "status": "drawn",
+            "score": 48.81,
+            "visible": 48.81
+          },
+          "ĕ": {
+            "status": "drawn",
+            "score": 56.62,
+            "visible": 56.62
+          },
+          "ė": {
+            "status": "drawn",
+            "score": 53.06,
+            "visible": 53.06
+          },
+          "ę": {
+            "status": "drawn",
+            "score": 53.07,
+            "visible": 53.07
+          },
+          "ě": {
+            "status": "drawn",
+            "score": 56.93,
+            "visible": 56.93
+          },
+          "ĝ": {
+            "status": "drawn",
+            "score": 34.54,
+            "visible": 34.54
+          },
+          "ğ": {
+            "status": "drawn",
+            "score": 36.51,
+            "visible": 36.51
+          },
+          "ġ": {
+            "status": "drawn",
+            "score": 33.58,
+            "visible": 33.58
+          },
+          "ģ": {
+            "status": "drawn",
+            "score": 35.8,
+            "visible": 35.8
+          },
+          "ĥ": {
+            "status": "drawn",
+            "score": 61.76,
+            "visible": 61.76
+          },
+          "ħ": {
+            "status": "drawn",
+            "score": 47.3,
+            "visible": 47.3
+          },
+          "ĩ": {
+            "status": "drawn",
+            "score": 61.5,
+            "visible": 61.5
+          },
+          "ī": {
+            "status": "drawn",
+            "score": 61.29,
+            "visible": 61.29
+          },
+          "ĭ": {
+            "status": "drawn",
+            "score": 65.82,
+            "visible": 65.82
+          },
+          "į": {
+            "status": "drawn",
+            "score": 74.99,
+            "visible": 74.99
+          },
+          "ı": {
+            "status": "drawn",
+            "score": 94.1,
+            "visible": 94.1
+          },
+          "ĳ": {
+            "status": "drawn",
+            "score": 35.26,
+            "visible": 35.26
+          },
+          "ĵ": {
+            "status": "drawn",
+            "score": 42.71,
+            "visible": 42.71
+          },
+          "ķ": {
+            "status": "drawn",
+            "score": 38.7,
+            "visible": 38.7
+          },
+          "ĸ": {
+            "status": "drawn",
+            "score": 37.62,
+            "visible": 37.62
+          },
+          "ĺ": {
+            "status": "drawn",
+            "score": 70.33,
+            "visible": 70.33
+          },
+          "ļ": {
+            "status": "drawn",
+            "score": 73,
+            "visible": 73
+          },
+          "ľ": {
+            "status": "drawn",
+            "score": 38.68,
+            "visible": 38.68
+          },
+          "ŀ": {
+            "status": "drawn",
+            "score": 48.55,
+            "visible": 48.55
+          },
+          "ł": {
+            "status": "drawn",
+            "score": 77.48,
+            "visible": 77.48
+          },
+          "ń": {
+            "status": "drawn",
+            "score": 70.05,
+            "visible": 70.05
+          },
+          "ņ": {
+            "status": "drawn",
+            "score": 71.02,
+            "visible": 71.02
+          },
+          "ň": {
+            "status": "drawn",
+            "score": 72.01,
+            "visible": 72.01
+          },
+          "ŉ": {
+            "status": "drawn",
+            "score": 66.93,
+            "visible": 66.93
+          },
+          "ŋ": {
+            "status": "drawn",
+            "score": 71.9,
+            "visible": 71.9
+          },
+          "ō": {
+            "status": "drawn",
+            "score": 56.85,
+            "visible": 56.85
+          },
+          "ŏ": {
+            "status": "drawn",
+            "score": 66.1,
+            "visible": 66.1
+          },
+          "ő": {
+            "status": "drawn",
+            "score": 60.84,
+            "visible": 60.84
+          },
+          "œ": {
+            "status": "drawn",
+            "score": 69.27,
+            "visible": 69.27
+          },
+          "ŕ": {
+            "status": "drawn",
+            "score": 48,
+            "visible": 48
+          },
+          "ŗ": {
+            "status": "drawn",
+            "score": 52.79,
+            "visible": 52.79
+          },
+          "ř": {
+            "status": "drawn",
+            "score": 51.84,
+            "visible": 51.84
+          },
+          "ś": {
+            "status": "drawn",
+            "score": 50.82,
+            "visible": 50.82
+          },
+          "ŝ": {
+            "status": "drawn",
+            "score": 49.6,
+            "visible": 49.6
+          },
+          "ş": {
+            "status": "drawn",
+            "score": 50.28,
+            "visible": 50.28
+          },
+          "š": {
+            "status": "drawn",
+            "score": 54.11,
+            "visible": 54.11
+          },
+          "ţ": {
+            "status": "drawn",
+            "score": 29.82,
+            "visible": 29.82
+          },
+          "ť": {
+            "status": "drawn",
+            "score": 29.71,
+            "visible": 29.71
+          },
+          "ŧ": {
+            "status": "drawn",
+            "score": 48.53,
+            "visible": 48.53
+          },
+          "ũ": {
+            "status": "drawn",
+            "score": 65.75,
+            "visible": 65.75
+          },
+          "ū": {
+            "status": "drawn",
+            "score": 63.56,
+            "visible": 63.56
+          },
+          "ŭ": {
+            "status": "drawn",
+            "score": 72.36,
+            "visible": 72.36
+          },
+          "ů": {
+            "status": "drawn",
+            "score": 68.34,
+            "visible": 68.34
+          },
+          "ű": {
+            "status": "drawn",
+            "score": 68.26,
+            "visible": 68.26
+          },
+          "ų": {
+            "status": "drawn",
+            "score": 73.34,
+            "visible": 73.34
+          },
+          "ŵ": {
+            "status": "drawn",
+            "score": 48.87,
+            "visible": 48.87
+          },
+          "ŷ": {
+            "status": "drawn",
+            "score": 52,
+            "visible": 52
+          },
+          "ź": {
+            "status": "drawn",
+            "score": 72.3,
+            "visible": 72.3
+          },
+          "ż": {
+            "status": "drawn",
+            "score": 68,
+            "visible": 68
+          },
+          "ž": {
+            "status": "drawn",
+            "score": 72.98,
+            "visible": 72.98
+          },
+          "ſ": {
+            "status": "drawn",
+            "score": 24.38,
+            "visible": 24.38
+          },
+          "ș": {
+            "status": "drawn",
+            "score": 55.44,
+            "visible": 55.44
+          },
+          "ț": {
+            "status": "drawn",
+            "score": 31.69,
+            "visible": 31.69
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 348,
+        "mean": 99.82,
+        "min": 99.07,
+        "byChar": {
+          "0": 99.83,
+          "1": 99.9,
+          "2": 99.9,
+          "3": 99.81,
+          "4": 99.74,
+          "5": 99.8,
+          "6": 99.76,
+          "7": 99.96,
+          "8": 99.88,
+          "9": 99.86,
+          "K": 99.83,
+          "O": 99.76,
+          "N": 99.85,
+          "T": 99.9,
+          "U": 99.88,
+          "R": 99.88,
+          "F": 99.86,
+          "E": 99.89,
+          "L": 99.96,
+          "I": 99.95,
+          "H": 99.91,
+          "A": 99.88,
+          "M": 99.91,
+          "V": 99.87,
+          "W": 99.9,
+          "X": 99.93,
+          "Y": 99.84,
+          "Z": 99.97,
+          "B": 99.88,
+          "D": 99.9,
+          "P": 99.89,
+          "C": 99.84,
+          "G": 99.88,
+          "Q": 99.89,
+          "J": 99.87,
+          "S": 99.78,
+          "Å": 99.85,
+          "Ø": 99.84,
+          "Æ": 99.93,
+          ".": 99.47,
+          ",": 99.66,
+          ":": 99.5,
+          "-": 99.95,
+          "!": 99.79,
+          "?": 99.81,
+          "@": 99.7,
+          "b": 99.83,
+          "d": 99.87,
+          "h": 99.71,
+          "i": 99.91,
+          "j": 99.93,
+          "l": 99.88,
+          "m": 99.66,
+          "n": 99.69,
+          "o": 99.82,
+          "p": 99.87,
+          "q": 99.85,
+          "r": 99.85,
+          "u": 99.8,
+          "a": 99.83,
+          "c": 99.79,
+          "e": 99.65,
+          "f": 99.81,
+          "g": 99.9,
+          "k": 99.89,
+          "s": 99.69,
+          "t": 99.76,
+          "v": 99.89,
+          "w": 99.89,
+          "x": 99.85,
+          "y": 99.92,
+          "z": 99.91,
+          "å": 99.82,
+          "æ": 99.75,
+          "ø": 99.87,
+          "À": 99.87,
+          "È": 99.89,
+          "Ì": 99.94,
+          "Ò": 99.76,
+          "Ù": 99.88,
+          "à": 99.83,
+          "è": 99.65,
+          "ì": 99.93,
+          "ò": 99.82,
+          "ù": 99.8,
+          "Á": 99.88,
+          "É": 99.89,
+          "Í": 99.93,
+          "Ó": 99.77,
+          "Ú": 99.88,
+          "Ý": 99.83,
+          "á": 99.83,
+          "é": 99.66,
+          "í": 99.94,
+          "ó": 99.82,
+          "ú": 99.8,
+          "ý": 99.92,
+          "Ć": 99.83,
+          "ć": 99.79,
+          "Ĺ": 99.95,
+          "ĺ": 99.86,
+          "Ń": 99.85,
+          "ń": 99.69,
+          "Ŕ": 99.87,
+          "ŕ": 99.85,
+          "Ś": 99.78,
+          "ś": 99.7,
+          "Ź": 99.97,
+          "ź": 99.9,
+          "Â": 99.86,
+          "Ê": 99.87,
+          "Î": 99.94,
+          "Ô": 99.77,
+          "Û": 99.86,
+          "â": 99.83,
+          "ê": 99.67,
+          "î": 99.93,
+          "ô": 99.82,
+          "û": 99.78,
+          "Ĉ": 99.82,
+          "ĉ": 99.79,
+          "Ĝ": 99.86,
+          "ĝ": 99.89,
+          "Ĥ": 99.89,
+          "ĥ": 99.7,
+          "Ĵ": 99.84,
+          "ĵ": 99.91,
+          "Ŝ": 99.77,
+          "ŝ": 99.71,
+          "Ŵ": 99.89,
+          "ŵ": 99.86,
+          "Ŷ": 99.81,
+          "ŷ": 99.9,
+          "Ã": 99.85,
+          "Ñ": 99.83,
+          "Õ": 99.76,
+          "ã": 99.81,
+          "ñ": 99.69,
+          "õ": 99.81,
+          "Ĩ": 99.9,
+          "ĩ": 99.89,
+          "Ũ": 99.85,
+          "ũ": 99.75,
+          "Ā": 99.88,
+          "ā": 99.84,
+          "Ē": 99.89,
+          "ē": 99.67,
+          "Ī": 99.95,
+          "ī": 99.96,
+          "Ō": 99.78,
+          "ō": 99.83,
+          "Ū": 99.89,
+          "ū": 99.81,
+          "Ă": 99.87,
+          "ă": 99.83,
+          "Ĕ": 99.88,
+          "ĕ": 99.66,
+          "Ğ": 99.87,
+          "ğ": 99.89,
+          "Ĭ": 99.93,
+          "ĭ": 99.91,
+          "Ŏ": 99.77,
+          "ŏ": 99.82,
+          "Ŭ": 99.88,
+          "ŭ": 99.79,
+          "Ċ": 99.83,
+          "ċ": 99.79,
+          "Ė": 99.88,
+          "ė": 99.65,
+          "Ġ": 99.87,
+          "ġ": 99.89,
+          "İ": 99.94,
+          "Ż": 99.96,
+          "ż": 99.91,
+          "Ä": 99.87,
+          "Ë": 99.88,
+          "Ï": 99.92,
+          "Ö": 99.76,
+          "Ü": 99.87,
+          "ä": 99.82,
+          "ë": 99.65,
+          "ï": 99.92,
+          "ö": 99.81,
+          "ü": 99.8,
+          "ÿ": 99.91,
+          "Ÿ": 99.83,
+          "Ů": 99.85,
+          "ů": 99.75,
+          "Ő": 99.77,
+          "ő": 99.83,
+          "Ű": 99.88,
+          "ű": 99.79,
+          "Č": 99.84,
+          "č": 99.77,
+          "Ď": 99.9,
+          "ď": 99.87,
+          "Ě": 99.89,
+          "ě": 99.64,
+          "Ľ": 99.96,
+          "ľ": 99.87,
+          "Ň": 99.85,
+          "ň": 99.68,
+          "Ř": 99.88,
+          "ř": 99.84,
+          "Š": 99.79,
+          "š": 99.69,
+          "Ť": 99.89,
+          "ť": 99.73,
+          "Ž": 99.96,
+          "ž": 99.9,
+          "Ș": 99.78,
+          "ș": 99.69,
+          "Ț": 99.88,
+          "ț": 99.76,
+          "Ç": 99.83,
+          "ç": 99.78,
+          "Ģ": 99.87,
+          "ģ": 99.89,
+          "Ķ": 99.83,
+          "ķ": 99.88,
+          "Ļ": 99.95,
+          "ļ": 99.86,
+          "Ņ": 99.85,
+          "ņ": 99.69,
+          "Ŗ": 99.87,
+          "ŗ": 99.84,
+          "Ş": 99.78,
+          "ş": 99.69,
+          "Ţ": 99.89,
+          "ţ": 99.76,
+          "Ą": 99.87,
+          "ą": 99.83,
+          "Ę": 99.88,
+          "ę": 99.66,
+          "Į": 99.93,
+          "į": 99.89,
+          "Ų": 99.88,
+          "ų": 99.78,
+          "ª": 99.62,
+          "µ": 99.78,
+          "º": 99.66,
+          "Ð": 99.83,
+          "Þ": 99.75,
+          "ß": 99.86,
+          "ð": 99.81,
+          "þ": 99.85,
+          "Đ": 99.85,
+          "đ": 99.86,
+          "Ħ": 99.69,
+          "ħ": 99.72,
+          "ı": 99.84,
+          "Ĳ": 99.88,
+          "ĳ": 99.9,
+          "ĸ": 99.88,
+          "Ŀ": 99.94,
+          "ŀ": 99.86,
+          "Ł": 99.86,
+          "ł": 99.8,
+          "ŉ": 99.68,
+          "Ŋ": 99.88,
+          "ŋ": 99.71,
+          "Œ": 99.88,
+          "œ": 99.77,
+          "Ŧ": 99.92,
+          "ŧ": 99.86,
+          "ſ": 99.89,
+          "ẞ": 99.87,
+          "\"": 99.88,
+          "'": 99.89,
+          "(": 99.8,
+          ")": 99.8,
+          "*": 99.62,
+          "/": 99.71,
+          ";": 99.72,
+          "<": 99.78,
+          ">": 99.71,
+          "[": 99.79,
+          "\\": 99.78,
+          "]": 99.79,
+          "^": 99.85,
+          "_": 99.18,
+          "`": 99.86,
+          "{": 99.84,
+          "|": 99.65,
+          "}": 99.84,
+          "~": 99.85,
+          "¡": 99.84,
+          "¦": 99.6,
+          "¨": 99.81,
+          "«": 99.73,
+          "­": 99.92,
+          "¯": 99.07,
+          "°": 99.71,
+          "´": 99.86,
+          "·": 99.74,
+          "¸": 99.83,
+          "»": 99.76,
+          "¿": 99.81,
+          "–": 99.98,
+          "—": 99.98,
+          "‘": 99.59,
+          "’": 99.86,
+          "‚": 99.73,
+          "“": 99.57,
+          "”": 99.82,
+          "„": 99.71,
+          "•": 99.86,
+          "…": 99.53,
+          "‹": 99.74,
+          "›": 99.74,
+          "†": 99.74,
+          "‡": 99.72,
+          "←": 99.93,
+          "→": 99.94,
+          "#": 99.9,
+          "$": 99.7,
+          "%": 99.68,
+          "&": 99.88,
+          "+": 99.86,
+          "=": 99.96,
+          "¢": 99.75,
+          "£": 99.89,
+          "¤": 99.75,
+          "¥": 99.8,
+          "§": 99.82,
+          "©": 99.63,
+          "¬": 99.94,
+          "®": 99.7,
+          "±": 99.9,
+          "²": 99.64,
+          "³": 99.64,
+          "¶": 99.92,
+          "¹": 99.76,
+          "¼": 99.7,
+          "½": 99.71,
+          "¾": 99.74,
+          "×": 99.83,
+          "÷": 99.85,
+          "€": 99.9,
+          "−": 99.96,
+          "∞": 99.82,
+          "≠": 99.95,
+          "≤": 99.73,
+          "≥": 99.72,
+          "≈": 99.74,
+          "√": 99.58,
+          "™": 99.73,
+          "‰": 99.68
+        }
+      }
+    },
+    {
+      "name": "Sans",
+      "sourceHash": "350badd6ab6a58e7fd7a0ea2ae0c10174941a08e1cd06b3c6010e10b3d5ae319",
+      "expanded": true,
+      "coreHash": "1b4e0419e5221e72fb96b47fb1b1ae815d968deff9e958fd627f7808fa7b22c8",
+      "exportCoreHash": "5d3db43e992200e5873ffae04a841391806933c73c4d940b06cadbb421e53924",
+      "recordCount": 348,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@bdhijlmnopqruacefgkstvwxyzåæøÀÈÌÒÙàèìòùÁÉÍÓÚÝáéíóúýĆćĹĺŃńŔŕŚśŹźÂÊÎÔÛâêîôûĈĉĜĝĤĥĴĵŜŝŴŵŶŷÃÑÕãñõĨĩŨũĀāĒēĪīŌōŪūĂăĔĕĞğĬĭŎŏŬŭĊċĖėĠġİŻżÄËÏÖÜäëïöüÿŸŮůŐőŰűČčĎďĚěĽľŇňŘřŠšŤťŽžȘșȚțÇçĢģĶķĻļŅņŖŗŞşŢţĄąĘęĮįŲųªµºÐÞßðþĐđĦħıĲĳĸĿŀŁłŉŊŋŒœŦŧſẞ\"'()*/;<>[\\]^_`{|}~¡¦¨«­¯°´·¸»¿–—‘’‚“”„•…‹›†‡←→#$%&+=¢£¤¥§©¬®±²³¶¹¼½¾×÷€−∞≠≤≥≈√™‰",
+      "coverage": {
+        "mapped": 350,
+        "mappedCharacters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "missing": "",
+        "outsideRepertoire": "",
+        "inked": 348,
+        "drawingRecords": 348,
+        "distinctDrawings": 348,
+        "aliases": [],
+        "duplicateDrawings": [],
+        "caseAliases": {},
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          }
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 9453,
+      "ttfBytes": 37428,
+      "svgBytes": 101114,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 126,
+          "aliasCount": 0,
+          "mean": 60.39,
+          "visibleMean": 60.39,
+          "aliasMean": null
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 26,
+          "aliasCount": 0,
+          "mean": 62.9,
+          "visibleMean": 62.9,
+          "aliasMean": null
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 3,
+          "aliasCount": 0,
+          "mean": 57.96,
+          "visibleMean": 57.96,
+          "aliasMean": null
+        },
+        "byChar": {
+          "a": {
+            "status": "drawn",
+            "score": 55.17,
+            "visible": 55.17
+          },
+          "b": {
+            "status": "drawn",
+            "score": 60.95,
+            "visible": 60.95
+          },
+          "c": {
+            "status": "drawn",
+            "score": 77.46,
+            "visible": 77.46
+          },
+          "d": {
+            "status": "drawn",
+            "score": 62.2,
+            "visible": 62.2
+          },
+          "e": {
+            "status": "drawn",
+            "score": 76.2,
+            "visible": 76.2
+          },
+          "f": {
+            "status": "drawn",
+            "score": 13.11,
+            "visible": 13.11
+          },
+          "g": {
+            "status": "drawn",
+            "score": 53.6,
+            "visible": 53.6
+          },
+          "h": {
+            "status": "drawn",
+            "score": 75.29,
+            "visible": 75.29
+          },
+          "i": {
+            "status": "drawn",
+            "score": 83.06,
+            "visible": 83.06
+          },
+          "j": {
+            "status": "drawn",
+            "score": 63.86,
+            "visible": 63.86
+          },
+          "k": {
+            "status": "drawn",
+            "score": 47.86,
+            "visible": 47.86
+          },
+          "l": {
+            "status": "drawn",
+            "score": 79.99,
+            "visible": 79.99
+          },
+          "m": {
+            "status": "drawn",
+            "score": 78.95,
+            "visible": 78.95
+          },
+          "n": {
+            "status": "drawn",
+            "score": 75.38,
+            "visible": 75.38
+          },
+          "o": {
+            "status": "drawn",
+            "score": 68.29,
+            "visible": 68.29
+          },
+          "p": {
+            "status": "drawn",
+            "score": 53.04,
+            "visible": 53.04
+          },
+          "q": {
+            "status": "drawn",
+            "score": 61.89,
+            "visible": 61.89
+          },
+          "r": {
+            "status": "drawn",
+            "score": 57.02,
+            "visible": 57.02
+          },
+          "s": {
+            "status": "drawn",
+            "score": 66.01,
+            "visible": 66.01
+          },
+          "t": {
+            "status": "drawn",
+            "score": 17.2,
+            "visible": 17.2
+          },
+          "u": {
+            "status": "drawn",
+            "score": 72.58,
+            "visible": 72.58
+          },
+          "v": {
+            "status": "drawn",
+            "score": 56.63,
+            "visible": 56.63
+          },
+          "w": {
+            "status": "drawn",
+            "score": 62.89,
+            "visible": 62.89
+          },
+          "x": {
+            "status": "drawn",
+            "score": 77.75,
+            "visible": 77.75
+          },
+          "y": {
+            "status": "drawn",
+            "score": 66.73,
+            "visible": 66.73
+          },
+          "z": {
+            "status": "drawn",
+            "score": 72.2,
+            "visible": 72.2
+          },
+          "µ": {
+            "status": "drawn",
+            "score": 69.96,
+            "visible": 69.96
+          },
+          "ß": {
+            "status": "drawn",
+            "score": 42.31,
+            "visible": 42.31
+          },
+          "à": {
+            "status": "drawn",
+            "score": 53.21,
+            "visible": 53.21
+          },
+          "á": {
+            "status": "drawn",
+            "score": 53.1,
+            "visible": 53.1
+          },
+          "â": {
+            "status": "drawn",
+            "score": 51.76,
+            "visible": 51.76
+          },
+          "ã": {
+            "status": "drawn",
+            "score": 51.11,
+            "visible": 51.11
+          },
+          "ä": {
+            "status": "drawn",
+            "score": 47.32,
+            "visible": 47.32
+          },
+          "å": {
+            "status": "drawn",
+            "score": 47.49,
+            "visible": 47.49
+          },
+          "æ": {
+            "status": "drawn",
+            "score": 60.44,
+            "visible": 60.44
+          },
+          "ç": {
+            "status": "drawn",
+            "score": 69.33,
+            "visible": 69.33
+          },
+          "è": {
+            "status": "drawn",
+            "score": 72.19,
+            "visible": 72.19
+          },
+          "é": {
+            "status": "drawn",
+            "score": 72.2,
+            "visible": 72.2
+          },
+          "ê": {
+            "status": "drawn",
+            "score": 69.84,
+            "visible": 69.84
+          },
+          "ë": {
+            "status": "drawn",
+            "score": 64.16,
+            "visible": 64.16
+          },
+          "ì": {
+            "status": "drawn",
+            "score": 72.79,
+            "visible": 72.79
+          },
+          "í": {
+            "status": "drawn",
+            "score": 70.58,
+            "visible": 70.58
+          },
+          "î": {
+            "status": "drawn",
+            "score": 59.46,
+            "visible": 59.46
+          },
+          "ï": {
+            "status": "drawn",
+            "score": 58.03,
+            "visible": 58.03
+          },
+          "ð": {
+            "status": "drawn",
+            "score": 53.51,
+            "visible": 53.51
+          },
+          "ñ": {
+            "status": "drawn",
+            "score": 66.49,
+            "visible": 66.49
+          },
+          "ò": {
+            "status": "drawn",
+            "score": 64.97,
+            "visible": 64.97
+          },
+          "ó": {
+            "status": "drawn",
+            "score": 64.97,
+            "visible": 64.97
+          },
+          "ô": {
+            "status": "drawn",
+            "score": 63.08,
+            "visible": 63.08
+          },
+          "õ": {
+            "status": "drawn",
+            "score": 62.57,
+            "visible": 62.57
+          },
+          "ö": {
+            "status": "drawn",
+            "score": 57.38,
+            "visible": 57.38
+          },
+          "ø": {
+            "status": "drawn",
+            "score": 65.96,
+            "visible": 65.96
+          },
+          "ù": {
+            "status": "drawn",
+            "score": 67.95,
+            "visible": 67.95
+          },
+          "ú": {
+            "status": "drawn",
+            "score": 67.96,
+            "visible": 67.96
+          },
+          "û": {
+            "status": "drawn",
+            "score": 63.18,
+            "visible": 63.18
+          },
+          "ü": {
+            "status": "drawn",
+            "score": 58.93,
+            "visible": 58.93
+          },
+          "ý": {
+            "status": "drawn",
+            "score": 62.67,
+            "visible": 62.67
+          },
+          "þ": {
+            "status": "drawn",
+            "score": 47.54,
+            "visible": 47.54
+          },
+          "ÿ": {
+            "status": "drawn",
+            "score": 51.94,
+            "visible": 51.94
+          },
+          "ā": {
+            "status": "drawn",
+            "score": 47.85,
+            "visible": 47.85
+          },
+          "ă": {
+            "status": "drawn",
+            "score": 53.66,
+            "visible": 53.66
+          },
+          "ą": {
+            "status": "drawn",
+            "score": 53.93,
+            "visible": 53.93
+          },
+          "ć": {
+            "status": "drawn",
+            "score": 72.29,
+            "visible": 72.29
+          },
+          "ĉ": {
+            "status": "drawn",
+            "score": 73.15,
+            "visible": 73.15
+          },
+          "ċ": {
+            "status": "drawn",
+            "score": 69.22,
+            "visible": 69.22
+          },
+          "č": {
+            "status": "drawn",
+            "score": 71.72,
+            "visible": 71.72
+          },
+          "ď": {
+            "status": "drawn",
+            "score": 36.88,
+            "visible": 36.88
+          },
+          "đ": {
+            "status": "drawn",
+            "score": 62.61,
+            "visible": 62.61
+          },
+          "ē": {
+            "status": "drawn",
+            "score": 64.42,
+            "visible": 64.42
+          },
+          "ĕ": {
+            "status": "drawn",
+            "score": 71.21,
+            "visible": 71.21
+          },
+          "ė": {
+            "status": "drawn",
+            "score": 69.78,
+            "visible": 69.78
+          },
+          "ę": {
+            "status": "drawn",
+            "score": 71.04,
+            "visible": 71.04
+          },
+          "ě": {
+            "status": "drawn",
+            "score": 71.93,
+            "visible": 71.93
+          },
+          "ĝ": {
+            "status": "drawn",
+            "score": 49.9,
+            "visible": 49.9
+          },
+          "ğ": {
+            "status": "drawn",
+            "score": 52.06,
+            "visible": 52.06
+          },
+          "ġ": {
+            "status": "drawn",
+            "score": 50.6,
+            "visible": 50.6
+          },
+          "ģ": {
+            "status": "drawn",
+            "score": 51.68,
+            "visible": 51.68
+          },
+          "ĥ": {
+            "status": "drawn",
+            "score": 70.5,
+            "visible": 70.5
+          },
+          "ħ": {
+            "status": "drawn",
+            "score": 59.36,
+            "visible": 59.36
+          },
+          "ĩ": {
+            "status": "drawn",
+            "score": 66.09,
+            "visible": 66.09
+          },
+          "ī": {
+            "status": "drawn",
+            "score": 60.11,
+            "visible": 60.11
+          },
+          "ĭ": {
+            "status": "drawn",
+            "score": 66.3,
+            "visible": 66.3
+          },
+          "į": {
+            "status": "drawn",
+            "score": 64.17,
+            "visible": 64.17
+          },
+          "ı": {
+            "status": "drawn",
+            "score": 92.15,
+            "visible": 92.15
+          },
+          "ĳ": {
+            "status": "drawn",
+            "score": 69.46,
+            "visible": 69.46
+          },
+          "ĵ": {
+            "status": "drawn",
+            "score": 33.53,
+            "visible": 33.53
+          },
+          "ķ": {
+            "status": "drawn",
+            "score": 44.49,
+            "visible": 44.49
+          },
+          "ĸ": {
+            "status": "drawn",
+            "score": 50.65,
+            "visible": 50.65
+          },
+          "ĺ": {
+            "status": "drawn",
+            "score": 81.1,
+            "visible": 81.1
+          },
+          "ļ": {
+            "status": "drawn",
+            "score": 66.66,
+            "visible": 66.66
+          },
+          "ľ": {
+            "status": "drawn",
+            "score": 28.93,
+            "visible": 28.93
+          },
+          "ŀ": {
+            "status": "drawn",
+            "score": 39.66,
+            "visible": 39.66
+          },
+          "ł": {
+            "status": "drawn",
+            "score": 77.93,
+            "visible": 77.93
+          },
+          "ń": {
+            "status": "drawn",
+            "score": 70.71,
+            "visible": 70.71
+          },
+          "ņ": {
+            "status": "drawn",
+            "score": 67.63,
+            "visible": 67.63
+          },
+          "ň": {
+            "status": "drawn",
+            "score": 69.94,
+            "visible": 69.94
+          },
+          "ŉ": {
+            "status": "drawn",
+            "score": 56.48,
+            "visible": 56.48
+          },
+          "ŋ": {
+            "status": "drawn",
+            "score": 70.85,
+            "visible": 70.85
+          },
+          "ō": {
+            "status": "drawn",
+            "score": 57.75,
+            "visible": 57.75
+          },
+          "ŏ": {
+            "status": "drawn",
+            "score": 64.62,
+            "visible": 64.62
+          },
+          "ő": {
+            "status": "drawn",
+            "score": 61.88,
+            "visible": 61.88
+          },
+          "œ": {
+            "status": "drawn",
+            "score": 61.52,
+            "visible": 61.52
+          },
+          "ŕ": {
+            "status": "drawn",
+            "score": 52.22,
+            "visible": 52.22
+          },
+          "ŗ": {
+            "status": "drawn",
+            "score": 48.04,
+            "visible": 48.04
+          },
+          "ř": {
+            "status": "drawn",
+            "score": 50.71,
+            "visible": 50.71
+          },
+          "ś": {
+            "status": "drawn",
+            "score": 62.64,
+            "visible": 62.64
+          },
+          "ŝ": {
+            "status": "drawn",
+            "score": 63.15,
+            "visible": 63.15
+          },
+          "ş": {
+            "status": "drawn",
+            "score": 60.28,
+            "visible": 60.28
+          },
+          "š": {
+            "status": "drawn",
+            "score": 63.07,
+            "visible": 63.07
+          },
+          "ţ": {
+            "status": "drawn",
+            "score": 16.7,
+            "visible": 16.7
+          },
+          "ť": {
+            "status": "drawn",
+            "score": 43.66,
+            "visible": 43.66
+          },
+          "ŧ": {
+            "status": "drawn",
+            "score": 62.15,
+            "visible": 62.15
+          },
+          "ũ": {
+            "status": "drawn",
+            "score": 63.45,
+            "visible": 63.45
+          },
+          "ū": {
+            "status": "drawn",
+            "score": 58.52,
+            "visible": 58.52
+          },
+          "ŭ": {
+            "status": "drawn",
+            "score": 65.37,
+            "visible": 65.37
+          },
+          "ů": {
+            "status": "drawn",
+            "score": 60.24,
+            "visible": 60.24
+          },
+          "ű": {
+            "status": "drawn",
+            "score": 64.96,
+            "visible": 64.96
+          },
+          "ų": {
+            "status": "drawn",
+            "score": 63.29,
+            "visible": 63.29
+          },
+          "ŵ": {
+            "status": "drawn",
+            "score": 55.06,
+            "visible": 55.06
+          },
+          "ŷ": {
+            "status": "drawn",
+            "score": 55.75,
+            "visible": 55.75
+          },
+          "ź": {
+            "status": "drawn",
+            "score": 66.63,
+            "visible": 66.63
+          },
+          "ż": {
+            "status": "drawn",
+            "score": 63.36,
+            "visible": 63.36
+          },
+          "ž": {
+            "status": "drawn",
+            "score": 64.87,
+            "visible": 64.87
+          },
+          "ſ": {
+            "status": "drawn",
+            "score": 41.52,
+            "visible": 41.52
+          },
+          "ș": {
+            "status": "drawn",
+            "score": 59.59,
+            "visible": 59.59
+          },
+          "ț": {
+            "status": "drawn",
+            "score": 17.24,
+            "visible": 17.24
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 348,
+        "mean": 99.8,
+        "min": 98.09,
+        "byChar": {
+          "0": 99.86,
+          "1": 99.8,
+          "2": 99.81,
+          "3": 99.79,
+          "4": 99.64,
+          "5": 99.9,
+          "6": 99.76,
+          "7": 99.93,
+          "8": 99.84,
+          "9": 99.84,
+          "K": 99.83,
+          "O": 99.82,
+          "N": 99.88,
+          "T": 99.91,
+          "U": 99.82,
+          "R": 99.89,
+          "F": 99.93,
+          "E": 99.94,
+          "L": 99.91,
+          "I": 99.85,
+          "H": 99.88,
+          "A": 99.91,
+          "M": 99.87,
+          "V": 99.92,
+          "W": 99.9,
+          "X": 99.93,
+          "Y": 99.87,
+          "Z": 99.96,
+          "B": 99.85,
+          "D": 99.86,
+          "P": 99.91,
+          "C": 99.79,
+          "G": 99.75,
+          "Q": 99.86,
+          "J": 99.74,
+          "S": 99.83,
+          "Å": 99.89,
+          "Ø": 99.82,
+          "Æ": 99.92,
+          ".": 99.73,
+          ",": 99.8,
+          ":": 99.66,
+          "-": 99.95,
+          "!": 99.86,
+          "?": 99.8,
+          "@": 99.68,
+          "b": 99.86,
+          "d": 99.86,
+          "h": 99.87,
+          "i": 99.86,
+          "j": 99.87,
+          "l": 99.84,
+          "m": 99.85,
+          "n": 99.86,
+          "o": 99.66,
+          "p": 99.85,
+          "q": 99.84,
+          "r": 99.9,
+          "u": 99.85,
+          "a": 99.83,
+          "c": 99.74,
+          "e": 99.72,
+          "f": 99.83,
+          "g": 99.84,
+          "k": 99.89,
+          "s": 99.78,
+          "t": 99.77,
+          "v": 99.88,
+          "w": 99.84,
+          "x": 99.82,
+          "y": 99.83,
+          "z": 99.69,
+          "å": 99.81,
+          "æ": 99.76,
+          "ø": 99.7,
+          "À": 99.91,
+          "È": 99.94,
+          "Ì": 99.85,
+          "Ò": 99.79,
+          "Ù": 99.82,
+          "à": 99.83,
+          "è": 99.72,
+          "ì": 99.84,
+          "ò": 99.66,
+          "ù": 99.85,
+          "Á": 99.91,
+          "É": 99.94,
+          "Í": 99.85,
+          "Ó": 99.79,
+          "Ú": 99.81,
+          "Ý": 99.87,
+          "á": 99.83,
+          "é": 99.72,
+          "í": 99.86,
+          "ó": 99.66,
+          "ú": 99.85,
+          "ý": 99.83,
+          "Ć": 99.79,
+          "ć": 99.74,
+          "Ĺ": 99.89,
+          "ĺ": 99.83,
+          "Ń": 99.88,
+          "ń": 99.86,
+          "Ŕ": 99.88,
+          "ŕ": 99.89,
+          "Ś": 99.83,
+          "ś": 99.79,
+          "Ź": 99.95,
+          "ź": 99.69,
+          "Â": 99.9,
+          "Ê": 99.93,
+          "Î": 99.84,
+          "Ô": 99.78,
+          "Û": 99.82,
+          "â": 99.82,
+          "ê": 99.72,
+          "î": 99.86,
+          "ô": 99.67,
+          "û": 99.83,
+          "Ĉ": 99.79,
+          "ĉ": 99.75,
+          "Ĝ": 99.75,
+          "ĝ": 99.84,
+          "Ĥ": 99.88,
+          "ĥ": 99.87,
+          "Ĵ": 99.74,
+          "ĵ": 99.85,
+          "Ŝ": 99.83,
+          "ŝ": 99.78,
+          "Ŵ": 99.9,
+          "ŵ": 99.81,
+          "Ŷ": 99.87,
+          "ŷ": 99.8,
+          "Ã": 99.9,
+          "Ñ": 99.88,
+          "Õ": 99.81,
+          "ã": 99.82,
+          "ñ": 99.83,
+          "õ": 99.67,
+          "Ĩ": 99.83,
+          "ĩ": 99.85,
+          "Ũ": 99.82,
+          "ũ": 99.83,
+          "Ā": 99.91,
+          "ā": 99.84,
+          "Ē": 99.94,
+          "ē": 99.73,
+          "Ī": 99.86,
+          "ī": 99.89,
+          "Ō": 99.83,
+          "ō": 99.68,
+          "Ū": 99.83,
+          "ū": 99.86,
+          "Ă": 99.9,
+          "ă": 99.81,
+          "Ĕ": 99.93,
+          "ĕ": 99.72,
+          "Ğ": 99.75,
+          "ğ": 99.83,
+          "Ĭ": 99.84,
+          "ĭ": 99.85,
+          "Ŏ": 99.74,
+          "ŏ": 99.66,
+          "Ŭ": 99.82,
+          "ŭ": 99.84,
+          "Ċ": 99.79,
+          "ċ": 99.74,
+          "Ė": 99.93,
+          "ė": 99.72,
+          "Ġ": 99.74,
+          "ġ": 99.84,
+          "İ": 99.84,
+          "Ż": 99.95,
+          "ż": 99.69,
+          "Ä": 99.9,
+          "Ë": 99.93,
+          "Ï": 99.84,
+          "Ö": 99.82,
+          "Ü": 99.81,
+          "ä": 99.83,
+          "ë": 99.72,
+          "ï": 99.86,
+          "ö": 99.66,
+          "ü": 99.84,
+          "ÿ": 99.82,
+          "Ÿ": 99.86,
+          "Ů": 99.81,
+          "ů": 99.79,
+          "Ő": 99.76,
+          "ő": 99.67,
+          "Ű": 99.82,
+          "ű": 99.85,
+          "Č": 99.77,
+          "č": 99.75,
+          "Ď": 99.85,
+          "ď": 99.85,
+          "Ě": 99.92,
+          "ě": 99.72,
+          "Ľ": 99.91,
+          "ľ": 99.83,
+          "Ň": 99.87,
+          "ň": 99.86,
+          "Ř": 99.88,
+          "ř": 99.87,
+          "Š": 99.81,
+          "š": 99.78,
+          "Ť": 99.87,
+          "ť": 99.78,
+          "Ž": 99.94,
+          "ž": 99.7,
+          "Ș": 99.82,
+          "ș": 99.78,
+          "Ț": 99.89,
+          "ț": 99.77,
+          "Ç": 99.77,
+          "ç": 99.72,
+          "Ģ": 99.73,
+          "ģ": 99.82,
+          "Ķ": 99.82,
+          "ķ": 99.86,
+          "Ļ": 99.87,
+          "ļ": 99.79,
+          "Ņ": 99.86,
+          "ņ": 99.83,
+          "Ŗ": 99.87,
+          "ŗ": 99.84,
+          "Ş": 99.81,
+          "ş": 99.76,
+          "Ţ": 99.88,
+          "ţ": 99.75,
+          "Ą": 99.88,
+          "ą": 99.8,
+          "Ę": 99.92,
+          "ę": 99.69,
+          "Į": 99.8,
+          "į": 99.8,
+          "Ų": 99.8,
+          "ų": 99.84,
+          "ª": 99.74,
+          "µ": 99.87,
+          "º": 99.62,
+          "Ð": 99.88,
+          "Þ": 99.78,
+          "ß": 99.79,
+          "ð": 99.88,
+          "þ": 99.73,
+          "Đ": 99.78,
+          "đ": 99.81,
+          "Ħ": 99.8,
+          "ħ": 99.81,
+          "ı": 99.93,
+          "Ĳ": 99.81,
+          "ĳ": 99.84,
+          "ĸ": 99.8,
+          "Ŀ": 99.89,
+          "ŀ": 99.82,
+          "Ł": 99.85,
+          "ł": 99.8,
+          "ŉ": 99.84,
+          "Ŋ": 99.86,
+          "ŋ": 99.85,
+          "Œ": 99.89,
+          "œ": 99.72,
+          "Ŧ": 99.89,
+          "ŧ": 99.91,
+          "ſ": 99.84,
+          "ẞ": 99.85,
+          "\"": 99.79,
+          "'": 99.77,
+          "(": 99.82,
+          ")": 99.83,
+          "*": 99.69,
+          "/": 99.62,
+          ";": 99.81,
+          "<": 99.66,
+          ">": 99.76,
+          "[": 99.86,
+          "\\": 99.78,
+          "]": 99.77,
+          "^": 99.83,
+          "_": 99.13,
+          "`": 99.86,
+          "{": 99.87,
+          "|": 99.8,
+          "}": 99.92,
+          "~": 99.87,
+          "¡": 99.8,
+          "¦": 99.79,
+          "¨": 99.75,
+          "«": 99.86,
+          "­": 99.96,
+          "¯": 98.09,
+          "°": 99.66,
+          "´": 99.9,
+          "·": 99.66,
+          "¸": 99.8,
+          "»": 99.87,
+          "¿": 99.66,
+          "–": 99.97,
+          "—": 99.99,
+          "‘": 99.73,
+          "’": 99.64,
+          "‚": 99.83,
+          "“": 99.73,
+          "”": 99.69,
+          "„": 99.85,
+          "•": 99.78,
+          "…": 99.46,
+          "‹": 99.87,
+          "›": 99.87,
+          "†": 99.83,
+          "‡": 99.85,
+          "←": 99.6,
+          "→": 99.61,
+          "#": 99.8,
+          "$": 99.73,
+          "%": 99.7,
+          "&": 99.86,
+          "+": 99.7,
+          "=": 99.96,
+          "¢": 99.6,
+          "£": 99.87,
+          "¤": 99.8,
+          "¥": 99.8,
+          "§": 99.81,
+          "©": 99.74,
+          "¬": 99.92,
+          "®": 99.78,
+          "±": 99.93,
+          "²": 99.62,
+          "³": 99.72,
+          "¶": 99.89,
+          "¹": 99.92,
+          "¼": 99.61,
+          "½": 99.67,
+          "¾": 99.61,
+          "×": 99.73,
+          "÷": 99.48,
+          "€": 99.81,
+          "−": 99.41,
+          "∞": 99.85,
+          "≠": 99.94,
+          "≤": 99.46,
+          "≥": 99.47,
+          "≈": 99.52,
+          "√": 99.62,
+          "™": 99.75,
+          "‰": 99.7
+        }
+      }
+    },
+    {
+      "name": "Serif",
+      "sourceHash": "8f2c103bfa3fd5de71f1b92b18f21906b5a26871fb7e19a9a4c9af539c3cc7ab",
+      "expanded": true,
+      "coreHash": "7f59df9fa7a84b7817162eb65851e9d98a5996a9d1b0dcdc2871292b4ca236c5",
+      "exportCoreHash": "065ca3a320c0a416aa0df85b2674e227f696784bbe63601a692714855d84d3e5",
+      "recordCount": 348,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@bdhijlmnopqruacefgkstvwxyzåæøÀÈÌÒÙàèìòùÁÉÍÓÚÝáéíóúýĆćĹĺŃńŔŕŚśŹźÂÊÎÔÛâêîôûĈĉĜĝĤĥĴĵŜŝŴŵŶŷÃÑÕãñõĨĩŨũĀāĒēĪīŌōŪūĂăĔĕĞğĬĭŎŏŬŭĊċĖėĠġİŻżÄËÏÖÜäëïöüÿŸŮůŐőŰűČčĎďĚěĽľŇňŘřŠšŤťŽžȘșȚțÇçĢģĶķĻļŅņŖŗŞşŢţĄąĘęĮįŲųªµºÐÞßðþĐđĦħıĲĳĸĿŀŁłŉŊŋŒœŦŧſẞ\"'()*/;<>[\\]^_`{|}~¡¦¨«­¯°´·¸»¿–—‘’‚“”„•…‹›†‡←→#$%&+=¢£¤¥§©¬®±²³¶¹¼½¾×÷€−∞≠≤≥≈√™‰",
+      "coverage": {
+        "mapped": 350,
+        "mappedCharacters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "missing": "",
+        "outsideRepertoire": "",
+        "inked": 348,
+        "drawingRecords": 348,
+        "distinctDrawings": 348,
+        "aliases": [],
+        "duplicateDrawings": [],
+        "caseAliases": {},
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          }
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 10968,
+      "ttfBytes": 41060,
+      "svgBytes": 113021,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 126,
+          "aliasCount": 0,
+          "mean": 55,
+          "visibleMean": 55,
+          "aliasMean": null
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 26,
+          "aliasCount": 0,
+          "mean": 58.31,
+          "visibleMean": 58.31,
+          "aliasMean": null
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 3,
+          "aliasCount": 0,
+          "mean": 54.71,
+          "visibleMean": 54.71,
+          "aliasMean": null
+        },
+        "byChar": {
+          "a": {
+            "status": "drawn",
+            "score": 55.12,
+            "visible": 55.12
+          },
+          "b": {
+            "status": "drawn",
+            "score": 64.89,
+            "visible": 64.89
+          },
+          "c": {
+            "status": "drawn",
+            "score": 75.43,
+            "visible": 75.43
+          },
+          "d": {
+            "status": "drawn",
+            "score": 64.73,
+            "visible": 64.73
+          },
+          "e": {
+            "status": "drawn",
+            "score": 76.84,
+            "visible": 76.84
+          },
+          "f": {
+            "status": "drawn",
+            "score": 39.33,
+            "visible": 39.33
+          },
+          "g": {
+            "status": "drawn",
+            "score": 49.77,
+            "visible": 49.77
+          },
+          "h": {
+            "status": "drawn",
+            "score": 52.93,
+            "visible": 52.93
+          },
+          "i": {
+            "status": "drawn",
+            "score": 78.75,
+            "visible": 78.75
+          },
+          "j": {
+            "status": "drawn",
+            "score": 53.57,
+            "visible": 53.57
+          },
+          "k": {
+            "status": "drawn",
+            "score": 47.92,
+            "visible": 47.92
+          },
+          "l": {
+            "status": "drawn",
+            "score": 81.14,
+            "visible": 81.14
+          },
+          "m": {
+            "status": "drawn",
+            "score": 27.56,
+            "visible": 27.56
+          },
+          "n": {
+            "status": "drawn",
+            "score": 54.68,
+            "visible": 54.68
+          },
+          "o": {
+            "status": "drawn",
+            "score": 80.71,
+            "visible": 80.71
+          },
+          "p": {
+            "status": "drawn",
+            "score": 56.66,
+            "visible": 56.66
+          },
+          "q": {
+            "status": "drawn",
+            "score": 69.59,
+            "visible": 69.59
+          },
+          "r": {
+            "status": "drawn",
+            "score": 56.3,
+            "visible": 56.3
+          },
+          "s": {
+            "status": "drawn",
+            "score": 63.32,
+            "visible": 63.32
+          },
+          "t": {
+            "status": "drawn",
+            "score": 34.66,
+            "visible": 34.66
+          },
+          "u": {
+            "status": "drawn",
+            "score": 53.74,
+            "visible": 53.74
+          },
+          "v": {
+            "status": "drawn",
+            "score": 65.76,
+            "visible": 65.76
+          },
+          "w": {
+            "status": "drawn",
+            "score": 47.56,
+            "visible": 47.56
+          },
+          "x": {
+            "status": "drawn",
+            "score": 57.89,
+            "visible": 57.89
+          },
+          "y": {
+            "status": "drawn",
+            "score": 44.8,
+            "visible": 44.8
+          },
+          "z": {
+            "status": "drawn",
+            "score": 62.29,
+            "visible": 62.29
+          },
+          "µ": {
+            "status": "drawn",
+            "score": 59.4,
+            "visible": 59.4
+          },
+          "ß": {
+            "status": "drawn",
+            "score": 53.23,
+            "visible": 53.23
+          },
+          "à": {
+            "status": "drawn",
+            "score": 51.18,
+            "visible": 51.18
+          },
+          "á": {
+            "status": "drawn",
+            "score": 49.6,
+            "visible": 49.6
+          },
+          "â": {
+            "status": "drawn",
+            "score": 44.73,
+            "visible": 44.73
+          },
+          "ã": {
+            "status": "drawn",
+            "score": 44.19,
+            "visible": 44.19
+          },
+          "ä": {
+            "status": "drawn",
+            "score": 46.41,
+            "visible": 46.41
+          },
+          "å": {
+            "status": "drawn",
+            "score": 43.65,
+            "visible": 43.65
+          },
+          "æ": {
+            "status": "drawn",
+            "score": 47.68,
+            "visible": 47.68
+          },
+          "ç": {
+            "status": "drawn",
+            "score": 63.87,
+            "visible": 63.87
+          },
+          "è": {
+            "status": "drawn",
+            "score": 69.19,
+            "visible": 69.19
+          },
+          "é": {
+            "status": "drawn",
+            "score": 69.13,
+            "visible": 69.13
+          },
+          "ê": {
+            "status": "drawn",
+            "score": 60.41,
+            "visible": 60.41
+          },
+          "ë": {
+            "status": "drawn",
+            "score": 62.7,
+            "visible": 62.7
+          },
+          "ì": {
+            "status": "drawn",
+            "score": 64.1,
+            "visible": 64.1
+          },
+          "í": {
+            "status": "drawn",
+            "score": 63.94,
+            "visible": 63.94
+          },
+          "î": {
+            "status": "drawn",
+            "score": 52.51,
+            "visible": 52.51
+          },
+          "ï": {
+            "status": "drawn",
+            "score": 56.21,
+            "visible": 56.21
+          },
+          "ð": {
+            "status": "drawn",
+            "score": 55.12,
+            "visible": 55.12
+          },
+          "ñ": {
+            "status": "drawn",
+            "score": 44.61,
+            "visible": 44.61
+          },
+          "ò": {
+            "status": "drawn",
+            "score": 72.88,
+            "visible": 72.88
+          },
+          "ó": {
+            "status": "drawn",
+            "score": 72.11,
+            "visible": 72.11
+          },
+          "ô": {
+            "status": "drawn",
+            "score": 63.31,
+            "visible": 63.31
+          },
+          "õ": {
+            "status": "drawn",
+            "score": 62.47,
+            "visible": 62.47
+          },
+          "ö": {
+            "status": "drawn",
+            "score": 65.76,
+            "visible": 65.76
+          },
+          "ø": {
+            "status": "drawn",
+            "score": 72.8,
+            "visible": 72.8
+          },
+          "ù": {
+            "status": "drawn",
+            "score": 49.81,
+            "visible": 49.81
+          },
+          "ú": {
+            "status": "drawn",
+            "score": 48.07,
+            "visible": 48.07
+          },
+          "û": {
+            "status": "drawn",
+            "score": 44.15,
+            "visible": 44.15
+          },
+          "ü": {
+            "status": "drawn",
+            "score": 45.53,
+            "visible": 45.53
+          },
+          "ý": {
+            "status": "drawn",
+            "score": 40.77,
+            "visible": 40.77
+          },
+          "þ": {
+            "status": "drawn",
+            "score": 60.7,
+            "visible": 60.7
+          },
+          "ÿ": {
+            "status": "drawn",
+            "score": 37.46,
+            "visible": 37.46
+          },
+          "ā": {
+            "status": "drawn",
+            "score": 45.89,
+            "visible": 45.89
+          },
+          "ă": {
+            "status": "drawn",
+            "score": 46.13,
+            "visible": 46.13
+          },
+          "ą": {
+            "status": "drawn",
+            "score": 48.12,
+            "visible": 48.12
+          },
+          "ć": {
+            "status": "drawn",
+            "score": 67,
+            "visible": 67
+          },
+          "ĉ": {
+            "status": "drawn",
+            "score": 56.2,
+            "visible": 56.2
+          },
+          "ċ": {
+            "status": "drawn",
+            "score": 66.1,
+            "visible": 66.1
+          },
+          "č": {
+            "status": "drawn",
+            "score": 58.85,
+            "visible": 58.85
+          },
+          "ď": {
+            "status": "drawn",
+            "score": 53.2,
+            "visible": 53.2
+          },
+          "đ": {
+            "status": "drawn",
+            "score": 64.45,
+            "visible": 64.45
+          },
+          "ē": {
+            "status": "drawn",
+            "score": 62.12,
+            "visible": 62.12
+          },
+          "ĕ": {
+            "status": "drawn",
+            "score": 61.19,
+            "visible": 61.19
+          },
+          "ė": {
+            "status": "drawn",
+            "score": 69.03,
+            "visible": 69.03
+          },
+          "ę": {
+            "status": "drawn",
+            "score": 69.65,
+            "visible": 69.65
+          },
+          "ě": {
+            "status": "drawn",
+            "score": 62.45,
+            "visible": 62.45
+          },
+          "ĝ": {
+            "status": "drawn",
+            "score": 43.56,
+            "visible": 43.56
+          },
+          "ğ": {
+            "status": "drawn",
+            "score": 43.82,
+            "visible": 43.82
+          },
+          "ġ": {
+            "status": "drawn",
+            "score": 46.64,
+            "visible": 46.64
+          },
+          "ģ": {
+            "status": "drawn",
+            "score": 48.73,
+            "visible": 48.73
+          },
+          "ĥ": {
+            "status": "drawn",
+            "score": 46.72,
+            "visible": 46.72
+          },
+          "ħ": {
+            "status": "drawn",
+            "score": 64.36,
+            "visible": 64.36
+          },
+          "ĩ": {
+            "status": "drawn",
+            "score": 51.39,
+            "visible": 51.39
+          },
+          "ī": {
+            "status": "drawn",
+            "score": 54.95,
+            "visible": 54.95
+          },
+          "ĭ": {
+            "status": "drawn",
+            "score": 52.76,
+            "visible": 52.76
+          },
+          "į": {
+            "status": "drawn",
+            "score": 61.85,
+            "visible": 61.85
+          },
+          "ı": {
+            "status": "drawn",
+            "score": 79.46,
+            "visible": 79.46
+          },
+          "ĳ": {
+            "status": "drawn",
+            "score": 61.26,
+            "visible": 61.26
+          },
+          "ĵ": {
+            "status": "drawn",
+            "score": 38.55,
+            "visible": 38.55
+          },
+          "ķ": {
+            "status": "drawn",
+            "score": 45.47,
+            "visible": 45.47
+          },
+          "ĸ": {
+            "status": "drawn",
+            "score": 48.06,
+            "visible": 48.06
+          },
+          "ĺ": {
+            "status": "drawn",
+            "score": 72.19,
+            "visible": 72.19
+          },
+          "ļ": {
+            "status": "drawn",
+            "score": 74.26,
+            "visible": 74.26
+          },
+          "ľ": {
+            "status": "drawn",
+            "score": 66.09,
+            "visible": 66.09
+          },
+          "ŀ": {
+            "status": "drawn",
+            "score": 61.49,
+            "visible": 61.49
+          },
+          "ł": {
+            "status": "drawn",
+            "score": 77.82,
+            "visible": 77.82
+          },
+          "ń": {
+            "status": "drawn",
+            "score": 49.84,
+            "visible": 49.84
+          },
+          "ņ": {
+            "status": "drawn",
+            "score": 52.41,
+            "visible": 52.41
+          },
+          "ň": {
+            "status": "drawn",
+            "score": 46.94,
+            "visible": 46.94
+          },
+          "ŉ": {
+            "status": "drawn",
+            "score": 40.61,
+            "visible": 40.61
+          },
+          "ŋ": {
+            "status": "drawn",
+            "score": 52.28,
+            "visible": 52.28
+          },
+          "ō": {
+            "status": "drawn",
+            "score": 65.14,
+            "visible": 65.14
+          },
+          "ŏ": {
+            "status": "drawn",
+            "score": 64.11,
+            "visible": 64.11
+          },
+          "ő": {
+            "status": "drawn",
+            "score": 68.22,
+            "visible": 68.22
+          },
+          "œ": {
+            "status": "drawn",
+            "score": 48.5,
+            "visible": 48.5
+          },
+          "ŕ": {
+            "status": "drawn",
+            "score": 48.18,
+            "visible": 48.18
+          },
+          "ŗ": {
+            "status": "drawn",
+            "score": 50.48,
+            "visible": 50.48
+          },
+          "ř": {
+            "status": "drawn",
+            "score": 44.05,
+            "visible": 44.05
+          },
+          "ś": {
+            "status": "drawn",
+            "score": 56.93,
+            "visible": 56.93
+          },
+          "ŝ": {
+            "status": "drawn",
+            "score": 48.37,
+            "visible": 48.37
+          },
+          "ş": {
+            "status": "drawn",
+            "score": 55.82,
+            "visible": 55.82
+          },
+          "š": {
+            "status": "drawn",
+            "score": 50.52,
+            "visible": 50.52
+          },
+          "ţ": {
+            "status": "drawn",
+            "score": 31.73,
+            "visible": 31.73
+          },
+          "ť": {
+            "status": "drawn",
+            "score": 32.72,
+            "visible": 32.72
+          },
+          "ŧ": {
+            "status": "drawn",
+            "score": 33.22,
+            "visible": 33.22
+          },
+          "ũ": {
+            "status": "drawn",
+            "score": 43.61,
+            "visible": 43.61
+          },
+          "ū": {
+            "status": "drawn",
+            "score": 45.18,
+            "visible": 45.18
+          },
+          "ŭ": {
+            "status": "drawn",
+            "score": 44.61,
+            "visible": 44.61
+          },
+          "ů": {
+            "status": "drawn",
+            "score": 43.36,
+            "visible": 43.36
+          },
+          "ű": {
+            "status": "drawn",
+            "score": 44.22,
+            "visible": 44.22
+          },
+          "ų": {
+            "status": "drawn",
+            "score": 52.48,
+            "visible": 52.48
+          },
+          "ŵ": {
+            "status": "drawn",
+            "score": 40.15,
+            "visible": 40.15
+          },
+          "ŷ": {
+            "status": "drawn",
+            "score": 36.47,
+            "visible": 36.47
+          },
+          "ź": {
+            "status": "drawn",
+            "score": 56.43,
+            "visible": 56.43
+          },
+          "ż": {
+            "status": "drawn",
+            "score": 54.64,
+            "visible": 54.64
+          },
+          "ž": {
+            "status": "drawn",
+            "score": 47.62,
+            "visible": 47.62
+          },
+          "ſ": {
+            "status": "drawn",
+            "score": 64.76,
+            "visible": 64.76
+          },
+          "ș": {
+            "status": "drawn",
+            "score": 58.97,
+            "visible": 58.97
+          },
+          "ț": {
+            "status": "drawn",
+            "score": 33.74,
+            "visible": 33.74
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 348,
+        "mean": 99.75,
+        "min": 97.68,
+        "byChar": {
+          "0": 99.86,
+          "1": 99.78,
+          "2": 99.88,
+          "3": 99.75,
+          "4": 99.74,
+          "5": 99.86,
+          "6": 99.78,
+          "7": 99.92,
+          "8": 99.82,
+          "9": 99.86,
+          "K": 99.82,
+          "O": 99.77,
+          "N": 99.85,
+          "T": 99.87,
+          "U": 99.87,
+          "R": 99.85,
+          "F": 99.85,
+          "E": 99.85,
+          "L": 99.82,
+          "I": 99.8,
+          "H": 99.85,
+          "A": 99.8,
+          "M": 99.9,
+          "V": 99.89,
+          "W": 99.87,
+          "X": 99.88,
+          "Y": 99.91,
+          "Z": 99.69,
+          "B": 99.85,
+          "D": 99.76,
+          "P": 99.8,
+          "C": 99.61,
+          "G": 99.68,
+          "Q": 99.85,
+          "J": 99.82,
+          "S": 99.62,
+          "Å": 99.78,
+          "Ø": 99.75,
+          "Æ": 99.76,
+          ".": 99.47,
+          ",": 99.64,
+          ":": 99.5,
+          "-": 99.96,
+          "!": 99.8,
+          "?": 99.68,
+          "@": 99.73,
+          "b": 99.81,
+          "d": 99.81,
+          "h": 99.71,
+          "i": 99.76,
+          "j": 99.78,
+          "l": 99.73,
+          "m": 99.72,
+          "n": 99.7,
+          "o": 99.9,
+          "p": 99.81,
+          "q": 99.86,
+          "r": 99.77,
+          "u": 99.8,
+          "a": 99.74,
+          "c": 99.82,
+          "e": 99.81,
+          "f": 99.82,
+          "g": 99.9,
+          "k": 99.82,
+          "s": 99.7,
+          "t": 99.83,
+          "v": 99.88,
+          "w": 99.83,
+          "x": 99.88,
+          "y": 99.82,
+          "z": 99.86,
+          "å": 99.72,
+          "æ": 99.78,
+          "ø": 99.89,
+          "À": 99.77,
+          "È": 99.82,
+          "Ì": 99.76,
+          "Ò": 99.76,
+          "Ù": 99.84,
+          "à": 99.69,
+          "è": 99.77,
+          "ì": 99.69,
+          "ò": 99.85,
+          "ù": 99.75,
+          "Á": 99.76,
+          "É": 99.82,
+          "Í": 99.75,
+          "Ó": 99.76,
+          "Ú": 99.84,
+          "Ý": 99.88,
+          "á": 99.69,
+          "é": 99.77,
+          "í": 99.7,
+          "ó": 99.85,
+          "ú": 99.76,
+          "ý": 99.77,
+          "Ć": 99.58,
+          "ć": 99.76,
+          "Ĺ": 99.78,
+          "ĺ": 99.67,
+          "Ń": 99.83,
+          "ń": 99.7,
+          "Ŕ": 99.82,
+          "ŕ": 99.76,
+          "Ś": 99.59,
+          "ś": 99.64,
+          "Ź": 99.66,
+          "ź": 99.78,
+          "Â": 99.74,
+          "Ê": 99.79,
+          "Î": 99.71,
+          "Ô": 99.77,
+          "Û": 99.83,
+          "â": 99.68,
+          "ê": 99.73,
+          "î": 99.71,
+          "ô": 99.81,
+          "û": 99.77,
+          "Ĉ": 99.56,
+          "ĉ": 99.71,
+          "Ĝ": 99.63,
+          "ĝ": 99.85,
+          "Ĥ": 99.81,
+          "ĥ": 99.66,
+          "Ĵ": 99.72,
+          "ĵ": 99.75,
+          "Ŝ": 99.58,
+          "ŝ": 99.6,
+          "Ŵ": 99.84,
+          "ŵ": 99.8,
+          "Ŷ": 99.83,
+          "ŷ": 99.78,
+          "Ã": 99.77,
+          "Ñ": 99.83,
+          "Õ": 99.77,
+          "ã": 99.71,
+          "ñ": 99.66,
+          "õ": 99.87,
+          "Ĩ": 99.76,
+          "ĩ": 99.79,
+          "Ũ": 99.84,
+          "ũ": 99.81,
+          "Ā": 99.74,
+          "ā": 99.66,
+          "Ē": 99.8,
+          "ē": 99.73,
+          "Ī": 99.72,
+          "ī": 99.8,
+          "Ō": 99.78,
+          "ō": 99.82,
+          "Ū": 99.81,
+          "ū": 99.81,
+          "Ă": 99.79,
+          "ă": 99.72,
+          "Ĕ": 99.84,
+          "ĕ": 99.79,
+          "Ğ": 99.68,
+          "ğ": 99.88,
+          "Ĭ": 99.8,
+          "ĭ": 99.56,
+          "Ŏ": 99.76,
+          "ŏ": 99.86,
+          "Ŭ": 99.85,
+          "ŭ": 99.66,
+          "Ċ": 99.6,
+          "ċ": 99.79,
+          "Ė": 99.83,
+          "ė": 99.79,
+          "Ġ": 99.67,
+          "ġ": 99.88,
+          "İ": 99.78,
+          "Ż": 99.68,
+          "ż": 99.85,
+          "Ä": 99.77,
+          "Ë": 99.82,
+          "Ï": 99.75,
+          "Ö": 99.74,
+          "Ü": 99.84,
+          "ä": 99.69,
+          "ë": 99.76,
+          "ï": 99.78,
+          "ö": 99.85,
+          "ü": 99.8,
+          "ÿ": 99.82,
+          "Ÿ": 99.87,
+          "Ů": 99.85,
+          "ů": 99.74,
+          "Ő": 99.76,
+          "ő": 99.82,
+          "Ű": 99.83,
+          "ű": 99.73,
+          "Č": 99.59,
+          "č": 99.75,
+          "Ď": 99.74,
+          "ď": 99.8,
+          "Ě": 99.83,
+          "ě": 99.75,
+          "Ľ": 99.82,
+          "ľ": 99.72,
+          "Ň": 99.84,
+          "ň": 99.7,
+          "Ř": 99.82,
+          "ř": 99.78,
+          "Š": 99.59,
+          "š": 99.63,
+          "Ť": 99.83,
+          "ť": 99.83,
+          "Ž": 99.66,
+          "ž": 99.73,
+          "Ș": 99.63,
+          "ș": 99.71,
+          "Ț": 99.87,
+          "ț": 99.83,
+          "Ç": 99.58,
+          "ç": 99.8,
+          "Ģ": 99.66,
+          "ģ": 99.88,
+          "Ķ": 99.8,
+          "ķ": 99.78,
+          "Ļ": 99.78,
+          "ļ": 99.66,
+          "Ņ": 99.82,
+          "ņ": 99.66,
+          "Ŗ": 99.82,
+          "ŗ": 99.69,
+          "Ş": 99.59,
+          "ş": 99.68,
+          "Ţ": 99.83,
+          "ţ": 99.81,
+          "Ą": 99.78,
+          "ą": 99.74,
+          "Ę": 99.83,
+          "ę": 99.81,
+          "Į": 99.78,
+          "į": 99.72,
+          "Ų": 99.85,
+          "ų": 99.76,
+          "ª": 99.53,
+          "µ": 99.79,
+          "º": 99.54,
+          "Ð": 99.88,
+          "Þ": 99.77,
+          "ß": 99.76,
+          "ð": 99.87,
+          "þ": 99.86,
+          "Đ": 99.87,
+          "đ": 99.87,
+          "Ħ": 99.71,
+          "ħ": 99.74,
+          "ı": 99.78,
+          "Ĳ": 99.83,
+          "ĳ": 99.77,
+          "ĸ": 99.74,
+          "Ŀ": 99.81,
+          "ŀ": 99.72,
+          "Ł": 99.77,
+          "ł": 99.75,
+          "ŉ": 99.7,
+          "Ŋ": 99.78,
+          "ŋ": 99.8,
+          "Œ": 99.9,
+          "œ": 99.81,
+          "Ŧ": 99.84,
+          "ŧ": 99.76,
+          "ſ": 99.8,
+          "ẞ": 99.68,
+          "\"": 99.91,
+          "'": 99.87,
+          "(": 99.73,
+          ")": 99.74,
+          "*": 99.66,
+          "/": 99.64,
+          ";": 99.64,
+          "<": 99.51,
+          ">": 99.53,
+          "[": 99.75,
+          "\\": 99.62,
+          "]": 99.76,
+          "^": 99.61,
+          "_": 99.98,
+          "`": 99.79,
+          "{": 99.9,
+          "|": 99.8,
+          "}": 99.88,
+          "~": 99.78,
+          "¡": 99.82,
+          "¦": 99.79,
+          "¨": 99.82,
+          "«": 99.32,
+          "­": 99.96,
+          "¯": 97.68,
+          "°": 99.7,
+          "´": 99.67,
+          "·": 99.43,
+          "¸": 99.81,
+          "»": 99.32,
+          "¿": 99.73,
+          "–": 99.18,
+          "—": 99.19,
+          "‘": 99.81,
+          "’": 99.69,
+          "‚": 99.81,
+          "“": 99.81,
+          "”": 99.71,
+          "„": 99.85,
+          "•": 99.51,
+          "…": 99.49,
+          "‹": 99.3,
+          "›": 99.31,
+          "†": 99.73,
+          "‡": 99.77,
+          "←": 99.8,
+          "→": 99.79,
+          "#": 99.72,
+          "$": 99.68,
+          "%": 99.46,
+          "&": 99.87,
+          "+": 99.91,
+          "=": 99.65,
+          "¢": 99.75,
+          "£": 99.87,
+          "¤": 99.7,
+          "¥": 99.84,
+          "§": 99.81,
+          "©": 99.74,
+          "¬": 99.95,
+          "®": 99.75,
+          "±": 99.97,
+          "²": 99.7,
+          "³": 99.6,
+          "¶": 99.88,
+          "¹": 99.63,
+          "¼": 99.78,
+          "½": 99.77,
+          "¾": 99.75,
+          "×": 99.79,
+          "÷": 99.86,
+          "€": 99.74,
+          "−": 99.98,
+          "∞": 99.7,
+          "≠": 99.69,
+          "≤": 99.96,
+          "≥": 99.94,
+          "≈": 99.73,
+          "√": 99.44,
+          "™": 99.68,
+          "‰": 99.43
+        }
+      }
+    },
+    {
+      "name": "Text",
+      "sourceHash": "5f19cfbc2ce4224b013488db9010dc4f2cd02912404046c0ffe34e79fb2bde9b",
+      "expanded": true,
+      "coreHash": "86c95e11cd60beb4986308f92d15da0ab805d1c37c66cf279fd441ce3f11ab20",
+      "exportCoreHash": "2a4044f2cee53f3639371c721467550b643c558c467ea4ed8b23c1a935ec616a",
+      "recordCount": 348,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@bdhijlmnopqruacefgkstvwxyzåæøÀÈÌÒÙàèìòùÁÉÍÓÚÝáéíóúýĆćĹĺŃńŔŕŚśŹźÂÊÎÔÛâêîôûĈĉĜĝĤĥĴĵŜŝŴŵŶŷÃÑÕãñõĨĩŨũĀāĒēĪīŌōŪūĂăĔĕĞğĬĭŎŏŬŭĊċĖėĠġİŻżÄËÏÖÜäëïöüÿŸŮůŐőŰűČčĎďĚěĽľŇňŘřŠšŤťŽžȘșȚțÇçĢģĶķĻļŅņŖŗŞşŢţĄąĘęĮįŲųªµºÐÞßðþĐđĦħıĲĳĸĿŀŁłŉŊŋŒœŦŧſẞ\"'()*/;<>[\\]^_`{|}~¡¦¨«­¯°´·¸»¿–—‘’‚“”„•…‹›†‡←→#$%&+=¢£¤¥§©¬®±²³¶¹¼½¾×÷€−∞≠≤≥≈√™‰",
+      "coverage": {
+        "mapped": 350,
+        "mappedCharacters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "missing": "",
+        "outsideRepertoire": "",
+        "inked": 348,
+        "drawingRecords": 348,
+        "distinctDrawings": 348,
+        "aliases": [],
+        "duplicateDrawings": [],
+        "caseAliases": {},
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          }
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "ſ",
+      "points": 11693,
+      "ttfBytes": 42620,
+      "svgBytes": 118251,
+      "lowercase": {
+        "all": {
+          "referenceCount": 125,
+          "drawnCount": 125,
+          "aliasCount": 0,
+          "mean": 48.11,
+          "visibleMean": 48.11,
+          "aliasMean": null
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 26,
+          "aliasCount": 0,
+          "mean": 54.16,
+          "visibleMean": 54.16,
+          "aliasMean": null
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 3,
+          "aliasCount": 0,
+          "mean": 52.76,
+          "visibleMean": 52.76,
+          "aliasMean": null
+        },
+        "byChar": {
+          "a": {
+            "status": "drawn",
+            "score": 60.19,
+            "visible": 60.19
+          },
+          "b": {
+            "status": "drawn",
+            "score": 57.13,
+            "visible": 57.13
+          },
+          "c": {
+            "status": "drawn",
+            "score": 66.59,
+            "visible": 66.59
+          },
+          "d": {
+            "status": "drawn",
+            "score": 64.73,
+            "visible": 64.73
+          },
+          "e": {
+            "status": "drawn",
+            "score": 57.51,
+            "visible": 57.51
+          },
+          "f": {
+            "status": "drawn",
+            "score": 59.01,
+            "visible": 59.01
+          },
+          "g": {
+            "status": "drawn",
+            "score": 36.12,
+            "visible": 36.12
+          },
+          "h": {
+            "status": "drawn",
+            "score": 27.73,
+            "visible": 27.73
+          },
+          "i": {
+            "status": "drawn",
+            "score": 69.9,
+            "visible": 69.9
+          },
+          "j": {
+            "status": "drawn",
+            "score": 66.49,
+            "visible": 66.49
+          },
+          "k": {
+            "status": "drawn",
+            "score": 60.45,
+            "visible": 60.45
+          },
+          "l": {
+            "status": "drawn",
+            "score": 70.84,
+            "visible": 70.84
+          },
+          "m": {
+            "status": "drawn",
+            "score": 20.69,
+            "visible": 20.69
+          },
+          "n": {
+            "status": "drawn",
+            "score": 31.08,
+            "visible": 31.08
+          },
+          "o": {
+            "status": "drawn",
+            "score": 76.23,
+            "visible": 76.23
+          },
+          "p": {
+            "status": "drawn",
+            "score": 66.57,
+            "visible": 66.57
+          },
+          "q": {
+            "status": "drawn",
+            "score": 58.4,
+            "visible": 58.4
+          },
+          "r": {
+            "status": "drawn",
+            "score": 50.31,
+            "visible": 50.31
+          },
+          "s": {
+            "status": "drawn",
+            "score": 63.94,
+            "visible": 63.94
+          },
+          "t": {
+            "status": "drawn",
+            "score": 67.13,
+            "visible": 67.13
+          },
+          "u": {
+            "status": "drawn",
+            "score": 33.78,
+            "visible": 33.78
+          },
+          "v": {
+            "status": "drawn",
+            "score": 54.39,
+            "visible": 54.39
+          },
+          "w": {
+            "status": "drawn",
+            "score": 39.35,
+            "visible": 39.35
+          },
+          "x": {
+            "status": "drawn",
+            "score": 61.86,
+            "visible": 61.86
+          },
+          "y": {
+            "status": "drawn",
+            "score": 36.84,
+            "visible": 36.84
+          },
+          "z": {
+            "status": "drawn",
+            "score": 50.89,
+            "visible": 50.89
+          },
+          "µ": {
+            "status": "drawn",
+            "score": 31.32,
+            "visible": 31.32
+          },
+          "ß": {
+            "status": "drawn",
+            "score": 47.69,
+            "visible": 47.69
+          },
+          "à": {
+            "status": "drawn",
+            "score": 53.66,
+            "visible": 53.66
+          },
+          "á": {
+            "status": "drawn",
+            "score": 53.01,
+            "visible": 53.01
+          },
+          "â": {
+            "status": "drawn",
+            "score": 46.29,
+            "visible": 46.29
+          },
+          "ã": {
+            "status": "drawn",
+            "score": 48.5,
+            "visible": 48.5
+          },
+          "ä": {
+            "status": "drawn",
+            "score": 49.18,
+            "visible": 49.18
+          },
+          "å": {
+            "status": "drawn",
+            "score": 48.72,
+            "visible": 48.72
+          },
+          "æ": {
+            "status": "drawn",
+            "score": 44.78,
+            "visible": 44.78
+          },
+          "ç": {
+            "status": "drawn",
+            "score": 56.12,
+            "visible": 56.12
+          },
+          "è": {
+            "status": "drawn",
+            "score": 49.57,
+            "visible": 49.57
+          },
+          "é": {
+            "status": "drawn",
+            "score": 51.98,
+            "visible": 51.98
+          },
+          "ê": {
+            "status": "drawn",
+            "score": 44.07,
+            "visible": 44.07
+          },
+          "ë": {
+            "status": "drawn",
+            "score": 46.73,
+            "visible": 46.73
+          },
+          "ì": {
+            "status": "drawn",
+            "score": 58.87,
+            "visible": 58.87
+          },
+          "í": {
+            "status": "drawn",
+            "score": 57.95,
+            "visible": 57.95
+          },
+          "î": {
+            "status": "drawn",
+            "score": 48.75,
+            "visible": 48.75
+          },
+          "ï": {
+            "status": "drawn",
+            "score": 52.96,
+            "visible": 52.96
+          },
+          "ð": {
+            "status": "drawn",
+            "score": 45.93,
+            "visible": 45.93
+          },
+          "ñ": {
+            "status": "drawn",
+            "score": 26.64,
+            "visible": 26.64
+          },
+          "ò": {
+            "status": "drawn",
+            "score": 66.57,
+            "visible": 66.57
+          },
+          "ó": {
+            "status": "drawn",
+            "score": 67.48,
+            "visible": 67.48
+          },
+          "ô": {
+            "status": "drawn",
+            "score": 57.8,
+            "visible": 57.8
+          },
+          "õ": {
+            "status": "drawn",
+            "score": 60.44,
+            "visible": 60.44
+          },
+          "ö": {
+            "status": "drawn",
+            "score": 61.38,
+            "visible": 61.38
+          },
+          "ø": {
+            "status": "drawn",
+            "score": 64.78,
+            "visible": 64.78
+          },
+          "ù": {
+            "status": "drawn",
+            "score": 30.95,
+            "visible": 30.95
+          },
+          "ú": {
+            "status": "drawn",
+            "score": 30.77,
+            "visible": 30.77
+          },
+          "û": {
+            "status": "drawn",
+            "score": 27.6,
+            "visible": 27.6
+          },
+          "ü": {
+            "status": "drawn",
+            "score": 28.9,
+            "visible": 28.9
+          },
+          "ý": {
+            "status": "drawn",
+            "score": 34.21,
+            "visible": 34.21
+          },
+          "þ": {
+            "status": "drawn",
+            "score": 59.92,
+            "visible": 59.92
+          },
+          "ÿ": {
+            "status": "drawn",
+            "score": 29.7,
+            "visible": 29.7
+          },
+          "ā": {
+            "status": "drawn",
+            "score": 49.96,
+            "visible": 49.96
+          },
+          "ă": {
+            "status": "drawn",
+            "score": 51.12,
+            "visible": 51.12
+          },
+          "ą": {
+            "status": "drawn",
+            "score": 48.13,
+            "visible": 48.13
+          },
+          "ć": {
+            "status": "drawn",
+            "score": 57.98,
+            "visible": 57.98
+          },
+          "ĉ": {
+            "status": "drawn",
+            "score": 48.29,
+            "visible": 48.29
+          },
+          "ċ": {
+            "status": "drawn",
+            "score": 56.94,
+            "visible": 56.94
+          },
+          "č": {
+            "status": "drawn",
+            "score": 51.32,
+            "visible": 51.32
+          },
+          "ď": {
+            "status": "drawn",
+            "score": 36.92,
+            "visible": 36.92
+          },
+          "đ": {
+            "status": "drawn",
+            "score": 59.54,
+            "visible": 59.54
+          },
+          "ē": {
+            "status": "drawn",
+            "score": 47.61,
+            "visible": 47.61
+          },
+          "ĕ": {
+            "status": "drawn",
+            "score": 49.57,
+            "visible": 49.57
+          },
+          "ė": {
+            "status": "drawn",
+            "score": 50.73,
+            "visible": 50.73
+          },
+          "ę": {
+            "status": "drawn",
+            "score": 46.18,
+            "visible": 46.18
+          },
+          "ě": {
+            "status": "drawn",
+            "score": 47.06,
+            "visible": 47.06
+          },
+          "ĝ": {
+            "status": "drawn",
+            "score": 31.33,
+            "visible": 31.33
+          },
+          "ğ": {
+            "status": "drawn",
+            "score": 33.98,
+            "visible": 33.98
+          },
+          "ġ": {
+            "status": "drawn",
+            "score": 33.83,
+            "visible": 33.83
+          },
+          "ģ": {
+            "status": "drawn",
+            "score": 34.55,
+            "visible": 34.55
+          },
+          "ĥ": {
+            "status": "drawn",
+            "score": 24.09,
+            "visible": 24.09
+          },
+          "ħ": {
+            "status": "drawn",
+            "score": 36.25,
+            "visible": 36.25
+          },
+          "ĩ": {
+            "status": "drawn",
+            "score": 52.92,
+            "visible": 52.92
+          },
+          "ī": {
+            "status": "drawn",
+            "score": 55.22,
+            "visible": 55.22
+          },
+          "ĭ": {
+            "status": "drawn",
+            "score": 54.2,
+            "visible": 54.2
+          },
+          "į": {
+            "status": "drawn",
+            "score": 49.74,
+            "visible": 49.74
+          },
+          "ı": {
+            "status": "drawn",
+            "score": 74.98,
+            "visible": 74.98
+          },
+          "ĳ": {
+            "status": "drawn",
+            "score": 48.11,
+            "visible": 48.11
+          },
+          "ĵ": {
+            "status": "drawn",
+            "score": 48.47,
+            "visible": 48.47
+          },
+          "ķ": {
+            "status": "drawn",
+            "score": 56.17,
+            "visible": 56.17
+          },
+          "ĸ": {
+            "status": "drawn",
+            "score": 73.1,
+            "visible": 73.1
+          },
+          "ĺ": {
+            "status": "drawn",
+            "score": 60.02,
+            "visible": 60.02
+          },
+          "ļ": {
+            "status": "drawn",
+            "score": 64.38,
+            "visible": 64.38
+          },
+          "ľ": {
+            "status": "drawn",
+            "score": 58.12,
+            "visible": 58.12
+          },
+          "ŀ": {
+            "status": "drawn",
+            "score": 31.91,
+            "visible": 31.91
+          },
+          "ł": {
+            "status": "drawn",
+            "score": 60.34,
+            "visible": 60.34
+          },
+          "ń": {
+            "status": "drawn",
+            "score": 29.3,
+            "visible": 29.3
+          },
+          "ņ": {
+            "status": "drawn",
+            "score": 30.65,
+            "visible": 30.65
+          },
+          "ň": {
+            "status": "drawn",
+            "score": 27.27,
+            "visible": 27.27
+          },
+          "ŉ": {
+            "status": "drawn",
+            "score": 27.28,
+            "visible": 27.28
+          },
+          "ŋ": {
+            "status": "drawn",
+            "score": 35,
+            "visible": 35
+          },
+          "ō": {
+            "status": "drawn",
+            "score": 62.66,
+            "visible": 62.66
+          },
+          "ŏ": {
+            "status": "drawn",
+            "score": 64.32,
+            "visible": 64.32
+          },
+          "ő": {
+            "status": "drawn",
+            "score": 63.01,
+            "visible": 63.01
+          },
+          "œ": {
+            "status": "drawn",
+            "score": 33.73,
+            "visible": 33.73
+          },
+          "ŕ": {
+            "status": "drawn",
+            "score": 44.32,
+            "visible": 44.32
+          },
+          "ŗ": {
+            "status": "drawn",
+            "score": 46.78,
+            "visible": 46.78
+          },
+          "ř": {
+            "status": "drawn",
+            "score": 38.87,
+            "visible": 38.87
+          },
+          "ś": {
+            "status": "drawn",
+            "score": 55.91,
+            "visible": 55.91
+          },
+          "ŝ": {
+            "status": "drawn",
+            "score": 46.41,
+            "visible": 46.41
+          },
+          "ş": {
+            "status": "drawn",
+            "score": 54.66,
+            "visible": 54.66
+          },
+          "š": {
+            "status": "drawn",
+            "score": 50.02,
+            "visible": 50.02
+          },
+          "ţ": {
+            "status": "drawn",
+            "score": 58.42,
+            "visible": 58.42
+          },
+          "ť": {
+            "status": "drawn",
+            "score": 53.91,
+            "visible": 53.91
+          },
+          "ŧ": {
+            "status": "drawn",
+            "score": 34.88,
+            "visible": 34.88
+          },
+          "ũ": {
+            "status": "drawn",
+            "score": 28.53,
+            "visible": 28.53
+          },
+          "ū": {
+            "status": "drawn",
+            "score": 29.35,
+            "visible": 29.35
+          },
+          "ŭ": {
+            "status": "drawn",
+            "score": 30.35,
+            "visible": 30.35
+          },
+          "ů": {
+            "status": "drawn",
+            "score": 29.4,
+            "visible": 29.4
+          },
+          "ű": {
+            "status": "drawn",
+            "score": 29.83,
+            "visible": 29.83
+          },
+          "ų": {
+            "status": "drawn",
+            "score": 31.11,
+            "visible": 31.11
+          },
+          "ŵ": {
+            "status": "drawn",
+            "score": 32.69,
+            "visible": 32.69
+          },
+          "ŷ": {
+            "status": "drawn",
+            "score": 29.69,
+            "visible": 29.69
+          },
+          "ź": {
+            "status": "drawn",
+            "score": 43.9,
+            "visible": 43.9
+          },
+          "ż": {
+            "status": "drawn",
+            "score": 43.71,
+            "visible": 43.71
+          },
+          "ž": {
+            "status": "drawn",
+            "score": 38.86,
+            "visible": 38.86
+          },
+          "ſ": {
+            "status": "unsupported-reference",
+            "score": null,
+            "visible": null
+          },
+          "ș": {
+            "status": "drawn",
+            "score": 55.85,
+            "visible": 55.85
+          },
+          "ț": {
+            "status": "drawn",
+            "score": 58.9,
+            "visible": 58.9
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 348,
+        "mean": 99.82,
+        "min": 98.87,
+        "byChar": {
+          "0": 99.85,
+          "1": 99.76,
+          "2": 99.8,
+          "3": 99.78,
+          "4": 99.92,
+          "5": 99.9,
+          "6": 99.81,
+          "7": 99.94,
+          "8": 99.73,
+          "9": 99.83,
+          "K": 99.91,
+          "O": 99.87,
+          "N": 99.87,
+          "T": 99.86,
+          "U": 99.9,
+          "R": 99.84,
+          "F": 99.88,
+          "E": 99.95,
+          "L": 99.94,
+          "I": 99.93,
+          "H": 99.96,
+          "A": 99.92,
+          "M": 99.9,
+          "V": 99.91,
+          "W": 99.89,
+          "X": 99.9,
+          "Y": 99.87,
+          "Z": 99.92,
+          "B": 99.82,
+          "D": 99.88,
+          "P": 99.8,
+          "C": 99.92,
+          "G": 99.92,
+          "Q": 99.9,
+          "J": 99.86,
+          "S": 99.78,
+          "Å": 99.88,
+          "Ø": 99.84,
+          "Æ": 99.89,
+          ".": 99.82,
+          ",": 99.82,
+          ":": 99.68,
+          "-": 99.97,
+          "!": 99.8,
+          "?": 99.77,
+          "@": 99.64,
+          "b": 99.85,
+          "d": 99.87,
+          "h": 99.86,
+          "i": 99.81,
+          "j": 99.81,
+          "l": 99.89,
+          "m": 99.84,
+          "n": 99.86,
+          "o": 99.83,
+          "p": 99.85,
+          "q": 99.85,
+          "r": 99.77,
+          "u": 99.84,
+          "a": 99.74,
+          "c": 99.87,
+          "e": 99.78,
+          "f": 99.85,
+          "g": 99.89,
+          "k": 99.9,
+          "s": 99.72,
+          "t": 99.84,
+          "v": 99.89,
+          "w": 99.89,
+          "x": 99.9,
+          "y": 99.85,
+          "z": 99.94,
+          "å": 99.7,
+          "æ": 99.75,
+          "ø": 99.87,
+          "À": 99.91,
+          "È": 99.94,
+          "Ì": 99.92,
+          "Ò": 99.86,
+          "Ù": 99.89,
+          "à": 99.74,
+          "è": 99.78,
+          "ì": 99.84,
+          "ò": 99.82,
+          "ù": 99.84,
+          "Á": 99.91,
+          "É": 99.94,
+          "Í": 99.92,
+          "Ó": 99.86,
+          "Ú": 99.9,
+          "Ý": 99.86,
+          "á": 99.74,
+          "é": 99.78,
+          "í": 99.85,
+          "ó": 99.82,
+          "ú": 99.84,
+          "ý": 99.85,
+          "Ć": 99.91,
+          "ć": 99.87,
+          "Ĺ": 99.93,
+          "ĺ": 99.88,
+          "Ń": 99.87,
+          "ń": 99.86,
+          "Ŕ": 99.84,
+          "ŕ": 99.7,
+          "Ś": 99.78,
+          "ś": 99.72,
+          "Ź": 99.91,
+          "ź": 99.93,
+          "Â": 99.9,
+          "Ê": 99.94,
+          "Î": 99.92,
+          "Ô": 99.86,
+          "Û": 99.9,
+          "â": 99.74,
+          "ê": 99.78,
+          "î": 99.85,
+          "ô": 99.82,
+          "û": 99.84,
+          "Ĉ": 99.91,
+          "ĉ": 99.86,
+          "Ĝ": 99.91,
+          "ĝ": 99.88,
+          "Ĥ": 99.95,
+          "ĥ": 99.86,
+          "Ĵ": 99.85,
+          "ĵ": 99.82,
+          "Ŝ": 99.78,
+          "ŝ": 99.72,
+          "Ŵ": 99.89,
+          "ŵ": 99.88,
+          "Ŷ": 99.86,
+          "ŷ": 99.85,
+          "Ã": 99.88,
+          "Ñ": 99.85,
+          "Õ": 99.85,
+          "ã": 99.74,
+          "ñ": 99.84,
+          "õ": 99.82,
+          "Ĩ": 99.88,
+          "ĩ": 99.8,
+          "Ũ": 99.87,
+          "ũ": 99.82,
+          "Ā": 99.92,
+          "ā": 99.75,
+          "Ē": 99.95,
+          "ē": 99.8,
+          "Ī": 99.93,
+          "ī": 99.71,
+          "Ō": 99.87,
+          "ō": 99.84,
+          "Ū": 99.9,
+          "ū": 99.77,
+          "Ă": 99.9,
+          "ă": 99.73,
+          "Ĕ": 99.94,
+          "ĕ": 99.78,
+          "Ğ": 99.9,
+          "ğ": 99.88,
+          "Ĭ": 99.91,
+          "ĭ": 99.83,
+          "Ŏ": 99.84,
+          "ŏ": 99.81,
+          "Ŭ": 99.89,
+          "ŭ": 99.82,
+          "Ċ": 99.91,
+          "ċ": 99.86,
+          "Ė": 99.94,
+          "ė": 99.78,
+          "Ġ": 99.92,
+          "ġ": 99.89,
+          "İ": 99.92,
+          "Ż": 99.92,
+          "ż": 99.92,
+          "Ä": 99.91,
+          "Ë": 99.94,
+          "Ï": 99.92,
+          "Ö": 99.86,
+          "Ü": 99.89,
+          "ä": 99.73,
+          "ë": 99.77,
+          "ï": 99.83,
+          "ö": 99.81,
+          "ü": 99.83,
+          "ÿ": 99.84,
+          "Ÿ": 99.86,
+          "Ů": 99.87,
+          "ů": 99.84,
+          "Ő": 99.86,
+          "ő": 99.82,
+          "Ű": 99.89,
+          "ű": 99.83,
+          "Č": 99.91,
+          "č": 99.86,
+          "Ď": 99.87,
+          "ď": 99.87,
+          "Ě": 99.94,
+          "ě": 99.78,
+          "Ľ": 99.93,
+          "ľ": 99.88,
+          "Ň": 99.87,
+          "ň": 99.86,
+          "Ř": 99.82,
+          "ř": 99.71,
+          "Š": 99.78,
+          "š": 99.72,
+          "Ť": 99.86,
+          "ť": 99.84,
+          "Ž": 99.91,
+          "ž": 99.92,
+          "Ș": 99.78,
+          "ș": 99.71,
+          "Ț": 99.86,
+          "ț": 99.84,
+          "Ç": 99.89,
+          "ç": 99.84,
+          "Ģ": 99.9,
+          "ģ": 99.88,
+          "Ķ": 99.9,
+          "ķ": 99.88,
+          "Ļ": 99.91,
+          "ļ": 99.85,
+          "Ņ": 99.86,
+          "ņ": 99.84,
+          "Ŗ": 99.83,
+          "ŗ": 99.74,
+          "Ş": 99.76,
+          "ş": 99.69,
+          "Ţ": 99.85,
+          "ţ": 99.81,
+          "Ą": 99.9,
+          "ą": 99.73,
+          "Ę": 99.93,
+          "ę": 99.78,
+          "Į": 99.91,
+          "į": 99.78,
+          "Ų": 99.88,
+          "ų": 99.84,
+          "ª": 99.74,
+          "µ": 99.87,
+          "º": 99.68,
+          "Ð": 99.84,
+          "Þ": 99.8,
+          "ß": 99.75,
+          "ð": 99.83,
+          "þ": 99.8,
+          "Đ": 99.83,
+          "đ": 99.85,
+          "Ħ": 99.82,
+          "ħ": 99.88,
+          "ı": 99.85,
+          "Ĳ": 99.88,
+          "ĳ": 99.77,
+          "ĸ": 99.88,
+          "Ŀ": 99.92,
+          "ŀ": 99.88,
+          "Ł": 99.74,
+          "ł": 99.88,
+          "ŉ": 99.86,
+          "Ŋ": 99.87,
+          "ŋ": 99.84,
+          "Œ": 99.83,
+          "œ": 99.88,
+          "Ŧ": 99.91,
+          "ŧ": 99.75,
+          "ſ": 99.87,
+          "ẞ": 99.8,
+          "\"": 99.72,
+          "'": 99.7,
+          "(": 99.86,
+          ")": 99.78,
+          "*": 99.63,
+          "/": 99.58,
+          ";": 99.82,
+          "<": 99.57,
+          ">": 99.57,
+          "[": 99.87,
+          "\\": 99.87,
+          "]": 99.79,
+          "^": 99.78,
+          "_": 99.96,
+          "`": 99.81,
+          "{": 99.9,
+          "|": 99.77,
+          "}": 99.82,
+          "~": 99.45,
+          "¡": 99.8,
+          "¦": 99.75,
+          "¨": 99.73,
+          "«": 99.64,
+          "­": 99.94,
+          "¯": 98.87,
+          "°": 99.62,
+          "´": 99.74,
+          "·": 99.73,
+          "¸": 99.78,
+          "»": 99.65,
+          "¿": 99.72,
+          "–": 99.16,
+          "—": 99.17,
+          "‘": 99.86,
+          "’": 99.83,
+          "‚": 99.82,
+          "“": 99.84,
+          "”": 99.84,
+          "„": 99.82,
+          "•": 99.8,
+          "…": 99.86,
+          "‹": 99.6,
+          "›": 99.62,
+          "†": 99.82,
+          "‡": 99.84,
+          "←": 99.38,
+          "→": 99.41,
+          "#": 99.89,
+          "$": 99.7,
+          "%": 99.48,
+          "&": 99.89,
+          "+": 99.84,
+          "=": 99.65,
+          "¢": 99.57,
+          "£": 99.88,
+          "¤": 99.71,
+          "¥": 99.69,
+          "§": 99.81,
+          "©": 99.7,
+          "¬": 99.9,
+          "®": 99.73,
+          "±": 99.69,
+          "²": 99.54,
+          "³": 99.5,
+          "¶": 99.9,
+          "¹": 99.95,
+          "¼": 99.78,
+          "½": 99.77,
+          "¾": 99.75,
+          "×": 99.69,
+          "÷": 99.89,
+          "€": 99.86,
+          "−": 99.96,
+          "∞": 99.74,
+          "≠": 99.7,
+          "≤": 99.62,
+          "≥": 99.67,
+          "≈": 99.83,
+          "√": 99.54,
+          "™": 99.79,
+          "‰": 99.5
+        }
+      }
+    },
+    {
+      "name": "Mono",
+      "sourceHash": "6b692c4b6d15ccf59f1c1fe8d11cb8a92f51960f3e9f1f523781755a3af7e29f",
+      "expanded": true,
+      "coreHash": "769de42d4a2ffb3367c5d0c3409b7a6246a2d3e401082f5f3a2bdc9d1948b5ff",
+      "exportCoreHash": "0f8a69589e225826c256d7dbebf5852baf45f5be9e68bf32fb7cdc35a2f85b5b",
+      "recordCount": 348,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@bdhijlmnopqruacefgkstvwxyzåæøÀÈÌÒÙàèìòùÁÉÍÓÚÝáéíóúýĆćĹĺŃńŔŕŚśŹźÂÊÎÔÛâêîôûĈĉĜĝĤĥĴĵŜŝŴŵŶŷÃÑÕãñõĨĩŨũĀāĒēĪīŌōŪūĂăĔĕĞğĬĭŎŏŬŭĊċĖėĠġİŻżÄËÏÖÜäëïöüÿŸŮůŐőŰűČčĎďĚěĽľŇňŘřŠšŤťŽžȘșȚțÇçĢģĶķĻļŅņŖŗŞşŢţĄąĘęĮįŲųªµºÐÞßðþĐđĦħıĲĳĸĿŀŁłŉŊŋŒœŦŧſẞ\"'()*/;<>[\\]^_`{|}~¡¦¨«­¯°´·¸»¿–—‘’‚“”„•…‹›†‡←→#$%&+=¢£¤¥§©¬®±²³¶¹¼½¾×÷€−∞≠≤≥≈√™‰",
+      "coverage": {
+        "mapped": 350,
+        "mappedCharacters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "missing": "",
+        "outsideRepertoire": "",
+        "inked": 348,
+        "drawingRecords": 348,
+        "distinctDrawings": 348,
+        "aliases": [],
+        "duplicateDrawings": [],
+        "caseAliases": {},
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          }
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 9395,
+      "ttfBytes": 37168,
+      "svgBytes": 99994,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 126,
+          "aliasCount": 0,
+          "mean": 42.36,
+          "visibleMean": 42.36,
+          "aliasMean": null
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 26,
+          "aliasCount": 0,
+          "mean": 45.95,
+          "visibleMean": 45.95,
+          "aliasMean": null
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 3,
+          "aliasCount": 0,
+          "mean": 53.96,
+          "visibleMean": 53.96,
+          "aliasMean": null
+        },
+        "byChar": {
+          "a": {
+            "status": "drawn",
+            "score": 50.58,
+            "visible": 50.58
+          },
+          "b": {
+            "status": "drawn",
+            "score": 56.26,
+            "visible": 56.26
+          },
+          "c": {
+            "status": "drawn",
+            "score": 45.73,
+            "visible": 45.73
+          },
+          "d": {
+            "status": "drawn",
+            "score": 56.88,
+            "visible": 56.88
+          },
+          "e": {
+            "status": "drawn",
+            "score": 46.78,
+            "visible": 46.78
+          },
+          "f": {
+            "status": "drawn",
+            "score": 34.7,
+            "visible": 34.7
+          },
+          "g": {
+            "status": "drawn",
+            "score": 41.93,
+            "visible": 41.93
+          },
+          "h": {
+            "status": "drawn",
+            "score": 40.3,
+            "visible": 40.3
+          },
+          "i": {
+            "status": "drawn",
+            "score": 43.41,
+            "visible": 43.41
+          },
+          "j": {
+            "status": "drawn",
+            "score": 36.59,
+            "visible": 36.59
+          },
+          "k": {
+            "status": "drawn",
+            "score": 47.83,
+            "visible": 47.83
+          },
+          "l": {
+            "status": "drawn",
+            "score": 34.28,
+            "visible": 34.28
+          },
+          "m": {
+            "status": "drawn",
+            "score": 63.58,
+            "visible": 63.58
+          },
+          "n": {
+            "status": "drawn",
+            "score": 40.9,
+            "visible": 40.9
+          },
+          "o": {
+            "status": "drawn",
+            "score": 47.64,
+            "visible": 47.64
+          },
+          "p": {
+            "status": "drawn",
+            "score": 60.74,
+            "visible": 60.74
+          },
+          "q": {
+            "status": "drawn",
+            "score": 52.82,
+            "visible": 52.82
+          },
+          "r": {
+            "status": "drawn",
+            "score": 33.4,
+            "visible": 33.4
+          },
+          "s": {
+            "status": "drawn",
+            "score": 63.69,
+            "visible": 63.69
+          },
+          "t": {
+            "status": "drawn",
+            "score": 62.25,
+            "visible": 62.25
+          },
+          "u": {
+            "status": "drawn",
+            "score": 41.97,
+            "visible": 41.97
+          },
+          "v": {
+            "status": "drawn",
+            "score": 18.63,
+            "visible": 18.63
+          },
+          "w": {
+            "status": "drawn",
+            "score": 51.65,
+            "visible": 51.65
+          },
+          "x": {
+            "status": "drawn",
+            "score": 37.3,
+            "visible": 37.3
+          },
+          "y": {
+            "status": "drawn",
+            "score": 24.94,
+            "visible": 24.94
+          },
+          "z": {
+            "status": "drawn",
+            "score": 59.87,
+            "visible": 59.87
+          },
+          "µ": {
+            "status": "drawn",
+            "score": 40.25,
+            "visible": 40.25
+          },
+          "ß": {
+            "status": "drawn",
+            "score": 42.17,
+            "visible": 42.17
+          },
+          "à": {
+            "status": "drawn",
+            "score": 47.66,
+            "visible": 47.66
+          },
+          "á": {
+            "status": "drawn",
+            "score": 47.65,
+            "visible": 47.65
+          },
+          "â": {
+            "status": "drawn",
+            "score": 41.03,
+            "visible": 41.03
+          },
+          "ã": {
+            "status": "drawn",
+            "score": 42.1,
+            "visible": 42.1
+          },
+          "ä": {
+            "status": "drawn",
+            "score": 42.34,
+            "visible": 42.34
+          },
+          "å": {
+            "status": "drawn",
+            "score": 42.53,
+            "visible": 42.53
+          },
+          "æ": {
+            "status": "drawn",
+            "score": 63.78,
+            "visible": 63.78
+          },
+          "ç": {
+            "status": "drawn",
+            "score": 39.98,
+            "visible": 39.98
+          },
+          "è": {
+            "status": "drawn",
+            "score": 44.48,
+            "visible": 44.48
+          },
+          "é": {
+            "status": "drawn",
+            "score": 44.42,
+            "visible": 44.42
+          },
+          "ê": {
+            "status": "drawn",
+            "score": 38.61,
+            "visible": 38.61
+          },
+          "ë": {
+            "status": "drawn",
+            "score": 39.48,
+            "visible": 39.48
+          },
+          "ì": {
+            "status": "drawn",
+            "score": 40.99,
+            "visible": 40.99
+          },
+          "í": {
+            "status": "drawn",
+            "score": 41.19,
+            "visible": 41.19
+          },
+          "î": {
+            "status": "drawn",
+            "score": 32.96,
+            "visible": 32.96
+          },
+          "ï": {
+            "status": "drawn",
+            "score": 37.71,
+            "visible": 37.71
+          },
+          "ð": {
+            "status": "drawn",
+            "score": 40.65,
+            "visible": 40.65
+          },
+          "ñ": {
+            "status": "drawn",
+            "score": 33.9,
+            "visible": 33.9
+          },
+          "ò": {
+            "status": "drawn",
+            "score": 45.22,
+            "visible": 45.22
+          },
+          "ó": {
+            "status": "drawn",
+            "score": 45.17,
+            "visible": 45.17
+          },
+          "ô": {
+            "status": "drawn",
+            "score": 39,
+            "visible": 39
+          },
+          "õ": {
+            "status": "drawn",
+            "score": 40.19,
+            "visible": 40.19
+          },
+          "ö": {
+            "status": "drawn",
+            "score": 39.96,
+            "visible": 39.96
+          },
+          "ø": {
+            "status": "drawn",
+            "score": 55.57,
+            "visible": 55.57
+          },
+          "ù": {
+            "status": "drawn",
+            "score": 39.71,
+            "visible": 39.71
+          },
+          "ú": {
+            "status": "drawn",
+            "score": 39.82,
+            "visible": 39.82
+          },
+          "û": {
+            "status": "drawn",
+            "score": 34.14,
+            "visible": 34.14
+          },
+          "ü": {
+            "status": "drawn",
+            "score": 35.54,
+            "visible": 35.54
+          },
+          "ý": {
+            "status": "drawn",
+            "score": 24.45,
+            "visible": 24.45
+          },
+          "þ": {
+            "status": "drawn",
+            "score": 42.6,
+            "visible": 42.6
+          },
+          "ÿ": {
+            "status": "drawn",
+            "score": 21.55,
+            "visible": 21.55
+          },
+          "ā": {
+            "status": "drawn",
+            "score": 41.59,
+            "visible": 41.59
+          },
+          "ă": {
+            "status": "drawn",
+            "score": 47.51,
+            "visible": 47.51
+          },
+          "ą": {
+            "status": "drawn",
+            "score": 47.81,
+            "visible": 47.81
+          },
+          "ć": {
+            "status": "drawn",
+            "score": 40.94,
+            "visible": 40.94
+          },
+          "ĉ": {
+            "status": "drawn",
+            "score": 36.96,
+            "visible": 36.96
+          },
+          "ċ": {
+            "status": "drawn",
+            "score": 39.85,
+            "visible": 39.85
+          },
+          "č": {
+            "status": "drawn",
+            "score": 40.91,
+            "visible": 40.91
+          },
+          "ď": {
+            "status": "drawn",
+            "score": 64.61,
+            "visible": 64.61
+          },
+          "đ": {
+            "status": "drawn",
+            "score": 53.53,
+            "visible": 53.53
+          },
+          "ē": {
+            "status": "drawn",
+            "score": 38.78,
+            "visible": 38.78
+          },
+          "ĕ": {
+            "status": "drawn",
+            "score": 44.59,
+            "visible": 44.59
+          },
+          "ė": {
+            "status": "drawn",
+            "score": 42.2,
+            "visible": 42.2
+          },
+          "ę": {
+            "status": "drawn",
+            "score": 41.61,
+            "visible": 41.61
+          },
+          "ě": {
+            "status": "drawn",
+            "score": 44.31,
+            "visible": 44.31
+          },
+          "ĝ": {
+            "status": "drawn",
+            "score": 36.65,
+            "visible": 36.65
+          },
+          "ğ": {
+            "status": "drawn",
+            "score": 40.85,
+            "visible": 40.85
+          },
+          "ġ": {
+            "status": "drawn",
+            "score": 38.92,
+            "visible": 38.92
+          },
+          "ģ": {
+            "status": "drawn",
+            "score": 41.54,
+            "visible": 41.54
+          },
+          "ĥ": {
+            "status": "drawn",
+            "score": 34.29,
+            "visible": 34.29
+          },
+          "ħ": {
+            "status": "drawn",
+            "score": 39.38,
+            "visible": 39.38
+          },
+          "ĩ": {
+            "status": "drawn",
+            "score": 33.66,
+            "visible": 33.66
+          },
+          "ī": {
+            "status": "drawn",
+            "score": 37.5,
+            "visible": 37.5
+          },
+          "ĭ": {
+            "status": "drawn",
+            "score": 38.93,
+            "visible": 38.93
+          },
+          "į": {
+            "status": "drawn",
+            "score": 35.79,
+            "visible": 35.79
+          },
+          "ı": {
+            "status": "drawn",
+            "score": 44.83,
+            "visible": 44.83
+          },
+          "ĳ": {
+            "status": "drawn",
+            "score": 16.9,
+            "visible": 16.9
+          },
+          "ĵ": {
+            "status": "drawn",
+            "score": 33.51,
+            "visible": 33.51
+          },
+          "ķ": {
+            "status": "drawn",
+            "score": 45.31,
+            "visible": 45.31
+          },
+          "ĸ": {
+            "status": "drawn",
+            "score": 51.84,
+            "visible": 51.84
+          },
+          "ĺ": {
+            "status": "drawn",
+            "score": 31.42,
+            "visible": 31.42
+          },
+          "ļ": {
+            "status": "drawn",
+            "score": 34.08,
+            "visible": 34.08
+          },
+          "ľ": {
+            "status": "drawn",
+            "score": 22.13,
+            "visible": 22.13
+          },
+          "ŀ": {
+            "status": "drawn",
+            "score": 15.52,
+            "visible": 15.52
+          },
+          "ł": {
+            "status": "drawn",
+            "score": 45.61,
+            "visible": 45.61
+          },
+          "ń": {
+            "status": "drawn",
+            "score": 38.81,
+            "visible": 38.81
+          },
+          "ņ": {
+            "status": "drawn",
+            "score": 39.87,
+            "visible": 39.87
+          },
+          "ň": {
+            "status": "drawn",
+            "score": 38.56,
+            "visible": 38.56
+          },
+          "ŉ": {
+            "status": "drawn",
+            "score": 40.81,
+            "visible": 40.81
+          },
+          "ŋ": {
+            "status": "drawn",
+            "score": 35.28,
+            "visible": 35.28
+          },
+          "ō": {
+            "status": "drawn",
+            "score": 39.21,
+            "visible": 39.21
+          },
+          "ŏ": {
+            "status": "drawn",
+            "score": 45.28,
+            "visible": 45.28
+          },
+          "ő": {
+            "status": "drawn",
+            "score": 42.69,
+            "visible": 42.69
+          },
+          "œ": {
+            "status": "drawn",
+            "score": 67.25,
+            "visible": 67.25
+          },
+          "ŕ": {
+            "status": "drawn",
+            "score": 30.03,
+            "visible": 30.03
+          },
+          "ŗ": {
+            "status": "drawn",
+            "score": 32.97,
+            "visible": 32.97
+          },
+          "ř": {
+            "status": "drawn",
+            "score": 29.87,
+            "visible": 29.87
+          },
+          "ś": {
+            "status": "drawn",
+            "score": 58.14,
+            "visible": 58.14
+          },
+          "ŝ": {
+            "status": "drawn",
+            "score": 48.44,
+            "visible": 48.44
+          },
+          "ş": {
+            "status": "drawn",
+            "score": 54.79,
+            "visible": 54.79
+          },
+          "š": {
+            "status": "drawn",
+            "score": 56.84,
+            "visible": 56.84
+          },
+          "ţ": {
+            "status": "drawn",
+            "score": 51.15,
+            "visible": 51.15
+          },
+          "ť": {
+            "status": "drawn",
+            "score": 53.84,
+            "visible": 53.84
+          },
+          "ŧ": {
+            "status": "drawn",
+            "score": 30.23,
+            "visible": 30.23
+          },
+          "ũ": {
+            "status": "drawn",
+            "score": 34.4,
+            "visible": 34.4
+          },
+          "ū": {
+            "status": "drawn",
+            "score": 34.89,
+            "visible": 34.89
+          },
+          "ŭ": {
+            "status": "drawn",
+            "score": 38.94,
+            "visible": 38.94
+          },
+          "ů": {
+            "status": "drawn",
+            "score": 36.16,
+            "visible": 36.16
+          },
+          "ű": {
+            "status": "drawn",
+            "score": 37.09,
+            "visible": 37.09
+          },
+          "ų": {
+            "status": "drawn",
+            "score": 40.02,
+            "visible": 40.02
+          },
+          "ŵ": {
+            "status": "drawn",
+            "score": 43.03,
+            "visible": 43.03
+          },
+          "ŷ": {
+            "status": "drawn",
+            "score": 20.49,
+            "visible": 20.49
+          },
+          "ź": {
+            "status": "drawn",
+            "score": 54.28,
+            "visible": 54.28
+          },
+          "ż": {
+            "status": "drawn",
+            "score": 51.34,
+            "visible": 51.34
+          },
+          "ž": {
+            "status": "drawn",
+            "score": 50.96,
+            "visible": 50.96
+          },
+          "ſ": {
+            "status": "drawn",
+            "score": 60.07,
+            "visible": 60.07
+          },
+          "ș": {
+            "status": "drawn",
+            "score": 59.61,
+            "visible": 59.61
+          },
+          "ț": {
+            "status": "drawn",
+            "score": 56.47,
+            "visible": 56.47
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 348,
+        "mean": 99.8,
+        "min": 99.02,
+        "byChar": {
+          "0": 99.74,
+          "1": 99.76,
+          "2": 99.79,
+          "3": 99.83,
+          "4": 99.68,
+          "5": 99.89,
+          "6": 99.77,
+          "7": 99.9,
+          "8": 99.9,
+          "9": 99.8,
+          "K": 99.85,
+          "O": 99.85,
+          "N": 99.88,
+          "T": 99.94,
+          "U": 99.86,
+          "R": 99.83,
+          "F": 99.93,
+          "E": 99.94,
+          "L": 99.88,
+          "I": 99.81,
+          "H": 99.88,
+          "A": 99.89,
+          "M": 99.89,
+          "V": 99.86,
+          "W": 99.89,
+          "X": 99.93,
+          "Y": 99.86,
+          "Z": 99.95,
+          "B": 99.87,
+          "D": 99.85,
+          "P": 99.84,
+          "C": 99.8,
+          "G": 99.77,
+          "Q": 99.82,
+          "J": 99.8,
+          "S": 99.82,
+          "Å": 99.85,
+          "Ø": 99.86,
+          "Æ": 99.9,
+          ".": 99.86,
+          ",": 99.83,
+          ":": 99.68,
+          "-": 99.95,
+          "!": 99.9,
+          "?": 99.83,
+          "@": 99.68,
+          "b": 99.8,
+          "d": 99.82,
+          "h": 99.87,
+          "i": 99.85,
+          "j": 99.87,
+          "l": 99.89,
+          "m": 99.86,
+          "n": 99.86,
+          "o": 99.74,
+          "p": 99.81,
+          "q": 99.82,
+          "r": 99.89,
+          "u": 99.8,
+          "a": 99.7,
+          "c": 99.63,
+          "e": 99.78,
+          "f": 99.85,
+          "g": 99.79,
+          "k": 99.9,
+          "s": 99.69,
+          "t": 99.78,
+          "v": 99.87,
+          "w": 99.9,
+          "x": 99.89,
+          "y": 99.85,
+          "z": 99.67,
+          "å": 99.62,
+          "æ": 99.72,
+          "ø": 99.7,
+          "À": 99.88,
+          "È": 99.94,
+          "Ì": 99.81,
+          "Ò": 99.85,
+          "Ù": 99.86,
+          "à": 99.64,
+          "è": 99.73,
+          "ì": 99.75,
+          "ò": 99.7,
+          "ù": 99.76,
+          "Á": 99.88,
+          "É": 99.93,
+          "Í": 99.82,
+          "Ó": 99.85,
+          "Ú": 99.86,
+          "Ý": 99.86,
+          "á": 99.66,
+          "é": 99.74,
+          "í": 99.75,
+          "ó": 99.69,
+          "ú": 99.75,
+          "ý": 99.81,
+          "Ć": 99.8,
+          "ć": 99.57,
+          "Ĺ": 99.87,
+          "ĺ": 99.88,
+          "Ń": 99.88,
+          "ń": 99.86,
+          "Ŕ": 99.83,
+          "ŕ": 99.88,
+          "Ś": 99.82,
+          "ś": 99.62,
+          "Ź": 99.95,
+          "ź": 99.61,
+          "Â": 99.88,
+          "Ê": 99.93,
+          "Î": 99.81,
+          "Ô": 99.85,
+          "Û": 99.86,
+          "â": 99.66,
+          "ê": 99.73,
+          "î": 99.81,
+          "ô": 99.7,
+          "û": 99.76,
+          "Ĉ": 99.8,
+          "ĉ": 99.59,
+          "Ĝ": 99.77,
+          "ĝ": 99.76,
+          "Ĥ": 99.87,
+          "ĥ": 99.86,
+          "Ĵ": 99.8,
+          "ĵ": 99.82,
+          "Ŝ": 99.82,
+          "ŝ": 99.68,
+          "Ŵ": 99.89,
+          "ŵ": 99.87,
+          "Ŷ": 99.85,
+          "ŷ": 99.82,
+          "Ã": 99.88,
+          "Ñ": 99.88,
+          "Õ": 99.83,
+          "ã": 99.71,
+          "ñ": 99.85,
+          "õ": 99.75,
+          "Ĩ": 99.79,
+          "ĩ": 99.78,
+          "Ũ": 99.86,
+          "ũ": 99.75,
+          "Ā": 99.82,
+          "ā": 99.72,
+          "Ē": 99.88,
+          "ē": 99.8,
+          "Ī": 99.75,
+          "ī": 99.86,
+          "Ō": 99.86,
+          "ō": 99.76,
+          "Ū": 99.8,
+          "ū": 99.81,
+          "Ă": 99.88,
+          "ă": 99.6,
+          "Ĕ": 99.93,
+          "ĕ": 99.67,
+          "Ğ": 99.77,
+          "ğ": 99.72,
+          "Ĭ": 99.82,
+          "ĭ": 99.66,
+          "Ŏ": 99.85,
+          "ŏ": 99.64,
+          "Ŭ": 99.86,
+          "ŭ": 99.67,
+          "Ċ": 99.79,
+          "ċ": 99.64,
+          "Ė": 99.93,
+          "ė": 99.78,
+          "Ġ": 99.76,
+          "ġ": 99.79,
+          "İ": 99.79,
+          "Ż": 99.94,
+          "ż": 99.65,
+          "Ä": 99.87,
+          "Ë": 99.92,
+          "Ï": 99.79,
+          "Ö": 99.85,
+          "Ü": 99.84,
+          "ä": 99.7,
+          "ë": 99.78,
+          "ï": 99.79,
+          "ö": 99.74,
+          "ü": 99.78,
+          "ÿ": 99.82,
+          "Ÿ": 99.84,
+          "Ů": 99.85,
+          "ů": 99.79,
+          "Ő": 99.84,
+          "ő": 99.66,
+          "Ű": 99.86,
+          "ű": 99.72,
+          "Č": 99.8,
+          "č": 99.53,
+          "Ď": 99.85,
+          "ď": 99.82,
+          "Ě": 99.93,
+          "ě": 99.68,
+          "Ľ": 99.87,
+          "ľ": 99.88,
+          "Ň": 99.87,
+          "ň": 99.84,
+          "Ř": 99.83,
+          "ř": 99.87,
+          "Š": 99.82,
+          "š": 99.54,
+          "Ť": 99.93,
+          "ť": 99.77,
+          "Ž": 99.95,
+          "ž": 99.56,
+          "Ș": 99.81,
+          "ș": 99.69,
+          "Ț": 99.91,
+          "ț": 99.77,
+          "Ç": 99.78,
+          "ç": 99.61,
+          "Ģ": 99.75,
+          "ģ": 99.77,
+          "Ķ": 99.83,
+          "ķ": 99.88,
+          "Ļ": 99.85,
+          "ļ": 99.83,
+          "Ņ": 99.86,
+          "ņ": 99.83,
+          "Ŗ": 99.81,
+          "ŗ": 99.83,
+          "Ş": 99.8,
+          "ş": 99.67,
+          "Ţ": 99.9,
+          "ţ": 99.75,
+          "Ą": 99.86,
+          "ą": 99.7,
+          "Ę": 99.92,
+          "ę": 99.77,
+          "Į": 99.78,
+          "į": 99.81,
+          "Ų": 99.84,
+          "ų": 99.79,
+          "ª": 99.65,
+          "µ": 99.86,
+          "º": 99.55,
+          "Ð": 99.83,
+          "Þ": 99.83,
+          "ß": 99.83,
+          "ð": 99.82,
+          "þ": 99.79,
+          "Đ": 99.85,
+          "đ": 99.76,
+          "Ħ": 99.81,
+          "ħ": 99.88,
+          "ı": 99.88,
+          "Ĳ": 99.91,
+          "ĳ": 99.84,
+          "ĸ": 99.85,
+          "Ŀ": 99.87,
+          "ŀ": 99.88,
+          "Ł": 99.87,
+          "ł": 99.76,
+          "ŉ": 99.84,
+          "Ŋ": 99.9,
+          "ŋ": 99.83,
+          "Œ": 99.9,
+          "œ": 99.75,
+          "Ŧ": 99.91,
+          "ŧ": 99.82,
+          "ſ": 99.81,
+          "ẞ": 99.81,
+          "\"": 99.91,
+          "'": 99.9,
+          "(": 99.83,
+          ")": 99.85,
+          "*": 99.72,
+          "/": 99.73,
+          ";": 99.71,
+          "<": 99.61,
+          ">": 99.49,
+          "[": 99.83,
+          "\\": 99.72,
+          "]": 99.85,
+          "^": 99.72,
+          "_": 99.95,
+          "`": 99.82,
+          "{": 99.87,
+          "|": 99.76,
+          "}": 99.87,
+          "~": 99.83,
+          "¡": 99.9,
+          "¦": 99.76,
+          "¨": 99.81,
+          "«": 99.54,
+          "­": 99.95,
+          "¯": 99.02,
+          "°": 99.67,
+          "´": 99.85,
+          "·": 99.86,
+          "¸": 99.84,
+          "»": 99.55,
+          "¿": 99.78,
+          "–": 99.98,
+          "—": 99.98,
+          "‘": 99.73,
+          "’": 99.88,
+          "‚": 99.5,
+          "“": 99.68,
+          "”": 99.84,
+          "„": 99.46,
+          "•": 99.61,
+          "…": 99.86,
+          "‹": 99.61,
+          "›": 99.48,
+          "†": 99.9,
+          "‡": 99.8,
+          "←": 99.86,
+          "→": 99.9,
+          "#": 99.73,
+          "$": 99.73,
+          "%": 99.55,
+          "&": 99.86,
+          "+": 99.95,
+          "=": 99.95,
+          "¢": 99.68,
+          "£": 99.88,
+          "¤": 99.91,
+          "¥": 99.73,
+          "§": 99.82,
+          "©": 99.63,
+          "¬": 99.9,
+          "®": 99.7,
+          "±": 99.87,
+          "²": 99.53,
+          "³": 99.52,
+          "¶": 99.92,
+          "¹": 99.71,
+          "¼": 99.71,
+          "½": 99.7,
+          "¾": 99.72,
+          "×": 99.92,
+          "÷": 99.94,
+          "€": 99.88,
+          "−": 99.95,
+          "∞": 99.76,
+          "≠": 99.89,
+          "≤": 99.72,
+          "≥": 99.67,
+          "≈": 99.82,
+          "√": 99.48,
+          "™": 99.69,
+          "‰": 99.59
+        }
+      }
+    }
+  ]
+}

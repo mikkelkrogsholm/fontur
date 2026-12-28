@@ -17,7 +17,6 @@ Lowercase fidelity uses alpha overlap at a common 112 px cap height with a share
 Inspect `latin-words.png` across the five designs, the per-design coverage sheets and the existing `compare.png` and `extras.png`. Mixed words use each font's actual individual advances at the displayed size. Orange identifies a case alias. Missing characters are marked and have zero advance. Only actual cmap mappings are eligible for drawing. References stay in the local font directory. Raw exports, specimen sheets and logs stay local under `build/05/NN` and `build/05/NN/latin`.
 
 ```sh
-export NODE_PATH=/home/admin/Projects/blood-lang/projekter/fontur/node_modules
 NN=00
 mkdir -p "build/05/$NN"
 BLOOD_NO_VERDICT_CACHE=1 ./build.sh
@@ -238,4 +237,10 @@ Slab `j` goes from 437 to 381 units and from 34.07% to 59.62% overlap. Serif `j`
 
 The [existing benchmark](13.json) reproduces [00](00.json) and [12](12.json) apart from runtime. The five default TTFs, five default SVGs and both specimen sheets match both trials byte for byte. The [Latin benchmark](13-latin.json) retains 350 mappings and 348 distinct drawings per face, up from 76 mappings and 46 distinct drawings in [00](00-latin.json). The original 46 packet records, exported outlines and advances retain their 00 fingerprints. Heavy, Narrow and Ink expanded TTFs match [12](12-latin.json) byte for byte. Across all 39 TTFs, the outline and advance differences are limited to `i j l` and their derivatives in 12 exports. The mean and minimum export overlaps match 12 in each benchmark design.
 
-The uncached build passed all 38 Blood tests with zero lint findings. Strict checks passed all 39 TTFs. Keep 13 for clearer word shapes and better lowercase fidelity in Slab, Serif and Mono. Cross-browser release checks, independent validation and offline packaging remain pending.
+The uncached build passed all 38 Blood tests with zero lint findings. Strict checks passed all 39 TTFs. Keep 13 for clearer word shapes and better lowercase fidelity in Slab, Serif and Mono.
+
+## Closeout
+
+Trial 13 is the selection for the local 0.5.0 workshop. The run counted 13 changed candidates. Trial 11 was rejected because it changed the original SVG frame, trial 12 corrected the frame and trial 13 improved the I-family. The reruns, reference raster margin fix and packaging are post-selection checks.
+
+The release reproduces trial 13 and the original-mode artifacts from 00. Every expanded development and independent face has 350 mappings and 348 distinct drawings. The [validation report](validation.md) records the five held-out runs against the actual 0.4 package, the cross-browser project checks and the offline release verification. All five held-out sources are now known.
