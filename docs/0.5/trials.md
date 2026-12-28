@@ -171,3 +171,21 @@ The [Latin benchmark](07-latin.json) maps 316 of 350 code points per face, up fr
 Genuine lowercase scored 0% in 00 and equals visible lowercase in 06 and 07. Every lowercase metric and every earlier individual export overlap matches 06. The lowest individual export overlap falls from 99.47% for Serif `ª` to 98.09% for the standalone Narrow macron `¯`. The uncached build passed all 33 Blood tests with zero lint findings. Independent fontTools and Shapely checks passed for all 282 new outlines across the five designs and Ink. The new points span −163 to 805 units, with at least 15.6 units of sampled clearance between contours.
 
 The five coverage sheets and the mixed-case proofs across all six designs show readable opposing quotes, matched delimiters, distinguishable dash lengths and the mapped soft hyphen in isolation. Mono puts more space around the narrow quotes and bars, and Ink retains light, irregular strokes in its rotated question mark. Keep 07 for the added punctuation coverage with all earlier drawings preserved. The remaining 34 mappings include currency, arithmetic and commercial symbols and non-letter numbers.
+
+## 08 · Complete the repertoire with 34 symbols
+
+Use each face’s stem weight, bar weight and proportions to draw the ampersand, section and paragraph signs, currencies and mathematical operators. Give the ampersand two counters and the infinity sign continuous loops. Preserve the original figure and capital styles in the superscripts, fractions, copyright, registered and trademark signs by scaling their donor contours. The diagnostic pass corrected the section sign’s winding and separated the Heavy plus-minus contours.
+
+The [Latin benchmark](08-latin.json) maps all 350 characters per face and counts 348 distinct ink drawings. [00](00-latin.json) mapped 76 characters with 46 distinct drawings, and [07](07-latin.json) mapped 316 with 314 distinct drawings. U+0020 and U+00A0 share one blank glyph at advance 290. Case aliases and duplicate ink outlines both total zero. All 314 earlier records, outlines and advances match 07 across the five designs and Ink. The 46 original records, outlines and advances retain their 00 fingerprints. The [existing benchmark](08.json) reproduces [00](00.json) and [07](07.json) apart from runtime. The five default TTFs, five default SVGs and both specimen sheets match both trials byte for byte.
+
+| Design | Visible lowercase 00 → 07 → 08 | Points 00 → 07 → 08 | TTF / Latin SVG bytes 07 → 08 | TTF/path overlap at 448 px 00 → 07 → 08 |
+| --- | ---: | ---: | ---: | ---: |
+| Heavy | 7.83% → 70.41% → 70.41% | 1037 → 8409 → 9385 | 33508 / 91856 → 37160 / 101898 | 99.91% → 99.89% → 99.88% |
+| Narrow | 5.47% → 60.20% → 60.20% | 1057 → 8544 → 9527 | 33888 / 91582 → 37568 / 101659 | 99.86% → 99.82% → 99.81% |
+| Slab | 8.19% → 64.01% → 64.01% | 1235 → 9788 → 10798 | 36776 / 101822 → 40512 / 112135 | 99.88% → 99.86% → 99.85% |
+| Serif | 4.52% → 45.99% → 45.99% | 1277 → 10002 → 11013 | 37784 / 103205 → 41540 / 113432 | 99.81% → 99.78% → 99.77% |
+| Mono | 7.68% → 48.23% → 48.23% | 1009 → 8456 → 9431 | 33724 / 90842 → 37388 / 100854 | 99.87% → 99.82% → 99.82% |
+
+Genuine lowercase scored 0% in 00 and equals visible lowercase in 07 and 08. All lowercase metrics and each earlier individual export overlap match 07. Narrow `©` has the lowest overlap among the new symbols at 99.38%. Narrow `¯` remains the lowest overall at 98.09%. The uncached build passed all 34 Blood tests with zero lint findings. Independent fontTools and Shapely checks passed for all 204 new outlines across the five designs and Ink. New point bounds span −94 to 793 units, with minimum sampled contour clearance of 3.4 units in Ink `¼`.
+
+The five coverage sheets and six-design mixed-case proofs show legible currency signs, fractions and paired operators. Ink carries the angular, fine strokes of its donor letters and digits into its miniatures. Keep 08 for complete coverage and exact preservation of every accepted drawing. The expanded TTFs grow by 3.65–3.76 kB against 07. Independent validation remains pending.

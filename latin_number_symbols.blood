@@ -1,0 +1,116 @@
+namespace fontur
+
+priv fn symbol_small_figure(code: u32, x: f64, y: f64, w: f64, h: f64, donor: [i32],
+                            s: LatinStyle, mut words: Vec<i32>) {
+    if donor.len() > 0 {
+        punctuation_copy(donor[4..donor.len()],x,y,w,h,false,mut words)
+        return
+    }
+    let figure: Vec<i32> = []
+    let style = FigureStyle {
+        width: 520.0, round_width: 488.0,
+        upright: std.num.clamp(s.stem,40.0,168.0),
+        horizontal: std.num.clamp(s.bar,30.0,125.0),
+        diagonal: std.num.clamp(s.stem*0.80,36.0,145.0),
+        round_side: std.num.clamp(s.wall,39.0,165.0),
+        round_control: s.control, serif: std.num.min(s.serif,68.0), crossbar: 170.0
+    }
+    number(code,style,0,mut figure)
+    punctuation_copy(figure[4..figure.len()],x,y,w,h,false,mut words)
+}
+
+priv fn symbol_number_slash(x: f64, bottom: f64, h: f64, run: f64, t: f64,
+                            mut words: Vec<i32>) {
+    special_polygon([xy(x,bottom),xy(x+run,bottom+h),xy(x+run+t,bottom+h),
+                     xy(x+t,bottom)],mut words)
+}
+
+priv fn symbol_fraction(code: i32, numerator: [i32], denominator: [i32],
+                       w: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let h = s.ascender
+    let size = h*0.55
+    let n = if code == 0x00be { 51u32 } else { 49u32 }
+    let d = if code == 0x00bd { 50u32 } else { 52u32 }
+    let nw = if n == 49 { w*0.36 } else { w*0.41 }
+    let dw = w*0.43
+    let run = w*0.67
+    let gap = std.num.clamp(s.bearing*0.67+t*0.17,24.0,51.0)
+    let bottom = -15.0
+    let height = h+32.0
+    let stroke = t*0.74
+    let start = nw+gap-run*(h-size-bottom)/height
+    let end = start+run*(size-bottom)/height+stroke+gap
+    symbol_small_figure(n,0.0,h-size,nw,size,numerator,s,mut words)
+    symbol_number_slash(start,bottom,height,run,stroke,mut words)
+    symbol_small_figure(d,end,0.0,dw,size,denominator,s,mut words)
+}
+
+priv fn symbol_percent(code: i32, w: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let h = s.ascender
+    let rx = w*0.208
+    let ry = h*0.199
+    let wall = std.num.min(t*0.62,rx*0.52)
+    let bar = std.num.min(t*0.59,ry*0.43)
+    let gap = 28.0+t*0.16
+    let run = w*0.78
+    let height = h+34.0
+    let stroke = t*0.75
+    let start = 2.0*rx+gap-run*(h-2.0*ry+17.0)/height
+    let end = start+run*(2.0*ry+17.0)/height+stroke+gap+rx
+    symbol_number_slash(start,-17.0,height,run,stroke,mut words)
+    ring(rx,h-ry,rx,ry,s.control,false,mut words)
+    ring(rx,h-ry,rx-wall,ry-bar,s.control,true,mut words)
+    ring(end,ry,rx,ry,s.control,false,mut words)
+    ring(end,ry,rx-wall,ry-bar,s.control,true,mut words)
+    if code == 0x2030 {
+        let x = end+rx*2.0+gap
+        ring(x,ry,rx,ry,s.control,false,mut words)
+        ring(x,ry,rx-wall,ry-bar,s.control,true,mut words)
+    }
+}
+
+priv fn symbol_capital(code: u32, donor: [i32], x: f64, y: f64, w: f64, h: f64, s: LatinStyle,
+                      mut words: Vec<i32>) {
+    if donor.len() > 0 {
+        punctuation_copy(donor[4..donor.len()],x,y,w,h,false,mut words)
+        return
+    }
+    let inset = std.num.clamp(s.stem*0.50,22.0,w*0.29)
+    let bar = std.num.clamp(s.bar*0.50,18.0,h*0.25)
+    let shape: Vec<i32> = []
+    let style = CapitalStyle { width: 540.0, round_width: 570.0,
+                               upright: s.stem, horizontal: s.bar, round_side: s.wall,
+                               crossbar: 370.0, serif: s.serif, round_control: s.control }
+    match code {
+        67 => oval_capital(code,style,0,mut shape)
+        77 => angular(code,style,0,mut shape)
+        82 => round_capital(code,style,0,mut shape)
+        _ => {
+            let a = x+(w-inset)*0.50
+            let b = a+inset
+            special_polygon([xy(a,y),xy(a,y+h-bar),xy(x,y+h-bar),xy(x,y+h),
+                             xy(x+w,y+h),xy(x+w,y+h-bar),xy(b,y+h-bar),xy(b,y)],mut words)
+            return
+        }
+    }
+    punctuation_copy(shape[4..shape.len()],x,y,w,h,false,mut words)
+}
+
+priv fn symbol_emblem(code: i32, a: [i32], b: [i32], w: f64, t: f64, s: LatinStyle,
+                      mut words: Vec<i32>) {
+    let h = s.ascender
+    if code == 0x2122 {
+        let first = w*0.39
+        let second = w*0.51
+        symbol_capital(84,a,0.0,h*0.52,first,h*0.48,s,mut words)
+        symbol_capital(77,b,w-second,h*0.52,second,h*0.48,s,mut words)
+        return
+    }
+    let rx = w*0.50
+    let ry = h*0.50
+    let wall = std.num.min(t*0.50,rx*0.16)
+    let k = if code == 0x00a9 { 67u32 } else { 82u32 }
+    ring(rx,ry,rx,ry,s.control,false,mut words)
+    ring(rx,ry,rx-wall,ry-wall,s.control,true,mut words)
+    symbol_capital(k,a,w*0.267,h*0.25,w*0.466,h*0.50,s,mut words)
+}

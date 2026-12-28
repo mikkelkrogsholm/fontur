@@ -1,0 +1,171 @@
+namespace fontur
+
+priv fn currency_dollar(w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    let f = SymbolFrame { w: w, h: h }
+    let wall = std.num.clamp(t/w*62.0,7.0,24.0)
+    let bar = std.num.clamp(t/h*87.0,6.0,18.0)
+    let stem = std.num.clamp(wall*0.79,7.0,15.0)
+    let l = 50.0-stem*0.50
+    let r = 50.0+stem*0.50
+    symbol_line(f,l,-13.0,mut words)
+    symbol_line(f,l,0.0,mut words)
+    symbol_quad(f,12.0,1.0,0.0,22.0,mut words)
+    symbol_line(f,wall,29.0,mut words)
+    symbol_quad(f,wall+10.0,bar,49.0,bar,mut words)
+    symbol_quad(f,100.0-wall,bar,100.0-wall,30.0,mut words)
+    symbol_quad(f,100.0-wall,42.0,49.0,48.0,mut words)
+    symbol_quad(f,7.0,55.0,7.0,73.0,mut words)
+    symbol_quad(f,7.0,96.0,l,100.0,mut words)
+    symbol_line(f,l,113.0,mut words)
+    symbol_line(f,r,113.0,mut words)
+    symbol_line(f,r,100.0,mut words)
+    symbol_quad(f,84.0,98.0,95.0,81.0,mut words)
+    symbol_line(f,97.0-wall,74.0,mut words)
+    symbol_quad(f,84.0-wall,100.0-bar,53.0,100.0-bar,mut words)
+    symbol_quad(f,wall+7.0,100.0-bar,wall+7.0,72.0,mut words)
+    symbol_quad(f,wall+7.0,63.0,52.0,58.0+bar*0.25,mut words)
+    symbol_quad(f,100.0,52.0,100.0,30.0,mut words)
+    symbol_quad(f,100.0,3.0,r,0.0,mut words)
+    symbol_line(f,r,-13.0,mut words)
+    close_round(mut words)
+}
+
+priv fn currency_cent(w: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let f = SymbolFrame { w: w, h: s.x_height+18.0 }
+    let wall = std.num.clamp(t/w*80.0,7.0,26.0)
+    let bar = std.num.clamp(t/f.h*76.0,6.0,20.0)
+    let l = 53.0-wall*0.33
+    let r = 53.0+wall*0.33
+    symbol_line(f,100.0,81.0,mut words)
+    symbol_line(f,100.0-wall*0.64,74.0,mut words)
+    symbol_quad(f,75.0,100.0-bar,54.0,100.0-bar,mut words)
+    symbol_quad(f,wall,100.0-bar,wall,50.0,mut words)
+    symbol_quad(f,wall,bar,54.0,bar,mut words)
+    symbol_quad(f,76.0,bar,100.0-wall*0.64,27.0,mut words)
+    symbol_line(f,100.0,18.0,mut words)
+    symbol_quad(f,83.0,3.0,r,0.0,mut words)
+    symbol_line(f,r,-17.0,mut words)
+    symbol_line(f,l,-17.0,mut words)
+    symbol_line(f,l,0.0,mut words)
+    symbol_quad(f,0.0,4.0,0.0,50.0,mut words)
+    symbol_quad(f,0.0,95.0,l,100.0,mut words)
+    symbol_line(f,l,117.0,mut words)
+    symbol_line(f,r,117.0,mut words)
+    symbol_line(f,r,100.0,mut words)
+    symbol_quad(f,82.0,97.0,100.0,81.0,mut words)
+    close_round(mut words)
+}
+
+priv fn currency_pound(w: f64, h: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let f = SymbolFrame { w: w, h: h }
+    let stem = std.num.clamp(s.stem/w*74.0,6.0,28.0)
+    let bar = std.num.clamp(t/h*93.0,6.0,17.0)
+    let left = 16.0
+    let inner = left+stem
+    let mid = 44.0
+    let upper = mid+bar*0.82
+    let foot = bar*1.10
+    symbol_line(f,1.0,0.0,mut words)
+    symbol_line(f,1.0,foot,mut words)
+    symbol_quad(f,left,foot,left,32.0,mut words)
+    symbol_line(f,left,mid,mut words)
+    symbol_line(f,0.0,mid,mut words)
+    symbol_line(f,0.0,upper,mut words)
+    symbol_line(f,left,upper,mut words)
+    symbol_line(f,left,70.0,mut words)
+    symbol_quad(f,left,100.0,58.0,100.0,mut words)
+    symbol_quad(f,86.0,100.0,97.0,80.0,mut words)
+    symbol_line(f,97.0-stem*0.71,74.0,mut words)
+    symbol_quad(f,77.0,100.0-bar,59.0,100.0-bar,mut words)
+    symbol_quad(f,inner,100.0-bar,inner,69.0,mut words)
+    symbol_line(f,inner,upper,mut words)
+    symbol_line(f,75.0,upper,mut words)
+    symbol_line(f,75.0,mid,mut words)
+    symbol_line(f,inner,mid,mut words)
+    symbol_line(f,inner,32.0,mut words)
+    symbol_quad(f,inner,foot+5.0,inner-7.0,foot,mut words)
+    symbol_line(f,91.0-stem*0.39,foot,mut words)
+    symbol_line(f,92.0,foot+bar*0.60,mut words)
+    symbol_line(f,100.0,foot+bar*0.60,mut words)
+    symbol_line(f,100.0,0.0,mut words)
+    close_round(mut words)
+}
+
+priv fn currency_yen(w: f64, h: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let x = w*0.50
+    let stem = std.num.clamp(s.stem*0.87,32.0,w*0.28)
+    let l = x-stem*0.50
+    let r = x+stem*0.50
+    let a = w*0.12
+    let b = w-a
+    let low = h*0.18
+    let high = h*0.34
+    let bar = std.num.min(t*0.66,h*0.11)
+    let fork = h*0.46
+    let inner = h*0.53+stem*0.50
+    special_polygon([xy(l,0.0),xy(l,low),xy(a,low),xy(a,low+bar),xy(l,low+bar),
+                     xy(l,high),xy(a,high),xy(a,high+bar),xy(l,high+bar),xy(l,fork),
+                     xy(0.0,h),xy(stem*0.98,h),xy(x,inner),xy(w-stem*0.98,h),xy(w,h),
+                     xy(r,fork),xy(r,high+bar),xy(b,high+bar),xy(b,high),xy(r,high),
+                     xy(r,low+bar),xy(b,low+bar),xy(b,low),xy(r,low),xy(r,0.0)],mut words)
+}
+
+priv fn currency_euro(w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    let f = SymbolFrame { w: w, h: h }
+    let wall = std.num.clamp(t/w*79.0,7.0,26.0)
+    let bar = std.num.clamp(t/h*71.0,5.0,14.0)
+    let low = 37.0-bar*0.45
+    let high = 58.0-bar*0.42
+    symbol_line(f,100.0,87.0,mut words)
+    symbol_line(f,100.0-wall*0.46,78.0,mut words)
+    symbol_quad(f,79.0,100.0-bar,63.0,100.0-bar,mut words)
+    symbol_quad(f,28.0+wall,100.0-bar,25.0+wall,high+bar,mut words)
+    symbol_line(f,85.0,high+bar,mut words)
+    symbol_line(f,83.0,high,mut words)
+    symbol_line(f,23.0+wall,high,mut words)
+    symbol_line(f,23.0+wall,low+bar,mut words)
+    symbol_line(f,79.0,low+bar,mut words)
+    symbol_line(f,77.0,low,mut words)
+    symbol_line(f,25.0+wall,low,mut words)
+    symbol_quad(f,32.0+wall,bar,64.0,bar,mut words)
+    symbol_quad(f,83.0,bar,100.0-wall*0.46,21.0,mut words)
+    symbol_line(f,100.0,11.0,mut words)
+    symbol_quad(f,85.0,-1.0,63.0,-1.0,mut words)
+    symbol_quad(f,30.0,-1.0,24.0,low,mut words)
+    symbol_line(f,0.0,low,mut words)
+    symbol_line(f,2.0,low+bar,mut words)
+    symbol_line(f,22.0,low+bar,mut words)
+    symbol_line(f,22.0,high,mut words)
+    symbol_line(f,5.0,high,mut words)
+    symbol_line(f,7.0,high+bar,mut words)
+    symbol_line(f,24.0,high+bar,mut words)
+    symbol_quad(f,29.0,100.0,63.0,100.0,mut words)
+    symbol_quad(f,84.0,100.0,100.0,87.0,mut words)
+    close_round(mut words)
+}
+
+priv fn currency_generic(w: f64, mid: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let f = SymbolFrame { y: mid-w*0.50, w: w, h: w }
+    let cut = std.num.clamp(t/w*40.0,4.0,11.0)
+    // Four rays connect to their neighbours through the outer bowl.
+    symbol_line(f,24.0+cut,24.0-cut,mut words)
+    symbol_line(f,7.0+cut,7.0-cut,mut words)
+    symbol_line(f,7.0-cut,7.0+cut,mut words)
+    symbol_line(f,24.0-cut,24.0+cut,mut words)
+    symbol_quad(f,3.0,50.0,24.0-cut,76.0-cut,mut words)
+    symbol_line(f,7.0-cut,93.0-cut,mut words)
+    symbol_line(f,7.0+cut,93.0+cut,mut words)
+    symbol_line(f,24.0+cut,76.0+cut,mut words)
+    symbol_quad(f,50.0,97.0,76.0-cut,76.0+cut,mut words)
+    symbol_line(f,93.0-cut,93.0+cut,mut words)
+    symbol_line(f,93.0+cut,93.0-cut,mut words)
+    symbol_line(f,76.0+cut,76.0-cut,mut words)
+    symbol_quad(f,97.0,50.0,76.0+cut,24.0+cut,mut words)
+    symbol_line(f,93.0+cut,7.0+cut,mut words)
+    symbol_line(f,93.0-cut,7.0-cut,mut words)
+    symbol_line(f,76.0-cut,24.0-cut,mut words)
+    symbol_quad(f,50.0,3.0,24.0+cut,24.0-cut,mut words)
+    close_round(mut words)
+    let r = w*0.30-std.num.min(t*0.63,w*0.22)
+    ring(w*0.50,mid,r,r,s.control,true,mut words)
+}

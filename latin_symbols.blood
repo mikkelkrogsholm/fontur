@@ -1,0 +1,294 @@
+namespace fontur
+
+const LATIN_SYMBOLS: [i32; 34] = [
+    35,36,37,38,43,61,0x00a2,0x00a3,0x00a4,0x00a5,0x00a7,0x00a9,0x00ac,0x00ae,
+    0x00b1,0x00b2,0x00b3,0x00b6,0x00b9,0x00bc,0x00bd,0x00be,0x00d7,0x00f7,
+    0x20ac,0x2212,0x221e,0x2260,0x2264,0x2265,0x2248,0x221a,0x2122,0x2030
+]
+
+@derive(Copy)
+priv struct SymbolFrame {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    w: f64 = 0.0
+    h: f64 = 0.0
+}
+
+priv fn symbol_line(f: SymbolFrame, x: f64, y: f64, mut words: Vec<i32>) {
+    latin_line(f.x+f.w*x/100.0,f.y+f.h*y/100.0,mut words)
+}
+
+priv fn symbol_quad(f: SymbolFrame, cx: f64, cy: f64, x: f64, y: f64, mut words: Vec<i32>) {
+    latin_quad(xy(f.x+f.w*cx/100.0,f.y+f.h*cy/100.0),
+               xy(f.x+f.w*x/100.0,f.y+f.h*y/100.0),mut words)
+}
+
+priv fn symbol_plus(w: f64, mid: f64, reach: f64, t: f64, mut words: Vec<i32>) {
+    let a = (w-t)/2.0
+    let b = a+t
+    let lower = mid-t*0.50
+    let upper = mid+t*0.50
+    special_polygon([xy(a,mid-reach),xy(a,lower),xy(0.0,lower),xy(0.0,upper),
+                     xy(a,upper),xy(a,mid+reach),xy(b,mid+reach),xy(b,upper),
+                     xy(w,upper),xy(w,lower),xy(b,lower),xy(b,mid-reach)],mut words)
+}
+
+priv fn symbol_hash(w: f64, h: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let bottom = 5.0
+    let low = h*0.29-t*0.45
+    let low_top = low+t*0.90
+    let upper = h*0.67-t*0.45
+    let upper_top = upper+t*0.90
+    let lean = w*0.22
+    let stem = std.num.clamp(s.stem*0.68,29.0,w*0.15)
+    let a = edge(w*0.14,bottom,w*0.14+lean,h)
+    let b = Edge { base: a.base+stem, slope: a.slope }
+    let c = edge(w*0.54,bottom,w*0.54+lean,h)
+    let d = Edge { base: c.base+stem, slope: c.slope }
+    special_polygon([at(a,bottom),at(a,low),xy(0.0,low),xy(0.0,low_top),
+                     at(a,low_top),at(a,upper),xy(w*0.04,upper),xy(w*0.04,upper_top),
+                     at(a,upper_top),at(a,h),at(b,h),at(b,upper_top),
+                     at(c,upper_top),at(c,h),at(d,h),at(d,upper_top),xy(w,upper_top),
+                     xy(w,upper),at(d,upper),at(d,low_top),xy(w*0.96,low_top),xy(w*0.96,low),
+                     at(d,low),at(d,bottom),at(c,bottom),at(c,low),at(b,low),at(b,bottom)],mut words)
+    special_polygon([at(b,low_top),at(c,low_top),at(c,upper),at(b,upper)],mut words)
+}
+
+priv fn symbol_equals(code: i32, w: f64, mid: f64, t: f64, mut words: Vec<i32>) {
+    let low = mid-52.0-t
+    let low_top = mid-52.0
+    let high = mid+52.0
+    let high_top = mid+52.0+t
+    if code == 61 {
+        punctuation_rect(0.0,low,w,t,mut words)
+        punctuation_rect(0.0,high,w,t,mut words)
+        return
+    }
+    let bottom = low-72.0
+    let top = high_top+72.0
+    let a = edge(w*0.21,bottom,w*0.69,top)
+    let b = Edge { base: a.base+t*0.94, slope: a.slope }
+    special_polygon([at(a,bottom),at(a,low),xy(0.0,low),xy(0.0,low_top),at(a,low_top),
+                     at(a,high),xy(0.0,high),xy(0.0,high_top),at(a,high_top),at(a,top),
+                     at(b,top),at(b,high_top),xy(w,high_top),xy(w,high),at(b,high),
+                     at(b,low_top),xy(w,low_top),xy(w,low),at(b,low),at(b,bottom)],mut words)
+}
+
+priv fn symbol_times(w: f64, mid: f64, t: f64, mut words: Vec<i32>) {
+    let x = w*0.5
+    let r = w*0.41
+    let k = t*0.38
+    special_polygon([xy(x,mid-2.0*k),xy(x-r+k,mid-r-k),xy(x-r-k,mid-r+k),
+                     xy(x-2.0*k,mid),xy(x-r-k,mid+r-k),xy(x-r+k,mid+r+k),
+                     xy(x,mid+2.0*k),xy(x+r-k,mid+r+k),xy(x+r+k,mid+r-k),
+                     xy(x+2.0*k,mid),xy(x+r+k,mid-r+k),xy(x+r-k,mid-r-k)],mut words)
+}
+
+priv fn symbol_sqrt(w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    special_polygon([xy(0.0,h*0.32),xy(w*0.16,h*0.41),xy(w*0.32,h*0.17),xy(w*0.48,h),
+                     xy(w,h),xy(w,h-t*0.67),xy(w*0.55,h-t*0.67),xy(w*0.36,-23.0),
+                     xy(w*0.28,-23.0),xy(w*0.13,h*0.31),xy(0.0,h*0.26)],mut words)
+}
+
+priv fn symbol_math(code: i32, w: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let mid = s.x_height*0.56
+    let reach = std.num.min(w*0.45,s.x_height*0.38)
+    match code {
+        43 => symbol_plus(w,mid,reach,t,mut words)
+        61 | 0x2260 => symbol_equals(code,w,mid,t,mut words)
+        0x00ac => special_polygon([xy(0.0,mid+t),xy(w,mid+t),xy(w,mid-reach*0.65),
+                                   xy(w-t,mid-reach*0.65),xy(w-t,mid),xy(0.0,mid)],mut words)
+        0x00b1 => {
+            let center = mid+95.0
+            let arm = reach*0.88
+            symbol_plus(w,center,arm,t,mut words)
+            punctuation_rect(0.0,center-arm-t-37.0,w,t,mut words)
+        }
+        0x00d7 => symbol_times(w,mid,t,mut words)
+        0x00f7 => {
+            punctuation_rect(0.0,mid-t*0.50,w,t,mut words)
+            let r = std.num.clamp(s.dot*0.36,22.0,58.0)
+            for sign in [-1.0f64,1.0] {
+                ring(w*0.50,mid+sign*(t*0.50+r+40.0),r,r,s.control,false,mut words)
+            }
+        }
+        0x2212 => punctuation_rect(0.0,mid-t*0.50,w,t,mut words)
+        0x221a => symbol_sqrt(w*1.11,s.ascender+24.0,t,mut words)
+        0x2248 => {
+            let wave = 85.0+t*1.20
+            for y in [mid-wave-32.0,mid+32.0] {
+                accent_tilde(w*0.5,y,w,wave,t*0.86,mut words)
+            }
+        }
+        _ => {
+            let start = words.len()
+            let angle = s.x_height*0.56+t*0.40
+            punctuation_chevron(0.0,mid+t*0.36,w,angle,t*0.82,mut words)
+            if code == 0x2265 { latin_reflect(start,w,false,0.0,mut words) }
+            punctuation_rect(0.0,mid-angle*0.50-t*0.64-36.0,w,t*0.82,mut words)
+        }
+    }
+}
+
+priv fn symbol_loop(w: f64, h: f64, mid: f64, t: f64, mut words: Vec<i32>) {
+    let f = SymbolFrame { y: mid-h/2.0, w: w, h: h }
+    let rise = std.num.clamp(t/h*44.0,5.0,15.0)
+    symbol_line(f,50.0,50.0+rise,mut words)
+    symbol_quad(f,65.0,100.0,77.0,100.0,mut words)
+    symbol_quad(f,100.0,100.0,100.0,50.0,mut words)
+    symbol_quad(f,100.0,0.0,77.0,0.0,mut words)
+    symbol_quad(f,65.0,0.0,50.0,50.0-rise,mut words)
+    symbol_quad(f,35.0,0.0,23.0,0.0,mut words)
+    symbol_quad(f,0.0,0.0,0.0,50.0,mut words)
+    symbol_quad(f,0.0,100.0,23.0,100.0,mut words)
+    symbol_quad(f,35.0,100.0,50.0,50.0+rise,mut words)
+    close_round(mut words)
+    let wall = std.num.clamp(t/w*89.0,4.0,14.0)
+    let shelf = rise*1.42
+    let tip = 50.0-rise*0.74
+    for i in [0u64,1] {
+        let start = words.len()
+        symbol_line(f,tip,50.0,mut words)
+        symbol_quad(f,34.0,100.0-shelf,23.0,100.0-shelf,mut words)
+        symbol_quad(f,wall,100.0-shelf,wall,50.0,mut words)
+        symbol_quad(f,wall,shelf,23.0,shelf,mut words)
+        symbol_quad(f,34.0,shelf,tip,50.0,mut words)
+        close_round(mut words)
+        if i == 1 { latin_reflect(start,w,true,mid*2.0,mut words) }
+    }
+}
+
+priv fn symbol_ampersand(w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    let f = SymbolFrame { w: w, h: h }
+    let weight = std.num.clamp(t/w*73.0,5.0,19.5)
+    let bar = std.num.clamp(t/h*83.0,5.0,18.0)
+    symbol_line(f,100.0,0.0,mut words)
+    symbol_line(f,100.0-weight*1.47,0.0,mut words)
+    symbol_line(f,67.0,10.0,mut words)
+    symbol_quad(f,53.0,-2.0,29.0,-2.0,mut words)
+    symbol_quad(f,0.0,-2.0,0.0,26.0,mut words)
+    symbol_quad(f,0.0,43.0,24.0,55.0,mut words)
+    symbol_quad(f,12.0,68.0,12.0,77.0,mut words)
+    symbol_quad(f,12.0,100.0,43.0,100.0,mut words)
+    symbol_quad(f,71.0,100.0,71.0,78.0,mut words)
+    symbol_quad(f,71.0,62.0,47.0,52.0,mut words)
+    symbol_line(f,69.0,29.0,mut words)
+    symbol_quad(f,83.0-weight*0.38,41.0,86.0-weight*0.52,54.0,mut words)
+    symbol_line(f,89.0-weight,54.0,mut words)
+    symbol_line(f,89.0-weight,54.0+bar*0.58,mut words)
+    symbol_line(f,100.0,54.0+bar*0.58,mut words)
+    symbol_line(f,100.0,54.0,mut words)
+    symbol_line(f,94.0,54.0,mut words)
+    symbol_quad(f,93.0,34.0,80.0,17.0,mut words)
+    close_round(mut words)
+    symbol_line(f,43.0,100.0-bar,mut words)
+    symbol_quad(f,13.0+weight,100.0-bar,13.0+weight,76.0,mut words)
+    symbol_quad(f,13.0+weight,70.0,37.0,58.0+bar*0.34,mut words)
+    symbol_quad(f,71.0-weight,69.5,71.0-weight,78.0,mut words)
+    symbol_quad(f,71.0-weight,100.0-bar,43.0,100.0-bar,mut words)
+    close_round(mut words)
+    symbol_line(f,32.0,50.0-bar*0.36,mut words)
+    symbol_quad(f,weight,39.0,weight,26.0,mut words)
+    symbol_quad(f,weight,bar,32.0,bar,mut words)
+    symbol_quad(f,45.0,bar,59.0-weight*0.25,22.0,mut words)
+    close_round(mut words)
+}
+
+priv fn symbol_section(w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    let f = SymbolFrame { y: -64.0, w: w, h: h+100.0 }
+    let weight = std.num.clamp(t/w*63.0,8.0,20.0)
+    let bar = std.num.clamp(t/h*56.0,5.0,11.0)
+    symbol_line(f,96.0,80.0,mut words)
+    symbol_line(f,77.0,78.0,mut words)
+    symbol_quad(f,73.0,100.0-bar,56.0,100.0-bar,mut words)
+    symbol_quad(f,20.0+weight,100.0-bar,20.0+weight,87.0,mut words)
+    symbol_quad(f,20.0+weight,83.0,62.0,78.0,mut words)
+    symbol_quad(f,96.0,71.0,96.0,55.0,mut words)
+    symbol_quad(f,96.0,40.0,70.0,34.0,mut words)
+    symbol_quad(f,84.0,27.0,84.0,19.0,mut words)
+    symbol_quad(f,84.0,-2.0,40.0,-2.0,mut words)
+    symbol_quad(f,8.0,-2.0,0.0,14.0,mut words)
+    symbol_line(f,19.0,18.0,mut words)
+    symbol_quad(f,24.0,bar,42.0,bar,mut words)
+    symbol_quad(f,64.0,bar,64.0,bar+6.0,mut words)
+    symbol_quad(f,64.0,14.0,40.0,19.0,mut words)
+    symbol_quad(f,7.0,26.0,7.0,43.0,mut words)
+    symbol_quad(f,7.0,55.0,30.0,61.0,mut words)
+    symbol_quad(f,18.0,68.0,18.0,80.0,mut words)
+    symbol_quad(f,18.0,100.0,58.0,100.0,mut words)
+    emit(mut words,xy(f.w*0.91,f.y+f.h),0)
+    close_round(mut words)
+    symbol_line(f,7.0+weight,44.0,mut words)
+    symbol_quad(f,7.0+weight,36.0,51.0,27.0+bar*0.50,mut words)
+    symbol_quad(f,96.0-weight,42.0,96.0-weight,52.0,mut words)
+    symbol_quad(f,96.0-weight,59.0,45.0,62.0-bar*0.22,mut words)
+    symbol_quad(f,7.0+weight,54.0,7.0+weight,44.0,mut words)
+    close_round(mut words)
+}
+
+priv fn symbol_pilcrow(w: f64, h: f64, weight: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let t = std.num.min(weight,w*0.235)
+    let high = h-t*0.69
+    let low = 0.0-s.descent*0.53
+    let left = w*0.51
+    let right = w-t*0.96
+    latin_line(left,low,mut words)
+    latin_line(left,h*0.38,mut words)
+    latin_quad(xy(0.0,h*0.38),xy(0.0,h*0.69),mut words)
+    latin_quad(xy(0.0,h),xy(left,h),mut words)
+    latin_line(w,h,mut words)
+    latin_line(w,low,mut words)
+    latin_line(right,low,mut words)
+    latin_line(right,high,mut words)
+    latin_line(left+t*0.90,high,mut words)
+    latin_line(left+t*0.90,low,mut words)
+    close_round(mut words)
+}
+
+fn latin_add_symbols(source: [i32], index: [u64], s: LatinStyle, mut words: Vec<i32>) {
+    // Miniatures use the original packet outlines where available.
+    let one = latin_record(source,index,49)
+    let two = latin_record(source,index,50)
+    let three = latin_record(source,index,51)
+    let four = latin_record(source,index,52)
+    let c = latin_record(source,index,67)
+    let r = latin_record(source,index,82)
+    let tee = latin_record(source,index,84)
+    let m = latin_record(source,index,77)
+
+    let h = s.ascender
+    let t = std.num.clamp(s.stem*0.36+s.bar*0.60,35.0,131.0)
+    let w = std.num.clamp(s.arch_width*0.77+98.0,330.0,630.0)
+    let round = std.num.clamp(s.round_width*0.87+74.0,350.0,647.0)
+    let mid = s.x_height*0.56
+    for code in LATIN_SYMBOLS {
+        if index[code.to_u64()] != 0 { continue }
+        let at = latin_begin(code,mut words)
+        match code {
+            35 => symbol_hash(w,h,t,s,mut words)
+            36 => currency_dollar(round,h-28.0,t,mut words)
+            37 | 0x2030 => symbol_percent(code,w,t,s,mut words)
+            38 => symbol_ampersand(round*1.14,h,t,mut words)
+            0x00a2 => currency_cent(round*0.82,t,s,mut words)
+            0x00a3 => currency_pound(w,h,t,s,mut words)
+            0x00a4 => currency_generic(w*0.83,mid+23.0,t,s,mut words)
+            0x00a5 => currency_yen(w,h,t,s,mut words)
+            0x00a7 => symbol_section(round*0.86,h,t,mut words)
+            0x00a9 => symbol_emblem(code,c,c,round*1.23,t,s,mut words)
+            0x00ae => symbol_emblem(code,r,r,round*1.23,t,s,mut words)
+            0x00b2 => symbol_small_figure(50,0.0,h*0.48,w*0.50,h*0.55,two,s,mut words)
+            0x00b3 => symbol_small_figure(51,0.0,h*0.48,w*0.49,h*0.55,three,s,mut words)
+            0x00b6 => symbol_pilcrow(round,h,t,s,mut words)
+            0x00b9 => symbol_small_figure(49,0.0,h*0.48,w*0.40,h*0.55,one,s,mut words)
+            0x00bc => symbol_fraction(code,one,four,w,t,s,mut words)
+            0x00bd => symbol_fraction(code,one,two,w,t,s,mut words)
+            0x00be => symbol_fraction(code,three,four,w,t,s,mut words)
+            0x20ac => currency_euro(round*1.10,h,t,mut words)
+            0x2122 => symbol_emblem(code,tee,m,w*1.19,t,s,mut words)
+            0x221e => symbol_loop(round*1.25,s.x_height*0.72,mid,t,mut words)
+            _ => symbol_math(code,w*1.05,t,s,mut words)
+        }
+        let bearing = std.num.clamp(s.bearing*0.96,15.0,86.0)
+        latin_finish(at,bearing,bearing,s,mut words)
+    }
+}

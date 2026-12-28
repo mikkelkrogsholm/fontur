@@ -1,0 +1,35 @@
+namespace fontur
+
+test "Latin symbols supply 34 bounded generated and distinct drawings" {
+    let packet: Vec<i32> = []
+    let seed: [i32; 13] = [65,280,3,0,25,0,1,25,530,1,250,0,3]
+    for value in seed { packet.push(value) }
+    let source_index = latin_records(seed)
+    latin_add_symbols(seed,source_index,LatinStyle {},mut packet)
+    let at = seed.len()
+    for cp in LATIN_SYMBOLS {
+        assert packet[at] == cp
+        assert packet[at+3] == 1
+        let end = at+4+3*packet[at+2].to_u64()
+        assert latin_record_end(packet,at) == end
+        let bounds = latin_bounds(packet[at..end])
+        assert bounds.left > 0.0 && bounds.right < packet[at+1].to_f64()
+        assert bounds.bottom >= -180.0 && bounds.top <= 920.0
+        at = end
+    }
+    assert at == packet.len()
+    let index = latin_records(packet)
+    for cp in LATIN_SYMBOLS {
+        let glyph = latin_record(packet,index,cp.to_u64())
+        for earlier in LATIN_SYMBOLS {
+            if earlier >= cp { continue }
+            let other = latin_record(packet,index,earlier.to_u64())
+            if glyph.len() != other.len() { continue }
+            let distinct = false
+            for i in 4..glyph.len() {
+                if glyph[i] != other[i] { distinct = true }
+            }
+            assert distinct
+        }
+    }
+}
