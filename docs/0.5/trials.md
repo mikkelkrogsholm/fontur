@@ -221,3 +221,21 @@ Extend the SVG top only when a drawing exceeds the original −190-unit edge. Al
 The [existing benchmark](12.json) reproduces [00](00.json) and [10](10.json) apart from runtime. All five default TTFs, all five default SVGs and both specimen sheets match both trials byte for byte. The [Latin report](12-latin.json), all expanded TTFs and SVGs, all five coverage sheets and the mixed-word specimens match 10 byte for byte. All 350 characters and 348 distinct drawings are preserved. Genuine lowercase overlap is unchanged from 10 at 45.99–70.41% across the five designs, up from 0% in [00](00-latin.json). Mean TTF/path overlap at 448 px stays at 99.77–99.88%.
 
 The uncached build passed all 37 Blood tests with zero lint findings. Strict checks passed all 39 TTFs, including 34 workshop settings exports that also match 10 byte for byte. In Chromium, the live `Ůș` proof exported with a 20-unit margin above its highest point and below its lowest point. A wordmark drawn from the original repertoire exported byte for byte across both modes. Desktop and 320 px checks passed, including version 3 project replay with inactive lowercase locks and the existing version 2 projects. Keep 12. Cross-browser release checks, independent validation and offline packaging remain pending.
+
+## 13 · Fit the I-family to the inferred spacing
+
+Give plain faces with a strong cell-width signal a broad baseline on `i`, a left entry and right foot on `l`, and a left entry on `j`. Use the inferred cell and stroke weight for their reach and thickness. In strongly serifed faces, give `j` a tighter hook and use the `i` advance as a spacing target. Its dot stays centered over the stem. Accents and compound drawings inherit the revised contours.
+
+| Design | Visible lowercase 00 → 12 → 13 | Visible ASCII 12 → 13 | Mean TTF/path overlap at 448 px |
+| --- | ---: | ---: | ---: |
+| Heavy | 7.83% → 70.41% → 70.41% | 71.36% → 71.36% | 99.88% |
+| Narrow | 5.47% → 60.18% → 60.18% | 63.40% → 63.40% | 99.81% |
+| Slab | 8.19% → 64.01% → 64.46% | 69.31% → 70.29% | 99.85% |
+| Serif | 4.52% → 45.99% → 46.64% | 48.93% → 50.81% | 99.77% |
+| Mono | 7.68% → 48.23% → 49.29% | 52.85% → 53.58% | 99.82% |
+
+Slab `j` goes from 437 to 381 units and from 34.07% to 59.62% overlap. Serif `j` goes from 295 to 299 units and from 18.98% to 67.82%. The `ĵ` and `ĳ` overlaps also rise in both designs. Mono `i j l` advances go from 559/560/559 to 561/560/562 units. The six-design proof shows clearer Mono `I` and `l` silhouettes and a steadier rhythm in `lille lilje`, `jigsaw` and `milijon`. Mono `i` gains 17.43 percentage points and `j` gains 10.69. Mono `l` falls from 38.59% to 29.50%, and `ĳ` falls from 34.28% to 24.21% as its advance grows from 562 to 733 units to fit its two stems and terminals.
+
+The [existing benchmark](13.json) reproduces [00](00.json) and [12](12.json) apart from runtime. The five default TTFs, five default SVGs and both specimen sheets match both trials byte for byte. The [Latin benchmark](13-latin.json) retains 350 mappings and 348 distinct drawings per face, up from 76 mappings and 46 distinct drawings in [00](00-latin.json). The original 46 packet records, exported outlines and advances retain their 00 fingerprints. Heavy, Narrow and Ink expanded TTFs match [12](12-latin.json) byte for byte. Across all 39 TTFs, the outline and advance differences are limited to `i j l` and their derivatives in 12 exports. The mean and minimum export overlaps match 12 in each benchmark design.
+
+The uncached build passed all 38 Blood tests with zero lint findings. Strict checks passed all 39 TTFs. Keep 13 for clearer word shapes and better lowercase fidelity in Slab, Serif and Mono. Cross-browser release checks, independent validation and offline packaging remain pending.

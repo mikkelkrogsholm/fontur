@@ -35,15 +35,41 @@ test "lowercase proportions read stem spans and a broad capital I" {
     assert std.f64.abs(letter[1].to_f64()-even.cell) < 36.0
 }
 
+test "plain even cells have distinct i and l terminals and a serif j follows the i advance" {
+    let mono = LatinStyle { cell: 565.0, cell_weight: 1.0, stem: 96.0, bar: 73.0 }
+    for cp in [105i32,106,108] {
+        let glyph: Vec<i32> = []
+        latin_lowercase(cp,mono,mut glyph)
+        assert std.f64.abs(glyph[1].to_f64()-mono.cell) <= 1.0
+        let stem = latin_scan(glyph,mono.x_height/2.0,false)
+        assert stem.count == 2 && stem.right-stem.left >= mono.stem*0.94
+        if cp != 106 {
+            let foot = latin_scan(glyph,20.0,false)
+            assert foot.right-stem.right > mono.stem
+            assert (foot.left < stem.left-mono.stem) == (cp == 105)
+        }
+    }
+
+    let serif = LatinStyle { serif: 70.0, serif_depth: 23.0, stem: 100.0, bar: 43.0 }
+    let i: Vec<i32> = []
+    let j: Vec<i32> = []
+    latin_lowercase(105,serif,mut i)
+    latin_lowercase(106,serif,mut j)
+    assert std.f64.abs((j[1]-i[1]).to_f64()) <= 4.0
+    let upright = latin_scan(j,serif.x_height/2.0,false)
+    assert std.f64.abs(upright.left+upright.right-j[1].to_f64()) < serif.stem*0.5
+}
+
 test "lowercase outlines close, wind correctly and keep counters and terminals separate" {
-    let styles: [LatinStyle; 4] = [
+    let styles: [LatinStyle; 5] = [
         LatinStyle {},
         LatinStyle { x_height: 555.0, round_width: 230.0, arch_width: 228.0,
                      stem: 235.0, wall: 235.0, bar: 160.0, descent: 180.0, dot: 225.0, control: 0.63 },
         LatinStyle { round_width: 570.0, arch_width: 566.0, stem: 129.0, wall: 126.0,
                      bar: 60.0, serif: 70.0, serif_depth: 41.0, bracket: 19.0, control: 0.36 },
         LatinStyle { round_width: 282.0, arch_width: 280.0, stem: 27.0, wall: 30.0,
-                     bar: 22.0, control: 0.52, dot: 41.0 }
+                     bar: 22.0, control: 0.52, dot: 41.0 },
+        LatinStyle { cell: 565.0, cell_weight: 1.0, stem: 96.0, bar: 73.0 }
     ]
     for s in styles {
         for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {

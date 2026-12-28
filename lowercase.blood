@@ -221,8 +221,55 @@ priv fn latin_dot(x: f64, s: LatinStyle, mut words: Vec<i32>) {
     ring(x,s.ascender-radius,radius,radius*0.95,s.control,false,mut words)
 }
 
+// A plain, evenly spaced face has room for wider typewriter terminals.
+priv fn cell_stem(s: LatinStyle) -> bool {
+    s.cell_weight >= 0.75 && s.serif <= s.stem*0.12
+}
+
+priv fn cell_stem_entry(x: f64, high: f64, reach: f64, thick: f64, mut words: Vec<i32>) {
+    latin_line(x,high-thick,mut words)
+    latin_line(x-reach,high-thick,mut words)
+    latin_line(x-reach,high,mut words)
+}
+
+priv fn cell_i_l(tall: bool, s: LatinStyle, mut words: Vec<i32>) {
+    let extra = std.num.max(0.0,s.cell-s.stem-2.0*s.bearing)*s.cell_weight
+    let x = extra*(if tall { 0.24 } else { 0.36 })
+    let right = x+s.stem*(if tall { 0.95 } else { 1.0 })
+    let top = if tall { s.ascender } else { s.x_height }
+    let thickness = std.num.clamp(s.bar*0.78,19.0,72.0)
+    if tall { latin_line(x,thickness*1.35,mut words) }
+    else {
+        latin_line(0.0,0.0,mut words)
+        latin_line(0.0,thickness,mut words)
+        latin_line(x,thickness,mut words)
+    }
+    cell_stem_entry(x,top,extra*0.24,thickness,mut words)
+    latin_line(right,top,mut words)
+    let tip = right+extra*(if tall { 0.38 } else { 0.36 })
+    if tall {
+        let bend = xy(right,thickness*1.35)
+        latin_line(bend.x,bend.y,mut words)
+        latin_quad(xy(right,thickness),xy(right+thickness*0.47,thickness),mut words)
+        latin_line(tip,thickness,mut words)
+        latin_line(tip,0.0,mut words)
+        latin_line(x+thickness*0.95,0.0,mut words)
+        emit(mut words,xy(x,0.0),0)
+    } else {
+        latin_line(right,thickness,mut words)
+        latin_line(tip,thickness,mut words)
+        latin_line(tip,0.0,mut words)
+    }
+    close_round(mut words)
+    if !tall { latin_dot((x+right)/2.0,s,mut words) }
+}
+
 priv fn lower_i_l(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
     let tall = cp == 108
+    if cell_stem(s) {
+        cell_i_l(tall,s,mut words)
+        return
+    }
     let x = s.serif
     let stem = x+s.stem*(if tall { 0.95 } else { 1.0 })
     let top = if tall { s.ascender } else { s.x_height }
@@ -241,23 +288,37 @@ priv fn lower_i_l(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
     if !tall { latin_dot((x+stem)/2.0,s,mut words) }
 }
 
-priv fn lower_j(s: LatinStyle, mut words: Vec<i32>) {
-    let span = std.num.max(s.stem*0.71,51.0)+(s.round_width-s.stem)*s.cell_weight*0.24
-    let left = span+s.serif
+priv fn lower_j(at: u64, s: LatinStyle, mut words: Vec<i32>) {
+    let in_cell = cell_stem(s)
+    let serif_form = std.num.clamp((s.serif/s.stem-0.26)/0.13,0.0,1.0)
+    let reach = std.num.max(s.stem*0.71,51.0)+(s.round_width-s.stem)*s.cell_weight*0.24+s.serif
+    let compact = std.num.max(s.stem*0.75,s.serif+s.stem*0.12)
+    let cell_extension = if in_cell { std.num.max(0.0,s.cell-s.stem-2.0*s.bearing)*s.cell_weight } else { 0.0 }
+    let left = reach*(1.0-serif_form)+compact*serif_form+cell_extension*0.10
     let right = left+s.stem
-    let floor = -s.descent
-    let bar = std.num.min(s.bar,s.descent*0.54)
-    let bend = floor+s.descent*0.92
+    let depth = s.descent+(180.0-s.descent)*(if in_cell { 1.0 } else { serif_form })
+    let floor = -depth
+    let bar = std.num.min(s.bar,depth*0.54)
+    let bend = floor+depth*0.92
     let low = xy(left*0.43,floor)
     let inner_low = xy(left*0.36,floor+bar)
     let inside = xy(left,bend)
     let outside = xy(right,bend)
-    let tip = xy(0.0,floor+bar*0.36)
+    let tip = xy(0.0,floor+bar*(0.36+0.38*serif_form))
     latin_line(tip.x,tip.y,mut words)
-    latin_line(s.serif*0.16,floor+bar*1.06,mut words)
-    latin_quad(xy(left*0.21,inner_low.y),inner_low,mut words)
+    if serif_form > 0.0 {
+        let terminal = xy(left*0.29,floor+bar*(1.06+0.59*serif_form))
+        latin_quad(xy(0.0,terminal.y),terminal,mut words)
+        latin_quad(xy(left*0.49,terminal.y),inner_low,mut words)
+    } else {
+        latin_line(s.serif*0.16,floor+bar*1.06,mut words)
+        latin_quad(xy(left*0.21,inner_low.y),inner_low,mut words)
+    }
     quadrant(inner_low,xy(left,inner_low.y),inside,s.control,0.0,mut words)
-    if s.serif > 0.0 {
+    if in_cell {
+        let thickness = std.num.clamp(s.bar*0.78,19.0,72.0)
+        cell_stem_entry(left,s.x_height,cell_extension*0.27,thickness,mut words)
+    } else if s.serif > 0.0 {
         latin_line(left,s.x_height-s.serif_depth,mut words)
         latin_line(left-s.serif,s.x_height-s.serif_depth,mut words)
         latin_line(left-s.serif,s.x_height-s.serif*0.20,mut words)
@@ -268,6 +329,13 @@ priv fn lower_j(s: LatinStyle, mut words: Vec<i32>) {
     emit(mut words,xy(left*0.11,floor),0)
     close_round(mut words)
     latin_dot((left+right)/2.0,s,mut words)
+
+    // Set the serif j to the i's advance and give its hook more room on
+    // the left. In an even cell, align the upright closer to the center.
+    let shift = cell_extension*0.08
+    let bearing = s.bearing*(1.0-0.55*serif_form)
+    let serif_right = std.num.max(s.bearing,2.0*s.serif+2.0*s.bearing-left-bearing)
+    latin_finish(at,bearing-shift,s.bearing*(1.0-serif_form)+serif_right*serif_form+shift,s,mut words)
 }
 
 fn latin_lowercase(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
@@ -276,7 +344,7 @@ fn latin_lowercase(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
         98 | 100 | 112 | 113 => latin_joined_bowl(cp,s,mut words)
         104 | 109 | 110 | 117 => lower_arch(cp,s,mut words)
         105 | 108 => lower_i_l(cp,s,mut words)
-        106 => lower_j(s,mut words)
+        106 => { lower_j(at,s,mut words); return }
         111 => lower_o(s,mut words)
         _ => lower_r(s,mut words)
     }
