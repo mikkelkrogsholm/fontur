@@ -73,3 +73,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 15 · Adapt dots to compact lettering
 
 **Keep** In a face with a broad T and narrow O the new square dot improves Mono period overlap by 24.95 points. Colon gains 11.78 and comma 7.59, while ! and ? slip 3.23 and 0.10. Mono saves 24 points, 60 TTF bytes and 348 SVG bytes. Narrow gains a little too. The other three faces are unchanged. [Five design measurements](15.json)
+
+### 16 · Test a lower hyphen and matching dots on the tall marks
+
+**Reject** The square dots on ! and ? work and make Mono smaller. Moving the hyphen toward the middle of the colon is a poor trade. It improves Mono but loses 7.20–32.42 points in all four other designs. Revert to 15 and evaluate the placement again. [Five design measurements](16.json)
