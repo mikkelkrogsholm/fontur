@@ -3,7 +3,10 @@ namespace fontur
 // Period, colon, comma and exclamation mark share the same dot. In a
 // fine face it needs more ink than a scaled-down stroke would give it.
 priv fn dot(x: f64, bottom: f64, d: f64, control: f64, mut words: Vec<i32>) {
-    ring(x,bottom+d*0.5,d*0.5,d*0.5,control,false,mut words)
+    if control >= 0.70 {
+        let square: [Point; 4] = [xy(0.0,bottom+d),xy(d,bottom+d),xy(d,bottom),xy(0.0,bottom)]
+        polygon(square,x-d*0.5,mut words)
+    } else { ring(x,bottom+d*0.5,d*0.5,d*0.5,control,false,mut words) }
 }
 
 priv fn comma(d: f64, control: f64, gap: f64, mut words: Vec<i32>) {
@@ -127,7 +130,10 @@ priv fn at_sign(w: f64, style: CapitalStyle, control: f64, gap: f64, mut words: 
 
 fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let stroke = std.num.clamp(style.upright*0.90,30.0,176.0)
-    let d = std.num.clamp(style.upright*0.64+49.0,64.0,168.0)
+    // A broad T relative to O implies a more compact design. Enlarge
+    // punctuation a little and square off its dots in these designs.
+    let compact = std.num.max(1.0-style.extension,style.broad_bar)
+    let d = std.num.clamp(style.upright*0.64+49.0+style.broad_bar*17.0,64.0,168.0)
     let width = match cp {
         64 => std.num.clamp(style.round_width*0.94+178.0,680.0,980.0)
         63 => std.num.max(style.width*0.70,d*2.38)
@@ -138,6 +144,7 @@ fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let base = words.len()
     let x = gap.to_f64()
     let curve = std.num.clamp(style.round_control,0.39,0.64)
+    let dot_curve = std.num.min(0.76,curve+0.35*compact)
     words.push(cp.to_i32())
     words.push((width+0.5).to_i32()+2*gap)
     words.push(0)
@@ -151,10 +158,10 @@ fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     } else if cp == 33 { exclamation(width,stroke,d,curve,x,mut words) }
     else if cp == 63 { question(width,style,d,curve,x,mut words) }
     else if cp == 64 { at_sign(width,style,curve,x,mut words) }
-    else if cp == 44 { comma(d,curve,x,mut words) }
+    else if cp == 44 { comma(d,dot_curve,x,mut words) }
     else {
-        dot(x+d*0.5,0.0,d,curve,mut words)
-        if cp == 58 { dot(x+d*0.5,506.0-d,d,curve,mut words) }
+        dot(x+d*0.5,0.0,d,dot_curve,mut words)
+        if cp == 58 { dot(x+d*0.5,506.0-d,d,dot_curve,mut words) }
     }
     words[base+2] = ((words.len()-base-4)/3).to_i32()
 }

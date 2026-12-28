@@ -69,3 +69,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 14 · Shape the waist of 8 with four quadratic arcs
 
 **Keep** A sharper join reads more clearly in “18:00” and keeps both counters. The 8 gains 2.07–4.30 points in four faces and loses 0.94 in Mono. Each font loses four control points, eight TTF bytes and 65–71 SVG bytes. [Five design measurements](14.json)
+
+### 15 · Adapt dots to compact lettering
+
+**Keep** In a face with a broad T and narrow O the new square dot improves Mono period overlap by 24.95 points. Colon gains 11.78 and comma 7.59, while ! and ? slip 3.23 and 0.10. Mono saves 24 points, 60 TTF bytes and 348 SVG bytes. Narrow gains a little too. The other three faces are unchanged. [Five design measurements](15.json)
