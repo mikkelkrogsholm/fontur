@@ -1,0 +1,4478 @@
+{
+  "repertoire": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+  "options": [
+    128,
+    28,
+    90,
+    82,
+    51,
+    511
+  ],
+  "designs": [
+    {
+      "name": "Heavy",
+      "sourceHash": "4ed66fa3928ae769205635c916b4f9e6a63f6a77f5d9693ac31a83d0d96ae1ef",
+      "expanded": false,
+      "coreHash": "d1e2fb7ff10d6d205fa1a909d8991431328a21c130a6eee40ff65626adff8919",
+      "exportCoreHash": "84cdc15b97c626ab2549fb0e38f08c7b9eafa1e5290e0d4d55badcccdd5d1469",
+      "recordCount": 46,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@",
+      "coverage": {
+        "mapped": 76,
+        "mappedCharacters": " !,-.0123456789:?@ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÅÆØåæø",
+        "missing": "\"#$%&'()*+/;<=>[\\]^_`{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ÙÚÛÜÝÞßàáâãäçèéêëìíîïðñòóôõö÷ùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "outsideRepertoire": "",
+        "inked": 75,
+        "drawingRecords": 46,
+        "distinctDrawings": 46,
+        "aliases": [
+          "Aa",
+          "Bb",
+          "Cc",
+          "Dd",
+          "Ee",
+          "Ff",
+          "Gg",
+          "Hh",
+          "Ii",
+          "Jj",
+          "Kk",
+          "Ll",
+          "Mm",
+          "Nn",
+          "Oo",
+          "Pp",
+          "Qq",
+          "Rr",
+          "Ss",
+          "Tt",
+          "Uu",
+          "Vv",
+          "Ww",
+          "Xx",
+          "Yy",
+          "Zz",
+          "Åå",
+          "Ææ",
+          "Øø"
+        ],
+        "duplicateDrawings": [],
+        "caseAliases": {
+          "a": {
+            "upper": "A",
+            "kind": "shared-mapping"
+          },
+          "b": {
+            "upper": "B",
+            "kind": "shared-mapping"
+          },
+          "c": {
+            "upper": "C",
+            "kind": "shared-mapping"
+          },
+          "d": {
+            "upper": "D",
+            "kind": "shared-mapping"
+          },
+          "e": {
+            "upper": "E",
+            "kind": "shared-mapping"
+          },
+          "f": {
+            "upper": "F",
+            "kind": "shared-mapping"
+          },
+          "g": {
+            "upper": "G",
+            "kind": "shared-mapping"
+          },
+          "h": {
+            "upper": "H",
+            "kind": "shared-mapping"
+          },
+          "i": {
+            "upper": "I",
+            "kind": "shared-mapping"
+          },
+          "j": {
+            "upper": "J",
+            "kind": "shared-mapping"
+          },
+          "k": {
+            "upper": "K",
+            "kind": "shared-mapping"
+          },
+          "l": {
+            "upper": "L",
+            "kind": "shared-mapping"
+          },
+          "m": {
+            "upper": "M",
+            "kind": "shared-mapping"
+          },
+          "n": {
+            "upper": "N",
+            "kind": "shared-mapping"
+          },
+          "o": {
+            "upper": "O",
+            "kind": "shared-mapping"
+          },
+          "p": {
+            "upper": "P",
+            "kind": "shared-mapping"
+          },
+          "q": {
+            "upper": "Q",
+            "kind": "shared-mapping"
+          },
+          "r": {
+            "upper": "R",
+            "kind": "shared-mapping"
+          },
+          "s": {
+            "upper": "S",
+            "kind": "shared-mapping"
+          },
+          "t": {
+            "upper": "T",
+            "kind": "shared-mapping"
+          },
+          "u": {
+            "upper": "U",
+            "kind": "shared-mapping"
+          },
+          "v": {
+            "upper": "V",
+            "kind": "shared-mapping"
+          },
+          "w": {
+            "upper": "W",
+            "kind": "shared-mapping"
+          },
+          "x": {
+            "upper": "X",
+            "kind": "shared-mapping"
+          },
+          "y": {
+            "upper": "Y",
+            "kind": "shared-mapping"
+          },
+          "z": {
+            "upper": "Z",
+            "kind": "shared-mapping"
+          },
+          "å": {
+            "upper": "Å",
+            "kind": "shared-mapping"
+          },
+          "æ": {
+            "upper": "Æ",
+            "kind": "shared-mapping"
+          },
+          "ø": {
+            "upper": "Ø",
+            "kind": "shared-mapping"
+          }
+        },
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": null
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 1037,
+      "ttfBytes": 5296,
+      "svgBytes": 11631,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 0,
+          "aliasCount": 29,
+          "mean": 0,
+          "visibleMean": 7.83,
+          "aliasMean": 34.03
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 0,
+          "aliasCount": 26,
+          "mean": 0,
+          "visibleMean": 33.45,
+          "aliasMean": 33.45
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 0,
+          "aliasCount": 3,
+          "mean": 0,
+          "visibleMean": 39.02,
+          "aliasMean": 39.02
+        },
+        "byChar": {
+          "a": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 42.45
+          },
+          "b": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 43.06
+          },
+          "c": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 19.49
+          },
+          "d": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.16
+          },
+          "e": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 37.02
+          },
+          "f": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 19.61
+          },
+          "g": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 17.88
+          },
+          "h": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 34.13
+          },
+          "i": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 84.01
+          },
+          "j": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 32.93
+          },
+          "k": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 36.48
+          },
+          "l": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 7.88
+          },
+          "m": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 49.61
+          },
+          "n": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.01
+          },
+          "o": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 26.34
+          },
+          "p": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 20.41
+          },
+          "q": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 25.49
+          },
+          "r": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 14.55
+          },
+          "s": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 21.98
+          },
+          "t": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 43.6
+          },
+          "u": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 40.99
+          },
+          "v": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 46.89
+          },
+          "w": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 41.57
+          },
+          "x": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 43.34
+          },
+          "y": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.39
+          },
+          "z": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 32.51
+          },
+          "µ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ß": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "à": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "á": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "â": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ã": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ä": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "å": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 48.29
+          },
+          "æ": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 37.86
+          },
+          "ç": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "è": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "é": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ê": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ë": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ì": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "í": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "î": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ï": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ð": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ñ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ò": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ó": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ô": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "õ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ö": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ø": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 30.92
+          },
+          "ù": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ú": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "û": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ü": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ý": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "þ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ÿ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ā": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ă": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ą": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ć": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ċ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "č": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ď": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "đ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ē": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ė": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ę": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ě": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ğ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ġ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ģ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĥ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ħ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĩ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ī": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "į": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ı": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĳ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ķ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĸ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĺ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ļ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ľ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŀ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ł": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ń": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ņ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ň": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŋ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ō": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŏ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ő": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "œ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŗ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ř": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ś": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ş": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "š": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ţ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ť": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŧ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ũ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ū": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ů": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ű": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ų": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŷ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ź": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ż": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ž": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ſ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ș": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ț": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 46,
+        "mean": 99.91,
+        "min": 99.75,
+        "byChar": {
+          "0": 99.92,
+          "1": 99.95,
+          "2": 99.94,
+          "3": 99.87,
+          "4": 99.97,
+          "5": 99.9,
+          "6": 99.86,
+          "7": 99.95,
+          "8": 99.83,
+          "9": 99.86,
+          "K": 99.93,
+          "O": 99.89,
+          "N": 99.93,
+          "T": 99.94,
+          "U": 99.92,
+          "R": 99.91,
+          "F": 99.93,
+          "E": 99.97,
+          "L": 99.96,
+          "I": 99.93,
+          "H": 99.98,
+          "A": 99.94,
+          "M": 99.94,
+          "V": 99.95,
+          "W": 99.94,
+          "X": 99.94,
+          "Y": 99.91,
+          "Z": 99.96,
+          "B": 99.94,
+          "D": 99.93,
+          "P": 99.92,
+          "C": 99.89,
+          "G": 99.91,
+          "Q": 99.93,
+          "J": 99.88,
+          "S": 99.86,
+          "Å": 99.91,
+          "Ø": 99.83,
+          "Æ": 99.97,
+          ".": 99.89,
+          ",": 99.84,
+          ":": 99.78,
+          "-": 99.96,
+          "!": 99.89,
+          "?": 99.89,
+          "@": 99.75
+        }
+      }
+    },
+    {
+      "name": "Narrow",
+      "sourceHash": "8b4d7f13947aa922594024f078cc9e89e8aa1ae6172150cbfe83f234be4f8985",
+      "expanded": false,
+      "coreHash": "7cf66f6d567c3dfa1d2e09b5d016a19cd9ee549bfef163f6f48773902604ad57",
+      "exportCoreHash": "c21d8f9fc0e8f5ce9a159b4e4cede41c8c8682898abf50dff22cc210b4a727c9",
+      "recordCount": 46,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@",
+      "coverage": {
+        "mapped": 76,
+        "mappedCharacters": " !,-.0123456789:?@ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÅÆØåæø",
+        "missing": "\"#$%&'()*+/;<=>[\\]^_`{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ÙÚÛÜÝÞßàáâãäçèéêëìíîïðñòóôõö÷ùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "outsideRepertoire": "",
+        "inked": 75,
+        "drawingRecords": 46,
+        "distinctDrawings": 46,
+        "aliases": [
+          "Aa",
+          "Bb",
+          "Cc",
+          "Dd",
+          "Ee",
+          "Ff",
+          "Gg",
+          "Hh",
+          "Ii",
+          "Jj",
+          "Kk",
+          "Ll",
+          "Mm",
+          "Nn",
+          "Oo",
+          "Pp",
+          "Qq",
+          "Rr",
+          "Ss",
+          "Tt",
+          "Uu",
+          "Vv",
+          "Ww",
+          "Xx",
+          "Yy",
+          "Zz",
+          "Åå",
+          "Ææ",
+          "Øø"
+        ],
+        "duplicateDrawings": [],
+        "caseAliases": {
+          "a": {
+            "upper": "A",
+            "kind": "shared-mapping"
+          },
+          "b": {
+            "upper": "B",
+            "kind": "shared-mapping"
+          },
+          "c": {
+            "upper": "C",
+            "kind": "shared-mapping"
+          },
+          "d": {
+            "upper": "D",
+            "kind": "shared-mapping"
+          },
+          "e": {
+            "upper": "E",
+            "kind": "shared-mapping"
+          },
+          "f": {
+            "upper": "F",
+            "kind": "shared-mapping"
+          },
+          "g": {
+            "upper": "G",
+            "kind": "shared-mapping"
+          },
+          "h": {
+            "upper": "H",
+            "kind": "shared-mapping"
+          },
+          "i": {
+            "upper": "I",
+            "kind": "shared-mapping"
+          },
+          "j": {
+            "upper": "J",
+            "kind": "shared-mapping"
+          },
+          "k": {
+            "upper": "K",
+            "kind": "shared-mapping"
+          },
+          "l": {
+            "upper": "L",
+            "kind": "shared-mapping"
+          },
+          "m": {
+            "upper": "M",
+            "kind": "shared-mapping"
+          },
+          "n": {
+            "upper": "N",
+            "kind": "shared-mapping"
+          },
+          "o": {
+            "upper": "O",
+            "kind": "shared-mapping"
+          },
+          "p": {
+            "upper": "P",
+            "kind": "shared-mapping"
+          },
+          "q": {
+            "upper": "Q",
+            "kind": "shared-mapping"
+          },
+          "r": {
+            "upper": "R",
+            "kind": "shared-mapping"
+          },
+          "s": {
+            "upper": "S",
+            "kind": "shared-mapping"
+          },
+          "t": {
+            "upper": "T",
+            "kind": "shared-mapping"
+          },
+          "u": {
+            "upper": "U",
+            "kind": "shared-mapping"
+          },
+          "v": {
+            "upper": "V",
+            "kind": "shared-mapping"
+          },
+          "w": {
+            "upper": "W",
+            "kind": "shared-mapping"
+          },
+          "x": {
+            "upper": "X",
+            "kind": "shared-mapping"
+          },
+          "y": {
+            "upper": "Y",
+            "kind": "shared-mapping"
+          },
+          "z": {
+            "upper": "Z",
+            "kind": "shared-mapping"
+          },
+          "å": {
+            "upper": "Å",
+            "kind": "shared-mapping"
+          },
+          "æ": {
+            "upper": "Æ",
+            "kind": "shared-mapping"
+          },
+          "ø": {
+            "upper": "Ø",
+            "kind": "shared-mapping"
+          }
+        },
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": null
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 1057,
+      "ttfBytes": 5360,
+      "svgBytes": 11647,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 0,
+          "aliasCount": 29,
+          "mean": 0,
+          "visibleMean": 5.47,
+          "aliasMean": 23.76
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 0,
+          "aliasCount": 26,
+          "mean": 0,
+          "visibleMean": 23.65,
+          "aliasMean": 23.65
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 0,
+          "aliasCount": 3,
+          "mean": 0,
+          "visibleMean": 24.71,
+          "aliasMean": 24.71
+        },
+        "byChar": {
+          "a": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 28.65
+          },
+          "b": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.9
+          },
+          "c": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 15.84
+          },
+          "d": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.07
+          },
+          "e": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 26.24
+          },
+          "f": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 10.89
+          },
+          "g": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 20.89
+          },
+          "h": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 26.43
+          },
+          "i": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 77.98
+          },
+          "j": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 3.97
+          },
+          "k": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 24.6
+          },
+          "l": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 4.7
+          },
+          "m": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.37
+          },
+          "n": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.63
+          },
+          "o": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 21.52
+          },
+          "p": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 11.96
+          },
+          "q": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.53
+          },
+          "r": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 7.15
+          },
+          "s": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 15.95
+          },
+          "t": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.98
+          },
+          "u": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 41.06
+          },
+          "v": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 41.66
+          },
+          "w": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.2
+          },
+          "x": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.42
+          },
+          "y": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 10.16
+          },
+          "z": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 24.23
+          },
+          "µ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ß": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "à": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "á": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "â": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ã": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ä": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "å": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 30.61
+          },
+          "æ": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.11
+          },
+          "ç": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "è": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "é": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ê": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ë": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ì": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "í": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "î": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ï": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ð": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ñ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ò": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ó": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ô": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "õ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ö": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ø": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 21.4
+          },
+          "ù": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ú": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "û": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ü": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ý": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "þ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ÿ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ā": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ă": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ą": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ć": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ċ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "č": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ď": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "đ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ē": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ė": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ę": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ě": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ğ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ġ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ģ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĥ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ħ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĩ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ī": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "į": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ı": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĳ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ķ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĸ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĺ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ļ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ľ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŀ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ł": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ń": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ņ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ň": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŋ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ō": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŏ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ő": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "œ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŗ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ř": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ś": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ş": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "š": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ţ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ť": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŧ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ũ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ū": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ů": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ű": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ų": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŷ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ź": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ż": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ž": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ſ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ș": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ț": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 46,
+        "mean": 99.86,
+        "min": 99.68,
+        "byChar": {
+          "0": 99.83,
+          "1": 99.86,
+          "2": 99.95,
+          "3": 99.81,
+          "4": 99.7,
+          "5": 99.87,
+          "6": 99.74,
+          "7": 99.88,
+          "8": 99.83,
+          "9": 99.85,
+          "K": 99.93,
+          "O": 99.8,
+          "N": 99.86,
+          "T": 99.94,
+          "U": 99.9,
+          "R": 99.91,
+          "F": 99.95,
+          "E": 99.95,
+          "L": 99.95,
+          "I": 99.93,
+          "H": 99.89,
+          "A": 99.92,
+          "M": 99.91,
+          "V": 99.86,
+          "W": 99.93,
+          "X": 99.81,
+          "Y": 99.9,
+          "Z": 99.76,
+          "B": 99.88,
+          "D": 99.83,
+          "P": 99.87,
+          "C": 99.81,
+          "G": 99.8,
+          "Q": 99.84,
+          "J": 99.82,
+          "S": 99.83,
+          "Å": 99.9,
+          "Ø": 99.78,
+          "Æ": 99.88,
+          ".": 99.87,
+          ",": 99.84,
+          ":": 99.68,
+          "-": 99.94,
+          "!": 99.84,
+          "?": 99.84,
+          "@": 99.7
+        }
+      }
+    },
+    {
+      "name": "Slab",
+      "sourceHash": "847b33e13925f19ff87e4d934d6b3cf7cac35ce16424f6f670e40c2f377cf2df",
+      "expanded": false,
+      "coreHash": "8ba70623c22b3a7ab4e2cda319268fae18d550ac2e3558b9ded1e4ae1e031113",
+      "exportCoreHash": "e3e8052e195953b65c70e2173b3a80869d7d8853ead56c9c9a2ecc2346a576bf",
+      "recordCount": 46,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@",
+      "coverage": {
+        "mapped": 76,
+        "mappedCharacters": " !,-.0123456789:?@ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÅÆØåæø",
+        "missing": "\"#$%&'()*+/;<=>[\\]^_`{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ÙÚÛÜÝÞßàáâãäçèéêëìíîïðñòóôõö÷ùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "outsideRepertoire": "",
+        "inked": 75,
+        "drawingRecords": 46,
+        "distinctDrawings": 46,
+        "aliases": [
+          "Aa",
+          "Bb",
+          "Cc",
+          "Dd",
+          "Ee",
+          "Ff",
+          "Gg",
+          "Hh",
+          "Ii",
+          "Jj",
+          "Kk",
+          "Ll",
+          "Mm",
+          "Nn",
+          "Oo",
+          "Pp",
+          "Qq",
+          "Rr",
+          "Ss",
+          "Tt",
+          "Uu",
+          "Vv",
+          "Ww",
+          "Xx",
+          "Yy",
+          "Zz",
+          "Åå",
+          "Ææ",
+          "Øø"
+        ],
+        "duplicateDrawings": [],
+        "caseAliases": {
+          "a": {
+            "upper": "A",
+            "kind": "shared-mapping"
+          },
+          "b": {
+            "upper": "B",
+            "kind": "shared-mapping"
+          },
+          "c": {
+            "upper": "C",
+            "kind": "shared-mapping"
+          },
+          "d": {
+            "upper": "D",
+            "kind": "shared-mapping"
+          },
+          "e": {
+            "upper": "E",
+            "kind": "shared-mapping"
+          },
+          "f": {
+            "upper": "F",
+            "kind": "shared-mapping"
+          },
+          "g": {
+            "upper": "G",
+            "kind": "shared-mapping"
+          },
+          "h": {
+            "upper": "H",
+            "kind": "shared-mapping"
+          },
+          "i": {
+            "upper": "I",
+            "kind": "shared-mapping"
+          },
+          "j": {
+            "upper": "J",
+            "kind": "shared-mapping"
+          },
+          "k": {
+            "upper": "K",
+            "kind": "shared-mapping"
+          },
+          "l": {
+            "upper": "L",
+            "kind": "shared-mapping"
+          },
+          "m": {
+            "upper": "M",
+            "kind": "shared-mapping"
+          },
+          "n": {
+            "upper": "N",
+            "kind": "shared-mapping"
+          },
+          "o": {
+            "upper": "O",
+            "kind": "shared-mapping"
+          },
+          "p": {
+            "upper": "P",
+            "kind": "shared-mapping"
+          },
+          "q": {
+            "upper": "Q",
+            "kind": "shared-mapping"
+          },
+          "r": {
+            "upper": "R",
+            "kind": "shared-mapping"
+          },
+          "s": {
+            "upper": "S",
+            "kind": "shared-mapping"
+          },
+          "t": {
+            "upper": "T",
+            "kind": "shared-mapping"
+          },
+          "u": {
+            "upper": "U",
+            "kind": "shared-mapping"
+          },
+          "v": {
+            "upper": "V",
+            "kind": "shared-mapping"
+          },
+          "w": {
+            "upper": "W",
+            "kind": "shared-mapping"
+          },
+          "x": {
+            "upper": "X",
+            "kind": "shared-mapping"
+          },
+          "y": {
+            "upper": "Y",
+            "kind": "shared-mapping"
+          },
+          "z": {
+            "upper": "Z",
+            "kind": "shared-mapping"
+          },
+          "å": {
+            "upper": "Å",
+            "kind": "shared-mapping"
+          },
+          "æ": {
+            "upper": "Æ",
+            "kind": "shared-mapping"
+          },
+          "ø": {
+            "upper": "Ø",
+            "kind": "shared-mapping"
+          }
+        },
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": null
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 1235,
+      "ttfBytes": 5796,
+      "svgBytes": 12992,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 0,
+          "aliasCount": 29,
+          "mean": 0,
+          "visibleMean": 8.19,
+          "aliasMean": 35.59
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 0,
+          "aliasCount": 26,
+          "mean": 0,
+          "visibleMean": 35.75,
+          "aliasMean": 35.75
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 0,
+          "aliasCount": 3,
+          "mean": 0,
+          "visibleMean": 34.21,
+          "aliasMean": 34.21
+        },
+        "byChar": {
+          "a": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 40.86
+          },
+          "b": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 56.12
+          },
+          "c": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 24.35
+          },
+          "d": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 41.56
+          },
+          "e": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 35.64
+          },
+          "f": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.23
+          },
+          "g": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 28.37
+          },
+          "h": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 45.29
+          },
+          "i": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 73.68
+          },
+          "j": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 48.11
+          },
+          "k": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 42.53
+          },
+          "l": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 20.79
+          },
+          "m": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 45.41
+          },
+          "n": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 23.21
+          },
+          "o": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 31.83
+          },
+          "p": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 31.61
+          },
+          "q": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 30.67
+          },
+          "r": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 17.1
+          },
+          "s": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 20.64
+          },
+          "t": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 42.53
+          },
+          "u": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 34
+          },
+          "v": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 42.32
+          },
+          "w": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 28.84
+          },
+          "x": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 35.4
+          },
+          "y": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 28.31
+          },
+          "z": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 31.01
+          },
+          "µ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ß": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "à": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "á": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "â": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ã": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ä": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "å": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 42.61
+          },
+          "æ": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 27.9
+          },
+          "ç": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "è": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "é": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ê": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ë": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ì": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "í": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "î": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ï": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ð": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ñ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ò": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ó": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ô": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "õ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ö": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ø": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 32.12
+          },
+          "ù": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ú": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "û": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ü": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ý": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "þ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ÿ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ā": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ă": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ą": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ć": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ċ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "č": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ď": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "đ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ē": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ė": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ę": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ě": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ğ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ġ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ģ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĥ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ħ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĩ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ī": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "į": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ı": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĳ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ķ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĸ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĺ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ļ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ľ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŀ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ł": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ń": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ņ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ň": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŋ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ō": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŏ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ő": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "œ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŗ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ř": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ś": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ş": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "š": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ţ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ť": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŧ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ũ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ū": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ů": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ű": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ų": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŷ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ź": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ż": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ž": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ſ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ș": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ț": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 46,
+        "mean": 99.88,
+        "min": 99.76,
+        "byChar": {
+          "0": 99.86,
+          "1": 99.93,
+          "2": 99.88,
+          "3": 99.88,
+          "4": 99.83,
+          "5": 99.81,
+          "6": 99.78,
+          "7": 99.8,
+          "8": 99.87,
+          "9": 99.78,
+          "K": 99.87,
+          "O": 99.9,
+          "N": 99.91,
+          "T": 99.93,
+          "U": 99.91,
+          "R": 99.93,
+          "F": 99.91,
+          "E": 99.89,
+          "L": 99.92,
+          "I": 99.88,
+          "H": 99.88,
+          "A": 99.89,
+          "M": 99.92,
+          "V": 99.95,
+          "W": 99.95,
+          "X": 99.96,
+          "Y": 99.91,
+          "Z": 99.81,
+          "B": 99.9,
+          "D": 99.92,
+          "P": 99.9,
+          "C": 99.91,
+          "G": 99.91,
+          "Q": 99.93,
+          "J": 99.86,
+          "S": 99.88,
+          "Å": 99.88,
+          "Ø": 99.88,
+          "Æ": 99.88,
+          ".": 99.91,
+          ",": 99.85,
+          ":": 99.79,
+          "-": 99.96,
+          "!": 99.87,
+          "?": 99.82,
+          "@": 99.76
+        }
+      }
+    },
+    {
+      "name": "Serif",
+      "sourceHash": "705903ae1382f0150f115d6f10a30f5b2f3d6ade649c474afe6366c39174fb65",
+      "expanded": false,
+      "coreHash": "2ee1b7316549cd5065183a20e41cde9b55e49e5a4365cd9642c805592263acf9",
+      "exportCoreHash": "33e31297e7e8a5894dbdaf6139be2a4064bd093c04c9b201d0f4d1a663f1f710",
+      "recordCount": 46,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@",
+      "coverage": {
+        "mapped": 76,
+        "mappedCharacters": " !,-.0123456789:?@ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÅÆØåæø",
+        "missing": "\"#$%&'()*+/;<=>[\\]^_`{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ÙÚÛÜÝÞßàáâãäçèéêëìíîïðñòóôõö÷ùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "outsideRepertoire": "",
+        "inked": 75,
+        "drawingRecords": 46,
+        "distinctDrawings": 46,
+        "aliases": [
+          "Aa",
+          "Bb",
+          "Cc",
+          "Dd",
+          "Ee",
+          "Ff",
+          "Gg",
+          "Hh",
+          "Ii",
+          "Jj",
+          "Kk",
+          "Ll",
+          "Mm",
+          "Nn",
+          "Oo",
+          "Pp",
+          "Qq",
+          "Rr",
+          "Ss",
+          "Tt",
+          "Uu",
+          "Vv",
+          "Ww",
+          "Xx",
+          "Yy",
+          "Zz",
+          "Åå",
+          "Ææ",
+          "Øø"
+        ],
+        "duplicateDrawings": [],
+        "caseAliases": {
+          "a": {
+            "upper": "A",
+            "kind": "shared-mapping"
+          },
+          "b": {
+            "upper": "B",
+            "kind": "shared-mapping"
+          },
+          "c": {
+            "upper": "C",
+            "kind": "shared-mapping"
+          },
+          "d": {
+            "upper": "D",
+            "kind": "shared-mapping"
+          },
+          "e": {
+            "upper": "E",
+            "kind": "shared-mapping"
+          },
+          "f": {
+            "upper": "F",
+            "kind": "shared-mapping"
+          },
+          "g": {
+            "upper": "G",
+            "kind": "shared-mapping"
+          },
+          "h": {
+            "upper": "H",
+            "kind": "shared-mapping"
+          },
+          "i": {
+            "upper": "I",
+            "kind": "shared-mapping"
+          },
+          "j": {
+            "upper": "J",
+            "kind": "shared-mapping"
+          },
+          "k": {
+            "upper": "K",
+            "kind": "shared-mapping"
+          },
+          "l": {
+            "upper": "L",
+            "kind": "shared-mapping"
+          },
+          "m": {
+            "upper": "M",
+            "kind": "shared-mapping"
+          },
+          "n": {
+            "upper": "N",
+            "kind": "shared-mapping"
+          },
+          "o": {
+            "upper": "O",
+            "kind": "shared-mapping"
+          },
+          "p": {
+            "upper": "P",
+            "kind": "shared-mapping"
+          },
+          "q": {
+            "upper": "Q",
+            "kind": "shared-mapping"
+          },
+          "r": {
+            "upper": "R",
+            "kind": "shared-mapping"
+          },
+          "s": {
+            "upper": "S",
+            "kind": "shared-mapping"
+          },
+          "t": {
+            "upper": "T",
+            "kind": "shared-mapping"
+          },
+          "u": {
+            "upper": "U",
+            "kind": "shared-mapping"
+          },
+          "v": {
+            "upper": "V",
+            "kind": "shared-mapping"
+          },
+          "w": {
+            "upper": "W",
+            "kind": "shared-mapping"
+          },
+          "x": {
+            "upper": "X",
+            "kind": "shared-mapping"
+          },
+          "y": {
+            "upper": "Y",
+            "kind": "shared-mapping"
+          },
+          "z": {
+            "upper": "Z",
+            "kind": "shared-mapping"
+          },
+          "å": {
+            "upper": "Å",
+            "kind": "shared-mapping"
+          },
+          "æ": {
+            "upper": "Æ",
+            "kind": "shared-mapping"
+          },
+          "ø": {
+            "upper": "Ø",
+            "kind": "shared-mapping"
+          }
+        },
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": null
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 1277,
+      "ttfBytes": 5988,
+      "svgBytes": 13330,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 0,
+          "aliasCount": 29,
+          "mean": 0,
+          "visibleMean": 4.52,
+          "aliasMean": 19.64
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 0,
+          "aliasCount": 26,
+          "mean": 0,
+          "visibleMean": 19.6,
+          "aliasMean": 19.6
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 0,
+          "aliasCount": 3,
+          "mean": 0,
+          "visibleMean": 20.03,
+          "aliasMean": 20.03
+        },
+        "byChar": {
+          "a": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.58
+          },
+          "b": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.1
+          },
+          "c": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 9.28
+          },
+          "d": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 18.8
+          },
+          "e": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 31.1
+          },
+          "f": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 8.48
+          },
+          "g": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 9.64
+          },
+          "h": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 15.75
+          },
+          "i": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 66.1
+          },
+          "j": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 25.82
+          },
+          "k": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 14.78
+          },
+          "l": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 6.57
+          },
+          "m": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 19.02
+          },
+          "n": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 10.52
+          },
+          "o": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 9.91
+          },
+          "p": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 20.1
+          },
+          "q": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 9.57
+          },
+          "r": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 6.62
+          },
+          "s": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 9.79
+          },
+          "t": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 32.83
+          },
+          "u": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 18.26
+          },
+          "v": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 46.33
+          },
+          "w": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 11.76
+          },
+          "x": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 17.81
+          },
+          "y": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 17.01
+          },
+          "z": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 22.02
+          },
+          "µ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ß": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "à": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "á": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "â": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ã": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ä": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "å": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 24.29
+          },
+          "æ": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 24.87
+          },
+          "ç": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "è": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "é": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ê": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ë": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ì": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "í": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "î": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ï": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ð": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ñ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ò": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ó": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ô": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "õ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ö": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ø": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 10.92
+          },
+          "ù": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ú": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "û": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ü": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ý": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "þ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ÿ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ā": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ă": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ą": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ć": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ċ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "č": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ď": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "đ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ē": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ė": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ę": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ě": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ğ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ġ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ģ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĥ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ħ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĩ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ī": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "į": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ı": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĳ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ķ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĸ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĺ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ļ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ľ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŀ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ł": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ń": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ņ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ň": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŋ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ō": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŏ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ő": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "œ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŗ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ř": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ś": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ş": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "š": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ţ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ť": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŧ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ũ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ū": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ů": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ű": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ų": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŷ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ź": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ż": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ž": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ſ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ș": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ț": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 46,
+        "mean": 99.81,
+        "min": 99.6,
+        "byChar": {
+          "0": 99.83,
+          "1": 99.81,
+          "2": 99.83,
+          "3": 99.76,
+          "4": 99.84,
+          "5": 99.66,
+          "6": 99.64,
+          "7": 99.9,
+          "8": 99.68,
+          "9": 99.69,
+          "K": 99.74,
+          "O": 99.79,
+          "N": 99.85,
+          "T": 99.88,
+          "U": 99.77,
+          "R": 99.84,
+          "F": 99.84,
+          "E": 99.82,
+          "L": 99.79,
+          "I": 99.81,
+          "H": 99.84,
+          "A": 99.88,
+          "M": 99.9,
+          "V": 99.89,
+          "W": 99.87,
+          "X": 99.91,
+          "Y": 99.93,
+          "Z": 99.93,
+          "B": 99.84,
+          "D": 99.85,
+          "P": 99.85,
+          "C": 99.81,
+          "G": 99.77,
+          "Q": 99.85,
+          "J": 99.96,
+          "S": 99.74,
+          "Å": 99.86,
+          "Ø": 99.77,
+          "Æ": 99.83,
+          ".": 99.84,
+          ",": 99.75,
+          ":": 99.63,
+          "-": 99.97,
+          "!": 99.84,
+          "?": 99.77,
+          "@": 99.6
+        }
+      }
+    },
+    {
+      "name": "Mono",
+      "sourceHash": "395fa5ab8d40c8eba390ced528744ea75a7f69aabf3e68b6f925ca0e39a27370",
+      "expanded": false,
+      "coreHash": "7d73f5950157df2ff58c22d63d597154a86fd8eff4e7544f88c7c5345e1a830b",
+      "exportCoreHash": "9e30ae3121d6ed2e2b021a4bc44ef03a47e1e140f5f72f50850b8bc22f2cbd63",
+      "recordCount": 46,
+      "recordCharacters": "KONTURFELIHAMVWXYZBDPCGQJS0147689235ÅØÆ.,:-!?@",
+      "coverage": {
+        "mapped": 76,
+        "mappedCharacters": " !,-.0123456789:?@ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÅÆØåæø",
+        "missing": "\"#$%&'()*+/;<=>[\\]^_`{|}~ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ÙÚÛÜÝÞßàáâãäçèéêëìíîïðñòóôõö÷ùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſȘșȚțẞ–—‘’‚“”„•…‹›€−∞≠≤≥≈√™‰†‡←→",
+        "outsideRepertoire": "",
+        "inked": 75,
+        "drawingRecords": 46,
+        "distinctDrawings": 46,
+        "aliases": [
+          "Aa",
+          "Bb",
+          "Cc",
+          "Dd",
+          "Ee",
+          "Ff",
+          "Gg",
+          "Hh",
+          "Ii",
+          "Jj",
+          "Kk",
+          "Ll",
+          "Mm",
+          "Nn",
+          "Oo",
+          "Pp",
+          "Qq",
+          "Rr",
+          "Ss",
+          "Tt",
+          "Uu",
+          "Vv",
+          "Ww",
+          "Xx",
+          "Yy",
+          "Zz",
+          "Åå",
+          "Ææ",
+          "Øø"
+        ],
+        "duplicateDrawings": [],
+        "caseAliases": {
+          "a": {
+            "upper": "A",
+            "kind": "shared-mapping"
+          },
+          "b": {
+            "upper": "B",
+            "kind": "shared-mapping"
+          },
+          "c": {
+            "upper": "C",
+            "kind": "shared-mapping"
+          },
+          "d": {
+            "upper": "D",
+            "kind": "shared-mapping"
+          },
+          "e": {
+            "upper": "E",
+            "kind": "shared-mapping"
+          },
+          "f": {
+            "upper": "F",
+            "kind": "shared-mapping"
+          },
+          "g": {
+            "upper": "G",
+            "kind": "shared-mapping"
+          },
+          "h": {
+            "upper": "H",
+            "kind": "shared-mapping"
+          },
+          "i": {
+            "upper": "I",
+            "kind": "shared-mapping"
+          },
+          "j": {
+            "upper": "J",
+            "kind": "shared-mapping"
+          },
+          "k": {
+            "upper": "K",
+            "kind": "shared-mapping"
+          },
+          "l": {
+            "upper": "L",
+            "kind": "shared-mapping"
+          },
+          "m": {
+            "upper": "M",
+            "kind": "shared-mapping"
+          },
+          "n": {
+            "upper": "N",
+            "kind": "shared-mapping"
+          },
+          "o": {
+            "upper": "O",
+            "kind": "shared-mapping"
+          },
+          "p": {
+            "upper": "P",
+            "kind": "shared-mapping"
+          },
+          "q": {
+            "upper": "Q",
+            "kind": "shared-mapping"
+          },
+          "r": {
+            "upper": "R",
+            "kind": "shared-mapping"
+          },
+          "s": {
+            "upper": "S",
+            "kind": "shared-mapping"
+          },
+          "t": {
+            "upper": "T",
+            "kind": "shared-mapping"
+          },
+          "u": {
+            "upper": "U",
+            "kind": "shared-mapping"
+          },
+          "v": {
+            "upper": "V",
+            "kind": "shared-mapping"
+          },
+          "w": {
+            "upper": "W",
+            "kind": "shared-mapping"
+          },
+          "x": {
+            "upper": "X",
+            "kind": "shared-mapping"
+          },
+          "y": {
+            "upper": "Y",
+            "kind": "shared-mapping"
+          },
+          "z": {
+            "upper": "Z",
+            "kind": "shared-mapping"
+          },
+          "å": {
+            "upper": "Å",
+            "kind": "shared-mapping"
+          },
+          "æ": {
+            "upper": "Æ",
+            "kind": "shared-mapping"
+          },
+          "ø": {
+            "upper": "Ø",
+            "kind": "shared-mapping"
+          }
+        },
+        "spaces": {
+          " ": {
+            "glyph": 1,
+            "advance": 290,
+            "blank": true
+          },
+          " ": null
+        },
+        "nonSpaceBlankMappings": "",
+        "drawingsMissingInTtf": ""
+      },
+      "referenceMissing": "",
+      "points": 1009,
+      "ttfBytes": 5224,
+      "svgBytes": 11108,
+      "lowercase": {
+        "all": {
+          "referenceCount": 126,
+          "drawnCount": 0,
+          "aliasCount": 29,
+          "mean": 0,
+          "visibleMean": 7.68,
+          "aliasMean": 33.36
+        },
+        "ascii": {
+          "referenceCount": 26,
+          "drawnCount": 0,
+          "aliasCount": 26,
+          "mean": 0,
+          "visibleMean": 33.05,
+          "aliasMean": 33.05
+        },
+        "danish": {
+          "referenceCount": 3,
+          "drawnCount": 0,
+          "aliasCount": 3,
+          "mean": 0,
+          "visibleMean": 36.02,
+          "aliasMean": 36.02
+        },
+        "byChar": {
+          "a": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 34.5
+          },
+          "b": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 48.67
+          },
+          "c": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 39.01
+          },
+          "d": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 44.24
+          },
+          "e": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 30.08
+          },
+          "f": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 12.01
+          },
+          "g": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 34.17
+          },
+          "h": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 56.61
+          },
+          "i": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 46.67
+          },
+          "j": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 6.99
+          },
+          "k": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 26.08
+          },
+          "l": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 9.58
+          },
+          "m": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 41.02
+          },
+          "n": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 43.04
+          },
+          "o": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 48.82
+          },
+          "p": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.84
+          },
+          "q": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 38.54
+          },
+          "r": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 8.32
+          },
+          "s": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 29.97
+          },
+          "t": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 14.31
+          },
+          "u": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 60.46
+          },
+          "v": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 32.46
+          },
+          "w": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 31.51
+          },
+          "x": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 43.61
+          },
+          "y": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 8.17
+          },
+          "z": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 40.68
+          },
+          "µ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ß": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "à": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "á": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "â": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ã": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ä": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "å": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 35.8
+          },
+          "æ": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 25.77
+          },
+          "ç": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "è": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "é": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ê": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ë": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ì": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "í": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "î": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ï": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ð": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ñ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ò": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ó": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ô": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "õ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ö": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ø": {
+            "status": "case-alias",
+            "score": null,
+            "visible": 46.48
+          },
+          "ù": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ú": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "û": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ü": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ý": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "þ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ÿ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ā": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ă": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ą": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ć": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ċ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "č": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ď": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "đ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ē": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ė": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ę": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ě": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ğ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ġ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ģ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĥ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ħ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĩ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ī": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "į": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ı": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĳ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ķ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĸ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ĺ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ļ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ľ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŀ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ł": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ń": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ņ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ň": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŉ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŋ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ō": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŏ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ő": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "œ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŕ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŗ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ř": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ś": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŝ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ş": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "š": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ţ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ť": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŧ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ũ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ū": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŭ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ů": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ű": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ų": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŵ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ŷ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ź": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ż": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ž": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ſ": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ș": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          },
+          "ț": {
+            "status": "missing",
+            "score": null,
+            "visible": null
+          }
+        }
+      },
+      "exportOverlap448": {
+        "checked": 46,
+        "mean": 99.87,
+        "min": 99.68,
+        "byChar": {
+          "0": 99.88,
+          "1": 99.78,
+          "2": 99.81,
+          "3": 99.84,
+          "4": 99.71,
+          "5": 99.9,
+          "6": 99.83,
+          "7": 99.93,
+          "8": 99.85,
+          "9": 99.88,
+          "K": 99.93,
+          "O": 99.87,
+          "N": 99.87,
+          "T": 99.89,
+          "U": 99.87,
+          "R": 99.86,
+          "F": 99.95,
+          "E": 99.95,
+          "L": 99.91,
+          "I": 99.97,
+          "H": 99.95,
+          "A": 99.92,
+          "M": 99.91,
+          "V": 99.91,
+          "W": 99.9,
+          "X": 99.93,
+          "Y": 99.86,
+          "Z": 99.96,
+          "B": 99.86,
+          "D": 99.86,
+          "P": 99.86,
+          "C": 99.78,
+          "G": 99.75,
+          "Q": 99.9,
+          "J": 99.87,
+          "S": 99.84,
+          "Å": 99.89,
+          "Ø": 99.83,
+          "Æ": 99.92,
+          ".": 99.88,
+          ",": 99.82,
+          ":": 99.73,
+          "-": 99.94,
+          "!": 99.84,
+          "?": 99.84,
+          "@": 99.68
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[
+  [
+    "Humanist",
+    "lato/Lato-Regular.ttf",
+    "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780"
+  ],
+  [
+    "Sans",
+    "freefont/FreeSans.ttf",
+    "350badd6ab6a58e7fd7a0ea2ae0c10174941a08e1cd06b3c6010e10b3d5ae319"
+  ],
+  [
+    "Serif",
+    "dejavu/DejaVuSerif.ttf",
+    "8f2c103bfa3fd5de71f1b92b18f21906b5a26871fb7e19a9a4c9af539c3cc7ab"
+  ],
+  [
+    "Text",
+    "fonts-yrsa-rasa/Rasa-Regular.ttf",
+    "5f19cfbc2ce4224b013488db9010dc4f2cd02912404046c0ffe34e79fb2bde9b"
+  ],
+  [
+    "Mono",
+    "noto/NotoSansMono-Regular.ttf",
+    "6b692c4b6d15ccf59f1c1fe8d11cb8a92f51960f3e9f1f523781755a3af7e29f"
+  ]
+]
