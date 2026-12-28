@@ -510,3 +510,118 @@ test "long donor terminals keep E and F apertures open across the sliders" {
         }
     }
 }
+
+priv fn glyph_at(words: [i32], cp: i32) -> u64 {
+    let at: u64 = 0
+    while at < words.len() && words[at] != cp { at += 4+3*words[at+2].to_u64() }
+    at
+}
+
+priv fn ttf_short(ttf: [u8], at: u64) -> u64 {
+    256*ttf[at].to_u64()+ttf[at+1].to_u64()
+}
+
+priv fn ttf_glyph(ttf: [u8], cp: u64) -> u64 {
+    // The writer's format 4 cmap maps individual codes with idDelta.
+    let record = 12+16
+    let at = 65536*ttf_short(ttf,record+8)+ttf_short(ttf,record+10)+20
+    let segments = ttf_short(ttf,at+6)/2
+    for i in 0..segments {
+        if ttf_short(ttf,at+14+2*i) == cp {
+            return (cp+ttf_short(ttf,at+16+4*segments+2*i))%65536
+        }
+    }
+    0
+}
+
+test "Danish glyphs preserve donors, counters, bearings and TrueType aliases" {
+    let stride: u64 = 150
+    let h: u64 = 56
+    let pixels = Vec.filled<u8>(stride*h,0)
+    for y in 0..h {
+        for x in 0..stride {
+            let t = x < 30 && (y < 6 || (x >= 11 && x < 19))
+            let o = false
+            if x >= 32 && x < 76 {
+                let px = x.to_f64()+0.5-54.0
+                let py = y.to_f64()+0.5-28.0
+                o = px*px/484.0+py*py/784.0 <= 1.0 && px*px/196.0+py*py/484.0 >= 1.0
+            }
+            let n = x >= 78 && x < 110 && (x < 86 || x >= 102 || x-78 == y/2)
+            let a = false
+            if x >= 112 {
+                let col = x-112
+                let left = 17-y/4
+                let right = 17+y/4
+                a = (col >= left && col <= left+4) || (col >= right && col <= right+4) ||
+                    (y >= 36 && y < 41 && col >= left && col <= right)
+            }
+            if t || o || n || a { pixels[y*stride+x] = 255 }
+        }
+    }
+    let boxes: [u32; 24] = [0,0,30,56,32,0,76,56,78,0,110,56,112,0,150,56,0,0,30,56,32,0,76,56]
+    let codes: [u32; 6] = [84,79,78,65,197,216]
+    let opts: [u32; 6] = [128,26,90,80,44,63]
+    let words = Vec.filled<i32>(16000,0)
+    let baseline = Vec.filled<i32>(16000,0)
+    for supplied in [3u64,4] {
+        opts[5] = 63
+        let old = build(pixels,stride.to_u32(),boxes[0..(4*supplied)],codes[0..supplied],opts,mut baseline).to_u64()
+        opts[5] = 127
+        let n = build(pixels,stride.to_u32(),boxes[0..(4*supplied)],codes[0..supplied],opts,mut words).to_u64()
+        assert old > 0 && n > old
+        for i in 0..old { assert words[i] == baseline[i] }
+
+        let a = glyph_at(words[0..n],65)
+        let aa = glyph_at(words[0..n],197)
+        let o = glyph_at(words[0..n],79)
+        let oe = glyph_at(words[0..n],216)
+        assert aa == old && oe < n
+        assert words[aa+3] == 1 && words[oe+3] == 1 && words[a+3] == (4-supplied).to_i32()
+        assert words[aa+1] == words[a+1] && words[oe+1] == words[o+1]
+        let peak = 0
+        for i in 0..(3*words[a+2].to_u64()) { assert words[aa+4+i] == words[a+4+i] }
+        for i in 0..words[a+2].to_u64() { peak = std.num.max(peak,words[a+5+3*i]) }
+
+        let ring_start = aa+4+3*words[a+2].to_u64()
+        let start = ring_start
+        let rings: u32 = 0
+        let top = 0
+        for i in 0..((oe-ring_start)/3) {
+            let at = ring_start+3*i
+            assert words[at] >= 26 && words[at] <= words[aa+1]-26
+            assert words[at+1] >= peak+24 && words[at+1] < 900
+            top = std.num.max(top,words[at+1])
+            if (words[at+2] & 2) != 0 {
+                assert has_counter(words[start..(at+3)]) == (rings == 1)
+                rings += 1
+                start = at+3
+            }
+        }
+        assert start == oe && rings == 2 && top == 890
+        assert split_counter(words[(oe+4)..n])
+        for i in 0..words[oe+2].to_u64() {
+            let p = oe+4+3*i
+            assert words[p] >= 26 && words[p] <= words[oe+1]-26
+            if (words[p+2] & 1) != 0 { assert words[p+1] >= 0 && words[p+1] <= 720 }
+        }
+        let ttf = Vec.filled<u8>(16000,0)
+        let size = font(words[0..n],std.bytes.of_str("Test"),mut ttf).to_u64()
+        assert size > 600 && checksum(ttf[0..size]) == 0xb1b0afba
+        assert ttf_glyph(ttf,197) > 0 && ttf_glyph(ttf,197) == ttf_glyph(ttf,229)
+        assert ttf_glyph(ttf,216) > 0 && ttf_glyph(ttf,216) == ttf_glyph(ttf,248)
+        assert ttf_glyph(ttf,197) != ttf_glyph(ttf,65) && ttf_glyph(ttf,216) != ttf_glyph(ttf,79)
+    }
+
+    opts[5] = 64
+    let base = build(pixels,stride.to_u32(),boxes[0..12],codes[0..3],opts,mut words).to_u64()
+    assert base > 0 && glyph_at(words[0..base],197) == base && glyph_at(words[0..base],216) == base
+    opts[5] = 63
+    let old = build(pixels,stride.to_u32(),boxes,codes,opts,mut baseline).to_u64()
+    opts[5] = 127
+    let n = build(pixels,stride.to_u32(),boxes,codes,opts,mut words).to_u64()
+    assert n == old && n > base
+    for i in 0..n { assert words[i] == baseline[i] }
+    assert words[glyph_at(words[0..n],197)+3] == 0
+    assert words[glyph_at(words[0..n],216)+3] == 0
+}

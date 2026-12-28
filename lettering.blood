@@ -297,6 +297,7 @@ priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: 
 
 // Settings are threshold, side bearing, width %, arm %, crossbar position
 // from the cap in %, and a mask requesting F E L I H and additional capitals.
+// Bit 64 also requests Å and Ø alongside the extended capitals (bit 32).
 @export("ft_build")
 pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
              opts: [u32], mut out: [i32]) -> u32 {
@@ -310,6 +311,7 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
     let cap = Sample {}
     let round = Sample {}
     let extended = (opts[5] & 32) != 0
+    let a: u64 = 0
     let uprights = Vec.filled<Sample>(7, Sample {})
     let seen = Vec.filled<u8>(256,0)
     for i in 0..codes.len() {
@@ -331,6 +333,7 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
         if words.len() > out.len() { return 0 }
         let rank = preference(cp)
         if rank > 0 { uprights[rank.to_u64()] = box }
+        if cp == 65 { a = start }
         if cp == 84 { cap = box }
         if cp == 79 && box.w >= 5 && box.h >= 8 &&
            has_counter(words[(start+4)..words.len()]) { round = box }
@@ -355,7 +358,9 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             let style = capital_style(ink,w,donor,cap,round,s,cut,broad_bar,opts)
             let recipes: [u32; 7] = [65,77,86,87,88,89,90]
             for code in recipes {
-                if seen[code.to_u64()] == 0 { angular(code,style,opts[1].to_i32(),mut words) }
+                if seen[code.to_u64()] != 0 { continue }
+                if code == 65 { a = words.len() }
+                angular(code,style,opts[1].to_i32(),mut words)
             }
             let bowls: [u32; 3] = [66,68,80]
             for code in bowls {
@@ -368,6 +373,14 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             let open: [u32; 2] = [74,83]
             for code in open {
                 if seen[code.to_u64()] == 0 { open_capital(code,style,opts[1].to_i32(),mut words) }
+            }
+            if (opts[5] & 64) != 0 {
+                let gap = opts[1].to_i32()
+                if seen[197] == 0 { ring_a(a,style,gap,mut words) }
+                if seen[216] == 0 {
+                    let source = crop(ink,w,round)
+                    slash_o(source,round.w,cut,style,gap,mut words)
+                }
             }
             break
         }

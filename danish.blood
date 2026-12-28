@@ -1,0 +1,99 @@
+namespace fontur
+
+priv fn ring(cx: f64, cy: f64, rx: f64, ry: f64, control: f64, inner: bool, mut words: Vec<i32>) {
+    let side = if inner { -rx } else { rx }
+    let top = xy(cx,cy+ry)
+    let right = xy(cx+side,cy)
+    let bottom = xy(cx,cy-ry)
+    let left = xy(cx-side,cy)
+    round_point(top,0.0,1,mut words)
+    quadrant(top,xy(right.x,top.y),right,control,0.0,mut words)
+    quadrant(right,xy(right.x,bottom.y),bottom,control,0.0,mut words)
+    quadrant(bottom,xy(left.x,bottom.y),left,control,0.0,mut words)
+    quarter_controls(quarter(left,xy(left.x,top.y),top,control),0.0,mut words)
+    close_round(mut words)
+}
+
+// Keep the original A, including its advance and curve flags. Center the
+// ring over the apex rather than the advance of a potentially slanted A.
+fn ring_a(a: u64, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let end = a+4+3*words[a+2].to_u64()
+    let peak = 0
+    for i in 0..words[a+2].to_u64() { peak = std.num.max(peak,words[a+5+3*i]) }
+    let left = words[a+1]
+    let right = 0
+    for i in 0..words[a+2].to_u64() {
+        let p = a+4+3*i
+        if words[p+1] != peak { continue }
+        left = std.num.min(left,words[p])
+        right = std.num.max(right,words[p])
+    }
+    let advance = words[a+1]
+    let bottom = peak.to_f64()+std.num.clamp(style.round_side*0.19,24.0,36.0)
+    let ry = (890.0-bottom)/2.0
+    let rx = std.num.min(ry*std.num.clamp(style.round_width/CAP_HEIGHT,0.95,1.20),
+                         (advance/2-gap).to_f64())
+    if ry < 20.0 || rx < 4.0 { return }
+    let cx = std.num.clamp((left+right).to_f64()/2.0,gap.to_f64()+rx,(advance-gap).to_f64()-rx)
+    let cy = bottom+ry
+    let wall = std.num.clamp(style.round_side*ry*2.0/CAP_HEIGHT,12.0,ry*0.64)
+    let crown = std.num.clamp(style.horizontal*ry*2.0/CAP_HEIGHT,11.0,ry*0.64)
+
+    let base = words.len()
+    words.push(197)
+    words.push(advance)
+    words.push(0)
+    words.push(1)
+    for i in (a+4)..end { words.push(words[i]) }
+    ring(cx,cy,rx,ry,style.round_control,false,mut words)
+    ring(cx,cy,std.num.max(rx-wall,rx*0.36),ry-crown,style.round_control,true,mut words)
+    words[base+2] = ((words.len()-base-4)/3).to_i32()
+}
+
+priv fn split_counter(points: [i32]) -> bool {
+    let start: u64 = 0
+    let outer: u32 = 0
+    let inner: u32 = 0
+    for i in 0..(points.len()/3) {
+        let p = i*3
+        if (points[p+2] & 2) == 0 { continue }
+        if has_counter(points[start..(p+3)]) { inner += 1 }
+        else { outer += 1 }
+        start = p+3
+    }
+    outer == 1 && inner == 2
+}
+
+// Union a flat-ended stroke with the donor ink before tracing. Keeping
+// the donor crop and scale preserves the cap height and advance of O.
+fn slash_o(source: [u8], w: u64, cut: u8, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let h = source.len()/w
+    let cx = w.to_f64()/2.0
+    let cy = h.to_f64()/2.0
+    let weight = (style.round_side*0.48+style.horizontal*0.40)*h.to_f64()/CAP_HEIGHT
+    for fraction in [1.0f64,0.72,0.50] {
+        let half = std.num.clamp(weight*fraction/2.0,0.72,std.num.min(cx,cy)*0.45)
+        let dx = std.num.min(cx*0.92,cx-half*0.83)
+        let dy = std.num.min(cy*0.96,cy-half*0.70)
+        let extent = std.f64.sqrt(dx*dx+dy*dy)
+        let ux = dx/extent
+        let uy = dy/extent
+        let pixels = Vec.filled<u8>(source.len(),0)
+        for y in 0..h {
+            let py = (y.to_f64()+0.5)-cy
+            for x in 0..w {
+                let px = (x.to_f64()+0.5)-cx
+                let cross = half-std.f64.abs(px*uy+py*ux)
+                let along = extent-std.f64.abs(px*ux-py*uy)
+                let coverage = cut.to_f64()-0.5+255.0*std.num.min(cross,along)
+                let index = y*w+x
+                pixels[index] = std.num.max(source[index],std.num.clamp(coverage,0.0,255.0).to_u8())
+            }
+        }
+        let glyph: Vec<i32> = []
+        if draw(pixels,w,cut,216,1,gap,CAP_HEIGHT,mut glyph) && split_counter(glyph[4..glyph.len()]) {
+            for word in glyph { words.push(word) }
+            return
+        }
+    }
+}

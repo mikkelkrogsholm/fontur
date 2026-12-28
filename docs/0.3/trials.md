@@ -13,3 +13,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 00 · Frozen 0.2.0
 
 **Reference** [Five designs](00.json) each provide 26 distinct capitals. All original 0.2 measurements were reproduced apart from runtime. None of the 20 extra shapes is generated from KONTUR in this version. The additional output mask bits are ignored by 0.2.
+
+### 01 · Make Å from the current A and slash the supplied O
+
+**Keep** All five fonts gain both letters, retaining the 26 existing paths and advances. Ø scores 76.58–81.95% and has two open counters. Å scores 56.20–73.46%. The ring looks light, especially above Slab and Mono. It needs more weight at small sizes. [Five design measurements](01.json)
