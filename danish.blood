@@ -97,3 +97,62 @@ fn slash_o(source: [u8], w: u64, cut: u8, style: CapitalStyle, gap: i32, mut wor
         }
     }
 }
+
+// Æ shares the right stem of its A with the stem of its E. The slope
+// fixes the apex of the counter, which limits the height of the middle bar.
+fn join_ae(style: CapitalStyle, arm: f64, gap: i32, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let stem = style.upright
+    let leg = style.upright*0.35+style.horizontal*0.55
+    let bar = std.num.min(style.horizontal,cap*0.23)
+    let shelf = std.num.min(style.serif*0.72,style.width*0.09)
+    let tip = std.num.min(style.serif*0.62,bar*0.43)
+    let left_space = shelf+leg*2.15+cap*0.09
+    let right_space = stem+std.num.max(cap*0.155,bar*0.76)
+    let natural = (style.width*0.65+style.round_width*0.35)*
+                  (1.08+style.extension*0.25-style.broad_bar*0.03)
+    let width = std.num.max(natural,left_space+right_space)
+    let w = (width+0.5).to_i32()
+    let join = std.num.max(left_space,std.num.min(width*0.48,width-right_space))
+    let stem_right = join+stem
+    let overlap = std.num.min(stem*0.24,(join-shelf)*0.11)
+    let outer = edge(shelf,0.0,join+overlap,cap)
+    let projection = std.f64.sqrt(1.0+outer.slope*outer.slope)
+    let inner = inset(outer,std.num.min(leg,(join-shelf)*0.32/projection))
+    let apex = on_x(inner,join)
+
+    // Keep room for both E apertures, the A counter and the serif tips.
+    let low = bar+tip+cap*0.065
+    let high = std.num.min(cap-low,apex.y-cap*0.075)
+    let thick = std.num.min(style.horizontal*0.82,(high-low)*0.95)
+    let center = std.num.clamp(style.crossbar*0.62+cap*0.52*0.38,low+thick/2.0,high-thick/2.0)
+    let above = center+thick/2.0
+    let below = center-thick/2.0
+    let upper = cap-bar
+    let top_end = width-(width-stem_right)*0.035
+    let mid_end = stem_right+(width-stem_right)*(0.45+0.43*arm)
+    let mid_tip = tip*0.35
+    let foot_end = at(inner,tip).x+shelf*0.68
+
+    let base = words.len()
+    words.push(198)
+    words.push(w+2*gap)
+    words.push(0)
+    words.push(1)
+    let points: [Point; 30] = [
+        xy(0.0,0.0),xy(0.0,tip),at(outer,tip),at(outer,cap),
+        xy(top_end,cap),xy(top_end,upper-tip),xy(top_end-tip*0.65,upper-tip),
+        xy(top_end-tip*1.6,upper),xy(stem_right,upper),xy(stem_right,above),
+        xy(mid_end-mid_tip,above),xy(mid_end-mid_tip*0.45,above+mid_tip),
+        xy(mid_end,above+mid_tip),xy(mid_end,below-mid_tip),xy(mid_end-mid_tip*0.45,below-mid_tip),
+        xy(mid_end-mid_tip,below),xy(stem_right,below),xy(stem_right,bar),
+        xy(width-tip*1.6,bar),xy(width-tip*0.65,bar+tip),xy(width,bar+tip),xy(width,0.0),
+        xy(join-shelf*0.62,0.0),xy(join-shelf*0.62,tip),xy(join,tip),
+        xy(join,below),at(inner,below),at(inner,tip),
+        xy(foot_end,tip),xy(foot_end,0.0)
+    ]
+    polygon(points,gap.to_f64(),mut words)
+    let counter: [Point; 3] = [at(inner,above),xy(join,above),apex]
+    polygon(counter,gap.to_f64(),mut words)
+    words[base+2] = ((words.len()-base-4)/3).to_i32()
+}

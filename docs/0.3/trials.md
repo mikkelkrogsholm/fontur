@@ -17,3 +17,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 01 · Make Å from the current A and slash the supplied O
 
 **Keep** All five fonts gain both letters, retaining the 26 existing paths and advances. Ø scores 76.58–81.95% and has two open counters. Å scores 56.20–73.46%. The ring looks light, especially above Slab and Mono. It needs more weight at small sizes. [Five design measurements](01.json)
+
+### 02 · Share the A and E stem in Æ
+
+**Keep** All five now have 29 distinct letters. The E arms remain separate, even in heavy cuts. The A counter is small in Heavy. Æ scores 46.94–68.78%, adding 15 to 33 points per font. The old alphabet is unchanged. [Five design measurements](02.json)

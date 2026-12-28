@@ -297,7 +297,7 @@ priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: 
 
 // Settings are threshold, side bearing, width %, arm %, crossbar position
 // from the cap in %, and a mask requesting F E L I H and additional capitals.
-// Bit 64 also requests Å and Ø alongside the extended capitals (bit 32).
+// Bit 64 also requests Å, Æ and Ø alongside the extended capitals (bit 32).
 @export("ft_build")
 pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
              opts: [u32], mut out: [i32]) -> u32 {
@@ -381,6 +381,7 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
                     let source = crop(ink,w,round)
                     slash_o(source,round.w,cut,style,gap,mut words)
                 }
+                if seen[198] == 0 { join_ae(style,opts[3].to_f64()/100.0,gap,mut words) }
             }
             break
         }

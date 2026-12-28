@@ -559,8 +559,8 @@ test "Danish glyphs preserve donors, counters, bearings and TrueType aliases" {
             if t || o || n || a { pixels[y*stride+x] = 255 }
         }
     }
-    let boxes: [u32; 24] = [0,0,30,56,32,0,76,56,78,0,110,56,112,0,150,56,0,0,30,56,32,0,76,56]
-    let codes: [u32; 6] = [84,79,78,65,197,216]
+    let boxes: [u32; 28] = [0,0,30,56,32,0,76,56,78,0,110,56,112,0,150,56,0,0,30,56,32,0,76,56,78,0,110,56]
+    let codes: [u32; 7] = [84,79,78,65,197,216,198]
     let opts: [u32; 6] = [128,26,90,80,44,63]
     let words = Vec.filled<i32>(16000,0)
     let baseline = Vec.filled<i32>(16000,0)
@@ -576,7 +576,10 @@ test "Danish glyphs preserve donors, counters, bearings and TrueType aliases" {
         let aa = glyph_at(words[0..n],197)
         let o = glyph_at(words[0..n],79)
         let oe = glyph_at(words[0..n],216)
-        assert aa == old && oe < n
+        let ae = glyph_at(words[0..n],198)
+        assert aa == old && oe < ae && ae < n
+        assert ae == oe+4+3*words[oe+2].to_u64() && n == ae+4+3*words[ae+2].to_u64()
+        assert words[ae+3] == 1 && has_counter(words[(ae+4)..n])
         assert words[aa+3] == 1 && words[oe+3] == 1 && words[a+3] == (4-supplied).to_i32()
         assert words[aa+1] == words[a+1] && words[oe+1] == words[o+1]
         let peak = 0
@@ -599,7 +602,7 @@ test "Danish glyphs preserve donors, counters, bearings and TrueType aliases" {
             }
         }
         assert start == oe && rings == 2 && top == 890
-        assert split_counter(words[(oe+4)..n])
+        assert split_counter(words[(oe+4)..ae])
         for i in 0..words[oe+2].to_u64() {
             let p = oe+4+3*i
             assert words[p] >= 26 && words[p] <= words[oe+1]-26
@@ -610,12 +613,15 @@ test "Danish glyphs preserve donors, counters, bearings and TrueType aliases" {
         assert size > 600 && checksum(ttf[0..size]) == 0xb1b0afba
         assert ttf_glyph(ttf,197) > 0 && ttf_glyph(ttf,197) == ttf_glyph(ttf,229)
         assert ttf_glyph(ttf,216) > 0 && ttf_glyph(ttf,216) == ttf_glyph(ttf,248)
+        assert ttf_glyph(ttf,198) > 0 && ttf_glyph(ttf,198) == ttf_glyph(ttf,230)
+        assert ttf_glyph(ttf,198) != ttf_glyph(ttf,65) && ttf_glyph(ttf,198) != ttf_glyph(ttf,69)
         assert ttf_glyph(ttf,197) != ttf_glyph(ttf,65) && ttf_glyph(ttf,216) != ttf_glyph(ttf,79)
     }
 
     opts[5] = 64
     let base = build(pixels,stride.to_u32(),boxes[0..12],codes[0..3],opts,mut words).to_u64()
     assert base > 0 && glyph_at(words[0..base],197) == base && glyph_at(words[0..base],216) == base
+    assert glyph_at(words[0..base],198) == base
     opts[5] = 63
     let old = build(pixels,stride.to_u32(),boxes,codes,opts,mut baseline).to_u64()
     opts[5] = 127
@@ -624,4 +630,57 @@ test "Danish glyphs preserve donors, counters, bearings and TrueType aliases" {
     for i in 0..n { assert words[i] == baseline[i] }
     assert words[glyph_at(words[0..n],197)+3] == 0
     assert words[glyph_at(words[0..n],216)+3] == 0
+    assert words[glyph_at(words[0..n],198)+3] == 0
+}
+
+test "joined AE keeps two simple contours and three arms at slider extremes" {
+    let styles: [CapitalStyle; 6] = [
+        CapitalStyle { width: 660.0, round_width: 730.0, upright: 248.0, horizontal: 225.0, extension: 1.0 },
+        CapitalStyle { width: 670.0, round_width: 710.0, upright: 171.0, horizontal: 75.0, serif: 105.0 },
+        CapitalStyle { width: 516.0, round_width: 580.0, upright: 116.0, horizontal: 95.0, extension: 0.65 },
+        CapitalStyle { width: 590.0, round_width: 600.0, upright: 90.0, horizontal: 83.0, extension: 0.1, broad_bar: 0.8 },
+        CapitalStyle { width: 390.0, round_width: 390.0, upright: 248.0, horizontal: 225.0, serif: 223.0 },
+        CapitalStyle { width: 390.0, round_width: 390.0, upright: 16.0, horizontal: 16.0 }
+    ]
+    for original in styles {
+        for scale in [0.6667f64,1.5556] {
+            for height in [216.0f64,504.0] {
+                let style = CapitalStyle {
+                    width: original.width*scale, round_width: original.round_width*scale,
+                    upright: original.upright, horizontal: original.horizontal, serif: original.serif,
+                    extension: original.extension, broad_bar: original.broad_bar, crossbar: height
+                }
+                for arm in [0.25f64,1.0] {
+                    let words: Vec<i32> = []
+                    join_ae(style,arm,26,mut words)
+                    let p = words[4..words.len()]
+                    let outer: u64 = 0
+                    let mid = 0
+                    for i in 0..words[2].to_u64() {
+                        let j = 3*i
+                        assert p[j] >= 26 && p[j] <= words[1]-26
+                        assert p[j+1] >= 0 && p[j+1] <= 720
+                        if p[j+1] > 238 && p[j+1] < 482 { mid = std.num.max(mid,p[j]) }
+                        if p[j+2] == 3 && outer == 0 { outer = i+1 }
+                    }
+                    let n = words[2].to_u64()
+                    assert outer > 10 && n-outer == 3 && p[p.len()-1] == 3
+                    assert !has_counter(p[0..(3*outer)]) && has_counter(p[(3*outer)..p.len()])
+                    let crossings: u32 = 0
+                    for a in 0..n {
+                        let b = if a+1 == outer { 0 } else if a+1 == n { outer } else { a+1 }
+                        if a < outer && (p[3*a] >= mid) != (p[3*b] >= mid) { crossings += 1 }
+                        for c in (a+1)..n {
+                            let d = if c+1 == outer { 0 } else if c+1 == n { outer } else { c+1 }
+                            if c == b || d == a { continue }
+                            let lhs = signed_turn(p,3*a,3*b,3*c).to_i64()*signed_turn(p,3*a,3*b,3*d).to_i64()
+                            let rhs = signed_turn(p,3*c,3*d,3*a).to_i64()*signed_turn(p,3*c,3*d,3*b).to_i64()
+                            assert lhs >= 0 || rhs >= 0
+                        }
+                    }
+                    assert crossings == 6
+                }
+            }
+        }
+    }
 }
