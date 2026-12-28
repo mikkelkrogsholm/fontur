@@ -58,17 +58,18 @@ priv fn measure(src: [u8], stride: u64, upright: Sample, bar: Sample, cut: u8) -
 
 // Reuse the donor's cap and foot rather than stamping rectangles. The
 // terminal is sampled at its original width. Only the flat centre stretches.
-priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, s: Stroke, cut: u8,
+priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, n: Sample, s: Stroke, cut: u8,
              cp: u32, opts: [u32], mut words: Vec<i32>) -> bool {
     let h = up.h
     let stem = s.right-s.left
     let bar = std.num.max<u64>(1,s.depth*h/top.h)
     let top_width = top.w*h/top.h
     let width = std.num.max(s.right+2*bar,top_width*opts[2].to_u64()/100)
-    // H inherits the width of the upright donor. Mirrored feet must leave
+    // H uses the two straight stems of N as a width reference. Mirrored feet must leave
     // an open gap even at the narrowest setting or H acquires two holes.
     if cp == 72 {
-        width = std.num.max((up.w*opts[2].to_u64()+45)/90,2*s.right+stem/2+1)
+        let reference = if n.h > 0 { n.w*h/n.h } else { up.w }
+        width = std.num.max((reference*opts[2].to_u64()+45)/90,2*s.right+stem/2+1)
     }
     let right = if cp == 73 { std.num.max(s.right+s.left,stem*2) } else { width }
     if right > h*3 || right*h > 3000000 { return false }
@@ -186,7 +187,7 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
     let cap = Sample {}
     let round = Sample {}
     let extended = (opts[5] & 32) != 0
-    let uprights = Vec.filled<Sample>(if extended { 7 } else { 0 }, Sample {})
+    let uprights = Vec.filled<Sample>(7, Sample {})
     let seen = Vec.filled<u8>(256,0)
     for i in 0..codes.len() {
         let cp = codes[i]
@@ -210,7 +211,7 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             stem = box
             best = rank
         }
-        if extended && rank > 0 { uprights[rank.to_u64()] = box }
+        if rank > 0 { uprights[rank.to_u64()] = box }
         if cp == 84 { cap = box }
         if extended && cp == 79 && box.w >= 5 && box.h >= 8 &&
            has_counter(words[(start+4)..words.len()]) { round = box }
@@ -223,7 +224,7 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             for i in 0..5 {
                 let code = recipes[i]
                 if (opts[5] & (1 << i.to_u32())) != 0 && seen[code.to_u64()] == 0 {
-                    if !make(ink,w,stem,cap,s,cut,code,opts,mut words) { return 0 }
+                    if !make(ink,w,stem,cap,uprights[2],s,cut,code,opts,mut words) { return 0 }
                 }
             }
         }

@@ -26,3 +26,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 02 · Open the counters around the H crossbar
 
 **Keep** Restrict mirrored terminals and measure H against the upright donor. This removes two false holes from both Slab and Serif and improves Heavy. Narrow and Mono lose 12.93 and 23.74 points on H because K is a poor width model. Total hidden score gains 1.11 points. [Five design measurements](02.json)
+
+### 03 · Borrow width from N for H
+
+**Keep** N shares two verticals with H. It recovers 42.89 points on Mono H and 12.53 on Narrow H. Slab H drops 6.09, retaining a correct gap and staying well above its 0.1 result. The first implementation failed a native test in the old manual mode, so both modes now retain the N sample. [Five design measurements](03.json)
