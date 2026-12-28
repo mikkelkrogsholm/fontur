@@ -101,7 +101,7 @@ test "figure mask appends missing digits and export preserves explicit ones" {
     for i in 0..original { assert base[i] == extra[i] }
     let at = original
     let advance = extra[at+1]
-    for cp in [48i32,52,55] {
+    for cp in [48i32,52,55,54,56,57] {
         assert extra[at] == cp && extra[at+1] == advance && extra[at+3] == 1
         at += 4+3*extra[at+2].to_u64()
     }
@@ -110,8 +110,16 @@ test "figure mask appends missing digits and export preserves explicit ones" {
     let ttf = Vec.filled<u8>(14000,0)
     let size = font(extra[0..n],std.bytes.of_str("Test"),mut ttf).to_u64()
     assert size > 600 && checksum(ttf[0..size]) == 0xb1b0afba
-    for cp in [48u64,49,52,55] { assert ttf_glyph(ttf,cp) > 0 }
+    for cp in [48u64,49,52,55,54,56,57] { assert ttf_glyph(ttf,cp) > 0 }
     assert ttf_glyph(ttf,48) != ttf_glyph(ttf,79) && ttf_glyph(ttf,49) != ttf_glyph(ttf,73)
+
+    codes[3] = 56
+    let supplied = build(pixels,80,boxes,codes,opts,mut extra).to_u64()
+    assert supplied > 0
+    let eight = glyph_at(extra[0..supplied],56)
+    assert extra[eight+3] == 0
+    let after_eight = eight+4+3*extra[eight+2].to_u64()
+    assert glyph_at(extra[after_eight..supplied],56) == supplied-after_eight
 
     opts[5] = 128
     let disabled = build(pixels,80,boxes,codes,opts,mut extra).to_u64()
@@ -119,4 +127,109 @@ test "figure mask appends missing digits and export preserves explicit ones" {
     assert glyph_at(extra[0..disabled],48) == disabled
     assert glyph_at(extra[0..disabled],52) == disabled
     assert glyph_at(extra[0..disabled],55) == disabled
+}
+
+priv fn near_figure_edge(p: Point, a: Point, b: Point) -> bool {
+    let edge = diff(b,a)
+    let offset = diff(p,a)
+    let square = edge.x*edge.x+edge.y*edge.y
+    if square == 0.0 { return length(offset) < 1.0 }
+    let at = std.num.clamp((offset.x*edge.x+offset.y*edge.y)/square,0.0,1.0)
+    length(diff(p,interpolate(a,b,at))) < 1.0
+}
+
+priv fn figure_edges_cross(a: Point, b: Point, c: Point, d: Point) -> bool {
+    turn_at(a,b,c)*turn_at(a,b,d) < 0.0 && turn_at(c,d,a)*turn_at(c,d,b) < 0.0
+}
+
+priv fn figure_encloses(outline: [Point], p: Point) -> bool {
+    let inside = false
+    for i in 0..outline.len() {
+        let a = outline[i]
+        let b = outline[(i+1)%outline.len()]
+        if (a.y > p.y) != (b.y > p.y) && p.x < a.x+(b.x-a.x)*(p.y-a.y)/(b.y-a.y) {
+            inside = !inside
+        }
+    }
+    inside
+}
+
+test "6 8 and 9 have separated bowls and legible counters at slider extremes" {
+    let weights: [CapitalStyle; 7] = [
+        CapitalStyle { upright: 16.0, horizontal: 16.0, round_side: 16.0, round_control: 0.23 },
+        CapitalStyle { upright: 90.0, horizontal: 82.0, round_side: 90.0, round_control: 0.60 },
+        CapitalStyle { upright: 166.0, horizontal: 65.0, round_side: 155.0, round_control: 0.40 },
+        CapitalStyle { upright: 248.0, horizontal: 225.0, round_side: 310.0, round_control: 0.68 },
+        CapitalStyle { upright: 16.0, horizontal: 16.0, round_side: 16.0, round_control: 0.68 },
+        CapitalStyle { upright: 248.0, horizontal: 16.0, round_side: 310.0, round_control: 0.68 },
+        CapitalStyle { upright: 16.0, horizontal: 225.0, round_side: 16.0, round_control: 0.23 }
+    ]
+    for weight in weights {
+        for width in [260.0f64,700.0,1260.0] {
+            let style = CapitalStyle {
+                width: width, round_width: width, upright: weight.upright,
+                horizontal: weight.horizontal, round_side: weight.round_side,
+                round_control: weight.round_control, crossbar: 403.0
+            }
+            let s = figure_style(style)
+            let zero: Vec<i32> = []
+            number(48,s,25,mut zero)
+            for cp in [54u32,56,57] {
+                let glyph: Vec<i32> = []
+                number(cp,s,25,mut glyph)
+                assert glyph[1] == zero[1]
+                let p = glyph[4..glyph.len()]
+                let bounds: [u64; 4] = [0,0,0,0]
+                let rings: u64 = 0
+                let low = 720
+                let high = 0
+                for i in 0..glyph[2].to_u64() {
+                    let j = 3*i
+                    assert p[j] >= 25 && p[j] <= glyph[1]-25
+                    assert p[j+1] >= 0 && p[j+1] <= 720
+                    low = std.num.min(low,p[j+1])
+                    high = std.num.max(high,p[j+1])
+                    if (p[j+2] & 2) != 0 {
+                        assert has_counter(p[bounds[rings]..(j+3)]) == (rings > 0)
+                        rings += 1
+                        bounds[rings] = j+3
+                    }
+                }
+                assert low == 0 && high == 720 && bounds[rings] == p.len()
+                assert rings == (if cp == 56 { 3u64 } else { 2u64 })
+                let outline = sample_open_outline(p[0..bounds[1]])
+                for i in 0..rings {
+                    let a = sample_open_outline(p[bounds[i]..bounds[i+1]])
+                    let min_x = a[0].x
+                    let max_x = min_x
+                    let min_y = a[0].y
+                    let max_y = min_y
+                    for k in 0..a.len() {
+                        let next = (k+1)%a.len()
+                        if i > 0 { assert figure_encloses(outline,a[k]) }
+                        min_x = std.num.min(min_x,a[k].x)
+                        max_x = std.num.max(max_x,a[k].x)
+                        min_y = std.num.min(min_y,a[k].y)
+                        max_y = std.num.max(max_y,a[k].y)
+                        for j in (k+2)..a.len() {
+                            let end = (j+1)%a.len()
+                            if end != k { assert !figure_edges_cross(a[k],a[next],a[j],a[end]) }
+                        }
+                    }
+                    if i > 0 { assert max_x-min_x > s.round_width*0.26 && max_y-min_y > 100.0 }
+                    for j in (i+1)..rings {
+                        let b = sample_open_outline(p[bounds[j]..bounds[j+1]])
+                        for k in 0..a.len() {
+                            let next = (k+1)%a.len()
+                            for l in 0..b.len() {
+                                let end = (l+1)%b.len()
+                                assert !figure_edges_cross(a[k],a[next],b[l],b[end])
+                                assert !near_figure_edge(a[k],b[l],b[end]) && !near_figure_edge(b[l],a[k],a[next])
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

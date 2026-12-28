@@ -99,6 +99,99 @@ priv fn figure_seven(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     polygon(points,gap,mut words)
 }
 
+priv fn figure_bowl(s: FigureStyle, bottom: f64, top: f64, width: f64) -> Oval {
+    oval((s.width-width)/2.0,(s.width+width)/2.0,bottom,top,s.round_control)
+}
+
+priv fn figure_counter(bowl: Oval, bottom: f64, top: f64, wall: f64, control: f64, gap: f64, mut words: Vec<i32>) {
+    let rx = (bowl.right.x-bowl.left.x)/2.0
+    ring(bowl.top.x+gap,(bottom+top)/2.0,rx-std.num.min(wall,rx*0.68),
+         (top-bottom)/2.0,control,true,mut words)
+}
+
+// The back of the hook rises from the narrow side of the bowl. Cut the
+// bowl quadrant at the measured wall so the join survives heavy weights.
+priv fn bowl_join(q: Quarter, x: f64) -> f64 {
+    let lo = 0.0
+    let hi = 1.0
+    for i in 0..14 {
+        let t = (lo+hi)/2.0
+        if quarter_at(q,t).x > x { lo = t } else { hi = t }
+    }
+    (lo+hi)/2.0
+}
+
+priv fn figure_six(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let control = s.round_control
+    let w = s.round_width
+    let bowl = figure_bowl(s,0.0,cap*0.586,w)
+    let wall = std.num.min(s.round_side*0.95,w*0.33)
+    let bar = std.num.min(s.horizontal,bowl.top.y*0.27)
+    let top = xy(bowl.top.x+w*0.035,cap)
+    let tip = xy(bowl.right.x-w*0.055,cap*0.71)
+    let crown = quarter(top,xy(tip.x,top.y),tip,control)
+    let inside_top = xy(top.x,cap-std.num.min(s.horizontal,cap*0.16))
+    let inside_tip = xy(tip.x-wall*0.65,tip.y-cap*0.022)
+    let inside = quarter(inside_top,xy(inside_tip.x,inside_top.y),inside_tip,control)
+
+    let shoulder = quarter(bowl.top,xy(bowl.left.x,bowl.top.y),bowl.left,control)
+    let cut = bowl_join(shoulder,bowl.left.x+wall*0.96)
+    let join = quarter_at(shoulder,cut)
+    let back = xy(bowl.left.x,cap*0.50)
+
+    round_point(bowl.bottom,gap,1,mut words)
+    quadrant(bowl.bottom,xy(bowl.left.x,0.0),bowl.left,control,gap,mut words)
+    round_point(back,gap,1,mut words)
+    quadrant(back,xy(back.x,cap),top,control,gap,mut words)
+    quarter_slice(crown,0.0,0.88,gap,mut words)
+    round_point(quarter_at(inside,0.88),gap,1,mut words)
+    quarter_slice(inside,0.88,0.0,gap,mut words)
+    quadrant(inside_top,xy(join.x,inside_top.y),join,control,gap,mut words)
+    quarter_slice(shoulder,cut,0.0,gap,mut words)
+    quadrant(bowl.top,xy(bowl.right.x,bowl.top.y),bowl.right,control,gap,mut words)
+    quarter_controls(quarter(bowl.right,xy(bowl.right.x,0.0),bowl.bottom,control),gap,mut words)
+    close_round(mut words)
+    figure_counter(bowl,bar,bowl.top.y-bar,wall,control,gap,mut words)
+}
+
+priv fn waist_curve(a: Point, b: Point, gap: f64, mut words: Vec<i32>) {
+    // Both the bowl and the waist have vertical tangents.
+    let lead = xy(a.x,a.y+(b.y-a.y)*0.46)
+    let trail = xy(b.x,b.y+(a.y-b.y)*0.46)
+    draw_quarter(Quarter { start: a, lead: lead, trail: trail, end: b },gap,mut words)
+}
+
+priv fn figure_eight(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let w = s.round_width
+    let control = s.round_control
+    let middle = cap*0.53
+    let upper = figure_bowl(s,middle,cap,w*0.90)
+    let lower = figure_bowl(s,0.0,middle,w)
+    let wall = std.num.max(s.round_side*0.92,w*0.065)
+    let waist = w*0.375+wall*0.14
+    let right = xy(upper.top.x+waist,middle)
+    let left = xy(upper.top.x-waist,middle)
+    let bar = std.num.min(s.horizontal,cap*0.155)
+    let bridge = std.num.min(s.horizontal*0.52,cap*0.108)
+
+    round_point(upper.top,gap,1,mut words)
+    quadrant(upper.top,xy(upper.right.x,cap),upper.right,control,gap,mut words)
+    waist_curve(upper.right,right,gap,mut words)
+    waist_curve(right,lower.right,gap,mut words)
+    quadrant(lower.right,xy(lower.right.x,0.0),lower.bottom,control,gap,mut words)
+    quadrant(lower.bottom,xy(lower.left.x,0.0),lower.left,control,gap,mut words)
+    waist_curve(lower.left,left,gap,mut words)
+    waist_curve(left,upper.left,gap,mut words)
+    quarter_controls(quarter(upper.left,xy(upper.left.x,cap),upper.top,control),gap,mut words)
+    close_round(mut words)
+    // Rounder counter shoulders leave ink along the pinched waist.
+    let counter_control = std.num.min(control,0.42)
+    figure_counter(upper,middle+bridge,cap-bar,wall,counter_control,gap,mut words)
+    figure_counter(lower,bar,middle-bridge,wall,counter_control,gap,mut words)
+}
+
 fn number(cp: u32, style: FigureStyle, gap: i32, mut words: Vec<i32>) {
     let base = words.len()
     words.push(cp.to_i32())
@@ -110,7 +203,18 @@ fn number(cp: u32, style: FigureStyle, gap: i32, mut words: Vec<i32>) {
         48 => figure_zero(style,b,mut words)
         49 => figure_one(style,b,mut words)
         52 => figure_four(style,b,mut words)
+        54 => figure_six(style,b,mut words)
         55 => figure_seven(style,b,mut words)
+        56 => figure_eight(style,b,mut words)
+        57 => {
+            figure_six(style,b,mut words)
+            // A half turn keeps the contour winding and the tabular cell.
+            for i in 0..((words.len()-base-4)/3) {
+                let p = base+4+3*i
+                words[p] = words[base+1]-words[p]
+                words[p+1] = CAP_HEIGHT.to_i32()-words[p+1]
+            }
+        }
         _ => {}
     }
     words[base+2] = ((words.len()-base-4)/3).to_i32()

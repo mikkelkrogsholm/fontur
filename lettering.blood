@@ -376,7 +376,7 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             }
             if (opts[5] & 128) != 0 {
                 let figures = figure_style(style)
-                for code in [48u32,49,52,55] {
+                for code in [48u32,49,52,55,54,56,57] {
                     if seen[code.to_u64()] == 0 { number(code,figures,opts[1].to_i32(),mut words) }
                 }
             }

@@ -61,3 +61,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 12 · Open the 4 and widen the flag and foot of 1
 
 **Keep** Both digits improve in every face relative to 10. The five 4 scores gain 10.29–26.42 points and the 1 scores gain 1.78–8.43. This preserves the stronger 7 and the common advance. It adds four TTF bytes in Slab and no points. [Five design measurements](12.json)
+
+### 13 · Share the bowls of 6, 8 and 9
+
+**Keep** The three figures add 126 points per font. A half-turn makes 9 from 6. All 81 example settings keep the required number of counters. The 8 has two clear holes but its waist looks stiff and thick in Display and Relay. All five exported fonts pass an independent outline check, also run retrospectively on 01–12. [Five design measurements](13.json)
