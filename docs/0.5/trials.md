@@ -99,3 +99,21 @@ Genuine lowercase scored 0% in 00 and equals the visible scores in 02 and 03. Al
 Mono lowercase advances span 559–587 units. Its specimen words have more even spacing, with especially wide sidebearings around the thin `i` and `l`. Its `o`, `v`, `j` and `g` gain 36.92, 28.49, 14.26 and 9.85 points. Its `æ` loses 8.78, `k` loses 7.84, and `m w f` each lose about 5. The Ink specimen retains its thin strokes and reads consistently with 02.
 
 Keep 03. Serif and Mono gain 5.47 and 13.97 points respectively in mean ASCII lowercase overlap, and the specimen words show the intended narrower arches and more even advances. Slab and Serif diagonals need a separate width rule. The remaining 273 mappings stay open.
+
+## 04 · Give k, v and x the full upright width
+
+Use the full width of the upright capital as the starting span for `k v x`, including space for the projected terminals. Fit `v x` toward the inferred cell width and let the sidebearings fit `k` to that cell. The packet comparison against [03](03-latin.json) found changes only in `k v x` in Slab and Serif and in `k` in Mono. This retains the shorter arches, the `w` widths and the Mono `v o` from 03.
+
+The [existing benchmark](04.json) reproduces [00](00.json), [02](02.json) and [03](03.json) apart from runtime. The five default SVGs, five default TTFs and both specimen sheets match all three trials byte for byte. The [Latin benchmark](04-latin.json) verifies the original 46 packet records and their exact TrueType outlines and advances. All faces retain 75 distinct ink drawings and 77 mappings. The expanded Heavy, Narrow and Ink TTFs match 03 byte for byte. The uncached build passed all 30 Blood tests with zero lint findings. Independent contour checks passed on 174 lowercase outlines across the five designs and Ink.
+
+| Design | Visible lowercase 00 → 02 → 03 → 04 | Visible ASCII 00 → 02 → 03 → 04 | Visible Danish 04 | TTF/SVG bytes 04 | TTF/path overlap at 448 px |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Heavy | 7.83% → 16.44% → 16.44% → 16.44% | 33.45% → 71.36% → 71.36% → 71.36% | 72.07% | 7960 / 20574 | 99.91% |
+| Narrow | 5.47% → 14.42% → 14.42% → 14.42% | 23.65% → 63.45% → 63.45% → 63.45% | 55.82% | 8024 / 20517 | 99.84% |
+| Slab | 8.19% → 15.58% → 15.50% → 15.88% | 35.75% → 67.84% → 67.49% → 69.31% | 66.17% | 8712 / 22800 | 99.88% |
+| Serif | 4.52% → 9.65% → 10.78% → 11.15% | 19.60% → 41.69% → 47.16% → 48.93% | 44.19% | 8904 / 23024 | 99.81% |
+| Mono | 7.68% → 8.89% → 11.97% → 12.04% | 33.05% → 38.58% → 52.55% → 52.85% | 47.48% | 7904 / 20007 | 99.85% |
+
+Genuine lowercase scored 0% in 00 and equals the visible scores in 02–04. Danish scores and point counts match 03. The lowest individual export overlap remains 99.53%. Slab `k v x` recover their 02 scores, gaining 12.64, 21.52 and 13.04 percentage points over 03. Serif `k v` gain 11.03 and 35.73 points. Serif `x` loses 0.88 points as it returns to its 02 width. Mono `k` regains its 02 score of 48.16%, up from 40.32%, at the 562-unit advance from 03.
+
+Keep 04. The wider diagonals sit more evenly alongside the arches in Slab and Serif in `kvik`, `vækst` and `København`. Ink retains the very dark triangular lower arm in `k` visible in 02 and 03. The remaining 273 mappings stay open.

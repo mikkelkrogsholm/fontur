@@ -18,6 +18,7 @@ test "lowercase proportions read stem spans and a broad capital I" {
     let proportional = latin_style(packet,index)
     assert proportional.serif > 45.0
     assert proportional.arch_width == 450.0*0.78
+    assert proportional.diagonal_width == 574.0*0.78
     assert proportional.cell_weight == 0.0
     let at = latin_begin(73,mut packet)
     for p in [xy(0.0,0.0),xy(0.0,720.0),xy(525.0,720.0),xy(525.0,0.0)] {
@@ -28,6 +29,7 @@ test "lowercase proportions read stem spans and a broad capital I" {
     let index = latin_records(packet)
     let even = latin_style(packet,index)
     assert even.cell_weight > 0.9 && even.round_width > proportional.round_width
+    assert even.diagonal_width == proportional.diagonal_width
     let letter: Vec<i32> = []
     latin_lowercase(105,even,mut letter)
     assert std.f64.abs(letter[1].to_f64()-even.cell) < 36.0

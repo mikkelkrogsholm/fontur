@@ -409,7 +409,7 @@ priv fn lower_k(s: LatinStyle, mut words: Vec<i32>) {
     let x = s.serif
     let stem = x+s.stem
     let h = s.x_height
-    let width = std.num.max(s.arch_width*0.98,stem+s.wall*1.17+79.0)
+    let width = std.num.max(s.diagonal_width*0.98,stem+s.wall*1.17+79.0)
     let arm = width-stem
     let diagonal = std.num.min(s.stem*0.85+s.bar*0.12,arm*0.51)
     let joint = xy(stem+arm*0.37,h*0.516)
@@ -468,7 +468,12 @@ priv fn lower_diagonal(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>
             std.num.max(span,pen*4.85+18.0)
         }
         122 => std.num.max(s.arch_width*0.86,pen*2.35+40.0)
-        _ => std.num.max(s.arch_width*0.92,pen*2.78+29.0)
+        _ => {
+            // The diagonals retain the full capital span, including room
+            // for the donor terminals. They still fit the inferred cell.
+            let span = s.diagonal_width*(1.0-s.cell_weight)+(s.cell-2.0*s.bearing)*s.cell_weight
+            std.num.max(std.num.clamp(span,228.0,930.0)*0.92,pen*2.78+29.0)
+        }
     }
     let at = words.len()
     let contours: u32 = 0

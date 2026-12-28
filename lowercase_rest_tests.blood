@@ -58,11 +58,11 @@ priv fn test_latin_contours(cp: i32, s: LatinStyle) {
 test "remaining lowercase outlines keep their winding, crossings and counters at varied weights" {
     let styles: [LatinStyle; 4] = [
         LatinStyle {},
-        LatinStyle { x_height: 555.0, round_width: 230.0, arch_width: 228.0,
+        LatinStyle { x_height: 555.0, round_width: 230.0, arch_width: 228.0, diagonal_width: 228.0,
                      stem: 235.0, wall: 235.0, bar: 160.0, descent: 180.0, control: 0.63 },
-        LatinStyle { round_width: 570.0, arch_width: 566.0, stem: 129.0, wall: 126.0,
+        LatinStyle { round_width: 570.0, arch_width: 566.0, diagonal_width: 630.0, stem: 129.0, wall: 126.0,
                      bar: 60.0, serif: 70.0, serif_depth: 41.0, bracket: 19.0, control: 0.36 },
-        LatinStyle { round_width: 282.0, arch_width: 280.0, stem: 27.0, wall: 30.0,
+        LatinStyle { round_width: 282.0, arch_width: 280.0, diagonal_width: 280.0, stem: 27.0, wall: 30.0,
                      bar: 22.0, control: 0.52 }
     ]
     for s in styles {

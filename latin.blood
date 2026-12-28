@@ -10,6 +10,7 @@ struct LatinStyle {
     descent: f64 = 172.0
     round_width: f64 = 453.0
     arch_width: f64 = 445.0
+    diagonal_width: f64 = 445.0
     stem: f64 = 100.0
     wall: f64 = 100.0
     bar: f64 = 85.0
@@ -206,6 +207,7 @@ fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
         descent: std.num.clamp(157.0+stem*0.105,160.0,180.0),
         round_width: std.num.clamp(ow*0.76*(1.0-cell_weight)+(cell-2.0*round_bearing)*cell_weight,230.0,935.0),
         arch_width: std.num.clamp(arch*0.78*(1.0-cell_weight)+(cell-2.0*bearing)*cell_weight,228.0,930.0),
+        diagonal_width: std.num.clamp(hw*0.78,228.0,930.0),
         stem: stem*0.96,
         wall: std.num.clamp(side*0.92,stem*0.65,stem*1.23),
         bar: std.num.min(bar*0.91,height*0.295),
