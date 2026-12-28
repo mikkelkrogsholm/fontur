@@ -1,0 +1,332 @@
+namespace fontur
+
+const LATIN_PUNCTUATION: [i32; 47] = [
+    34,39,40,41,42,47,59,60,62,91,92,93,94,95,96,123,124,125,126,
+    0x00a1,0x00a6,0x00a8,0x00ab,0x00ad,0x00af,0x00b0,0x00b4,0x00b7,0x00b8,0x00bb,0x00bf,
+    0x2013,0x2014,0x2018,0x2019,0x201a,0x201c,0x201d,0x201e,0x2022,0x2026,0x2039,0x203a,
+    0x2020,0x2021,0x2190,0x2192
+]
+
+priv fn punctuation_rect(x: f64, y: f64, w: f64, h: f64, mut words: Vec<i32>) {
+    special_polygon([xy(x,y),xy(x,y+h),xy(x+w,y+h),xy(x+w,y)],mut words)
+}
+
+// Keep all three delimiter pairs on the same axis and give their
+// inner and outer turns the same thickness at the horizontal center.
+priv fn punctuation_delimiter(code: i32, low: f64, high: f64, t: f64, s: LatinStyle,
+                              mut words: Vec<i32>) {
+    let start = words.len()
+    let h = high-low
+    let mid = low+h*0.5
+    let w = std.num.clamp(s.arch_width*0.38,154.0,265.0)+t*0.42
+    let bar = t*0.82
+    if code == 40 || code == 41 {
+        let inset = w*0.23
+        latin_line(w-inset,low,mut words)
+        latin_quad(xy(0.0,low+h*0.22),xy(0.0,mid),mut words)
+        latin_quad(xy(0.0,high-h*0.22),xy(w-inset,high),mut words)
+        latin_line(w,high-bar*0.75,mut words)
+        latin_quad(xy(t,high-h*0.24),xy(t,mid),mut words)
+        latin_quad(xy(t,low+h*0.24),xy(w,low+bar*0.75),mut words)
+        close_round(mut words)
+    } else if code == 91 || code == 93 {
+        special_polygon([xy(0.0,low),xy(0.0,high),xy(w,high),xy(w,high-bar),
+                         xy(t,high-bar),xy(t,low+bar),xy(w,low+bar),xy(w,low)],mut words)
+    } else {
+        let leg = w*0.29
+        let pinch = h*0.15
+        latin_line(w,low,mut words)
+        latin_quad(xy(leg,low),xy(leg,low+pinch),mut words)
+        latin_line(leg,mid-pinch,mut words)
+        latin_quad(xy(leg,mid-bar*0.50),xy(0.0,mid-bar*0.50),mut words)
+        latin_line(0.0,mid+bar*0.50,mut words)
+        latin_quad(xy(leg,mid+bar*0.50),xy(leg,mid+pinch),mut words)
+        latin_line(leg,high-pinch,mut words)
+        latin_quad(xy(leg,high),xy(w,high),mut words)
+        latin_line(w,high-bar,mut words)
+        latin_quad(xy(leg+t,high-bar),xy(leg+t,high-pinch),mut words)
+        latin_line(leg+t,mid+pinch,mut words)
+        latin_quad(xy(leg+t,mid+bar*0.64),xy(leg+bar*0.18,mid),mut words)
+        latin_quad(xy(leg+t,mid-bar*0.64),xy(leg+t,mid-pinch),mut words)
+        latin_line(leg+t,low+pinch,mut words)
+        latin_quad(xy(leg+t,low+bar),xy(w,low+bar),mut words)
+        close_round(mut words)
+    }
+    if code == 41 || code == 93 || code == 125 { latin_reflect(start,w,false,0.0,mut words) }
+}
+
+priv fn punctuation_chevron(x: f64, mid: f64, w: f64, h: f64, t: f64,
+                            mut words: Vec<i32>) {
+    special_polygon([xy(x,mid-t*0.39),xy(x,mid+t*0.39),
+                     xy(x+w,mid+h*0.5),xy(x+w,mid+h*0.5-t),
+                     xy(x+t*0.90,mid),xy(x+w,mid-h*0.5+t),
+                     xy(x+w,mid-h*0.5)],mut words)
+}
+
+priv fn punctuation_angles(code: i32, mid: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let start = words.len()
+    let math = code == 60 || code == 62
+    let double = code == 0x00ab || code == 0x00bb
+    let width = if math { std.num.clamp(s.arch_width*0.81,265.0,552.0) }
+                else { std.num.clamp(s.arch_width*0.31+44.0,132.0,216.0)+t*0.20 }
+    let h = if math { s.x_height*0.84 } else { s.x_height*0.64 }
+    let weight = if math { t*0.87 } else { std.num.min(t*0.94,h*0.28) }
+    // Offset by the widest horizontal slice of the ink plus a clear gap.
+    let slice = width*weight/(h*0.50-weight*0.39)
+    let step = if double { std.num.max(weight*1.25,slice)+31.0 } else { 0.0 }
+    punctuation_chevron(0.0,mid,width,h,weight,mut words)
+    if double { punctuation_chevron(step,mid,width,h,weight,mut words) }
+    if code == 62 || code == 0x00bb || code == 0x203a {
+        latin_reflect(start,width+step,false,0.0,mut words)
+    }
+}
+
+priv fn punctuation_quotes(code: i32, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let width = std.num.clamp(s.dot*0.69+t*0.47,44.0,151.0)
+    let gap = std.num.clamp(s.bearing*0.70+t*0.21,21.0,57.0)
+    let double = code == 34 || code == 0x201c || code == 0x201d || code == 0x201e
+    let top = if code == 0x201a || code == 0x201e { width*0.83 } else { s.ascender }
+    let marks = if double { 2u64 } else { 1u64 }
+    for i in 0..marks {
+        let x = i.to_f64()*(width+gap)+width*0.50
+        if code == 34 || code == 39 {
+            let h = s.ascender*0.26+width*0.27
+            special_polygon([xy(x-width*0.30,top-h),xy(x-width*0.48,top),
+                             xy(x+width*0.48,top),xy(x+width*0.24,top-h)],mut words)
+        } else {
+            let h = s.ascender*0.18+width*0.67
+            accent_comma(x,top,width,h,code == 0x2018 || code == 0x201c,mut words)
+        }
+    }
+}
+
+priv fn punctuation_asterisk(t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let r = std.num.clamp(s.arch_width*0.20+90.0,148.0,217.0)
+    let y = s.ascender-r+5.0
+    let half = t*0.37
+    // Each ray contributes a flat tip and the root at the next bisector.
+    for direction in [xy(0.0,1.0),xy(0.866,0.50),xy(0.866,-0.50),
+                      xy(0.0,-1.0),xy(-0.866,-0.50),xy(-0.866,0.50)] {
+        let x = r+direction.x*r
+        let tip = y+direction.y*r
+        latin_line(x-direction.y*half,tip+direction.x*half,mut words)
+        latin_line(x+direction.y*half,tip-direction.x*half,mut words)
+        latin_line(r+(direction.x*1.732+direction.y)*half,
+                   y+(direction.y*1.732-direction.x)*half,mut words)
+    }
+    close_round(mut words)
+}
+
+priv fn punctuation_arrow(code: i32, mid: f64, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let start = words.len()
+    let w = std.num.clamp(s.round_width*1.24,470.0,880.0)
+    let head = std.num.clamp(w*0.42,185.0,300.0)
+    let h = std.num.clamp(s.x_height*0.33,155.0,185.0)
+    let half = t*0.43
+    let outside = head-t*0.54
+    let inside = head+t*0.25
+    let join = inside-(h-t*0.50-half)*outside/h
+    special_polygon([xy(0.0,mid),xy(outside,mid+h),xy(inside,mid+h-t*0.50),
+                     xy(join,mid+half),xy(w,mid+half),xy(w,mid-half),
+                     xy(join,mid-half),xy(inside,mid-h+t*0.50),
+                     xy(outside,mid-h)],mut words)
+    if code == 0x2192 { latin_reflect(start,w,false,0.0,mut words) }
+}
+
+priv fn punctuation_dagger(double: bool, t: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let x = std.num.clamp(s.arch_width*0.28+43.0,130.0,209.0)
+    let half = t*0.47
+    let cross = t*0.37
+    let high = s.x_height+48.0
+    let low = if double { s.x_height*0.31 } else { 33.0 }
+    let bottom = 0.0-std.num.min(s.descent*0.72,124.0)
+    latin_line(x-half*0.71,bottom,mut words)
+    if double {
+        latin_line(x-half,low-cross,mut words)
+        latin_line(0.0,low-cross*0.83,mut words)
+        latin_line(0.0,low+cross*0.83,mut words)
+        latin_line(x-half,low+cross,mut words)
+    }
+    latin_line(x-half,high-cross,mut words)
+    latin_line(0.0,high-cross*0.83,mut words)
+    latin_line(0.0,high+cross*0.83,mut words)
+    latin_line(x-half,high+cross,mut words)
+    latin_line(x-half*0.83,s.ascender,mut words)
+    latin_line(x+half*0.83,s.ascender,mut words)
+    latin_line(x+half,high+cross,mut words)
+    latin_line(x*2.0,high+cross*0.83,mut words)
+    latin_line(x*2.0,high-cross*0.83,mut words)
+    latin_line(x+half,high-cross,mut words)
+    if double {
+        latin_line(x+half,low+cross,mut words)
+        latin_line(x*2.0,low+cross*0.83,mut words)
+        latin_line(x*2.0,low-cross*0.83,mut words)
+        latin_line(x+half,low-cross,mut words)
+    }
+    latin_line(x+half*0.71,bottom,mut words)
+    close_round(mut words)
+}
+
+priv fn punctuation_copy(points: [i32], x: f64, y: f64, w: f64, h: f64, turn: bool,
+                         mut words: Vec<i32>) {
+    let bounds = latin_point_bounds(points)
+    let sx = w/std.num.max(1.0,bounds.right-bounds.left)
+    let sy = h/std.num.max(1.0,bounds.top-bounds.bottom)
+    for i in 0..(points.len()/3) {
+        let at = i*3
+        let px = points[at].to_f64()
+        let py = points[at+1].to_f64()
+        let dx = if turn { bounds.right-px } else { px-bounds.left }
+        let dy = if turn { bounds.top-py } else { py-bounds.bottom }
+        emit(mut words,xy(x+dx*sx,y+dy*sy),points[at+2])
+    }
+}
+
+priv fn punctuation_dot(source: [i32], x: f64, y: f64, size: f64, s: LatinStyle,
+                        mut words: Vec<i32>) {
+    if source.len() > 0 { punctuation_copy(source,x,y,size,size,false,mut words) }
+    else { ring(x+size*0.50,y+size*0.50,size*0.50,size*0.50,s.control,false,mut words) }
+}
+
+priv fn punctuation_inverted(code: i32, donor: [i32], t: f64, s: LatinStyle,
+                             mut words: Vec<i32>) {
+    let bottom = 0.0-std.num.min(s.descent*0.92,166.0)
+    let height = s.x_height-bottom
+    if donor.len() > 0 {
+        let bounds = latin_point_bounds(donor)
+        punctuation_copy(donor,0.0,bottom,bounds.right-bounds.left,height,true,mut words)
+    } else if code == 0x00a1 {
+        punctuation_rect(0.0,bottom,t,height*0.65,mut words)
+        punctuation_dot(donor,0.0,s.x_height-t,t,s,mut words)
+    } else {
+        // A broad lower hook and a separated upper dot.
+        let w = std.num.clamp(s.round_width*0.75,235.0,520.0)
+        let x = w*0.55
+        latin_line(x,s.x_height-t*1.66,mut words)
+        latin_line(x+t,s.x_height-t*1.66,mut words)
+        latin_quad(xy(x+t,s.x_height-t*3.0),xy(w*0.35,bottom+height*0.40),mut words)
+        latin_quad(xy(t,bottom+height*0.30),xy(t,bottom+t*1.50),mut words)
+        latin_quad(xy(t,bottom+t*0.80),xy(w*0.49,bottom+t*0.80),mut words)
+        latin_quad(xy(w*0.79,bottom+t*0.80),xy(w-t,bottom+t*1.85),mut words)
+        latin_line(w,bottom+t*1.85,mut words)
+        latin_quad(xy(w,bottom),xy(w*0.49,bottom),mut words)
+        latin_quad(xy(0.0,bottom),xy(0.0,bottom+t*1.50),mut words)
+        latin_quad(xy(0.0,bottom+height*0.34),xy(w*0.31,bottom+height*0.44),mut words)
+        latin_quad(xy(x,s.x_height-t*3.0),xy(x,s.x_height-t*1.66),mut words)
+        close_round(mut words)
+        punctuation_dot(donor,x,s.x_height-t,t,s,mut words)
+    }
+}
+
+priv fn punctuation_other(code: i32, mid: f64, t: f64, dash_y: f64, dash_w: f64,
+                          dash_t: f64, dot: [i32], s: LatinStyle, mut words: Vec<i32>) {
+    let d = std.num.clamp(s.dot*0.91,36.0,134.0)
+    let h = s.ascender
+    let w = std.num.clamp(s.arch_width*0.56+58.0,199.0,415.0)
+    match code {
+        47 | 92 => {
+            let start = words.len()
+            let span = w+t*0.54
+            special_polygon([xy(0.0,-58.0),xy(span-t,h+30.0),xy(span,h+30.0),
+                             xy(t,-58.0)],mut words)
+            if code == 92 { latin_reflect(start,span,false,0.0,mut words) }
+        }
+        94 => accent_chevron(w*0.50,h*0.68,w,h*0.35,t*0.84,false,mut words)
+        95 => punctuation_rect(0.0,-139.0,w*1.40,t*0.65,mut words)
+        96 | 0x00b4 => accent_slant(w*0.36,h*0.79,w*0.72,h*0.24,t*0.83,code == 96,mut words)
+        124 => punctuation_rect(0.0,-135.0,t*0.91,h+210.0,mut words)
+        126 => accent_tilde(w*0.55,mid-t*0.78,w*1.10,92.0+t*0.59,t*0.75,mut words)
+        0x00a6 => {
+            let gap = t*0.77+37.0
+            punctuation_rect(0.0,-135.0,t*0.91,mid-gap*0.50+135.0,mut words)
+            punctuation_rect(0.0,mid+gap*0.50,t*0.91,h+75.0-mid-gap*0.50,mut words)
+        }
+        0x00a8 => {
+            punctuation_dot(dot,0.0,h-d*0.63,d*0.86,s,mut words)
+            punctuation_dot(dot,d*1.29+26.0,h-d*0.63,d*0.86,s,mut words)
+        }
+        0x00ad => punctuation_rect(0.0,dash_y-dash_t*0.50,dash_w*0.87,dash_t,mut words)
+        0x00af => punctuation_rect(0.0,h-t*0.60,w,t*0.59,mut words)
+        0x00b0 => {
+            let r = std.num.clamp(d*0.35+66.0,74.0,116.0)
+            let wall = std.num.min(r*0.62,t*0.68)
+            ring(r,h-r,r,r,s.control,false,mut words)
+            ring(r,h-r,r-wall,r-wall,s.control,true,mut words)
+        }
+        0x00b7 => punctuation_dot(dot,0.0,mid-d*0.47,d*0.94,s,mut words)
+        0x00b8 => accent_cedilla(w*0.30,43.0,w*0.62,125.0,t*0.72,mut words)
+        0x2013 | 0x2014 => {
+            let width = std.num.max(dash_w+58.0,500.0+(s.cell-650.0)*0.34)
+            let length = if code == 0x2013 { width } else { width*1.67 }
+            punctuation_rect(0.0,dash_y-dash_t*0.36,length,dash_t*0.72,mut words)
+        }
+        0x2022 => ring(d*0.76,mid,d*0.76,d*0.76,s.control,false,mut words)
+        _ => {
+            let gap = std.num.clamp(s.bearing+t*0.22,30.0,65.0)
+            for i in 0..3 {
+                punctuation_dot(dot,i.to_f64()*(d+gap),0.0,d,s,mut words)
+            }
+        }
+    }
+}
+
+fn latin_add_punctuation(s: LatinStyle, mut words: Vec<i32>) {
+    let index = latin_records(words)
+    if index.len() == 0 { return }
+    let dot: Vec<i32> = []
+    let comma: Vec<i32> = []
+    let bang: Vec<i32> = []
+    let question: Vec<i32> = []
+    for value in latin_record(words,index,46) { dot.push(value) }
+    for value in latin_record(words,index,44) { comma.push(value) }
+    for value in latin_record(words,index,33) { bang.push(value) }
+    for value in latin_record(words,index,63) { question.push(value) }
+    let dash = latin_record(words,index,45)
+    let t = std.num.clamp(s.stem*0.32+s.bar*0.66,31.0,131.0)
+    let mid = s.x_height*0.55
+    let dash_y = mid
+    let dash_w = 260.0
+    let dash_t = t*0.89
+    if dash.len() > 0 {
+        let bounds = latin_bounds(dash)
+        dash_y = std.num.clamp((bounds.top+bounds.bottom)*0.50,200.0,370.0)
+        dash_w = std.num.clamp(bounds.right-bounds.left,170.0,480.0)
+        dash_t = std.num.clamp(bounds.top-bounds.bottom,28.0,140.0)
+    }
+    let dots = if dot.len() > 0 { dot[4..dot.len()] } else { dot[0..0] }
+    for code in LATIN_PUNCTUATION {
+        if index[code.to_u64()] != 0 { continue }
+        let at = latin_begin(code,mut words)
+        match code {
+            34 | 39 | 0x2018 | 0x2019 | 0x201a | 0x201c | 0x201d | 0x201e =>
+                punctuation_quotes(code,t,s,mut words)
+            40 | 41 | 91 | 93 | 123 | 125 =>
+                punctuation_delimiter(code,-115.0,s.ascender+49.0,t,s,mut words)
+            42 => punctuation_asterisk(t,s,mut words)
+            59 => {
+                let d = std.num.clamp(s.dot,42.0,148.0)
+                if comma.len() > 0 {
+                    let bounds = latin_bounds(comma)
+                    punctuation_copy(comma[4..comma.len()],0.0,std.num.max(-166.0,bounds.bottom),
+                                     bounds.right-bounds.left,bounds.top-bounds.bottom,false,mut words)
+                    punctuation_dot(dots,((bounds.right-bounds.left)-d)*0.50,
+                                    s.x_height*0.91-d,d,s,mut words)
+                } else {
+                    accent_comma(d*0.50,d,d,d*1.93,false,mut words)
+                    punctuation_dot(dots,0.0,s.x_height*0.91-d,d,s,mut words)
+                }
+            }
+            60 | 62 | 0x00ab | 0x00bb | 0x2039 | 0x203a => punctuation_angles(code,mid,t,s,mut words)
+            0x00a1 | 0x00bf => {
+                let donor = if code == 0x00a1 { bang[0..bang.len()] } else { question[0..question.len()] }
+                let points = if donor.len() > 0 { donor[4..donor.len()] } else { donor }
+                punctuation_inverted(code,points,t,s,mut words)
+            }
+            0x2020 | 0x2021 => punctuation_dagger(code == 0x2021,t,s,mut words)
+            0x2190 | 0x2192 => punctuation_arrow(code,mid,t,s,mut words)
+            _ => punctuation_other(code,mid,t,dash_y,dash_w,dash_t,dots,s,mut words)
+        }
+        let bearing = std.num.clamp(s.bearing*0.96,15.0,86.0)
+        latin_finish(at,bearing,bearing,s,mut words)
+    }
+}

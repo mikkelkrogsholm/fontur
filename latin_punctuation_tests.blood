@@ -1,0 +1,44 @@
+namespace fontur
+
+test "Latin punctuation adds 47 bounded drawings and preserves existing marks" {
+    let packet: Vec<i32> = []
+    for cp in [39i32,44,45,46] {
+        let at = latin_begin(cp,mut packet)
+        special_polygon([xy(0.0,12.0),xy(0.0,74.0),xy(59.0,74.0),xy(59.0,12.0)],mut packet)
+        latin_finish(at,20.0,25.0,LatinStyle {},mut packet)
+        packet[at+3] = 0
+    }
+    let out = Vec.filled<i32>(72000,0)
+    let size = expand_latin(packet,mut out).to_u64()
+    assert size > packet.len()
+    let record = out[0..size]
+    let index = latin_records(record)
+    assert index.len() == LATIN_CODE_LIMIT
+    for i in 0..packet.len() { assert packet[i] == record[i] }
+    for cp in LATIN_PUNCTUATION {
+        let glyph = latin_record(record,index,cp.to_u64())
+        assert glyph.len() > 0
+        assert glyph[3] == (if cp == 39 { 0 } else { 1 })
+        let bounds = latin_bounds(glyph)
+        assert bounds.left > 0.0 && bounds.right < glyph[1].to_f64()
+        assert bounds.bottom >= -180.0 && bounds.top <= 920.0
+        for other in LATIN_PUNCTUATION {
+            if other >= cp { continue }
+            let candidate = latin_record(record,index,other.to_u64())
+            if glyph.len() != candidate.len() { continue }
+            let distinct = false
+            for i in 4..glyph.len() {
+                if glyph[i] != candidate[i] { distinct = true }
+            }
+            assert distinct
+        }
+    }
+    let open = latin_record(record,index,40)
+    let close = latin_record(record,index,41)
+    assert open[1] == close[1] && open[2] == close[2]
+    assert latin_bounds(open).bottom == latin_bounds(close).bottom
+    assert latin_bounds(open).top == latin_bounds(close).top
+    assert latin_record(record,index,0x2013)[1] < latin_record(record,index,0x2014)[1]
+    assert latin_bounds(latin_record(record,index,0x201a)).top <
+           latin_bounds(latin_record(record,index,0x2019)).bottom
+}

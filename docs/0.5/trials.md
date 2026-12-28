@@ -153,3 +153,21 @@ The [Latin benchmark](06-latin.json) maps 269 of 350 code points per face, up fr
 Genuine lowercase scored 0% in 00 and equals visible lowercase in 05 and 06. All earlier lowercase and export overlap scores match 05, including the ASCII and Danish subscores. The lowest individual export overlap is 99.47% for Serif `ª`, down from 99.49% in 05. The uncached build passed all 32 Blood tests with zero lint findings. Independent fontTools and Shapely checks passed on all 174 new outlines across the five designs and Ink. New point bounds span −177 to 733 units, and the sampled minimum clearance between contours is 5.5 units in Ink `ª`.
 
 The five coverage sheets and the six-design word proof show the new letters in `Łódź`, `Straße`, `STRAẞE`, `Œuvre` and `cœur`. Narrow `ĳ` scores 24.89%, Serif `ß` 33.78% and Mono `ŀ` 13.80%. Ink `ĸ` inherits the dark diagonal from its capital K donor. Keep 06 for full letter coverage and the gains in lowercase fidelity across all five designs. The 81 remaining mappings are punctuation, symbols and non-letter numbers.
+
+## 07 · Draw 47 punctuation marks and symbols
+
+Use each face’s stem and bar weights for the delimiters, slashes, arrows and daggers. Share geometry between paired delimiters, flatten the straight quote terminals and curve the opening, closing and low quotes. Use the existing period and comma for the semicolon and turn the original exclamation and question marks for Spanish. Set the soft hyphen, en dash and em dash from the original hyphen’s height and weight. Add clearance between the two strokes of each guillemet after the Heavy and Slab diagnostics found touching contours.
+
+The [Latin benchmark](07-latin.json) maps 316 of 350 code points per face, up from 76 in [00](00-latin.json) and 269 in [06](06-latin.json). It counts 314 distinct ink drawings, up from 46 and 267. There are zero case aliases or duplicate ink outlines. U+0020 and U+00A0 share one blank glyph at advance 290. All 267 earlier packet records, exported outlines and advances match 06 on the five designs and Ink. The 46 original records, outlines and advances retain their 00 fingerprints. The [existing benchmark](07.json) reproduces [00](00.json) and [06](06.json) apart from runtime. The five default TTFs, five default SVGs and both specimen sheets match both trials byte for byte.
+
+| Design | Visible lowercase 00 → 06 → 07 | Points 06 → 07 | TTF / Latin SVG bytes 06 → 07 | TTF/path overlap at 448 px 00 → 06 → 07 |
+| --- | ---: | ---: | ---: | ---: |
+| Heavy | 7.83% → 70.41% → 70.41% | 7812 → 8409 | 30436 / 84624 → 33508 / 91856 | 99.91% → 99.90% → 99.89% |
+| Narrow | 5.47% → 60.20% → 60.20% | 7947 → 8544 | 30816 / 84472 → 33888 / 91582 | 99.86% → 99.84% → 99.82% |
+| Slab | 8.19% → 64.01% → 64.01% | 9191 → 9788 | 33708 / 94564 → 36776 / 101822 | 99.88% → 99.88% → 99.86% |
+| Serif | 4.52% → 45.99% → 45.99% | 9405 → 10002 | 34708 / 96010 → 37784 / 103205 | 99.81% → 99.79% → 99.78% |
+| Mono | 7.68% → 48.23% → 48.23% | 7931 → 8456 | 30800 / 84430 → 33724 / 90842 | 99.87% → 99.83% → 99.82% |
+
+Genuine lowercase scored 0% in 00 and equals visible lowercase in 06 and 07. Every lowercase metric and every earlier individual export overlap matches 06. The lowest individual export overlap falls from 99.47% for Serif `ª` to 98.09% for the standalone Narrow macron `¯`. The uncached build passed all 33 Blood tests with zero lint findings. Independent fontTools and Shapely checks passed for all 282 new outlines across the five designs and Ink. The new points span −163 to 805 units, with at least 15.6 units of sampled clearance between contours.
+
+The five coverage sheets and the mixed-case proofs across all six designs show readable opposing quotes, matched delimiters, distinguishable dash lengths and the mapped soft hyphen in isolation. Mono puts more space around the narrow quotes and bars, and Ink retains light, irregular strokes in its rotated question mark. Keep 07 for the added punctuation coverage with all earlier drawings preserved. The remaining 34 mappings include currency, arithmetic and commercial symbols and non-letter numbers.
