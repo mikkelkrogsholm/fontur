@@ -55,7 +55,36 @@ function proposeGlyph(record,{kind,pressure=50,symmetric=true,crossing=false}={}
   if(!len) throw Error('This proposal is unavailable for the selected glyph.');
   return new Int32Array(e.memory.buffer,result[0],len).slice();
 }
-function trueType(packet,family){
+function checkContextPackets(packet,alternates){
+  if(!(packet instanceof Int32Array) || !packet.length || packet.length>1200000 ||
+     !(alternates instanceof Int32Array) || alternates.length>1200000){
+    throw Error('Invalid contextual glyph packet.');
+  }
+}
+function selectContextForms(packet,alternates,text){
+  checkContextPackets(packet,alternates);
+  if(typeof text!=='string' || text.length>100000) throw Error('Invalid contextual preview text.');
+  const points=Uint32Array.from(text,ch=>ch.codePointAt(0));
+  if(!alternates.length) return new Uint8Array(points.length);
+  const {e,buffer}=runtime();
+  const result=buffer(new Uint8Array(Math.max(points.length,1)));
+  const input=points.length?buffer(points):[result[0],0];
+  const ok=e.ft_context(...buffer(packet),...buffer(alternates),...input,...result);
+  if(!ok) throw Error('The contextual glyph packet could not be used.');
+  return new Uint8Array(e.memory.buffer,result[0],points.length).slice();
+}
+function trueType(packet,family,alternates){
+  if(alternates!==undefined){
+    checkContextPackets(packet,alternates);
+    if(alternates.length){
+      const {e,buffer}=runtime();
+      const font=buffer(new Uint8Array(65536+2*(packet.length+alternates.length)));
+      const size=e.ft_font_context(...buffer(packet),...buffer(new TextEncoder().encode(family)),
+                                  ...buffer(alternates),...font);
+      if(!size) throw Error('The contextual font could not be saved. Check its glyphs and family name.');
+      return new Uint8Array(e.memory.buffer,font[0],size).slice();
+    }
+  }
   const {e,buffer} = runtime();
   const font = buffer(new Uint8Array(8192+2*packet.length));
   const size = e.ft_font(...buffer(packet),...buffer(new TextEncoder().encode(family)),...font);

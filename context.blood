@@ -1,0 +1,238 @@
+namespace fontur
+
+const CONTEXT_MAX_WORDS: u64 = 1200000
+const CONTEXT_MAX_FORMS: i32 = 5
+const CONTEXT_MAX_RECORDS: i32 = 58*CONTEXT_MAX_FORMS
+const CONTEXT_VOWELS: [u64; 10] = [65,69,73,79,85,97,101,105,111,117]
+
+@derive(Copy)
+struct ContextForms {
+    trigger: i32 = 0
+    count: i32 = 0
+    glyphs: [i32; 5] = [0,0,0,0,0]
+    offsets: [u32; 5] = [0,0,0,0,0]
+}
+
+priv fn context_letter(cp: i32) -> bool {
+    (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122) ||
+    cp == 197 || cp == 198 || cp == 216 || cp == 229 || cp == 230 || cp == 248
+}
+
+priv fn same_outline(a: [i32], b: [i32]) -> bool {
+    if a.len() != b.len() { return false }
+    for i in 0..a.len() {
+        if a[i] != b[i] { return false }
+    }
+    true
+}
+
+fn context_forms(words: [i32], alternates: [i32], index: [u64], ids: [i32],
+                 base_count: u64) -> Vec<ContextForms> {
+    if index.len() == 0 || alternates.len() == 0 || alternates.len() > CONTEXT_MAX_WORDS { return [] }
+    let forms = Vec.filled<ContextForms>(base_count,ContextForms {})
+    for i in 0..CONTEXT_VOWELS.len() {
+        let gid = ids[CONTEXT_VOWELS[i]].to_u64()
+        if gid != 0 { forms[gid].trigger = (i%CONTEXT_MAX_FORMS.to_u64()+1).to_i32() }
+    }
+    let at: u64 = 0
+    let count: i32 = 0
+    while at < alternates.len() {
+        let end = latin_record_end(alternates,at)
+        if end == 0 || count == CONTEXT_MAX_RECORDS { return [] }
+        let cp = alternates[at]
+        if !context_letter(cp) { return [] }
+        let base = latin_record(words,index,cp.to_u64())
+        let outline = alternates[(at+4)..end]
+        if base.len() == 0 || same_outline(base[4..base.len()],outline) { return [] }
+        let gid = ids[cp.to_u64()].to_u64()
+        let form = forms[gid]
+        if form.count == CONTEXT_MAX_FORMS { return [] }
+        for i in 0..form.count.to_u64() {
+            let start = form.offsets[i].to_u64()
+            let stop = start+4+3*alternates[start+2].to_u64()
+            if same_outline(alternates[(start+4)..stop],outline) { return [] }
+        }
+        let i = form.count.to_u64()
+        form.offsets[i] = at.to_u32()
+        form.glyphs[i] = base_count.to_i32()+count
+        form.count += 1
+        forms[gid] = form
+        at = end
+        count += 1
+    }
+    move forms
+}
+
+fn next_repeat(previous: i32, count: i32) -> i32 {
+    (previous+1)%(count+1)
+}
+
+fn following_form(trigger: i32, count: i32) -> i32 {
+    if trigger == 0 { 0 } else { 1+(trigger-1)%count }
+}
+
+priv fn context_id(ids: [i32], cp: u32) -> u64 {
+    if cp.to_u64() >= ids.len() { 0 } else { ids[cp.to_u64()].to_u64() }
+}
+
+// A lookup visits original input glyphs left to right. Backtrack sees the
+// substituted glyph, while lookahead still sees the original glyph.
+fn context_select(ids: [i32], forms: [ContextForms], text: [u32], mut out: [u8]) {
+    let previous: u64 = 0
+    let previous_form: i32 = 0
+    for i in 0..text.len() {
+        let gid = context_id(ids,text[i])
+        let count = forms[gid].count
+        let chosen: i32 = 0
+        if count > 0 {
+            if previous == gid { chosen = next_repeat(previous_form,count) }
+            else if i+1 == text.len() || context_id(ids,text[i+1]) != gid {
+                chosen = following_form(forms[previous].trigger,count)
+            }
+        }
+        out[i] = chosen.to_u8()
+        previous = gid
+        previous_form = chosen
+    }
+}
+
+priv fn set_short(mut b: Vec<u8>, at: u64, value: u64) {
+    b[at] = (value >> 8).to_u8()
+    b[at+1] = (value & 255).to_u8()
+}
+
+priv fn tag(mut b: Vec<u8>, value: str) {
+    for i in 0..4 { b.push(value.byte(i)) }
+}
+
+priv fn coverage(mut b: Vec<u8>, glyphs: [i32]) {
+    short(mut b,1)
+    short(mut b,glyphs.len().to_i32())
+    for gid in glyphs { short(mut b,gid) }
+}
+
+// Chaining contextual substitution format 3. Every rule has one input
+// position and at most one position of backtrack or lookahead. An action
+// of zero matches without substitution, taking priority over later rules.
+priv fn chain(mut b: Vec<u8>, back: [i32], input: [i32], ahead: [i32], action: i32) {
+    let at = b.len()
+    let back_count = if back.len() == 0 { 0 } else { 1 }
+    let ahead_count = if ahead.len() == 0 { 0 } else { 1 }
+    let action_count = if action == 0 { 0 } else { 1 }
+    short(mut b,3)
+    short(mut b,back_count)
+    if back_count != 0 { short(mut b,0) }
+    short(mut b,1)
+    let input_offset = b.len()
+    short(mut b,0)
+    short(mut b,ahead_count)
+    let ahead_offset = b.len()
+    if ahead_count != 0 { short(mut b,0) }
+    short(mut b,action_count)
+    if action_count != 0 {
+        short(mut b,0)
+        short(mut b,action)
+    }
+    if back_count != 0 {
+        set_short(mut b,at+4,b.len()-at)
+        coverage(mut b,back)
+    }
+    set_short(mut b,input_offset,b.len()-at)
+    coverage(mut b,input)
+    if ahead_count != 0 {
+        set_short(mut b,ahead_offset,b.len()-at)
+        coverage(mut b,ahead)
+    }
+}
+
+priv fn single_lookup(mut b: Vec<u8>, forms: [ContextForms], slot: i32, repeat: bool) {
+    let sources: Vec<i32> = []
+    let targets: Vec<i32> = []
+    for gid in 1..forms.len() {
+        let form = forms[gid]
+        if form.count == 0 || (repeat && form.count < slot) { continue }
+        let choice = if repeat { slot } else { following_form(slot,form.count) }
+        sources.push(gid.to_i32())
+        targets.push(form.glyphs[(choice-1).to_u64()])
+    }
+    let head: [i32; 7] = [1,0,1,8,2,6+2*targets.len().to_i32(),targets.len().to_i32()]
+    for v in head { short(mut b,v) }
+    for gid in targets { short(mut b,gid) }
+    coverage(mut b,sources)
+}
+
+fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
+    let start = b.len()
+    // Both script records share a default LangSys. The only feature exposes
+    // the chaining lookup. Its single-substitution lookups run on demand.
+    let header: [i32; 5] = [1,0,10,36,50]
+    for v in header { short(mut b,v) }
+    short(mut b,2)
+    tag(mut b,"DFLT")
+    short(mut b,14)
+    tag(mut b,"latn")
+    short(mut b,14)
+    let scripts: [i32; 6] = [4,0,0,65535,1,0]
+    for v in scripts { short(mut b,v) }
+    short(mut b,1)
+    tag(mut b,"calt")
+    let feature: [i32; 4] = [8,0,1,0]
+    for v in feature { short(mut b,v) }
+    let list = start+50
+    let triggers = Vec.filled<i32>(glyph_count,0)
+    let active: Vec<i32> = []
+    let max_forms: i32 = 0
+    let chain_count: i32 = 0
+    for gid in 1..forms.len() {
+        let form = forms[gid]
+        triggers[gid] = form.trigger
+        for i in 0..form.count.to_u64() { triggers[form.glyphs[i].to_u64()] = form.trigger }
+        if form.count == 0 { continue }
+        active.push(gid.to_i32())
+        max_forms = std.num.max(max_forms,form.count)
+        chain_count += form.count+2
+    }
+    let lookup_count = 1+max_forms+CONTEXT_MAX_FORMS
+    short(mut b,lookup_count)
+    for i in 0..lookup_count { short(mut b,0) }
+    set_short(mut b,list+2,b.len()-list)
+    let chaining = b.len()
+    let vowel_count: i32 = 0
+    for value in 1..(CONTEXT_MAX_FORMS+1) {
+        for trigger in triggers {
+            if trigger == value { vowel_count += 1; break }
+        }
+    }
+    short(mut b,6)
+    short(mut b,0)
+    short(mut b,chain_count+vowel_count)
+    for i in 0..(chain_count+vowel_count) { short(mut b,0) }
+    let slot = chaining+6
+    for gid in active {
+        let form = forms[gid.to_u64()]
+        for previous in 0..(form.count+1) {
+            let back = if previous == 0 { gid } else { form.glyphs[(previous-1).to_u64()] }
+            set_short(mut b,slot,b.len()-chaining)
+            chain(mut b,[back],[gid],[],next_repeat(previous,form.count))
+            slot += 2
+        }
+        set_short(mut b,slot,b.len()-chaining)
+        chain(mut b,[],[gid],[gid],0)
+        slot += 2
+    }
+    for vowel in 1..(CONTEXT_MAX_FORMS+1) {
+        let back: Vec<i32> = []
+        for gid in 1..triggers.len() {
+            if triggers[gid] == vowel { back.push(gid.to_i32()) }
+        }
+        if back.len() == 0 { continue }
+        set_short(mut b,slot,b.len()-chaining)
+        chain(mut b,back,active,[],max_forms+vowel)
+        slot += 2
+    }
+    for i in 1..lookup_count {
+        set_short(mut b,list+2+2*i.to_u64(),b.len()-list)
+        let repeat = i <= max_forms
+        single_lookup(mut b,forms,if repeat { i } else { i-max_forms },repeat)
+    }
+}
