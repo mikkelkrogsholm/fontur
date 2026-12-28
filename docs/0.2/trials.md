@@ -50,3 +50,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 08 · Adjust broad capitals to the proportions of T and O
 
 **Keep** T as wide as O and a bare stem suggest limited room for M and W. M gains 36.54 and 47.37 points in Narrow and Mono respectively. The change costs Narrow W 14.73 points and makes Mono W look squeezed, so W needs its own response. [Five design measurements](08.json)
+
+### 09 · Make room for both valleys in W
+
+**Keep** Let W reach its natural width sooner and raise its minimum expansion. This recovers the full Narrow W loss and gives Mono W another 9.40 points. The other designs stay unchanged. [Five design measurements](09.json)
