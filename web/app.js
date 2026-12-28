@@ -396,18 +396,21 @@ function changeView(next){
   $('legend').hidden=fixed&&view!=='outline';
   paint();
 }
-function layout(live=false){
-  const str=previewText();
+function contextFormsFor(text){
+  if(face.context)return selectContextForms(face.packet,face.context.packet,text);
+}
+function layout(live=false,str=previewText()){
   if(!str||!face)return;
   if(!fullLatin&&!allowed.test(str))throw Error('Use letters, digits, spaces or . , : - ! ? @');
   const missing=new Set();
   const items=[];
   let width=0,points=0;
   const chars=[...str];
+  const forms=contextFormsFor(str);
   for(const [i,ch] of chars.entries()){
     if(ch===' '||(fullLatin&&blankSpace(ch))){width+=290;continue}
     if(fullLatin&&ch===softHyphen&&chars.length>1)continue;
-    const g=glyphForPreview(ch,live);
+    const g=glyphForPreview(ch,live,forms?.[i]);
     if(!g){missing.add(ch);continue}
     items.push({g,x:width});
     width+=g.advance;points+=g.count;
@@ -488,24 +491,32 @@ let currentFont;
 $('export').onclick=async()=>{
   if(!face)return;
   const all=(fullLatin?latinOrder:[...originalGlyphs]).filter(c=>c!==softHyphen&&face.glyphs.has(c)).join(' ');
-  $('exportProof').textContent=all;
+  const proof=$('exportProof'), example=$('exportContextProof');
+  proof.textContent=all;
+  proof.style.fontFamily=example.style.fontFamily='inherit';
+  example.hidden=!face.context;
+  if(face.context){
+    const selected=reviewSelection(), text=previewText();
+    const ch=face.context.forms.has(selected)?selected:face.context.forms.keys().next().value;
+    example.textContent=preview&&contextFormsFor(text).some(Boolean)?text:contextExample(ch);
+  }
   $('coverage').textContent=fullLatin?'350 characters, including distinct lowercase, space and nonbreaking space.':
     face.glyphs.size+' glyphs plus space. Lowercase keys use the same shapes.';
   $('naming').showModal();
   try{
-    const font=new FontFace('CurrentProof',trueType(face.packet,'Fontur Preview'));
+    const font=new FontFace('CurrentProof',trueType(face.packet,'Fontur Preview',face.context?.packet));
     await font.load();
     if(currentFont)document.fonts.delete(currentFont);
     document.fonts.add(font);
     currentFont=font;
-    $('exportProof').style.fontFamily='CurrentProof';
-  }catch{ $('exportProof').style.fontFamily='inherit' }
+    proof.style.fontFamily=example.style.fontFamily='CurrentProof';
+  }catch(error){notify(error.message)}
 };
 $('fontForm').onsubmit=e=>{
   e.preventDefault();
   const name=$('family').value.trim();
   try{
-    const bytes=trueType(face.packet,name);
+    const bytes=trueType(face.packet,name,face.context?.packet);
     download(bytes,'font/ttf',name.replaceAll(' ','-')+'.ttf');
     $('naming').close();
   }catch(err){$('naming').close();notify(err.message)}

@@ -109,7 +109,8 @@ dialog::backdrop{background:#12171450}
 dialog h2{font-size:20px;margin-bottom:16px}
 dialog p{margin:13px 0;color:var(--muted)}
 dialog p.sub{margin:7px 0}
-#exportProof{text-rendering:geometricPrecision;font-size:32px;overflow-wrap:anywhere;line-height:1.3;margin-top:18px}
+#exportProof,#exportContextProof{text-rendering:geometricPrecision;font-size:32px;overflow-wrap:anywhere;line-height:1.3;margin-top:18px}
+#exportContextProof{white-space:pre-wrap;font-feature-settings:"calt" 1}
 .buttons{justify-content:flex-end;gap:8px;margin-top:18px}
 #toast,#drop{position:fixed;z-index:4;bottom:20px;left:50%;transform:translateX(-50%);border-radius:10px;background:var(--ink);color:white;padding:13px 22px;text-align:center}
 #drop{inset:10px;display:grid;place-content:center;pointer-events:none;transform:none;font-size:22px;background:#212720ed}
@@ -176,7 +177,9 @@ dialog p.sub{margin:7px 0}
 .collection .row{justify-content:flex-start}.collection .sub{margin-left:auto}
 #latinToggle{flex-shrink:0;white-space:nowrap}
 #latinToggle input{accent-color:var(--accent)}
-#latinCoverage{display:block;margin:5px 0 0}
+.glyph-settings{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.glyph-settings #latinCoverage{display:block;margin:0}
+#contextEnabled{accent-color:var(--accent)}
 #latinBrowse{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #glyphCategory,#glyphSearch{width:auto;min-width:0}
 #glyphSearch{flex:1 1 155px;max-width:230px}
@@ -215,6 +218,16 @@ dialog p.sub{margin:7px 0}
 .review-checks{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:8px}
 .review-decisions{display:flex;gap:8px;flex-wrap:wrap}
 .review-decisions button{margin-top:10px;min-height:33px;padding-inline:12px}
+#reviewAlternates{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+#alternatesHeading{margin:0;font-size:14px}
+#contextForms{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px;max-width:530px;padding:0;margin:8px 0;list-style:none}
+#contextForms li{text-align:center;background:white;border:1px solid var(--border);border-radius:8px;padding:4px;min-width:0}
+#contextForms svg{display:block;width:100%;height:44px}
+#contextForms span{display:block;font-size:11px}
+#contextForms button{min-height:27px;font-size:11px;color:var(--deep);text-decoration:underline}
+.context-example{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 0}
+#contextExample svg{display:block;width:auto;max-width:100%;height:43px}
+#contextExample{max-width:100%;min-width:0}
 .review-proof{justify-content:flex-start;gap:5px 12px;flex-wrap:wrap;margin-top:12px}
 .review-phrases{display:flex;gap:5px}
 .review-phrases button{min-height:29px;font:11px var(--mono);padding-inline:7px}
@@ -239,7 +252,7 @@ dialog p.sub{margin:7px 0}
 <body>
 <header>
   <div class="brand"><svg id="mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#ed4424"/><g fill="white" id="brandGlyph"><path transform="translate(8 7) scale(.031)" d="M29 0L611 0L553 169L227 169L227 283L541 283L483 452L226 452L226 720L29 720Z"/></g></svg>Fontur</div>
-  <span class="version">0.5</span>
+  <span class="version">0.6 dev</span>
   <div class="actions">
     <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
     <input id="projectFile" type="file" accept=".fontur" hidden>
@@ -313,11 +326,17 @@ dialog p.sub{margin:7px 0}
         <p id="reviewNote" class="sub"></p>
         <div class="review-decisions">
           <button id="reviewAccept" class="primary" hidden>Accept</button>
+          <button id="reviewKeepAlternate" hidden>Keep as alternate</button>
           <button id="reviewDiscard" hidden>Discard</button>
           <button id="reviewRevert" hidden>Revert to original</button>
         </div>
       </div>
     </div>
+    <section id="reviewAlternates" aria-labelledby="alternatesHeading" hidden>
+      <div class="row"><h3 id="alternatesHeading" tabindex="-1">Saved alternates</h3><span id="contextFormCount" class="sub"></span></div>
+      <ul id="contextForms"></ul>
+      <figure class="context-example"><div id="contextExample"></div><figcaption id="contextExampleLabel" class="sub"></figcaption></figure>
+    </section>
     <div class="review-proof row">
       <div class="review-phrases" role="group" aria-label="Proof phrases">
         <button data-proof="HIMMEL">HIMMEL</button><button data-proof="NORDHAVET">NORDHAVET</button>
@@ -338,7 +357,10 @@ dialog p.sub{margin:7px 0}
       <span class="sub" id="glyphHint">Click a glyph to type it</span>
       <button id="reviewToggle" aria-controls="reviewPanel" aria-pressed="false" disabled>Review letters</button>
     </div>
-    <p id="latinCoverage" class="sub" role="status"></p>
+    <div class="glyph-settings">
+      <p id="latinCoverage" class="sub" role="status"></p>
+      <label class="check" title="Use saved alternate drawings in the preview and exports"><input id="contextEnabled" type="checkbox" disabled>Contextual alternates</label>
+    </div>
     <div id="latinBrowse" hidden>
       <select id="glyphCategory" aria-label="Glyph category">
         <option>Uppercase</option><option>Lowercase</option>
@@ -408,7 +430,8 @@ dialog p.sub{margin:7px 0}
   <p>Draw KONTUR in your own style. Full Latin adds lowercase, accented letters and symbols when all 46 base glyphs are available. Browse by category or find a glyph by typing its character or Unicode code, such as U+00E5.</p>
   <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
-  <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Accept or discard any open proposal first. Open the saved file in Fontur to continue offline.</p>
+  <p>Choose <strong>Keep as alternate</strong> to save a proposal alongside the current drawing. With <strong>Contextual alternates</strong> on, Fontur varies repeated letters and letters that follow vowels in the preview and exports. Turn it off to use the base drawings while keeping your alternates.</p>
+  <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Resolve any open proposal first. Open the saved file in Fontur to continue offline.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Turn off Full Latin for the original capitals with lowercase aliases.</p>
   <p>Images and fonts stay in your browser. The Blood engine runs offline as WebAssembly.</p>
   <form method="dialog"><button class="primary">Got it</button></form>
@@ -419,6 +442,7 @@ dialog p.sub{margin:7px 0}
     <label for="family">Font family</label>
     <input id="family" type="text" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9 \-]{0,39}" title="Start with a letter or digit. Use English letters, digits, spaces or hyphens.">
     <p class="sub" id="familyHint">Use English letters, digits, spaces or hyphens.</p>
+    <div id="exportContextProof" hidden></div>
     <div id="exportProof"></div>
     <p id="coverage"></p>
     <div class="buttons"><button id="cancel" type="button">Cancel</button><button type="submit" class="primary"><i data-icon="download"></i>Save TTF</button></div>
@@ -560,6 +584,7 @@ function unpack(packet){
 // Records in the session are plain arrays so accepted and locked drawings can
 // round-trip independently of the current family settings.
 const reviewState={active:false,source:null,workspaces:{}};
+const contextFormLimit=5;
 let baseFace, reviewDraft;
 const proposalButtons=()=>document.querySelectorAll('[data-proposal]');
 function reviewSource(key, fresh=false){
@@ -586,34 +611,77 @@ function resetPenControls(){
 function activeRecord(edit){
   return edit?.locked??edit?.accepted;
 }
-function resolveFace(base){
-  baseFace=base;
-  if(!base){reviewDraft=null;return null}
-  const {edits}=reviewWorkspace();
-  const records=new Map();
-  let changed=false;
-  for(let i=0;i<base.packet.length;){
-    const end=i+4+base.packet[i+2]*3;
-    const ch=String.fromCodePoint(base.packet[i]);
-    const edit=edits[ch];
-    const replacement=base.packet[i+3]?activeRecord(edit):edit?.locked;
-    records.set(ch,base.packet.subarray(i,end));
-    if(replacement)changed=true;
-    i=end;
+function contextLetter(ch){
+  return typeof ch==='string'&&ch.length===1&&(alphabet+lowercase).includes(ch);
+}
+function sameOutline(left,right){
+  if(!left||!right||left.length!==right.length)return false;
+  for(let i=4;i<left.length;i++)if(left[i]!==right[i])return false;
+  return true;
+}
+function contextRecords(ch,workspace=reviewWorkspace()){
+  return workspace.context?.forms[ch]??[];
+}
+function contextFormError(ch,record){
+  if(!contextLetter(ch))return 'Alternates are available for A–Z, Æ, Ø, Å and their lowercase letters.';
+  const saved=contextRecords(ch);
+  if(sameOutline(face.records.get(ch),record))return 'This outline matches the current drawing.';
+  if(saved.some(form=>sameOutline(form,record)))return 'This alternate is already saved.';
+  if(saved.length>=contextFormLimit)return 'Remove an alternate before keeping another for '+ch+'.';
+  return '';
+}
+function keepContextForm(ch,record){
+  const error=contextFormError(ch,record);
+  if(error)throw Error(error);
+  const context=reviewWorkspace().context??={enabled:true,forms:{}};
+  (context.forms[ch]??=[]).push(Array.from(record));
+}
+function clearEmptyContext(workspace){
+  if(!workspace.context.enabled&&!Object.keys(workspace.context.forms).length)delete workspace.context;
+}
+function resolveContext(workspace,records){
+  if(!workspace.context?.enabled)return;
+  const forms=new Map(), active=[];
+  for(const [ch,base] of records){
+    const distinct=contextRecords(ch,workspace).filter(record=>!sameOutline(record,base));
+    if(!distinct.length)continue;
+    forms.set(ch,distinct.map(record=>unpack(record).get(ch)));
+    active.push(...distinct);
   }
-  base.records=records;
-  if(!changed)return base;
-  const active=Array.from(records,([ch,record])=>{
-    const edit=edits[ch];
-    return (record[3]?activeRecord(edit):edit?.locked)??record;
-  });
-  const packet=new Int32Array(active.reduce((sum,record)=>sum+record.length,0));
+  if(active.length)return {forms,packet:packRecords(active)};
+}
+function packRecords(records){
+  const packet=new Int32Array(records.reduce((sum,record)=>sum+record.length,0));
   let offset=0;
-  for(const record of active){
+  for(const record of records){
     packet.set(record,offset);
     offset+=record.length;
   }
-  return {packet,glyphs:unpack(packet)};
+  return packet;
+}
+function resolveFace(base){
+  baseFace=base;
+  if(!base){reviewDraft=null;return null}
+  const workspace=reviewWorkspace(), {edits}=workspace;
+  const records=new Map();
+  for(let i=0;i<base.packet.length;){
+    const end=i+4+base.packet[i+2]*3;
+    records.set(String.fromCodePoint(base.packet[i]),base.packet.subarray(i,end));
+    i=end;
+  }
+  base.records=records;
+  const active=new Map();
+  let changed=false;
+  for(const [ch,record] of records){
+    const edit=edits[ch];
+    const replacement=record[3]?activeRecord(edit):edit?.locked;
+    active.set(ch,replacement??record);
+    changed||=!!replacement;
+  }
+  const context=resolveContext(workspace,active);
+  if(!changed)return context?{...base,context}:base;
+  const packet=packRecords([...active.values()]);
+  return {packet,glyphs:unpack(packet),records:active,context};
 }
 function reviewSelection(){
   const workspace=reviewWorkspace();
@@ -621,8 +689,10 @@ function reviewSelection(){
   if(face?.glyphs.has(ch))return ch;
   return face?.glyphs.has('H')?'H':face?.glyphs.keys().next().value;
 }
-function glyphForPreview(ch,live){
-  return (live&&reviewState.active&&reviewDraft?.glyph.char===ch?reviewDraft.glyph:face.glyphs.get(ch));
+function glyphForPreview(ch,live,form){
+  if(live&&reviewState.active&&reviewDraft?.glyph.char===ch)return reviewDraft.glyph;
+  if(form)return face.context.forms.get(ch)[form-1];
+  return face.glyphs.get(ch);
 }
 function resetGlyphBrowser(){
   $('glyphSearch').value='';
@@ -645,8 +715,50 @@ function drawReviewGlyph(g,width,left,[top,bottom]){
     '<path d="M-25 0H'+(width+25)+'M-25 720H'+(width+25)+'" class="review-guides"/>'+
     '<path fill="currentColor" d="'+g.d+'" transform="translate('+left+' 0)"/></svg>';
 }
+function contextExample(ch){
+  return ch.repeat(contextRecords(ch).length+1);
+}
+function renderContextReview(ch,proposed){
+  const saved=contextRecords(ch);
+  $('reviewKeepAlternate').hidden=!proposed||!contextLetter(ch);
+  $('reviewAlternates').hidden=!saved.length;
+  if(!saved.length)return;
+  const current=face.records.get(ch);
+  const label=contextExample(ch);
+  const proof=layout(false,label);
+  const [top,bottom]=drawingRange(proof.items.map(({g})=>g),-190,890);
+  $('contextExample').innerHTML='<svg viewBox="-25 '+top+' '+(proof.width+50)+' '+(bottom-top)+'" role="img" aria-label="'+
+    label+'">'+paths(proof)+'</svg>';
+  $('contextExampleLabel').textContent=face.context?.forms.has(ch)?'In context · '+label:'Base drawing · '+label;
+  $('contextFormCount').textContent=saved.length+' of '+contextFormLimit+' saved';
+  $('contextForms').replaceChildren(...saved.map((record,i)=>{
+    const item=document.createElement('li');
+    const glyph=unpack(record).get(ch);
+    item.innerHTML=drawReviewGlyph(glyph,glyph.advance,0,drawingRange([glyph],-190,890))+
+      '<span>Alternate '+(i+1)+'</span><span class="sub">'+
+      (sameOutline(current,record)?'Matches current':glyph.advance+' units')+'</span>';
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='plain';
+    remove.textContent='Remove';
+    remove.setAttribute('aria-label','Remove alternate '+(i+1)+' for '+ch);
+    remove.onclick=()=>{
+      const workspace=reviewWorkspace();
+      saved.splice(i,1);
+      if(!saved.length)delete workspace.context.forms[ch];
+      clearEmptyContext(workspace);
+      refreshReview();
+      const buttons=$('contextForms').querySelectorAll('button');
+      (buttons[Math.min(i,buttons.length-1)]??$('reviewLock')).focus();
+    };
+    item.append(remove);
+    return item;
+  }));
+}
 function renderReview(){
   const open=reviewState.active&&!!face;
+  $('contextEnabled').checked=!!reviewWorkspace().context?.enabled;
+  $('contextEnabled').disabled=!face;
   $('reviewToggle').disabled=!face;
   $('reviewToggle').setAttribute('aria-pressed',String(open));
   $('reviewToggle').textContent=open?'Finish review':fullLatin?'Review glyphs':'Review letters';
@@ -682,6 +794,7 @@ function renderReview(){
     proposed?((proposed.advance!==g.advance?'Advance changes by '+(proposed.advance-g.advance)+' units. ':'')+
       'Exports use the current drawing until you accept.'):
     'Wide may increase the advance and change spacing.';
+  renderContextReview(ch,proposed);
   for(const button of document.querySelectorAll('[data-proof]')){
     button.hidden=button.hasAttribute('data-latin')&&!fullLatin;
     button.disabled=[...button.dataset.proof].some(c=>!face.glyphs.has(c));
@@ -747,6 +860,13 @@ function selectReviewGlyph(ch){
   paint();
 }
 function beginReview(){
+  $('contextEnabled').onchange=()=>{
+    const workspace=reviewWorkspace();
+    const context=workspace.context??={enabled:false,forms:{}};
+    context.enabled=$('contextEnabled').checked;
+    clearEmptyContext(workspace);
+    refreshReview();
+  };
   $('reviewToggle').onclick=()=>{
     setReview(!reviewState.active);
     if(reviewState.active)$('reviewHeading').focus();
@@ -784,14 +904,19 @@ function beginReview(){
   };
   $('reviewLock').onclick=()=>{
     const ch=reviewSelection(), edits=reviewWorkspace().edits;
-    const edit=edits[ch]??={};
-    if(edit.locked){
+    const edit=edits[ch];
+    if(edit?.locked){
       delete edit.locked;
       delete edit.trace;
       if(!edit.accepted&&!edit.discarded)delete edits[ch];
     }else{
-      edit.locked=Array.from(edit.accepted??baseFace.records.get(ch));
-      if(!fixed&&!edit.locked[3])edit.trace=baseFace.trace;
+      if(contextRecords(ch).some(form=>sameOutline(form,face.records.get(ch)))){
+        notify('Remove the alternate that matches this drawing before locking it.');
+        return;
+      }
+      const next=edits[ch]??={};
+      next.locked=Array.from(next.accepted??baseFace.records.get(ch));
+      if(!fixed&&!next.locked[3])next.trace=baseFace.trace;
     }
     reviewDraft=null;
     refreshReview();
@@ -799,12 +924,25 @@ function beginReview(){
   $('reviewAccept').onclick=()=>{
     if(!reviewDraft)return;
     const ch=reviewDraft.glyph.char;
+    if(contextRecords(ch).some(form=>sameOutline(form,reviewDraft.record))){
+      notify('Remove the matching alternate before accepting this drawing.');
+      return;
+    }
     const edit=reviewWorkspace().edits[ch]??={};
     edit.accepted=Array.from(reviewDraft.record);
     edit.options=reviewDraft.options;
     reviewDraft=null;
     refreshReview();
     $('reviewLock').focus();
+  };
+  $('reviewKeepAlternate').onclick=()=>{
+    if(!reviewDraft)return;
+    try{
+      keepContextForm(reviewDraft.glyph.char,reviewDraft.record);
+      reviewDraft=null;
+      refreshReview();
+      $('alternatesHeading').focus();
+    }catch(error){notify(error.message)}
   };
   $('reviewDiscard').onclick=()=>{
     if(!reviewDraft)return;
@@ -936,9 +1074,9 @@ function checkDecision(options,ch){
 function projectGlyph(ch,expanded){
   return typeof ch==='string'&&ch.length===1&&(expanded?latinDrawings.has(ch):originalGlyphs.includes(ch));
 }
-function checkRecord(record,ch,made){
+function checkRecord(record,ch,made,minContour=2){
   requireProject(Array.isArray(record)&&record[0]===ch.codePointAt(0)&&bounded(record[1],1,5000)&&
-    bounded(record[2],2,16000)&&record[3]===+made&&record.length===4+3*record[2],
+    bounded(record[2],minContour,16000)&&record[3]===+made&&record.length===4+3*record[2],
     'The project contains an invalid drawing record.');
   let contour=0;
   for(let i=4;i<record.length;i+=3){
@@ -947,17 +1085,37 @@ function checkRecord(record,ch,made){
       (contour>0||(flags&1)),'The project contains an invalid drawing point.');
     contour++;
     if(flags&2){
-      requireProject(contour>=2,'The project contains an invalid drawing contour.');
+      requireProject(contour>=minContour,'The project contains an invalid drawing contour.');
       contour=0;
     }
   }
   requireProject(!contour,'The project contains an open drawing contour.');
 }
-function checkReviewWorkspace(review,supplied,ink,expanded){
+function checkProjectContext(context,edits){
+  requireProject(isObject(context)&&Object.keys(context).length===2&&
+    isBool(context.enabled)&&isObject(context.forms),'The project contains invalid contextual alternates.');
+  requireProject(context.enabled||Object.keys(context.forms).length,'The project contains empty contextual alternate data.');
+  let words=0;
+  for(const [ch,forms] of Object.entries(context.forms)){
+    requireProject(contextLetter(ch)&&Array.isArray(forms)&&bounded(forms.length,1,contextFormLimit),
+      'The project contains an invalid alternate letter or too many forms.');
+    const base=activeRecord(edits[ch]);
+    for(const [index,record] of forms.entries()){
+      checkRecord(record,ch,true,3);
+      requireProject(!sameOutline(record,base)&&!forms.slice(0,index).some(form=>sameOutline(form,record)),
+        'The project contains duplicate alternate outlines.');
+      words+=record.length;
+    }
+  }
+  return words;
+}
+function checkReviewWorkspace(review,supplied,ink,version){
+  const expanded=version>=3;
   requireProject(isObject(review)&&projectGlyph(review.selected,expanded)&&isObject(review.edits));
   const edits=Object.entries(review.edits);
   requireProject(edits.length<=(expanded?latinDrawings.size:originalGlyphs.length));
   let words=0;
+  const minContour=version>=4?3:2;
   for(const [ch,edit] of edits){
     requireProject(projectGlyph(ch,expanded)&&isObject(edit)&&
       Object.keys(edit).every(key=>['accepted','locked','options','discarded','trace'].includes(key))&&
@@ -965,12 +1123,12 @@ function checkReviewWorkspace(review,supplied,ink,expanded){
     const made=!supplied.includes(ch);
     if(edit.accepted!==undefined){
       requireProject(made,'The project tries to revise a protected source drawing.');
-      checkRecord(edit.accepted,ch,true);
+      checkRecord(edit.accepted,ch,true,minContour);
       checkDecision(edit.options,ch);
       words+=edit.accepted.length;
     }else requireProject(edit.options===undefined);
     if(edit.locked!==undefined){
-      checkRecord(edit.locked,ch,made);
+      checkRecord(edit.locked,ch,made,minContour);
       words+=edit.locked.length;
       requireProject(!edit.accepted||sameRecord(edit.accepted,edit.locked),'The locked and accepted drawings disagree.');
     }
@@ -987,12 +1145,16 @@ function checkReviewWorkspace(review,supplied,ink,expanded){
       checkDecision(edit.discarded,ch);
     }
   }
+  if(review.context!==undefined){
+    requireProject(version>=4,'Contextual alternates require a version 4 project.');
+    words+=checkProjectContext(review.context,review.edits);
+  }
   return words;
 }
 function checkWorkshop(project){
   requireProject(isObject(project)&&project.format==='Fontur','This file is not a Fontur project.');
-  requireProject([1,2,3].includes(project.version),'This Fontur project version is not supported.');
-  const expanded=project.version===3;
+  requireProject([1,2,3,4].includes(project.version),'This Fontur project version is not supported.');
+  const expanded=project.version>=3;
   requireProject(projectSourceId(project.source)!==undefined,'The project refers to an unknown source.');
   const ink=project.source==='ink', uploaded=project.source==='custom';
   if(uploaded)checkProjectImage(project.image);
@@ -1004,14 +1166,14 @@ function checkWorkshop(project){
   requireProject(isObject(review)&&isBool(review.active));
   checkPen(review.pen);
   const labels=normalizedLabels(project.settings.values[0]);
-  let words=checkReviewWorkspace(review,ink?'KMRUY':labels,ink,expanded);
+  let words=checkReviewWorkspace(review,ink?'KMRUY':labels,ink,project.version);
   if(expanded){
     requireProject(isBool(project.latin));
     if(review.workspaces!==undefined){
       requireProject(!ink&&isObject(review.workspaces));
       for(const [other,workspace] of Object.entries(review.workspaces)){
         requireProject(other!==labels&&other.length<=64&&labelPattern.test(other)&&other.replaceAll('-','').length>0);
-        words+=checkReviewWorkspace(workspace,other,false,true);
+        words+=checkReviewWorkspace(workspace,other,false,project.version);
       }
     }
   }
@@ -1025,7 +1187,7 @@ function checkWorkshop(project){
 function checkSourceLocks(project,image){
   const boxesByCut=new Map();
   const workspaces=[[normalizedLabels(project.settings.values[0]),project.review]];
-  if(project.version===3&&project.review.workspaces)workspaces.push(...Object.entries(project.review.workspaces));
+  if(project.version>=3&&project.review.workspaces)workspaces.push(...Object.entries(project.review.workspaces));
   for(const [labels,{edits}] of workspaces)for(const [ch,{locked,trace}] of Object.entries(edits)){
     if(locked?.[3]!==0)continue;
     if(image){
@@ -1053,7 +1215,7 @@ function checkSourceLocks(project,image){
 }
 function captureProject(){
   const sourceKey=reviewState.source==='custom'?'custom':[...presets].find(([,id])=>id===reviewState.source)[0];
-  const {selected,edits}=reviewState.workspaces[reviewKey()]??{selected:'H',edits:{}};
+  const {selected,edits,context}=reviewWorkspace();
   const settings=captureSettings();
   const latin=$('fullLatin').checked;
   const image=sourceKey==='custom'?{url:custom.image.url,name:custom.name}:null;
@@ -1066,29 +1228,32 @@ function captureProject(){
   const workspacePrefix=reviewState.source+'/';
   const otherWorkspaces=Object.fromEntries(Object.entries(reviewState.workspaces)
     .filter(([key,workspace])=>key.startsWith(workspacePrefix)&&key!==reviewKey()&&
-      (workspace.selected!=='H'||Object.keys(workspace.edits).length))
+      (workspace.context||workspace.selected!=='H'||Object.keys(workspace.edits).length))
     .map(([key,workspace])=>[key.slice(workspacePrefix.length),workspace]));
   const hasOther=Object.keys(otherWorkspaces).length>0;
+  const hasContext=context||Object.values(otherWorkspaces).some(workspace=>workspace.context);
   const expanded=latin||hasOther||[selected,...Object.keys(edits)].some(ch=>!originalGlyphs.includes(ch));
+  const version=hasContext?4:expanded?3:2;
   return {
-    format:'Fontur',version:expanded?3:2,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
-    ...(expanded?{latin}:{}),
+    format:'Fontur',version,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
+    ...(version>=3?{latin}:{}),
     review:{
       active:reviewState.active,selected,edits,
       pen:{pressure:+$('pressure').value,symmetric:$('symmetric').checked,crossing:$('crossing').checked},
-      ...(hasOther?{workspaces:otherWorkspaces}:{})
+      ...(hasOther?{workspaces:otherWorkspaces}:{}),
+      ...(context?{context}:{})
     }
   };
 }
 function applyWorkshop(project){
   applySettings(project.settings);
-  $('fullLatin').checked=project.version===3&&project.latin;
+  $('fullLatin').checked=project.version>=3&&project.latin;
   $('guides').checked=project.guides;
   $('family').value=project.family;
-  const {active,selected,edits,pen}=project.review;
+  const {active,selected,edits,pen,context}=project.review;
   reviewState.active=active;
-  reviewState.workspaces={[reviewKey()]:{selected,edits}};
-  if(project.version===3&&project.review.workspaces){
+  reviewState.workspaces={[reviewKey()]:{selected,edits,...(context?{context}:{})}};
+  if(project.version>=3&&project.review.workspaces){
     for(const [labels,workspace] of Object.entries(project.review.workspaces)){
       reviewState.workspaces[reviewState.source+'/'+labels]=workspace;
     }
@@ -1100,7 +1265,7 @@ function applyWorkshop(project){
 async function saveProject(){
   if(!reviewState.source)return;
   if(reviewDraft){
-    notify('Accept or discard the current proposal before saving the project.');
+    notify('Accept or discard the current proposal, or keep it as an alternate, before saving the project.');
     return;
   }
   try{
@@ -1553,18 +1718,21 @@ function changeView(next){
   $('legend').hidden=fixed&&view!=='outline';
   paint();
 }
-function layout(live=false){
-  const str=previewText();
+function contextFormsFor(text){
+  if(face.context)return selectContextForms(face.packet,face.context.packet,text);
+}
+function layout(live=false,str=previewText()){
   if(!str||!face)return;
   if(!fullLatin&&!allowed.test(str))throw Error('Use letters, digits, spaces or . , : - ! ? @');
   const missing=new Set();
   const items=[];
   let width=0,points=0;
   const chars=[...str];
+  const forms=contextFormsFor(str);
   for(const [i,ch] of chars.entries()){
     if(ch===' '||(fullLatin&&blankSpace(ch))){width+=290;continue}
     if(fullLatin&&ch===softHyphen&&chars.length>1)continue;
-    const g=glyphForPreview(ch,live);
+    const g=glyphForPreview(ch,live,forms?.[i]);
     if(!g){missing.add(ch);continue}
     items.push({g,x:width});
     width+=g.advance;points+=g.count;
@@ -1645,24 +1813,32 @@ let currentFont;
 $('export').onclick=async()=>{
   if(!face)return;
   const all=(fullLatin?latinOrder:[...originalGlyphs]).filter(c=>c!==softHyphen&&face.glyphs.has(c)).join(' ');
-  $('exportProof').textContent=all;
+  const proof=$('exportProof'), example=$('exportContextProof');
+  proof.textContent=all;
+  proof.style.fontFamily=example.style.fontFamily='inherit';
+  example.hidden=!face.context;
+  if(face.context){
+    const selected=reviewSelection(), text=previewText();
+    const ch=face.context.forms.has(selected)?selected:face.context.forms.keys().next().value;
+    example.textContent=preview&&contextFormsFor(text).some(Boolean)?text:contextExample(ch);
+  }
   $('coverage').textContent=fullLatin?'350 characters, including distinct lowercase, space and nonbreaking space.':
     face.glyphs.size+' glyphs plus space. Lowercase keys use the same shapes.';
   $('naming').showModal();
   try{
-    const font=new FontFace('CurrentProof',trueType(face.packet,'Fontur Preview'));
+    const font=new FontFace('CurrentProof',trueType(face.packet,'Fontur Preview',face.context?.packet));
     await font.load();
     if(currentFont)document.fonts.delete(currentFont);
     document.fonts.add(font);
     currentFont=font;
-    $('exportProof').style.fontFamily='CurrentProof';
-  }catch{ $('exportProof').style.fontFamily='inherit' }
+    proof.style.fontFamily=example.style.fontFamily='CurrentProof';
+  }catch(error){notify(error.message)}
 };
 $('fontForm').onsubmit=e=>{
   e.preventDefault();
   const name=$('family').value.trim();
   try{
-    const bytes=trueType(face.packet,name);
+    const bytes=trueType(face.packet,name,face.context?.packet);
     download(bytes,'font/ttf',name.replaceAll(' ','-')+'.ttf');
     $('naming').close();
   }catch(err){$('naming').close();notify(err.message)}

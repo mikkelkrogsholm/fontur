@@ -1,6 +1,7 @@
 // Records in the session are plain arrays so accepted and locked drawings can
 // round-trip independently of the current family settings.
 const reviewState={active:false,source:null,workspaces:{}};
+const contextFormLimit=5;
 let baseFace, reviewDraft;
 const proposalButtons=()=>document.querySelectorAll('[data-proposal]');
 function reviewSource(key, fresh=false){
@@ -27,34 +28,77 @@ function resetPenControls(){
 function activeRecord(edit){
   return edit?.locked??edit?.accepted;
 }
-function resolveFace(base){
-  baseFace=base;
-  if(!base){reviewDraft=null;return null}
-  const {edits}=reviewWorkspace();
-  const records=new Map();
-  let changed=false;
-  for(let i=0;i<base.packet.length;){
-    const end=i+4+base.packet[i+2]*3;
-    const ch=String.fromCodePoint(base.packet[i]);
-    const edit=edits[ch];
-    const replacement=base.packet[i+3]?activeRecord(edit):edit?.locked;
-    records.set(ch,base.packet.subarray(i,end));
-    if(replacement)changed=true;
-    i=end;
+function contextLetter(ch){
+  return typeof ch==='string'&&ch.length===1&&(alphabet+lowercase).includes(ch);
+}
+function sameOutline(left,right){
+  if(!left||!right||left.length!==right.length)return false;
+  for(let i=4;i<left.length;i++)if(left[i]!==right[i])return false;
+  return true;
+}
+function contextRecords(ch,workspace=reviewWorkspace()){
+  return workspace.context?.forms[ch]??[];
+}
+function contextFormError(ch,record){
+  if(!contextLetter(ch))return 'Alternates are available for A–Z, Æ, Ø, Å and their lowercase letters.';
+  const saved=contextRecords(ch);
+  if(sameOutline(face.records.get(ch),record))return 'This outline matches the current drawing.';
+  if(saved.some(form=>sameOutline(form,record)))return 'This alternate is already saved.';
+  if(saved.length>=contextFormLimit)return 'Remove an alternate before keeping another for '+ch+'.';
+  return '';
+}
+function keepContextForm(ch,record){
+  const error=contextFormError(ch,record);
+  if(error)throw Error(error);
+  const context=reviewWorkspace().context??={enabled:true,forms:{}};
+  (context.forms[ch]??=[]).push(Array.from(record));
+}
+function clearEmptyContext(workspace){
+  if(!workspace.context.enabled&&!Object.keys(workspace.context.forms).length)delete workspace.context;
+}
+function resolveContext(workspace,records){
+  if(!workspace.context?.enabled)return;
+  const forms=new Map(), active=[];
+  for(const [ch,base] of records){
+    const distinct=contextRecords(ch,workspace).filter(record=>!sameOutline(record,base));
+    if(!distinct.length)continue;
+    forms.set(ch,distinct.map(record=>unpack(record).get(ch)));
+    active.push(...distinct);
   }
-  base.records=records;
-  if(!changed)return base;
-  const active=Array.from(records,([ch,record])=>{
-    const edit=edits[ch];
-    return (record[3]?activeRecord(edit):edit?.locked)??record;
-  });
-  const packet=new Int32Array(active.reduce((sum,record)=>sum+record.length,0));
+  if(active.length)return {forms,packet:packRecords(active)};
+}
+function packRecords(records){
+  const packet=new Int32Array(records.reduce((sum,record)=>sum+record.length,0));
   let offset=0;
-  for(const record of active){
+  for(const record of records){
     packet.set(record,offset);
     offset+=record.length;
   }
-  return {packet,glyphs:unpack(packet)};
+  return packet;
+}
+function resolveFace(base){
+  baseFace=base;
+  if(!base){reviewDraft=null;return null}
+  const workspace=reviewWorkspace(), {edits}=workspace;
+  const records=new Map();
+  for(let i=0;i<base.packet.length;){
+    const end=i+4+base.packet[i+2]*3;
+    records.set(String.fromCodePoint(base.packet[i]),base.packet.subarray(i,end));
+    i=end;
+  }
+  base.records=records;
+  const active=new Map();
+  let changed=false;
+  for(const [ch,record] of records){
+    const edit=edits[ch];
+    const replacement=record[3]?activeRecord(edit):edit?.locked;
+    active.set(ch,replacement??record);
+    changed||=!!replacement;
+  }
+  const context=resolveContext(workspace,active);
+  if(!changed)return context?{...base,context}:base;
+  const packet=packRecords([...active.values()]);
+  return {packet,glyphs:unpack(packet),records:active,context};
 }
 function reviewSelection(){
   const workspace=reviewWorkspace();
@@ -62,8 +106,10 @@ function reviewSelection(){
   if(face?.glyphs.has(ch))return ch;
   return face?.glyphs.has('H')?'H':face?.glyphs.keys().next().value;
 }
-function glyphForPreview(ch,live){
-  return (live&&reviewState.active&&reviewDraft?.glyph.char===ch?reviewDraft.glyph:face.glyphs.get(ch));
+function glyphForPreview(ch,live,form){
+  if(live&&reviewState.active&&reviewDraft?.glyph.char===ch)return reviewDraft.glyph;
+  if(form)return face.context.forms.get(ch)[form-1];
+  return face.glyphs.get(ch);
 }
 function resetGlyphBrowser(){
   $('glyphSearch').value='';
@@ -86,8 +132,50 @@ function drawReviewGlyph(g,width,left,[top,bottom]){
     '<path d="M-25 0H'+(width+25)+'M-25 720H'+(width+25)+'" class="review-guides"/>'+
     '<path fill="currentColor" d="'+g.d+'" transform="translate('+left+' 0)"/></svg>';
 }
+function contextExample(ch){
+  return ch.repeat(contextRecords(ch).length+1);
+}
+function renderContextReview(ch,proposed){
+  const saved=contextRecords(ch);
+  $('reviewKeepAlternate').hidden=!proposed||!contextLetter(ch);
+  $('reviewAlternates').hidden=!saved.length;
+  if(!saved.length)return;
+  const current=face.records.get(ch);
+  const label=contextExample(ch);
+  const proof=layout(false,label);
+  const [top,bottom]=drawingRange(proof.items.map(({g})=>g),-190,890);
+  $('contextExample').innerHTML='<svg viewBox="-25 '+top+' '+(proof.width+50)+' '+(bottom-top)+'" role="img" aria-label="'+
+    label+'">'+paths(proof)+'</svg>';
+  $('contextExampleLabel').textContent=face.context?.forms.has(ch)?'In context · '+label:'Base drawing · '+label;
+  $('contextFormCount').textContent=saved.length+' of '+contextFormLimit+' saved';
+  $('contextForms').replaceChildren(...saved.map((record,i)=>{
+    const item=document.createElement('li');
+    const glyph=unpack(record).get(ch);
+    item.innerHTML=drawReviewGlyph(glyph,glyph.advance,0,drawingRange([glyph],-190,890))+
+      '<span>Alternate '+(i+1)+'</span><span class="sub">'+
+      (sameOutline(current,record)?'Matches current':glyph.advance+' units')+'</span>';
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='plain';
+    remove.textContent='Remove';
+    remove.setAttribute('aria-label','Remove alternate '+(i+1)+' for '+ch);
+    remove.onclick=()=>{
+      const workspace=reviewWorkspace();
+      saved.splice(i,1);
+      if(!saved.length)delete workspace.context.forms[ch];
+      clearEmptyContext(workspace);
+      refreshReview();
+      const buttons=$('contextForms').querySelectorAll('button');
+      (buttons[Math.min(i,buttons.length-1)]??$('reviewLock')).focus();
+    };
+    item.append(remove);
+    return item;
+  }));
+}
 function renderReview(){
   const open=reviewState.active&&!!face;
+  $('contextEnabled').checked=!!reviewWorkspace().context?.enabled;
+  $('contextEnabled').disabled=!face;
   $('reviewToggle').disabled=!face;
   $('reviewToggle').setAttribute('aria-pressed',String(open));
   $('reviewToggle').textContent=open?'Finish review':fullLatin?'Review glyphs':'Review letters';
@@ -123,6 +211,7 @@ function renderReview(){
     proposed?((proposed.advance!==g.advance?'Advance changes by '+(proposed.advance-g.advance)+' units. ':'')+
       'Exports use the current drawing until you accept.'):
     'Wide may increase the advance and change spacing.';
+  renderContextReview(ch,proposed);
   for(const button of document.querySelectorAll('[data-proof]')){
     button.hidden=button.hasAttribute('data-latin')&&!fullLatin;
     button.disabled=[...button.dataset.proof].some(c=>!face.glyphs.has(c));
@@ -188,6 +277,13 @@ function selectReviewGlyph(ch){
   paint();
 }
 function beginReview(){
+  $('contextEnabled').onchange=()=>{
+    const workspace=reviewWorkspace();
+    const context=workspace.context??={enabled:false,forms:{}};
+    context.enabled=$('contextEnabled').checked;
+    clearEmptyContext(workspace);
+    refreshReview();
+  };
   $('reviewToggle').onclick=()=>{
     setReview(!reviewState.active);
     if(reviewState.active)$('reviewHeading').focus();
@@ -225,14 +321,19 @@ function beginReview(){
   };
   $('reviewLock').onclick=()=>{
     const ch=reviewSelection(), edits=reviewWorkspace().edits;
-    const edit=edits[ch]??={};
-    if(edit.locked){
+    const edit=edits[ch];
+    if(edit?.locked){
       delete edit.locked;
       delete edit.trace;
       if(!edit.accepted&&!edit.discarded)delete edits[ch];
     }else{
-      edit.locked=Array.from(edit.accepted??baseFace.records.get(ch));
-      if(!fixed&&!edit.locked[3])edit.trace=baseFace.trace;
+      if(contextRecords(ch).some(form=>sameOutline(form,face.records.get(ch)))){
+        notify('Remove the alternate that matches this drawing before locking it.');
+        return;
+      }
+      const next=edits[ch]??={};
+      next.locked=Array.from(next.accepted??baseFace.records.get(ch));
+      if(!fixed&&!next.locked[3])next.trace=baseFace.trace;
     }
     reviewDraft=null;
     refreshReview();
@@ -240,12 +341,25 @@ function beginReview(){
   $('reviewAccept').onclick=()=>{
     if(!reviewDraft)return;
     const ch=reviewDraft.glyph.char;
+    if(contextRecords(ch).some(form=>sameOutline(form,reviewDraft.record))){
+      notify('Remove the matching alternate before accepting this drawing.');
+      return;
+    }
     const edit=reviewWorkspace().edits[ch]??={};
     edit.accepted=Array.from(reviewDraft.record);
     edit.options=reviewDraft.options;
     reviewDraft=null;
     refreshReview();
     $('reviewLock').focus();
+  };
+  $('reviewKeepAlternate').onclick=()=>{
+    if(!reviewDraft)return;
+    try{
+      keepContextForm(reviewDraft.glyph.char,reviewDraft.record);
+      reviewDraft=null;
+      refreshReview();
+      $('alternatesHeading').focus();
+    }catch(error){notify(error.message)}
   };
   $('reviewDiscard').onclick=()=>{
     if(!reviewDraft)return;

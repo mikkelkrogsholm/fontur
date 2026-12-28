@@ -107,9 +107,9 @@ function checkDecision(options,ch){
 function projectGlyph(ch,expanded){
   return typeof ch==='string'&&ch.length===1&&(expanded?latinDrawings.has(ch):originalGlyphs.includes(ch));
 }
-function checkRecord(record,ch,made){
+function checkRecord(record,ch,made,minContour=2){
   requireProject(Array.isArray(record)&&record[0]===ch.codePointAt(0)&&bounded(record[1],1,5000)&&
-    bounded(record[2],2,16000)&&record[3]===+made&&record.length===4+3*record[2],
+    bounded(record[2],minContour,16000)&&record[3]===+made&&record.length===4+3*record[2],
     'The project contains an invalid drawing record.');
   let contour=0;
   for(let i=4;i<record.length;i+=3){
@@ -118,17 +118,37 @@ function checkRecord(record,ch,made){
       (contour>0||(flags&1)),'The project contains an invalid drawing point.');
     contour++;
     if(flags&2){
-      requireProject(contour>=2,'The project contains an invalid drawing contour.');
+      requireProject(contour>=minContour,'The project contains an invalid drawing contour.');
       contour=0;
     }
   }
   requireProject(!contour,'The project contains an open drawing contour.');
 }
-function checkReviewWorkspace(review,supplied,ink,expanded){
+function checkProjectContext(context,edits){
+  requireProject(isObject(context)&&Object.keys(context).length===2&&
+    isBool(context.enabled)&&isObject(context.forms),'The project contains invalid contextual alternates.');
+  requireProject(context.enabled||Object.keys(context.forms).length,'The project contains empty contextual alternate data.');
+  let words=0;
+  for(const [ch,forms] of Object.entries(context.forms)){
+    requireProject(contextLetter(ch)&&Array.isArray(forms)&&bounded(forms.length,1,contextFormLimit),
+      'The project contains an invalid alternate letter or too many forms.');
+    const base=activeRecord(edits[ch]);
+    for(const [index,record] of forms.entries()){
+      checkRecord(record,ch,true,3);
+      requireProject(!sameOutline(record,base)&&!forms.slice(0,index).some(form=>sameOutline(form,record)),
+        'The project contains duplicate alternate outlines.');
+      words+=record.length;
+    }
+  }
+  return words;
+}
+function checkReviewWorkspace(review,supplied,ink,version){
+  const expanded=version>=3;
   requireProject(isObject(review)&&projectGlyph(review.selected,expanded)&&isObject(review.edits));
   const edits=Object.entries(review.edits);
   requireProject(edits.length<=(expanded?latinDrawings.size:originalGlyphs.length));
   let words=0;
+  const minContour=version>=4?3:2;
   for(const [ch,edit] of edits){
     requireProject(projectGlyph(ch,expanded)&&isObject(edit)&&
       Object.keys(edit).every(key=>['accepted','locked','options','discarded','trace'].includes(key))&&
@@ -136,12 +156,12 @@ function checkReviewWorkspace(review,supplied,ink,expanded){
     const made=!supplied.includes(ch);
     if(edit.accepted!==undefined){
       requireProject(made,'The project tries to revise a protected source drawing.');
-      checkRecord(edit.accepted,ch,true);
+      checkRecord(edit.accepted,ch,true,minContour);
       checkDecision(edit.options,ch);
       words+=edit.accepted.length;
     }else requireProject(edit.options===undefined);
     if(edit.locked!==undefined){
-      checkRecord(edit.locked,ch,made);
+      checkRecord(edit.locked,ch,made,minContour);
       words+=edit.locked.length;
       requireProject(!edit.accepted||sameRecord(edit.accepted,edit.locked),'The locked and accepted drawings disagree.');
     }
@@ -158,12 +178,16 @@ function checkReviewWorkspace(review,supplied,ink,expanded){
       checkDecision(edit.discarded,ch);
     }
   }
+  if(review.context!==undefined){
+    requireProject(version>=4,'Contextual alternates require a version 4 project.');
+    words+=checkProjectContext(review.context,review.edits);
+  }
   return words;
 }
 function checkWorkshop(project){
   requireProject(isObject(project)&&project.format==='Fontur','This file is not a Fontur project.');
-  requireProject([1,2,3].includes(project.version),'This Fontur project version is not supported.');
-  const expanded=project.version===3;
+  requireProject([1,2,3,4].includes(project.version),'This Fontur project version is not supported.');
+  const expanded=project.version>=3;
   requireProject(projectSourceId(project.source)!==undefined,'The project refers to an unknown source.');
   const ink=project.source==='ink', uploaded=project.source==='custom';
   if(uploaded)checkProjectImage(project.image);
@@ -175,14 +199,14 @@ function checkWorkshop(project){
   requireProject(isObject(review)&&isBool(review.active));
   checkPen(review.pen);
   const labels=normalizedLabels(project.settings.values[0]);
-  let words=checkReviewWorkspace(review,ink?'KMRUY':labels,ink,expanded);
+  let words=checkReviewWorkspace(review,ink?'KMRUY':labels,ink,project.version);
   if(expanded){
     requireProject(isBool(project.latin));
     if(review.workspaces!==undefined){
       requireProject(!ink&&isObject(review.workspaces));
       for(const [other,workspace] of Object.entries(review.workspaces)){
         requireProject(other!==labels&&other.length<=64&&labelPattern.test(other)&&other.replaceAll('-','').length>0);
-        words+=checkReviewWorkspace(workspace,other,false,true);
+        words+=checkReviewWorkspace(workspace,other,false,project.version);
       }
     }
   }
@@ -196,7 +220,7 @@ function checkWorkshop(project){
 function checkSourceLocks(project,image){
   const boxesByCut=new Map();
   const workspaces=[[normalizedLabels(project.settings.values[0]),project.review]];
-  if(project.version===3&&project.review.workspaces)workspaces.push(...Object.entries(project.review.workspaces));
+  if(project.version>=3&&project.review.workspaces)workspaces.push(...Object.entries(project.review.workspaces));
   for(const [labels,{edits}] of workspaces)for(const [ch,{locked,trace}] of Object.entries(edits)){
     if(locked?.[3]!==0)continue;
     if(image){
@@ -224,7 +248,7 @@ function checkSourceLocks(project,image){
 }
 function captureProject(){
   const sourceKey=reviewState.source==='custom'?'custom':[...presets].find(([,id])=>id===reviewState.source)[0];
-  const {selected,edits}=reviewState.workspaces[reviewKey()]??{selected:'H',edits:{}};
+  const {selected,edits,context}=reviewWorkspace();
   const settings=captureSettings();
   const latin=$('fullLatin').checked;
   const image=sourceKey==='custom'?{url:custom.image.url,name:custom.name}:null;
@@ -237,29 +261,32 @@ function captureProject(){
   const workspacePrefix=reviewState.source+'/';
   const otherWorkspaces=Object.fromEntries(Object.entries(reviewState.workspaces)
     .filter(([key,workspace])=>key.startsWith(workspacePrefix)&&key!==reviewKey()&&
-      (workspace.selected!=='H'||Object.keys(workspace.edits).length))
+      (workspace.context||workspace.selected!=='H'||Object.keys(workspace.edits).length))
     .map(([key,workspace])=>[key.slice(workspacePrefix.length),workspace]));
   const hasOther=Object.keys(otherWorkspaces).length>0;
+  const hasContext=context||Object.values(otherWorkspaces).some(workspace=>workspace.context);
   const expanded=latin||hasOther||[selected,...Object.keys(edits)].some(ch=>!originalGlyphs.includes(ch));
+  const version=hasContext?4:expanded?3:2;
   return {
-    format:'Fontur',version:expanded?3:2,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
-    ...(expanded?{latin}:{}),
+    format:'Fontur',version,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
+    ...(version>=3?{latin}:{}),
     review:{
       active:reviewState.active,selected,edits,
       pen:{pressure:+$('pressure').value,symmetric:$('symmetric').checked,crossing:$('crossing').checked},
-      ...(hasOther?{workspaces:otherWorkspaces}:{})
+      ...(hasOther?{workspaces:otherWorkspaces}:{}),
+      ...(context?{context}:{})
     }
   };
 }
 function applyWorkshop(project){
   applySettings(project.settings);
-  $('fullLatin').checked=project.version===3&&project.latin;
+  $('fullLatin').checked=project.version>=3&&project.latin;
   $('guides').checked=project.guides;
   $('family').value=project.family;
-  const {active,selected,edits,pen}=project.review;
+  const {active,selected,edits,pen,context}=project.review;
   reviewState.active=active;
-  reviewState.workspaces={[reviewKey()]:{selected,edits}};
-  if(project.version===3&&project.review.workspaces){
+  reviewState.workspaces={[reviewKey()]:{selected,edits,...(context?{context}:{})}};
+  if(project.version>=3&&project.review.workspaces){
     for(const [labels,workspace] of Object.entries(project.review.workspaces)){
       reviewState.workspaces[reviewState.source+'/'+labels]=workspace;
     }
@@ -271,7 +298,7 @@ function applyWorkshop(project){
 async function saveProject(){
   if(!reviewState.source)return;
   if(reviewDraft){
-    notify('Accept or discard the current proposal before saving the project.');
+    notify('Accept or discard the current proposal, or keep it as an alternate, before saving the project.');
     return;
   }
   try{
