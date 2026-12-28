@@ -40,14 +40,14 @@ priv fn figure_one(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let cap = CAP_HEIGHT
     let left = s.width*0.54-s.upright/2.0
     let right = left+s.upright
-    let flag = std.num.min(left-s.width*0.05,std.num.max(s.width*0.24,s.upright*0.85))
+    let flag = std.num.min(left-s.width*0.05,std.num.max(s.width*0.28,s.upright*0.85))
     let rise = cap*0.11+s.horizontal*0.38
-    let foot = s.width*0.115+s.serif*0.58
-    let shelf = std.num.min(s.horizontal*0.73,cap*0.13)
+    let foot = s.width*0.20+s.serif*0.38
+    let shelf = std.num.min(s.horizontal*0.94,cap*0.18)
     let bevel = std.num.min(foot*0.36,s.serif*0.42)
     let points: [Point; 11] = [
         xy(left-foot,0.0),xy(left-foot,shelf-bevel*0.40),xy(left,shelf),
-        xy(left,cap-rise),xy(left-flag,cap-rise*1.32),xy(left-flag,cap-rise*0.69),
+        xy(left,cap-rise),xy(left-flag,cap-rise*1.43),xy(left-flag,cap-rise*0.62),
         xy(left+s.upright*0.25,cap),xy(right,cap),xy(right,shelf),
         xy(right+foot,shelf-bevel*0.40),xy(right+foot,0.0)
     ]
@@ -58,16 +58,16 @@ priv fn figure_four(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let cap = CAP_HEIGHT
     let left = s.width*0.025
     let right = s.width-left
-    let stem_right = right-s.width*0.12
+    let stem_right = right-s.width*0.215+s.upright*0.32
     let stem_left = stem_right-s.upright
-    let below = s.crossbar
-    let above = below+s.horizontal
-    let rise = below+s.horizontal*0.22
-    let outer = edge(left,rise,stem_left+s.upright*0.32,cap)
+    let below = s.crossbar+cap*0.046-s.horizontal*0.18
+    let above = below+s.horizontal*0.90
+    let rise = below+s.horizontal*0.55
+    let outer = edge(left,rise,stem_left+s.upright*0.08,cap)
     // Keep both a visible base and enough height in the closed counter.
     let counter_edge = std.num.max(at(outer,above+cap*0.105).x,at(outer,above).x+s.width*0.115)
     let projection = std.f64.sqrt(1.0+outer.slope*outer.slope)
-    let inner = inset(outer,std.num.min(s.diagonal,(stem_left-counter_edge)/projection))
+    let inner = inset(outer,std.num.min(s.horizontal*0.84,(stem_left-counter_edge)/projection))
     let foot = s.serif*0.56
     let shelf = std.num.min(s.horizontal*0.68,s.serif*0.66)
     let outline: [Point; 15] = [

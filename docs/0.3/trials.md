@@ -57,3 +57,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 11 · Rebalance the strokes of the straight digits
 
 **Reject** Every design improves overall and the counter in 4 looks much clearer. But the new 7 is too thin in the high-contrast faces. Serif loses 19.59 points on that digit alone. Keep 10 as the comparison and isolate the changes to 1 and 4. [Five design measurements](11.json)
+
+### 12 · Open the 4 and widen the flag and foot of 1
+
+**Keep** Both digits improve in every face relative to 10. The five 4 scores gain 10.29–26.42 points and the 1 scores gain 1.78–8.43. This preserves the stronger 7 and the common advance. It adds four TTF bytes in Slab and no points. [Five design measurements](12.json)
