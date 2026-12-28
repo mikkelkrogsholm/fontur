@@ -38,3 +38,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 05 · Restore breathing room in A
 
 **Keep** A wider apex, a lower crossbar and less diagonal weight improve A in four designs, with an overall 0.62 point gain at constant cost. Slab A loses 6.55 but its counter is now visibly open at small sizes. [Five design measurements](05.json)
+
+### 06 · Make M joins continuous
+
+**Keep** Place the meeting point further into each upright and use the outer pen edge at the shoulder. The previously pinched junction opens. M improves on all five and uses the same point count. Mono still needs a narrower advance. [Five design measurements](06.json)

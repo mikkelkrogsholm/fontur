@@ -155,9 +155,10 @@ priv fn letter_z(w: f64, s: f64, bar: f64, gap: f64, mut words: Vec<i32>) {
 
 priv fn letter_m(w: f64, s: f64, upright: f64, gap: f64, mut words: Vec<i32>) {
     let mid = w/2.0
-    let outer = edge(mid-s*0.27,0.0,upright*0.86,CAP_HEIGHT)
-    let inner = inset(outer,s)
-    let cap = at(outer,CAP_HEIGHT)
+    // Start the diagonal inside the vertical, leaving a flat shoulder.
+    let outer = edge(mid-s*0.38,0.0,upright*0.42,CAP_HEIGHT)
+    let inner = inset(outer,s*0.86)
+    let cap = at(inner,CAP_HEIGHT)
     let foot = at(outer,0.0)
     let joint = on_x(outer,upright)
     let points: [Point; 13] = [
