@@ -1,0 +1,27 @@
+[
+  [
+    "Book",
+    "noto/NotoSerif-Bold.ttf",
+    "0af0ff2be8f84910fb21ec5fe1b6b7395e3073250502a334baf6ca2f860c88fe"
+  ],
+  [
+    "Light",
+    "ubuntu/Ubuntu-L.ttf",
+    "28c4c189a44803b1986fd16074187034dc6d94ad35f5e87de13dd0e786b70b73"
+  ],
+  [
+    "Sans",
+    "dejavu/DejaVuSans.ttf",
+    "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+  ],
+  [
+    "Fixed",
+    "liberation/LiberationMono-Bold.ttf",
+    "626655e94dd82f3f42549daf995c921b0915fa8ab1f4b839559e8892ea41d240"
+  ],
+  [
+    "Display",
+    "fonts-yrsa-rasa/Yrsa-Bold.ttf",
+    "4b4576484f8ec8b094a86656432a4ddadd2f34518fee8d484c1fabca32b3ad54"
+  ]
+]

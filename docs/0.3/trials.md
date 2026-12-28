@@ -1,0 +1,15 @@
+# Fontur 0.3 trials
+
+## Goal
+
+Generate a usable Danish display alphabet with the ten digits and seven common marks from KONTUR. Retain the supplied letters and all 26 capitals of [0.2.0](https://github.com/mikkelkrogsholm/fontur/tree/8b1c733). The target is 46 distinct paths, matching TrueType and SVG output, plus space and uppercase aliases for lowercase keys. Prove that a supplied letter or digit takes precedence. Work on develop/0.3, leaving main, develop/0.2 and Pages alone.
+
+The lead handles integration and QA. One developer works in a separate checkout on a bounded change. Measure every candidate on the [same five files](../../tests/designs/five.json). Stop on success, a blocker or 20 measured trials. Use the [new five validation files](../../tests/designs/validation-03.json) once the design is settled.
+
+## Measurement
+
+Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator gets only the six KONTUR images, labels and settings. The test draws the other characters after export. A–Z keeps the 0.2 scoring method. The additions use T as a shared scale reference with a common baseline, keeping the ring of Å and the tails of punctuation at their natural height. Each character is centered horizontally. Scores are alpha intersection over union in percent. Missing characters contribute zero. Inspect the two local comparison sheets alongside the scores. Export overlap compares the paths with the browser's rendering of the TTF. Point counts include controls. File sizes cover all available characters. All fixture fonts and their derived images stay local.
+
+### 00 · Frozen 0.2.0
+
+**Reference** [Five designs](00.json) each provide 26 distinct capitals. All original 0.2 measurements were reproduced apart from runtime. None of the 20 extra shapes is generated from KONTUR in this version. The additional output mask bits are ignored by 0.2.

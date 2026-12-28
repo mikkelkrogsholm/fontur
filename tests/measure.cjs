@@ -6,13 +6,18 @@ const {pathToFileURL}=require('node:url');
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright-core');
 const root=process.env.FONTUR_FONTS||'/usr/share/fonts/truetype';
-const designs=JSON.parse(fs.readFileSync(process.argv[3]||'tests/designs/five.json'));
+const extended=process.argv.includes('--extended');
+const manifest=process.argv.slice(3).find(arg=>arg!=='--extended');
+const designs=JSON.parse(fs.readFileSync(manifest||'tests/designs/five.json'));
 const dest=process.argv[2]||'build/measure';
 const hash=data=>createHash('sha256').update(data).digest('hex');
 fs.mkdirSync(dest,{recursive:true});
 
-async function evaluate({name,data}){
+async function evaluate({name,data,extended}){
   const upper='ABCDEFGHIJKLMNOPQRSTUVWXYZ',given='KONTUR';
+  const groups={danish:'ÆØÅ',digits:'0123456789',marks:'.,:-!?@'};
+  const extras=extended?Object.values(groups).join(''):'';
+  const all=upper+extras;
   const hidden=[...upper].filter(c=>!given.includes(c));
   const reference=new FontFace('Target',Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
   await reference.load();
@@ -22,19 +27,19 @@ async function evaluate({name,data}){
     c.width=w;c.height=h;
     return c.getContext('2d',{willReadFrequently:true});
   };
-  function samples(text){
+  function samples(text,additional=false){
     const target=new Map();
     for(const c of text){
-      const ctx=canvas(560,440);
+      const ctx=canvas(620,560);
       ctx.font='360px Target';
-      ctx.fillText(c,30,340);
-      const rgba=ctx.getImageData(0,0,560,440).data;
-      let top=440,bottom=0,left=560,right=0;
-      for(let y=0;y<440;y++)for(let x=0;x<560;x++)if(rgba[(y*560+x)*4+3]>=128){
+      ctx.fillText(c,30,additional?410:340);
+      const rgba=ctx.getImageData(0,0,620,560).data;
+      let top=560,bottom=0,left=620,right=0;
+      for(let y=0;y<560;y++)for(let x=0;x<620;x++)if(rgba[(y*620+x)*4+3]>=128){
         top=Math.min(y,top);bottom=Math.max(y+1,bottom);
         left=Math.min(x,left);right=Math.max(x+1,right);
       }
-      if(top>=bottom||right>=560||!left)throw Error('Clipped '+c);
+      if(top>=bottom||!top||right>=620||!left||bottom>=560)throw Error('Clipped '+c);
       target.set(c,{image:ctx.canvas,x:left,y:top,w:right-left,h:bottom-top});
     }
     return target;
@@ -56,7 +61,7 @@ async function evaluate({name,data}){
     const start=performance.now();
     const boxes=segment(ink,width,128);
     if(boxes.length!==24)throw Error('Invalid input row '+name);
-    built=buildGlyphs(ink,width,boxes,given,[128,28,90,82,51,63]);
+    built=buildGlyphs(ink,width,boxes,given,[128,28,90,82,51,extended?511:63]);
     ttf=trueType(built.packet,'Fontur Test');
     if(i>0)elapsed.push(performance.now()-start);
   }
@@ -66,9 +71,9 @@ async function evaluate({name,data}){
   document.fonts.add(emitted);
   const {glyphs}=built;
   // References for hidden letters are only drawn after export.
-  const targets=new Map([...sources,...samples(hidden.join(''))]);
-  const W=270,H=154,cap=112,scale=cap/720,base=20+cap;
-  const alpha=ctx=>ctx.getImageData(0,0,W,H).data;
+  const targets=new Map([...sources,...samples(hidden.join('')),...samples(extras,true)]);
+  const cap=112,scale=cap/720;
+  const alpha=ctx=>ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;
   function compare(a,b){
     let u=0,i=0;
     for(let k=3;k<a.length;k+=4){
@@ -77,26 +82,38 @@ async function evaluate({name,data}){
     return u?100*i/u:0;
   }
   const specimen=canvas(26*62+14,160);
+  const proof=canvas(20*78+14,182);
+  proof.fillStyle='#faf9f5';proof.fillRect(0,0,proof.canvas.width,182);
+  proof.font='bold 14px sans-serif';proof.fillStyle='#25302c';
+  proof.fillText(name+'    /    Reference above, Fontur below',14,17);
   specimen.fillStyle='#faf9f5';specimen.fillRect(0,0,specimen.canvas.width,160);
   specimen.font='bold 14px sans-serif';specimen.fillStyle='#25302c';
   specimen.fillText(name+'    /    Reference above, Fontur below',14,17);
   const score={},matches=[],paths=new Set(),inkKeys=[],out=[];
   let points=0,advance=0;
-  for(const [i,c] of [...upper].entries()){
+  const matchByChar={},core=[];
+  for(const [i,c] of [...all].entries()){
+    const extra=i>=26;
+    const W=extra?320:270,H=extra?200:154,base=(extra?48:20)+cap;
     const g=targets.get(c),shape=glyphs.get(c);
     const ref=canvas(W,H),drawn=canvas(W,H),render=canvas(W,H);
-    const dw=g.w*cap/g.h,ox=7+i*62;
+    // The new signs share the T scale and baseline. Keep Å's ring and
+    // punctuation at their real vertical position. Preserve the 0.2 A–Z metric.
+    const ratio=cap/(extra?sources.get('T').h:g.h);
+    const dw=g.w*ratio,ox=extra?7+(i-26)*78:7+i*62;
     ref.imageSmoothingQuality='high';
-    ref.drawImage(g.image,g.x,g.y,g.w,g.h,(W-dw)/2,20,dw,cap);
+    ref.drawImage(g.image,g.x,g.y,g.w,g.h,(W-dw)/2,extra?base+(g.y-410)*ratio:20,dw,g.h*ratio);
     if(shape){
       const left=(W-shape.advance*scale)/2;
       if(shape.made===given.includes(c))throw Error('Origin '+c);
       drawn.fillStyle=shape.made?'#b5391c':'#17232b';
-      drawn.translate(left,20);drawn.scale(scale,scale);
+      drawn.translate(left,base-cap);drawn.scale(scale,scale);
       drawn.fill(new Path2D(shape.d));
       render.font=(1000*scale)+'px Built';
       render.fillText(c,left,base);
-      matches.push(compare(alpha(drawn),alpha(render)));
+      const value=compare(alpha(drawn),alpha(render));
+      matches.push(value);matchByChar[c]=+value.toFixed(2);
+      if(!extra)core.push([c,shape.advance,shape.d]);
       paths.add(shape.d);
       if(!shape.made)inkKeys.push(shape.d);
       points+=shape.count;
@@ -104,16 +121,18 @@ async function evaluate({name,data}){
     }
     score[c]=+compare(alpha(ref),alpha(drawn)).toFixed(2);
     const range=Math.max(164,dw+8,(shape?.advance||0)*scale+8);
-    const size=60/range;
+    const size=extra?Math.min(.355,75/range):60/range;
     for(const [j,gfx] of [ref,drawn].entries()){
-      specimen.drawImage(gfx.canvas,ox+30-W*size/2,50+66*j-H*size/2,W*size,H*size);
+      if(extra)proof.drawImage(gfx.canvas,ox+38-W*size/2,53+76*j-H*size/2,W*size,H*size);
+      else specimen.drawImage(gfx.canvas,ox+30-W*size/2,50+66*j-H*size/2,W*size,H*size);
     }
-    if(!shape){specimen.fillStyle='#a1a39f'; specimen.fillText('–',ox+26,121)}
+    if(!shape){const p=extra?proof:specimen;p.fillStyle='#a1a39f';p.fillText('–',ox+(extra?34:26),extra?138:121)}
   }
   const avg=chs=>+([...chs].reduce((s,c)=>s+score[c],0)/chs.length).toFixed(2);
-  const svg=wordmark({items:out,str:[...upper].filter(c=>glyphs.has(c)).join(''),width:advance});
+  const svg=wordmark({items:out,str:[...all].filter(c=>glyphs.has(c)).join(''),width:advance});
   document.fonts.delete(reference);document.fonts.delete(emitted);
-  return {name,count:glyphs.size,distinct:paths.size,hidden:avg(hidden),traced:avg(given),first:avg('FELIH'),
+  const more=extended?{...Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,avg(v)])),extra:avg(extras),matchByChar,core,proof:proof.canvas.toDataURL()}:{};
+  return {name,...more,count:glyphs.size,distinct:paths.size,hidden:avg(hidden),traced:avg(given),first:avg('FELIH'),
     match:+(matches.reduce((a,b)=>a+b)/matches.length).toFixed(2),points,bytes:ttf.length,
     svgBytes:new TextEncoder().encode(svg).length,ms:+ms.toFixed(2),score,inkKeys,
     ttf:[...ttf],png:specimen.canvas.toDataURL(),svg};
@@ -125,27 +144,33 @@ async function evaluate({name,data}){
     const page=await browser.newPage();
     await page.goto(pathToFileURL(path.resolve('Fontur.html')).href);
     await page.waitForSelector('#glyphs button');
-    const specimens=[];
+    const specimens=[],proofs=[];
     for(const [name,file,digest] of designs){
       const font=fs.readFileSync(path.join(root,file));
       assert.equal(hash(font),digest,'Unexpected source for '+name);
-      const {ttf,png,svg,inkKeys,...stats}=await page.evaluate(evaluate,{name,data:font.toString('base64')});
+      const {ttf,png,svg,inkKeys,core,proof,...stats}=await page.evaluate(evaluate,{name,extended,data:font.toString('base64')});
       stats.originals=hash(inkKeys.join('|')).slice(0,16);
+      if(extended){stats.alphabet=hash(JSON.stringify(core)).slice(0,16);proofs.push(proof)}
       results.push(stats);
       specimens.push(png);
       fs.writeFileSync(path.join(dest,name+'.ttf'),Buffer.from(ttf));
       fs.writeFileSync(path.join(dest,name+'.svg'),svg);
       console.log(name,stats.count,stats.hidden,stats.traced,stats.first,stats.match,stats.points,stats.bytes,stats.svgBytes,stats.ms);
     }
-    const sheet=await page.evaluate(async list=>{
+    async function sheet(list,file){
+    const image=await page.evaluate(async list=>{
       const c=document.createElement('canvas');
-      c.width=1626;c.height=list.length*160;
+      const sample=new Image();sample.src=list[0];await sample.decode();
+      c.width=sample.width;c.height=sample.height*list.length;
       for(const [i,img] of list.entries()){
-        const pic=new Image();pic.src=img;await pic.decode();c.getContext('2d').drawImage(pic,0,160*i);
+        const pic=new Image();pic.src=img;await pic.decode();c.getContext('2d').drawImage(pic,0,sample.height*i);
       }
       return c.toDataURL().split(',')[1];
-    },specimens);
-    fs.writeFileSync(path.join(dest,'compare.png'),Buffer.from(sheet,'base64'));
+    },list);
+    fs.writeFileSync(path.join(dest,file),Buffer.from(image,'base64'));
+    }
+    await sheet(specimens,'compare.png');
+    if(extended)await sheet(proofs,'extras.png');
     fs.writeFileSync(path.join(dest,'measure.json'),JSON.stringify(results,null,2)+'\n');
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
