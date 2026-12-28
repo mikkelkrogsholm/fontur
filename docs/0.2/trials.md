@@ -22,3 +22,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 01 · Angular capitals from the upright and round donors
 
 **Keep** Seven more capitals raise coverage to 18 on every design. Mean hidden overlap rises from 18.28% to 40.57% with 75 additional points per font. The traced and earlier five outlines stay intact. M is pinched at its upper corners and much too wide on Mono, and heavy A has a tiny counter. [Five design measurements](01.json)
+
+### 02 · Open the counters around the H crossbar
+
+**Keep** Restrict mirrored terminals and measure H against the upright donor. This removes two false holes from both Slab and Serif and improves Heavy. Narrow and Mono lose 12.93 and 23.74 points on H because K is a poor width model. Total hidden score gains 1.11 points. [Five design measurements](02.json)

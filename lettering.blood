@@ -65,6 +65,11 @@ priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, s: Stroke, cut: u8
     let bar = std.num.max<u64>(1,s.depth*h/top.h)
     let top_width = top.w*h/top.h
     let width = std.num.max(s.right+2*bar,top_width*opts[2].to_u64()/100)
+    // H inherits the width of the upright donor. Mirrored feet must leave
+    // an open gap even at the narrowest setting or H acquires two holes.
+    if cp == 72 {
+        width = std.num.max((up.w*opts[2].to_u64()+45)/90,2*s.right+stem/2+1)
+    }
     let right = if cp == 73 { std.num.max(s.right+s.left,stem*2) } else { width }
     if right > h*3 || right*h > 3000000 { return false }
     let pixels = Vec.filled<u8>(right*h,0)
@@ -78,6 +83,7 @@ priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, s: Stroke, cut: u8
         if (y < h/6 && (cp == 73 || cp == 76 || cp == 72)) ||
            (y >= h*5/6 && cp != 69 && cp != 76) {
             let limit = std.num.min(up.w,std.num.min(right,s.right+stem))
+            if cp == 72 { limit = std.num.min(limit,(right-stem/2-1)/2) }
             while end < limit && src[at+end] >= cut { end += 1 }
         }
         for x in 0..end {
