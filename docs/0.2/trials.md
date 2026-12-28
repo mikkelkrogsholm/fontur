@@ -34,3 +34,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 04 · Measure the O and build B, D and P
 
 **Keep** All three gain coverage for each design. The mean hidden score reaches 52.28%. B has two clear counters. Serif P scores just 28.89% and needs a better width model. The SVG writer now emits the same intermediate points that TrueType implies between consecutive quadratic controls. [Five design measurements](04.json)
+
+### 05 · Restore breathing room in A
+
+**Keep** A wider apex, a lower crossbar and less diagonal weight improve A in four designs, with an overall 0.62 point gain at constant cost. Slab A loses 6.55 but its counter is now visibly open at small sizes. [Five design measurements](05.json)

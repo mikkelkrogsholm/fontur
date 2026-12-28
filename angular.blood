@@ -55,11 +55,12 @@ priv fn polygon(points: [Point], gap: f64, mut words: Vec<i32>) {
 
 priv fn letter_a(w: f64, s: f64, bar: f64, crossbar: f64, gap: f64, mut words: Vec<i32>) {
     let mid = w/2.0
-    let outer = edge(0.0,0.0,mid-s*0.29,CAP_HEIGHT)
-    let inner = inset(outer,s)
+    // A broad apex leaves room for the counter in heavy cuts.
+    let outer = edge(0.0,0.0,mid-s*0.54,CAP_HEIGHT)
+    let inner = inset(outer,s*0.88)
     let apex = on_x(inner,mid)
-    let top = std.num.min(crossbar+bar/2.0,apex.y-CAP_HEIGHT*0.085)
-    let bottom = std.num.max(CAP_HEIGHT*0.04,top-bar)
+    let top = std.num.min(crossbar*0.70+bar*0.44,apex.y*0.68)
+    let bottom = std.num.max(CAP_HEIGHT*0.08,top-bar*0.88)
     let foot = at(inner,0.0)
     let under = at(inner,bottom)
     let points: [Point; 8] = [
