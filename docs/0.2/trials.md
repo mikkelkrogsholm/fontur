@@ -30,3 +30,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 03 · Borrow width from N for H
 
 **Keep** N shares two verticals with H. It recovers 42.89 points on Mono H and 12.53 on Narrow H. Slab H drops 6.09, retaining a correct gap and staying well above its 0.1 result. The first implementation failed a native test in the old manual mode, so both modes now retain the N sample. [Five design measurements](03.json)
+
+### 04 · Measure the O and build B, D and P
+
+**Keep** All three gain coverage for each design. The mean hidden score reaches 52.28%. B has two clear counters. Serif P scores just 28.89% and needs a better width model. The SVG writer now emits the same intermediate points that TrueType implies between consecutive quadratic controls. [Five design measurements](04.json)

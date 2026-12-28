@@ -44,6 +44,10 @@ priv struct Point {
     y: f64 = 0.0
 }
 
+priv fn xy(x: f64, y: f64) -> Point {
+    Point { x: x, y: y }
+}
+
 priv fn length(v: Point) -> f64 {
     std.f64.sqrt(v.x*v.x+v.y*v.y)
 }

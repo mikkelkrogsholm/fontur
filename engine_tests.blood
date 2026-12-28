@@ -92,7 +92,7 @@ test "bad settings, reversed crops and small output buffers are rejected" {
     assert build(pixels,5,boxes,codes,opts,mut words) == 0
 }
 
-test "angular mode keeps original glyphs and needs a usable donor set" {
+test "extended mode keeps original glyphs and needs a usable donor set" {
     let pixels = Vec.filled<u8>(80*40,0)
     for y in 0..40 {
         for x in 0..80 {
@@ -115,10 +115,28 @@ test "angular mode keeps original glyphs and needs a usable donor set" {
     for i in 0..original { assert baseline[i] == words[i] }
 
     let at = original
-    let ids: [i32; 7] = [65,77,86,87,88,89,90]
+    let ids: [i32; 10] = [65,77,86,87,88,89,90,66,68,80]
     for cp in ids {
         assert words[at] == cp && words[at+3] == 1
-        at += 4+3*words[at+2].to_u64()
+        let end = at+4+3*words[at+2].to_u64()
+        if cp == 66 || cp == 68 || cp == 80 {
+            let start = at+4
+            let rings: u32 = 0
+            let controls: u32 = 0
+            for i in 0..words[at+2].to_u64() {
+                let p = at+4+3*i
+                assert words[p] >= 26 && words[p] <= words[at+1]-26
+                assert words[p+1] >= 0 && words[p+1] <= 720
+                if (words[p+2] & 1) == 0 { controls += 1 }
+                if (words[p+2] & 2) != 0 {
+                    assert has_counter(words[start..(p+3)]) == (rings > 0)
+                    rings += 1
+                    start = p+3
+                }
+            }
+            assert rings == (if cp == 66 { 3 } else { 2 }) && controls >= 8
+        }
+        at = end
     }
     assert at == n
     let ttf = Vec.filled<u8>(8192,0)

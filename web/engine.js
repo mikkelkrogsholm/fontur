@@ -50,7 +50,14 @@ function unpack(packet){
       const xy=x+' '+y;
       points.push({x,y,on:flags&1});
       if(!first){d+='M'+xy;first=xy}
-      else if(!(flags&1)) control=xy;
+      else if(!(flags&1)){
+        // Adjacent TrueType controls imply an on-curve midpoint. SVG needs it explicitly.
+        if(control){
+          const prev=points[n-1];
+          d+='Q'+control+' '+(prev.x+x)/2+' '+(prev.y+y)/2;
+        }
+        control=xy;
+      }
       else {
         d+=control?'Q'+control+' '+xy:'L'+xy;
         control=null;

@@ -1,5 +1,18 @@
 namespace fontur
 
+const CAP_HEIGHT: f64 = 720.0
+
+@derive(Copy)
+struct CapitalStyle {
+    width: f64 = 0.0
+    upright: f64 = 0.0
+    horizontal: f64 = 0.0
+    crossbar: f64 = 0.0
+    round_width: f64 = 0.0
+    round_side: f64 = 0.0
+    round_control: f64 = 0.414
+}
+
 @derive(Copy)
 priv struct Sample {
     x: u64 = 0
@@ -158,20 +171,62 @@ priv fn has_counter(points: [i32]) -> bool {
     false
 }
 
-priv fn capital_style(stem: Sample, cap: Sample, round: Sample, s: Stroke, opts: [u32]) -> CapitalStyle {
+priv fn ink_row(ink: [u8], stride: u64, box: Sample, row: u64) -> [u8] {
+    let at = (box.y+row)*stride+box.x
+    ink[at..(at+box.w)]
+}
+
+priv fn row_margin(row: [u8], cut: u8, reverse: bool) -> u64 {
+    for i in 0..row.len() {
+        let x = if reverse { row.len()-1-i } else { i }
+        if row[x] >= cut { return i }
+    }
+    row.len()
+}
+
+priv fn wall_width(row: [u8], cut: u8, reverse: bool) -> u64 {
+    let start = row_margin(row,cut,reverse)
+    for i in start..row.len() {
+        let x = if reverse { row.len()-1-i } else { i }
+        if row[x] < cut { return i-start }
+    }
+    0
+}
+
+priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: Sample, s: Stroke,
+                      cut: u8, opts: [u32]) -> CapitalStyle {
+    let width_scale = opts[2].to_f64()/90.0
     let cap_width = cap.w.to_f64()*CAP_HEIGHT/cap.h.to_f64()
     let round_width = round.w.to_f64()*CAP_HEIGHT/round.h.to_f64()
-    let width = (cap_width*0.56+round_width*0.44)*opts[2].to_f64()/90.0
+    let width = (cap_width*0.56+round_width*0.44)*width_scale
+    let upright = std.num.clamp((s.right-s.left).to_f64()*CAP_HEIGHT/stem.h.to_f64(),16.0,248.0)
+
+    // An elliptical shoulder covers about 71% of the width here.
+    let inset = round.h*15/100
+    let top = ink_row(ink,stride,round,inset)
+    let bottom = ink_row(ink,stride,round,round.h-1-inset)
+    let margins = row_margin(top,cut,false)+row_margin(top,cut,true)+
+                  row_margin(bottom,cut,false)+row_margin(bottom,cut,true)
+    let shoulder = 1.0-margins.to_f64()/(2.0*round.w.to_f64())
+    let middle = ink_row(ink,stride,round,round.h/2)
+    let left = wall_width(middle,cut,false)
+    let right = wall_width(middle,cut,true)
+    let round_side = if left > 0 && right > 0 && left+right < round.w {
+        std.num.clamp((left+right).to_f64()*CAP_HEIGHT/(2.0*round.h.to_f64()),upright*0.65,upright*1.28)
+    } else { upright }
     CapitalStyle {
         width: std.num.clamp(width,260.0,1260.0),
-        upright: std.num.clamp((s.right-s.left).to_f64()*CAP_HEIGHT/stem.h.to_f64(),16.0,248.0),
+        upright: upright,
         horizontal: std.num.clamp(s.depth.to_f64()*CAP_HEIGHT/cap.h.to_f64(),16.0,225.0),
-        crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0)
+        crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0),
+        round_width: std.num.clamp(round_width*width_scale,260.0,1260.0),
+        round_side: round_side,
+        round_control: std.num.clamp(0.414+1.15*(shoulder-0.714),0.23,0.68)
     }
 }
 
 // Settings are threshold, side bearing, width %, arm %, crossbar position
-// from the cap in %, and a mask requesting F E L I H and angular capitals.
+// from the cap in %, and a mask requesting F E L I H and additional capitals.
 @export("ft_build")
 pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
              opts: [u32], mut out: [i32]) -> u32 {
@@ -235,10 +290,14 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             if donor.w < 4 || donor.h < 8 { continue }
             let s = measure(ink,w,donor,cap,cut)
             if s.right == s.left || s.depth == 0 || s.depth >= cap.h/3 { continue }
-            let style = capital_style(donor,cap,round,s,opts)
+            let style = capital_style(ink,w,donor,cap,round,s,cut,opts)
             let recipes: [u32; 7] = [65,77,86,87,88,89,90]
             for code in recipes {
                 if seen[code.to_u64()] == 0 { angular(code,style,opts[1].to_i32(),mut words) }
+            }
+            let bowls: [u32; 3] = [66,68,80]
+            for code in bowls {
+                if seen[code.to_u64()] == 0 { round_capital(code,style,opts[1].to_i32(),mut words) }
             }
             break
         }
