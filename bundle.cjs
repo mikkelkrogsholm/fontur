@@ -5,7 +5,10 @@ const wasm = base64('build/fontur.wasm');
 const engine = new WebAssembly.Module(Buffer.from(wasm,'base64'));
 if (WebAssembly.Module.imports(engine).length) throw Error('Expected a standalone Blood module.');
 const samples = ['kontur','slab','relay'].map(name=>'data:image/svg+xml;base64,'+base64('examples/'+name+'.svg'));
-const script = 'const binary = "'+wasm+'", samples = '+JSON.stringify(samples)+';\n'+text('web/engine.js')+'\n'+text('web/app.js');
+// Ink stores the same glyph headers and quadratic point triples used by ft_build.
+const ink = JSON.parse(text('examples/ink.json')).flat();
+const script = 'const binary = "'+wasm+'", samples = '+JSON.stringify(samples)+', inkPacket = '+JSON.stringify(ink)+';\n'
+  +text('web/engine.js')+'\n'+text('web/app.js');
 const html = text('web/index.html')
   .replace('/* STYLE */',()=>text('web/style.css'))
   .replace('/* APP */',()=>script);

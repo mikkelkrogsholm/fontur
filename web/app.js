@@ -15,7 +15,7 @@ document.querySelectorAll('[data-icon]').forEach(i=>{
   i.setAttribute('aria-hidden','true');
   i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i.dataset.icon]+'"/></svg>';
 });
-let source, custom, face, preview, pending, toastTimer, revision=0, settingsFrame, view='type';
+let source, custom, face, preview, pending, toastTimer, revision=0, settingsFrame, view='type', fixed=false;
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ';
 const signs='0123456789.,:-!?@';
 const groups=[['danish',64,'ÆØÅ'],['digits',128,'0123456789'],['marks',256,'.,:-!?@']];
@@ -35,6 +35,9 @@ const buttons=Array.from(recipes, (ch,i)=>{
   return btn;
 });
 const ranges=['width','arm','level','space','threshold'];
+const switches=['invert','extend',...groups.map(([id])=>id)];
+const customFields=['labels','text',...ranges];
+const presets=new Map([['display','0'],['slab','1'],['relay','2'],['ink','ink']]);
 const letters=()=>$('labels').value.normalize('NFC').replace(/\s/g,'').toUpperCase();
 const labelPattern=/^[A-ZÆØÅ0-9-]+$/;
 const allowed=/^[A-ZÆØÅ0-9 .,:!?@-]*$/;
@@ -88,15 +91,49 @@ async function readImage(url){
   }
   return {url,w:canvas.width,dark,light};
 }
-async function load(url,index,name){
+function setFixed(active){
+  fixed=active;
+  for(const id of ['sourceControls','buildControls','spacingControls','reset','familyHint'])$(id).hidden=active;
+  document.querySelector('[data-view="source"]').hidden=active;
+  $('inkAbout').hidden=!active;
+  $('styleHeading').textContent=active?'Typeface':'Source lettering';
+  $('suppliedLegend').textContent=active?'Source drawing':'Source';
+  $('madeLegend').textContent=active?'Designed glyph':'Constructed';
+  $('family').readOnly=active;
+}
+function loadInk(linkedText){
+  ++revision;
+  if(!fixed&&custom&&source?.url===custom.url){
+    custom.settings={
+      values:customFields.map(id=>$(id).value),
+      checks:switches.map(id=>$(id).checked),
+      recipes:buttons.map(b=>b.getAttribute('aria-pressed')),
+      view,showSigns
+    };
+  }
+  const text=$('text').value;
+  const keepPreview=(fixed||source&&source.url!==custom?.url)&&allowed.test(text.normalize('NFC').toUpperCase());
+  $('text').value=linkedText??(keepPreview?text:'FONTUR');
+  $('style').value='ink';
+  $('family').value='Fontur Ink';
+  setFixed(true);
+  showSigns=false;
+  const packet=Int32Array.from(inkPacket);
+  face={packet,glyphs:unpack(packet)};
+  $('export').disabled=false;
+  showGlyphs();
+  changeView('type');
+}
+async function load(url,index,name,{linkedText,restore}={}){
   const ticket=++revision;
   let next;
   try {next=await readImage(url)}
   catch(e){if(ticket===revision)notify(e.message);return}
   if(ticket!==revision)return;
   const user=index==='custom';
-  const keepPreview=!user&&source&&source.url!==custom?.url&&allowed.test($('text').value.normalize('NFC').toUpperCase());
+  const keepPreview=!user&&(fixed||source&&source.url!==custom?.url)&&allowed.test($('text').value.normalize('NFC').toUpperCase());
   source=next;
+  setFixed(false);
   if(user){
     custom={url,name};
     const option=$('style').lastElementChild;
@@ -105,13 +142,20 @@ async function load(url,index,name){
   $('style').value=index;
   $('raw').src=$('sample').src=url;
   $('labels').value=user?'':'KONTUR';
-  if(!keepPreview)$('text').value=user?'':'FONTUR';
+  if(linkedText!==undefined)$('text').value=linkedText;
+  else if(!keepPreview)$('text').value=user?'':'FONTUR';
   $('importOpts').hidden=!user;
   $('family').value=user?'Fontur Custom':['Fontur Display','Fontur Slab','Fontur Relay'][index];
   resetSettings();
-  changeView(user?'source':'type');
+  if(restore){
+    customFields.forEach((id,i)=>$(id).value=restore.values[i]);
+    switches.forEach((id,i)=>$(id).checked=restore.checks[i]);
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',restore.recipes[i]));
+    showSigns=restore.showSigns;
+  }
+  changeView(restore?.view??(user?'source':'type'));
   refresh();
-  if(user)$('labels').focus();
+  if(user&&!restore)$('labels').focus();
 }
 function upload(file){
   if(!file)return;
@@ -189,7 +233,7 @@ function showGlyphs(){
   const ordered=[...alphabet+signs].map(c=>face.glyphs.get(c)).filter(Boolean);
   for(const g of ordered){
     const btn=document.createElement('button');
-    if(g.made)btn.className='constructed';
+    if(g.made&&!fixed)btn.className='constructed';
     btn.hidden=showSigns!==signs.includes(g.char);
     btn.setAttribute('aria-label','Append '+g.char);
     btn.title='Append '+g.char+' · '+g.count+' points';
@@ -201,13 +245,9 @@ function showGlyphs(){
     };
     $('glyphs').append(btn);
   }
-  if(!$('brandGlyph').hasChildNodes()&&face.glyphs.has('F')){
-    const f=face.glyphs.get('F');
-    $('brandGlyph').innerHTML='<path transform="translate(8 7) scale(.031)" d="'+f.d+'"/>';
-  }
 }
 function refresh(){
-  if(!source)return;
+  if(!source||fixed)return;
   for(const key of ranges){
     const value=+$(key).value;
     document.querySelector('output[for="'+key+'"]').textContent=key==='space'?2*value+' / 1000 em':value+(key==='threshold'?'':'%');
@@ -236,6 +276,7 @@ function changeView(next){
   view=next;
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
   $('guides').disabled=view==='source';
+  $('legend').hidden=fixed&&view!=='outline';
   paint();
 }
 function layout(){
@@ -257,7 +298,7 @@ function layout(){
 }
 function paths(proof,outline=false,radius=0){
   return proof.items.map(({g,x})=>{
-    const color=g.made?'#ec4524':'#1d211f';
+    const color=g.made&&(!fixed||outline)?'#ec4524':'#1d211f';
     const pen=outline?'fill="none" stroke="'+color+'" stroke-width="'+(radius*.62)+'"':'fill="'+color+'"';
     let body='<path '+pen+' d="'+g.d+'"/>';
     if(outline){
@@ -292,8 +333,9 @@ function paint(){
     '<path d="M0 '+h/2+'H'+w+'" stroke="#c3c6bc" stroke-dasharray="4 5"/>'+
     label(top-12-(preview.str.includes('Å')?180*scale:0),'CAP HEIGHT')+
     label(base+21+(/[@,]/.test(preview.str)?161*scale:0),'BASELINE'):'';
+  const dot=fixed?Math.min(1.7,Math.max(.45,scale*9)):2.45;
   $('art').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+preview.str+'">'+grid+
-    '<g transform="translate('+x+' '+top+') scale('+scale+')">'+paths(preview,view==='outline',2.45/scale)+'</g></svg>';
+    '<g transform="translate('+x+' '+top+') scale('+scale+')">'+paths(preview,view==='outline',dot/scale)+'</g></svg>';
   $('art').hidden=false;
   $('stats').textContent=preview.items.length+' glyph'+(preview.items.length===1?'':'s')+' · '+preview.points+' points';
 }
@@ -359,7 +401,8 @@ $('examples').onchange=()=>{
 $('invert').onchange=refresh;
 $('style').onchange=()=>{
   const id=$('style').value;
-  if(id==='custom')load(custom.url,id,custom.name);
+  if(id==='ink')loadInk();
+  else if(id==='custom')load(custom.url,id,custom.name,{restore:custom.settings});
   else load(samples[+id],id);
 };
 $('reset').onclick=()=>{
@@ -376,4 +419,16 @@ window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=tru
 window.addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;upload(e.dataTransfer.files[0])});
 window.addEventListener('paste',e=>{if(e.clipboardData.files[0])upload(e.clipboardData.files[0])});
 new ResizeObserver(()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(paint)}).observe($('canvas'));
-load(samples[0],'0');
+function openPreset(){
+  const fragment=location.hash.match(/^#([^?]+)(?:\?(.*))?$/);
+  const preset=presets.get(fragment?.[1]);
+  if(preset===undefined)return false;
+  const phrase=new URLSearchParams(fragment[2]).get('text')?.normalize('NFC');
+  const linkedText=phrase?.trim()&&phrase.length<=$('text').maxLength&&/^[A-ZÆØÅ0-9 .,:!?@-]+$/i.test(phrase)
+    ? phrase : 'FONTUR';
+  if(preset==='ink')loadInk(linkedText);
+  else load(samples[+preset],preset,undefined,{linkedText});
+  return true;
+}
+window.addEventListener('hashchange',openPreset);
+if(!openPreset())load(samples[0],'0');

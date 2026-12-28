@@ -22,8 +22,8 @@ async function run(){
     await page.goto(pathToFileURL(path.resolve(file)).href);
     await page.waitForSelector('#glyphs button');
     await page.fill('#text','BLÅBÆR 29,95');
-    for(const [i,name] of ['Display','Slab','Relay'].entries()){
-      if(i)await page.selectOption('#style',String(i));
+    for(const [i,name] of ['Display','Slab','Relay','Ink'].entries()){
+      if(i)await page.selectOption('#style',name==='Ink'?'ink':String(i));
       await page.waitForFunction(t=>document.querySelector('#family').value==='Fontur '+t,name);
       assert.equal(await page.inputValue('#text'),'BLÅBÆR 29,95');
       assert.equal(await page.textContent('#glyphCount'),'46');

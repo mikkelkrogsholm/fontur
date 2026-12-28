@@ -4,7 +4,9 @@ const {pathToFileURL} = require('node:url');
 const path = require('node:path');
 const engines = require('playwright-core');
 
+const htSample='<svg xmlns="http://www.w3.org/2000/svg" width="270" height="160"><path d="M10 10h21v55h62V10h21v140H93V86H31v64H10ZM140 10h120v29h-49v111h-22V39h-49Z"/></svg>';
 const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ',extra='ÆØÅ0123456789.,:-!?@';
+const presetsOnly = process.argv.includes('--presets');
 const saveAssets = process.argv.includes('--assets');
 const targets = process.argv.filter(a=>['chromium','firefox','webkit'].includes(a));
 const url = pathToFileURL(path.resolve('Fontur.html')).href;
@@ -43,14 +45,14 @@ function validate(bytes){
 }
 // The browser's own font rasterizer must agree with the downloaded SVG.
 // Compare alpha masks, not RGB, since the logo uses two colors.
-async function overlap(page,font,svg,word){
-  return page.evaluate(async({data,svg,word})=>{
+async function overlap(page,font,svg,word,scale=.3){
+  return page.evaluate(async({data,svg,word,s})=>{
     const f=new FontFace('ProofCheck',Uint8Array.from(atob(data), c=>c.charCodeAt(0)));
     await f.load();
     document.fonts.add(f);
     try{
       const dims=svg.match(/viewBox="0 -190 (\d+) (\d+)"/);
-      const canvas=document.createElement('canvas'),s=.3;
+      const canvas=document.createElement('canvas');
       canvas.width=Math.ceil(+dims[1]*s)+10;
       canvas.height=Math.ceil(+dims[2]*s)+4;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -60,7 +62,7 @@ async function overlap(page,font,svg,word){
       ctx.drawImage(img,2,0,+dims[1]*s,+dims[2]*s);
       const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      ctx.font='300px ProofCheck';
+      ctx.font=1000*s+'px ProofCheck';
       // Whole-pixel advances accumulate up to 3px of drift over a full alphabet.
       if(word.length>=12)ctx.textRendering='geometricPrecision';
       ctx.fillText(word,2,910*s);
@@ -69,7 +71,7 @@ async function overlap(page,font,svg,word){
       for(let i=3;i<a.length;i+=4){common+=Math.min(a[i],b[i]);all+=Math.max(a[i],b[i])}
       return common/all;
     }finally{document.fonts.delete(f)}
-  },{data:font.toString('base64'),svg:svg.toString(),word});
+  },{data:font.toString('base64'),svg:svg.toString(),word,s:scale});
 }
 async function upload(page,name,mimeType,buffer,count,labels){
   await page.locator('#file').setInputFiles({name,mimeType,buffer});
@@ -77,6 +79,91 @@ async function upload(page,name,mimeType,buffer,count,labels){
   assert.ok(await page.isDisabled('#export'));
   await page.fill('#labels',labels);
   await page.waitForSelector('#glyphs button');
+}
+async function testPresets(page,target){
+  await page.goto(url+'#ink?text=Vinterm%C3%B8rke');
+  await page.waitForSelector('#art svg');
+  assert.equal(await page.inputValue('#style'),'ink');
+  assert.equal(await page.inputValue('#text'),'Vintermørke');
+  assert.equal(await page.getAttribute('#art svg','aria-label'),'VINTERMØRKE');
+  assert.equal(await page.textContent('#glyphCount'),'46');
+  assert.match(await page.textContent('#inkAbout'),/5 source drawings and 41 individually designed glyphs/);
+  for(const selector of ['#sourceControls','#buildControls','#spacingControls','[data-view="source"]','#reset','#legend']){
+    assert.ok(await page.isHidden(selector),selector);
+  }
+  const mark=await page.getAttribute('#brandGlyph path','d');
+  assert.ok(mark);
+
+  await page.fill('#text',letters.toLowerCase()+extra.toLowerCase());
+  await page.click('[data-view="outline"]');
+  assert.equal(await page.locator('#art circle').count(),3055);
+  assert.ok(await page.isVisible('#legend'));
+  assert.equal(await page.locator('#art path[stroke="#1d211f"]').count(),5);
+  assert.equal(await page.locator('#art path[stroke="#ec4524"]').count(),41);
+  const svg=await download(page,'#save');
+  assert.equal((svg.toString().match(/<path/g)||[]).length,46);
+  assert.doesNotMatch(svg.toString(),/#ec4524|<image|<text|<circle/);
+  await page.click('[data-view="type"]');
+  await page.click('#export');
+  assert.equal(await page.inputValue('#family'),'Fontur Ink');
+  assert.equal(await page.getAttribute('#family','readonly'),'');
+  await page.waitForFunction(()=>document.querySelector('#exportProof').style.fontFamily==='CurrentProof');
+  const font=await download(page,'#fontForm button[type=submit]');
+  validate(font);
+  assert.deepEqual(font,fs.readFileSync('docs/Fontur-Ink.ttf'));
+  // Ink has very thin strokes. One pixel per font unit avoids cumulative rounding of its advances.
+  const score=await overlap(page,font,svg,letters.toLowerCase()+extra.toLowerCase(),1);
+  assert.ok(score>.95,score);
+  console.log(target,'Ink',font.length+' bytes, SVG/TTF overlap '+(100*score).toFixed(2)+'%');
+
+  for(const name of ['Display','Slab','Relay']){
+    await page.goto(url+'#'+name.toLowerCase()+'?text=Bl%C3%A5b%C3%A6r%20%4029,95');
+    await page.waitForFunction(n=>document.querySelector('#family').value==='Fontur '+n,name);
+    assert.equal(await page.inputValue('#text'),'Blåbær @29,95');
+    assert.ok(await page.isEnabled('#save'));
+    assert.ok(await page.isVisible('#sourceControls'));
+    assert.equal(await page.getAttribute('#brandGlyph path','d'),mark);
+    if(name==='Display'){
+      assert.equal(mark,await page.getAttribute('button[aria-label="Append F"] path','d'));
+    }
+  }
+  await page.goto(url+'#ink?text=%3Cimg%3E');
+  await page.waitForFunction(()=>document.querySelector('#text').value==='FONTUR');
+  await page.fill('#text','INK');
+  await page.goto(url+'#ink?text='+('X'.repeat(49)));
+  await page.waitForFunction(()=>document.querySelector('#text').value==='FONTUR');
+
+  await upload(page,'personal.svg','image/svg+xml',Buffer.from(htSample),2,'HT');
+  await page.fill('#text','FHTH');
+  await page.focus('#space');
+  await page.keyboard.press('Home');
+  await page.waitForFunction(()=>document.querySelector('output[for=space]').textContent==='0 / 1000 em');
+  await page.click('[data-view="outline"]');
+  const customArt=await page.locator('#art svg').innerHTML();
+  await page.selectOption('#style','ink');
+  await page.selectOption('#style','0');
+  await page.waitForFunction(()=>document.querySelector('#family').value==='Fontur Display');
+  await page.selectOption('#style','custom');
+  await page.waitForFunction(()=>document.querySelector('#family').value==='Fontur Custom');
+  assert.equal(await page.inputValue('#labels'),'HT');
+  assert.equal(await page.inputValue('#text'),'FHTH');
+  assert.equal(await page.inputValue('#space'),'0');
+  assert.equal(await page.getAttribute('[data-view="outline"]','aria-pressed'),'true');
+  assert.equal(await page.locator('#art svg').innerHTML(),customArt);
+  assert.ok(await page.isVisible('#importOpts'));
+
+  const desktop=page.viewportSize();
+  await page.setViewportSize({width:375,height:812});
+  await page.goto(url+'#ink?text=R%C3%98DGR%C3%98D%20MED%20FL%C3%98DE');
+  await page.waitForFunction(()=>document.querySelector('#art svg')?.getAttribute('aria-label')==='RØDGRØD MED FLØDE');
+  await page.click('[data-view="outline"]');
+  await page.waitForFunction(()=>{
+    const radius=document.querySelector('#art circle')?.getBoundingClientRect().width/2;
+    return radius>=.35&&radius<=.8;
+  });
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.setViewportSize(desktop);
+  console.log(target,'Ink links, mobile outlines and restored custom image passed');
 }
 async function test(target){
   const browser=await engines[target].launch({headless:true});
@@ -86,6 +173,11 @@ async function test(target){
     const errors=[];
     page.on('pageerror',e=>errors.push(String(e)));
     page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
+    if(presetsOnly){
+      await testPresets(page,target);
+      assert.deepEqual(errors,[]);
+      return;
+    }
     await page.goto(url);
     await page.waitForSelector('#art svg');
     const shapes=new Set(), marks=[], alphabets=[],phrases=[];
@@ -224,7 +316,6 @@ async function test(target){
     await page.fill('#text','HELLO');
     validate(await fontFile(page));
     // A held-out SVG. The H can supply the stem when no K is present.
-    const htSample='<svg xmlns="http://www.w3.org/2000/svg" width="270" height="160"><path d="M10 10h21v55h62V10h21v140H93V86H31v64H10ZM140 10h120v29h-49v111h-22V39h-49Z"/></svg>';
     await upload(page,'extra.svg','image/svg+xml',Buffer.from(htSample),2,'HT');
     assert.equal(await page.textContent('#glyphCount'),'3');
     await page.fill('#text','FHT');
@@ -265,6 +356,8 @@ async function test(target){
       await page.waitForTimeout(80);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'layout '+width);
     }
+    await page.goto('about:blank');
+    await testPresets(page,target);
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 }
