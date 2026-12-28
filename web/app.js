@@ -147,7 +147,7 @@ function collect(){
     mask&&!made&&missing.length?'No clear stem or top bar. Try a straight, upright sample.':
     full&&!missing.length?'Adjust the new letters below. Your source shapes stay intact.':
     full?'Supply '+missing.join(', ')+' to complete the alphabet. Start with KONTUR for a full set.':
-    'Borrow the stem of '+donor+' and the top bar of T. Choose which letters to add.';
+    'Choose letters to build from a straight stem and the top bar of T.';
   $('contributions').textContent=(all.length-made)+' supplied  ·  '+made+' constructed';
   $('width').disabled=!(mask&55)||!made;
   $('arm').disabled=!['E','F'].some(c=>result.glyphs.get(c)?.made);

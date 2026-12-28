@@ -74,3 +74,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 14 · Make room for narrow shapes when T spans more than O
 
 **Keep** A gradual width adjustment restores both E and F on Mono and recovers 16.39 points on J. Four designs are unchanged. Mono J remains 22.01 points below its trial 11 score, in part because it lacks the long top bar. [Five design measurements](14.json)
+
+### 15 · Share the fallback upright between manual and full construction
+
+**Keep** A broken K previously stopped F, E, L, I and H even when N had a straight stem. The new native case constructs all twenty missing shapes in the artificial four-donor test and still supports manual F. All five standard SVG and TTF pairs are byte-identical to trial 14. [Five design measurements](15.json)
