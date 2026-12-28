@@ -1,0 +1,52 @@
+namespace fontur
+
+test "proposal preserves the header and quadratic topology when changing proportions" {
+    let source: [i32; 19] = [67,500,5,1, 0,0,1, 0,300,0, 0,720,1, 500,720,1, 500,0,3]
+    let out = Vec.filled<i32>(32,0)
+    assert propose(source,0,50,1,0,mut out) == 19
+    assert out[0] == 67 && out[1] == 500 && out[2] == 5 && out[3] == 1
+    assert out[4] == 50 && out[16] == 450
+    for i in 0..5 {
+        let j = 4+3*i
+        assert out[j+1] == source[j+1] && out[j+2] == source[j+2]
+    }
+    assert propose(source,1,50,1,0,mut out) == 19
+    assert out[1] == 590 && out[4] == 0 && out[16] == 590
+}
+
+test "proposal rejects supplied, malformed and unsupported records" {
+    let source: [i32; 16] = [67,502,4,0, 12,0,1, 12,720,1, 490,720,1, 490,0,3]
+    let out = Vec.filled<i32>(128,0)
+    assert propose(source,0,50,1,0,mut out) == 0
+    source[3] = 1
+    assert propose(source,2,50,1,0,mut out) == 0
+    assert propose(source,0,101,1,0,mut out) == 0
+    assert propose(source,0,50,1,0,mut out[0..8]) == 0
+    assert propose(source[0..15],0,50,1,0,mut out) == 0
+    source[4] = -1
+    assert propose(source,0,50,1,0,mut out) == 0
+    source[4] = 12
+    source[15] = 1
+    assert propose(source,0,50,1,0,mut out) == 0
+}
+
+test "pen crossing creates a pair of A counters and preserves its advance" {
+    let source: [i32; 28] = [65,556,8,1,
+        28,0,1, 236,720,1, 320,720,1, 528,0,1,
+        434,0,1, 357,263,1, 199,263,1, 122,0,3]
+    let out = Vec.filled<i32>(128,0)
+    let len = propose(source,2,50,1,1,mut out).to_u64()
+    assert len > 28
+    assert out[0] == 65 && out[1] == 556 && out[3] == 1
+    assert out[2].to_u64()*3+4 == len
+    let rings: u32 = 0
+    for i in 0..out[2].to_u64() {
+        if (out[6+3*i] & 2) != 0 { rings += 1 }
+    }
+    assert rings == 3
+    let same = Vec.filled<i32>(128,0)
+    assert propose(source,2,50,1,1,mut same).to_u64() == len
+    for i in 0..len { assert out[i] == same[i] }
+    assert propose(source,2,50,1,0,mut same) > 0
+    assert same[2] < out[2]
+}

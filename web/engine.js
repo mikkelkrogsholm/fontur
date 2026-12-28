@@ -30,6 +30,20 @@ function buildGlyphs(ink,w,boxes,labels,options){
   const packet = new Int32Array(e.memory.buffer,words[0],len).slice();
   return {packet, glyphs:unpack(packet)};
 }
+// Replace one generated record in a packet with the returned record.
+function proposeGlyph(record,{kind,pressure=50,symmetric=true,crossing=false}={}){
+  const mode=['Narrow','Wide','Pen'].indexOf(kind);
+  if(!(record instanceof Int32Array) || record.length<13 || record.length>48004 || mode<0 ||
+     !Number.isInteger(pressure) || pressure<0 || pressure>100 ||
+     typeof symmetric!=='boolean' || typeof crossing!=='boolean'){
+    throw Error('Invalid glyph proposal settings or record.');
+  }
+  const {e,buffer}=runtime();
+  const result=buffer(new Int32Array(mode===2?128:record.length));
+  const len=e.ft_propose(...buffer(record),mode,pressure,+symmetric,+crossing,...result);
+  if(!len) throw Error('This proposal is unavailable for the selected glyph.');
+  return new Int32Array(e.memory.buffer,result[0],len).slice();
+}
 function trueType(packet,family){
   const {e,buffer} = runtime();
   const font = buffer(new Uint8Array(4096+2*packet.length));

@@ -1,0 +1,373 @@
+namespace fontur
+
+@derive(Copy)
+priv struct ProposalBounds {
+    left: i32 = 6000
+    right: i32 = 0
+    low: i32 = 1200
+    high: i32 = -180
+}
+
+priv fn proposal_bounds(record: [i32]) -> ProposalBounds {
+    let b = ProposalBounds {}
+    let start = 4u64
+    for i in 0..record[2].to_u64() {
+        let j = 4+3*i
+        let x = record[j]
+        let y = record[j+1]
+        let flags = record[j+2]
+        if x < 0 || x > 6000 || y < -180 || y > 1200 || flags < 0 || flags > 3 ||
+           (j == start && (flags & 1) == 0) { return ProposalBounds {} }
+        b.left = std.num.min(b.left,x)
+        b.right = std.num.max(b.right,x)
+        b.low = std.num.min(b.low,y)
+        b.high = std.num.max(b.high,y)
+        if (flags & 2) != 0 {
+            if j < start+6 { return ProposalBounds {} }
+            start = j+3
+        }
+    }
+    if start != record.len() { return ProposalBounds {} }
+    b
+}
+
+priv fn proportions(record: [i32], b: ProposalBounds, wide: bool, mut out: [i32]) -> u32 {
+    if out.len() < record.len() { return 0 }
+    let span = b.right-b.left
+    let width = if wide { (span*118+50)/100 } else { (span*80+50)/100 }
+    if width == span { return 0 }
+    let gap = std.num.clamp(std.num.min(b.left,record[1]-b.right),0,14)
+    let advance = std.num.max(record[1],width+2*gap)
+    if advance > 5000 { return 0 }
+    let left = std.num.clamp(b.left+(span-width)/2,gap,advance-width-gap)
+    for i in 0..record.len() { out[i] = record[i] }
+    out[1] = advance
+    for i in 0..record[2].to_u64() {
+        let j = 4+3*i
+        out[j] = left+((record[j]-b.left)*width+span/2)/span
+    }
+    record.len().to_u32()
+}
+
+// Measure an inky interval well away from joins and terminal cuts. Curves
+// are sampled here only for measurement. The new outlines are quadratics.
+@derive(Copy)
+priv struct InkInterval {
+    first: f64 = 6001.0
+    second: f64 = 6001.0
+}
+
+priv fn probe_line(a: Point, b: Point, level: f64, mut interval: InkInterval) {
+    if (a.y > level) == (b.y > level) { return }
+    let x = a.x+(b.x-a.x)*(level-a.y)/(b.y-a.y)
+    if x < interval.first {
+        interval.second = interval.first
+        interval.first = x
+    } else if x < interval.second {
+        interval.second = x
+    }
+}
+
+priv fn probe_quad(a: Point, c: Point, b: Point, level: f64, mut interval: InkInterval) {
+    let prev = a
+    for step in 1..13 {
+        let t = step.to_f64()/12.0
+        let p = bezier(a,c,b,t)
+        probe_line(prev,p,level,mut interval)
+        prev = p
+    }
+}
+
+priv fn pen_weight(record: [i32], level: f64, mid: f64, span: f64) -> f64 {
+    let ink = InkInterval {}
+    let first = Point {}
+    let prev = Point {}
+    let control = Point {}
+    let pending = false
+    let opening = true
+    for i in 0..record[2].to_u64() {
+        let j = 4+3*i
+        let p = xy(record[j].to_f64(),record[j+1].to_f64())
+        let flags = record[j+2]
+        if opening {
+            first = p
+            prev = p
+            opening = false
+        } else if (flags & 1) == 0 {
+            if pending {
+                let knot = interpolate(control,p,0.5)
+                probe_quad(prev,control,knot,level,mut ink)
+                prev = knot
+            }
+            control = p
+            pending = true
+        } else {
+            if pending { probe_quad(prev,control,p,level,mut ink) }
+            else { probe_line(prev,p,level,mut ink) }
+            prev = p
+            pending = false
+        }
+        if (flags & 2) != 0 {
+            if pending { probe_quad(prev,control,first,level,mut ink) }
+            else { probe_line(prev,first,level,mut ink) }
+            opening = true
+            pending = false
+        }
+    }
+    if ink.second >= mid { return 0.16 }
+    std.num.clamp((ink.second-ink.first)/span,0.07,0.27)
+}
+
+// A rail is quadratic in height. Any subsegment can be emitted exactly,
+// so a joined stroke shares its boundary with the counter it creates.
+@derive(Copy)
+priv struct PenRail {
+    foot: f64 = 0.0
+    tip: f64 = 0.0
+    bow: f64 = 0.0
+    low: f64 = 0.0
+    high: f64 = 1.0
+}
+
+priv fn rail(foot: f64, tip: f64, bow: f64, low: f64, high: f64) -> PenRail {
+    PenRail { foot: foot, tip: tip, bow: bow, low: low, high: high }
+}
+
+priv fn rail_x(r: PenRail, y: f64) -> f64 {
+    let t = (y-r.low)/(r.high-r.low)
+    r.foot+(r.tip-r.foot)*t+4.0*r.bow*t*(1.0-t)
+}
+
+@derive(Copy)
+priv struct PenNib {
+    mid: i32 = 0
+    low: i32 = 0
+    span: f64 = 0.0
+    rise: f64 = 0.0
+    weight: f64 = 0.0
+    pressure: f64 = 0.0
+    variation: f64 = 0.0
+    crossing: bool = false
+}
+
+// Round relative to the axis so mirrored half-grid controls stay mirrored.
+priv fn pen_point(n: PenNib, x: f64, y: f64, flag: i32, mut words: Vec<i32>) {
+    let delta = if x < 0.0 { (x-0.5).to_i32() } else { (x+0.5).to_i32() }
+    words.push(n.mid+delta)
+    words.push(n.low+(y*n.rise+0.5).to_i32())
+    words.push(flag)
+}
+
+priv fn pen_knot(n: PenNib, r: PenRail, y: f64, mut words: Vec<i32>) {
+    pen_point(n,rail_x(r,y),y,1,mut words)
+}
+
+priv fn pen_control(n: PenNib, r: PenRail, from: f64, to: f64, flag: i32, mut words: Vec<i32>) {
+    let centre = (from+to)/2.0
+    let x = 2.0*rail_x(r,centre)-(rail_x(r,from)+rail_x(r,to))/2.0
+    pen_point(n,x,centre,flag,mut words)
+}
+
+priv fn pen_curve(n: PenNib, r: PenRail, from: f64, to: f64, mut words: Vec<i32>) {
+    pen_control(n,r,from,to,0,mut words)
+    pen_knot(n,r,to,mut words)
+}
+
+priv fn pen_a(n: PenNib, mut words: Vec<i32>) {
+    let w = n.span
+    let s = n.weight
+    let v = n.variation
+    let bar = s/w
+    let bottom = 0.305-bar*0.19
+    let top = bottom+0.032+bar*0.27
+    let summit = 0.87
+    let peak = if n.crossing { 0.931 } else { 1.0 }
+    let nib = w*0.028+s*0.06
+    let shoulder = if n.crossing { 2.0*nib } else { nib }
+    let left = rail(-w/2.0,-shoulder,w*0.031,0.0,peak)
+    let right = rail(w/2.0,shoulder,-w*(0.031+v*0.14),0.0,peak)
+    let inner_left = rail(-w/2.0+s,0.0,w*0.043+s*0.035,0.0,summit)
+    let inner_right = rail(w/2.0-s*(1.0-v),0.0,-w*0.043-s*0.035,0.0,summit)
+
+    pen_knot(n,left,0.0,mut words)
+    pen_curve(n,left,0.0,peak,mut words)
+    if n.crossing {
+        pen_point(n,-nib,peak,1,mut words)
+        pen_point(n,-nib*0.40,1.0,1,mut words)
+        pen_point(n,nib*0.40,1.0,1,mut words)
+        pen_point(n,nib,peak,1,mut words)
+    }
+    pen_knot(n,right,peak,mut words)
+    pen_curve(n,right,peak,0.0,mut words)
+    pen_knot(n,inner_right,0.0,mut words)
+    pen_curve(n,inner_right,0.0,bottom,mut words)
+    if n.crossing {
+        pen_point(n,nib,bottom,1,mut words)
+        pen_point(n,nib*0.53,bottom-0.11,1,mut words)
+        pen_point(n,-nib*0.53,bottom-0.11,1,mut words)
+        pen_point(n,-nib,bottom,1,mut words)
+    }
+    pen_knot(n,inner_left,bottom,mut words)
+    pen_curve(n,inner_left,bottom,0.0,mut words)
+    close_round(mut words)
+
+    pen_knot(n,inner_left,top,mut words)
+    if n.crossing {
+        let left_join = rail_join(inner_left,-nib,top,summit)
+        let right_join = rail_join(inner_right,nib,top,summit)
+        pen_point(n,-nib,top,1,mut words)
+        pen_point(n,-nib,left_join,1,mut words)
+        pen_control(n,inner_left,left_join,top,2,mut words)
+        pen_point(n,nib,top,1,mut words)
+        pen_knot(n,inner_right,top,mut words)
+        pen_curve(n,inner_right,top,right_join,mut words)
+        close_round(mut words)
+    } else {
+        pen_knot(n,inner_right,top,mut words)
+        pen_curve(n,inner_right,top,summit,mut words)
+        pen_control(n,inner_left,summit,top,2,mut words)
+    }
+}
+
+priv fn rail_join(r: PenRail, x: f64, min_y: f64, max_y: f64) -> f64 {
+    let low = min_y
+    let high = max_y
+    let increasing = rail_x(r,high) > rail_x(r,low)
+    for i in 0..24 {
+        let mid = (low+high)/2.0
+        if (rail_x(r,mid) < x) == increasing { low = mid } else { high = mid }
+    }
+    (low+high)/2.0
+}
+
+priv fn pen_h(n: PenNib, mut words: Vec<i32>) {
+    let w = n.span
+    let s = n.weight
+    let v = n.variation
+    let bottom = 0.454-(s/w)*0.20
+    let top = bottom+0.024+(s/w)*0.25
+    let chisel = 0.024+n.pressure*0.035
+    let outer_left = rail(-w/2.0,-w/2.0+s*0.12,s*0.14,0.0,1.0)
+    let outer_right = rail(w/2.0,w/2.0-s*0.12,-s*(0.14+v),0.0,1.0)
+    let inner_left = rail(-w/2.0+s*1.07,-w/2.0+s*0.93,-s*0.15,chisel,1.0-chisel)
+    let inner_right = rail(w/2.0-s*(1.07-v),w/2.0-s*(0.93-v),s*(0.15+v),chisel,1.0-chisel)
+    let nib = w*0.024+s*0.09
+
+    pen_knot(n,outer_left,0.0,mut words)
+    pen_curve(n,outer_left,0.0,1.0,mut words)
+    pen_knot(n,inner_left,1.0-chisel,mut words)
+    pen_curve(n,inner_left,1.0-chisel,top,mut words)
+    if n.crossing {
+        pen_point(n,-nib,top,1,mut words)
+        pen_point(n,-nib*0.55,top+0.15,1,mut words)
+        pen_point(n,nib*0.55,top+0.15,1,mut words)
+        pen_point(n,nib,top,1,mut words)
+    }
+    pen_knot(n,inner_right,top,mut words)
+    pen_curve(n,inner_right,top,1.0-chisel,mut words)
+    pen_knot(n,outer_right,1.0,mut words)
+    pen_curve(n,outer_right,1.0,0.0,mut words)
+    pen_knot(n,inner_right,chisel,mut words)
+    pen_curve(n,inner_right,chisel,bottom,mut words)
+    if n.crossing {
+        pen_point(n,nib,bottom,1,mut words)
+        pen_point(n,nib*0.55,bottom-0.15,1,mut words)
+        pen_point(n,-nib*0.55,bottom-0.15,1,mut words)
+        pen_point(n,-nib,bottom,1,mut words)
+    }
+    pen_knot(n,inner_left,bottom,mut words)
+    pen_curve(n,inner_left,bottom,chisel,mut words)
+    close_round(mut words)
+}
+
+priv fn pen_v(n: PenNib, mut words: Vec<i32>) {
+    let w = n.span
+    let s = n.weight
+    let v = n.variation
+    let chisel = 0.022+n.pressure*0.041
+    let outer_left = rail(-w*0.025-s*0.08,-w/2.0,w*0.018,0.0,1.0)
+    let outer_right = rail(w*0.025+s*0.08,w/2.0,-w*(0.018+v*0.13),0.0,1.0)
+    let joint = 0.080+0.42*s/w
+    let inner_left = rail(0.0,-w/2.0+s*0.85,-s*0.16,joint,1.0-chisel)
+    let inner_right = rail(0.0,w/2.0-s*(0.85-v),s*0.16,joint,1.0-chisel)
+    let bottom = joint+0.10
+    let top = bottom+0.029+0.19*s/w
+    let reach = w*0.047+s*0.06
+
+    pen_knot(n,outer_left,0.0,mut words)
+    if n.crossing {
+        pen_curve(n,outer_left,0.0,bottom,mut words)
+        pen_point(n,rail_x(outer_left,bottom)-reach,bottom+0.014,1,mut words)
+        pen_point(n,rail_x(outer_left,top)-reach,top+0.006,1,mut words)
+        pen_knot(n,outer_left,top,mut words)
+    }
+    let begin = if n.crossing { top } else { 0.0 }
+    let end = if n.crossing { top } else { joint }
+    pen_curve(n,outer_left,begin,1.0,mut words)
+    pen_knot(n,inner_left,1.0-chisel,mut words)
+    pen_curve(n,inner_left,1.0-chisel,end,mut words)
+    if n.crossing { pen_knot(n,inner_right,top,mut words) }
+    pen_curve(n,inner_right,end,1.0-chisel,mut words)
+    pen_knot(n,outer_right,1.0,mut words)
+    pen_curve(n,outer_right,1.0,begin,mut words)
+    if n.crossing {
+        pen_point(n,rail_x(outer_right,top)+reach,top+0.006,1,mut words)
+        pen_point(n,rail_x(outer_right,bottom)+reach,bottom+0.014,1,mut words)
+        pen_knot(n,outer_right,bottom,mut words)
+        pen_curve(n,outer_right,bottom,0.0,mut words)
+    }
+    close_round(mut words)
+
+    if n.crossing {
+        pen_knot(n,inner_right,bottom,mut words)
+        pen_knot(n,inner_left,bottom,mut words)
+        pen_curve(n,inner_left,bottom,joint,mut words)
+        pen_control(n,inner_right,joint,bottom,2,mut words)
+    }
+}
+
+priv fn pen(record: [i32], b: ProposalBounds, pressure: u32, symmetry: u32,
+            crossing: u32, mut out: [i32]) -> u32 {
+    let cp = record[0]
+    if cp != 65 && cp != 72 && cp != 86 { return 0 }
+    let right = std.num.min(b.right,record[1])
+    let half = (right-b.left)/2
+    let rise = b.high-b.low
+    if half < 40 || rise < 180 { return 0 }
+    let mid = b.left+half
+    let span = (2*half).to_f64()
+    let h = rise.to_f64()
+    let probe = if cp == 65 { 0.13 } else if cp == 72 { 0.23 } else { 0.87 }
+    let p = pressure.to_f64()/100.0
+    let thickness = pen_weight(record,b.low.to_f64()+h*probe,mid.to_f64(),span)
+    let n = PenNib { mid: mid, low: b.low, span: span, rise: h,
+        weight: span*(0.035+0.13*p+0.39*thickness), pressure: p,
+        variation: if symmetry == 1 { 0.0 } else { 0.14 }, crossing: crossing == 1 }
+    let words: Vec<i32> = [cp,record[1],0,1]
+    match cp {
+        65 => pen_a(n,mut words)
+        72 => pen_h(n,mut words)
+        _ => pen_v(n,mut words)
+    }
+    words[2] = ((words.len()-4)/3).to_i32()
+    if words.len() > out.len() { return 0 }
+    let bounds = proposal_bounds(words)
+    if bounds.left < b.left || bounds.right > right || bounds.low < b.low || bounds.high > b.high ||
+       bounds.left >= bounds.right || bounds.low >= bounds.high { return 0 }
+    for i in 0..words.len() { out[i] = words[i] }
+    words.len().to_u32()
+}
+
+// Kind 0 narrows, 1 widens and 2 draws with a pressure-controlled pen.
+@export("ft_propose")
+pub fn propose(record: [i32], kind: u32, pressure: u32, symmetry: u32,
+                crossing: u32, mut out: [i32]) -> u32 {
+    if record.len() < 13 || record[0] <= 32 || record[0] >= 224 ||
+       record[1] < 1 || record[1] > 5000 || record[2] < 3 || record[2] > 16000 ||
+       record.len() != 4+3*record[2].to_u64() || record[3] != 1 ||
+       kind > 2 || pressure > 100 || symmetry > 1 || crossing > 1 { return 0 }
+    let b = proposal_bounds(record)
+    if b.left >= b.right || b.low >= b.high { return 0 }
+    if kind == 2 { return pen(record,b,pressure,symmetry,crossing,mut out) }
+    proportions(record,b,kind == 1,mut out)
+}
