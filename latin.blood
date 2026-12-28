@@ -84,18 +84,22 @@ priv struct LatinBounds {
     top: f64 = -180.0
 }
 
-priv fn latin_bounds(record: [i32]) -> LatinBounds {
+priv fn latin_point_bounds(points: [i32]) -> LatinBounds {
     let box = LatinBounds {}
-    for i in 0..((record.len()-4)/3) {
-        let at = 4+3*i
-        let x = record[at].to_f64()
-        let y = record[at+1].to_f64()
+    for i in 0..(points.len()/3) {
+        let at = 3*i
+        let x = points[at].to_f64()
+        let y = points[at+1].to_f64()
         box.left = std.num.min(box.left,x)
         box.right = std.num.max(box.right,x)
         box.bottom = std.num.min(box.bottom,y)
         box.top = std.num.max(box.top,y)
     }
     box
+}
+
+priv fn latin_bounds(record: [i32]) -> LatinBounds {
+    latin_point_bounds(record[4..record.len()])
 }
 
 @derive(Copy)
@@ -299,6 +303,7 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
             latin_rest(cp,donor,style,mut result)
         }
     }
+    latin_add_accents(style,mut result)
     if result.len() > out.len() || latin_records(result).len() == 0 { return 0 }
     for i in 0..result.len() { out[i] = result[i] }
     result.len().to_u32()

@@ -1,0 +1,254 @@
+namespace fontur
+
+priv fn accent_polygon(points: [Point], reverse: bool, mut words: Vec<i32>) {
+    for i in 0..points.len() {
+        let p = points[if reverse { points.len()-1-i } else { i }]
+        latin_line(p.x,p.y,mut words)
+    }
+    close_round(mut words)
+}
+
+priv fn accent_slant(x: f64, y: f64, w: f64, h: f64, t: f64, grave: bool, mut words: Vec<i32>) {
+    let direction = if grave { -1.0 } else { 1.0 }
+    accent_polygon([
+        xy(x-w*0.49*direction,y),
+        xy(x+(w*0.49-t)*direction,y+h),
+        xy(x+w*0.49*direction,y+h),
+        xy(x+(-w*0.49+t*0.70)*direction,y)
+    ],grave,mut words)
+}
+
+priv fn accent_chevron(x: f64, y: f64, w: f64, h: f64, t: f64, caron: bool, mut words: Vec<i32>) {
+    let tip = if caron { y } else { y+h }
+    let ends = if caron { y+h } else { y }
+    let direction = if caron { 1.0 } else { -1.0 }
+    accent_polygon([
+        xy(x-w*0.50,ends),xy(x-t*0.39,tip),xy(x+t*0.39,tip),xy(x+w*0.50,ends),
+        xy(x+w*0.50-t*0.89,ends),xy(x,tip+direction*t*1.14),xy(x-w*0.50+t*0.89,ends)
+    ],caron,mut words)
+}
+
+priv fn accent_breve(x: f64, y: f64, w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    latin_line(x-w*0.5,y+h,mut words)
+    latin_line(x-w*0.5+t*0.81,y+h,mut words)
+    latin_quad(xy(x-w*0.21,y+t),xy(x,y+t),mut words)
+    latin_quad(xy(x+w*0.21,y+t),xy(x+w*0.5-t*0.81,y+h),mut words)
+    latin_line(x+w*0.5,y+h,mut words)
+    latin_quad(xy(x+w*0.36,y),xy(x,y),mut words)
+    latin_quad(xy(x-w*0.36,y),xy(x-w*0.5,y+h),mut words)
+    close_round(mut words)
+}
+
+priv fn accent_tilde(x: f64, y: f64, w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    let mid = y+(h-t)*0.52
+    latin_line(x-w*0.50,mid,mut words)
+    latin_quad(xy(x-w*0.42,y+h),xy(x-w*0.22,y+h),mut words)
+    latin_quad(xy(x-w*0.09,y+h),xy(x+w*0.04,mid+t),mut words)
+    latin_quad(xy(x+w*0.32,y+t*0.43),xy(x+w*0.35,y+h*0.76),mut words)
+    latin_line(x+w*0.50,y+h*0.76,mut words)
+    latin_quad(xy(x+w*0.43,y),xy(x+w*0.24,y),mut words)
+    latin_quad(xy(x+w*0.10,y),xy(x-w*0.03,mid),mut words)
+    latin_quad(xy(x-w*0.29,y+h-t*0.29),xy(x-w*0.36,mid),mut words)
+    close_round(mut words)
+}
+
+// A curved comma. The upper form on ģ is the lower form turned half a turn.
+priv fn accent_comma(x: f64, top: f64, w: f64, h: f64, turned: bool, mut words: Vec<i32>) {
+    let start = words.len()
+    latin_line(x-w*0.41,top-h*0.15,mut words)
+    latin_quad(xy(x-w*0.23,top),xy(x+w*0.07,top),mut words)
+    latin_quad(xy(x+w*0.51,top),xy(x+w*0.47,top-h*0.37),mut words)
+    latin_quad(xy(x+w*0.41,top-h*0.74),xy(x-w*0.24,top-h),mut words)
+    latin_line(x-w*0.45,top-h*0.82,mut words)
+    latin_quad(xy(x-w*0.10,top-h*0.61),xy(x-w*0.03,top-h*0.47),mut words)
+    latin_quad(xy(x-w*0.40,top-h*0.47),xy(x-w*0.41,top-h*0.15),mut words)
+    close_round(mut words)
+    if turned { latin_reflect(start,2.0*x,true,2.0*top-h,mut words) }
+}
+
+priv fn accent_cedilla(x: f64, top: f64, w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    latin_line(x-t*0.46,top,mut words)
+    latin_line(x+t*0.46,top,mut words)
+    latin_line(x+t*0.28,top-h*0.30,mut words)
+    latin_quad(xy(x+w*0.49,top-h*0.34),xy(x+w*0.44,top-h*0.66),mut words)
+    latin_quad(xy(x+w*0.40,top-h),xy(x-w*0.015,top-h),mut words)
+    latin_quad(xy(x-w*0.30,top-h),xy(x-w*0.49,top-h*0.90),mut words)
+    latin_line(x-w*0.37,top-h*0.67,mut words)
+    latin_quad(xy(x-w*0.17,top-h*0.77),xy(x-w*0.01,top-h*0.77),mut words)
+    latin_quad(xy(x+w*0.19,top-h*0.77),xy(x+w*0.20,top-h*0.60),mut words)
+    latin_quad(xy(x+w*0.21,top-h*0.46),xy(x-t*0.57,top-h*0.47),mut words)
+    close_round(mut words)
+}
+
+priv fn accent_ogonek(x: f64, top: f64, w: f64, h: f64, t: f64, mut words: Vec<i32>) {
+    latin_line(x-t*0.46,top,mut words)
+    latin_line(x+t*0.46,top,mut words)
+    latin_quad(xy(x-w*0.18,top-h*0.42),xy(x-w*0.14,top-h*0.60),mut words)
+    latin_quad(xy(x-w*0.10,top-h*0.87),xy(x+w*0.48,top-h*0.68),mut words)
+    latin_line(x+w*0.50,top-h*0.88,mut words)
+    latin_quad(xy(x+w*0.20,top-h),xy(x,top-h),mut words)
+    latin_quad(xy(x-w*0.52,top-h),xy(x-w*0.54,top-h*0.64),mut words)
+    latin_quad(xy(x-w*0.56,top-h*0.36),xy(x-t*0.46,top),mut words)
+    close_round(mut words)
+}
+
+priv fn accent_side_caron(x: f64, top: f64, w: f64, h: f64, mut words: Vec<i32>) {
+    latin_line(x+w*0.08,top,mut words)
+    latin_line(x+w,top,mut words)
+    latin_quad(xy(x+w*0.97,top-h*0.54),xy(x+w*0.25,top-h),mut words)
+    latin_line(x,top-h*0.86,mut words)
+    latin_quad(xy(x+w*0.25,top-h*0.56),xy(x+w*0.10,top-h*0.43),mut words)
+    close_round(mut words)
+}
+
+priv fn accent_center(bounds: LatinBounds) -> f64 {
+    (bounds.left+bounds.right)*0.5
+}
+
+// The built i and j have a separate dot. Read the contour rather than
+// rebuilding the stem so spacing and the hooked j descender are retained.
+priv fn accent_dot_start(donor: [i32], s: LatinStyle) -> u64 {
+    let start = donor.len()-3
+    while start > 4 && (donor[start-1] & 2) == 0 { start -= 3 }
+    if start == 4 { return donor.len() }
+    let dot = latin_point_bounds(donor[start..donor.len()])
+    let stem = latin_point_bounds(donor[4..start])
+    if dot.bottom > stem.top+18.0 && dot.bottom > s.x_height+16.0 { return start }
+    donor.len()
+}
+
+priv fn accent_above(mark: u32, x: f64, y: f64, w: f64, h: f64, t: f64, s: LatinStyle,
+                     mut words: Vec<i32>) {
+    match mark {
+        0x300 | 0x301 => accent_slant(x,y,w,h,t,mark == 0x300,mut words)
+        0x302 | 0x30c => accent_chevron(x,y,w,h,t,mark == 0x30c,mut words)
+        0x303 => accent_tilde(x,y,w,h,t,mut words)
+        0x304 => accent_polygon([xy(x-w*0.5,y),xy(x-w*0.5,y+h),xy(x+w*0.5,y+h),xy(x+w*0.5,y)],false,mut words)
+        0x306 => accent_breve(x,y,w,h,t,mut words)
+        0x307 => ring(x,y+h*0.5,w*0.5,h*0.5,s.control,false,mut words)
+        0x308 => {
+            let rx = w*0.207
+            ring(x-w*0.293,y+h*0.5,rx,h*0.5,s.control,false,mut words)
+            ring(x+w*0.293,y+h*0.5,rx,h*0.5,s.control,false,mut words)
+        }
+        0x30a => {
+            let rx = w*0.5
+            let ry = h*0.5
+            let wall = std.num.min(t*0.77,rx*0.58)
+            let bar = std.num.min(t*0.68,ry*0.58)
+            ring(x,y+ry,rx,ry,s.control,false,mut words)
+            ring(x,y+ry,rx-wall,ry-bar,s.control,true,mut words)
+        }
+        0x30b => {
+            accent_slant(x-w*0.268,y,w*0.464,h,t,false,mut words)
+            accent_slant(x+w*0.268,y,w*0.464,h,t,false,mut words)
+        }
+        _ => accent_comma(x,y+h,w,h,true,mut words)
+    }
+}
+
+fn latin_accent(accent: LatinAccent, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
+    let base = accent.base
+    let mark = accent.mark
+    let bounds = latin_bounds(donor)
+    let comma_above = accent.code == 0x0123
+    let below = mark >= 0x326 && !comma_above
+    let side = mark == 0x30c && (base == 100 || base == 76 || base == 108 || base == 116)
+    let dotless = (base == 105 || base == 106) && !below
+    let end = if dotless { accent_dot_start(donor,s) } else { donor.len() }
+    let advance = donor[1].to_f64()
+    let body = latin_bounds(donor[0..end])
+    let at = latin_begin(accent.code.to_i32(),mut words)
+    for i in 4..end { words.push(donor[i]) }
+
+    let weight = std.num.clamp(s.stem*0.21+s.bar*0.38,24.0,72.0)
+    let gap = std.num.clamp(25.0+weight*0.25,31.0,43.0)
+    let x = accent_center(bounds)
+    if dotless && end < donor.len() {
+        x = accent_center(latin_point_bounds(donor[end..donor.len()]))
+    } else if base == 74 || base == 76 || base == 108 || base == 116 {
+        let upper = latin_scan(donor,body.top-42.0,false)
+        if upper.count >= 2 { x = (upper.left+upper.right)*0.5 }
+    }
+
+    if side {
+        let top = std.num.min(920.0,body.top+12.0)
+        let height = 107.0+weight*0.43
+        let h = if base == 116 { std.num.clamp(top-s.x_height-18.0,66.0,height) } else { height }
+        let w = 40.0+weight*0.61
+        let right = 0.0
+        // Check the entire side mark span, including both ends and clearance.
+        for i in 0..17 {
+            let upper = latin_scan(donor,top+3.0-(h+6.0)*i.to_f64()/16.0,false)
+            if upper.count >= 2 { right = std.num.max(right,upper.right) }
+        }
+        for i in 0..((end-4)/3) {
+            let p = 4+3*i
+            let y = donor[p+1].to_f64()
+            if y >= top-h-3.0 && y <= top+3.0 { right = std.num.max(right,donor[p].to_f64()) }
+        }
+        accent_side_caron(right+gap*0.64,top,w,h,mut words)
+    } else if below {
+        let top = body.bottom-std.num.clamp(weight*0.22,11.0,16.0)
+        let h = std.num.min(top+180.0,117.0+weight*0.54)
+        let w = std.num.min(80.0+weight*1.10,std.num.max(48.0,(advance-8.0)/1.07))
+        let near = latin_scan(donor,body.bottom+25.0,false)
+        let anchor = if near.count >= 2 {
+            if mark == 0x328 { near.right-std.num.min((near.right-near.left)*0.31,weight*0.55) }
+            else { (near.left+near.right)*0.5 }
+        } else { x }
+        let center = std.num.clamp(anchor,w*0.56+4.0,std.num.max(w*0.56+4.0,advance-w*0.51-4.0))
+        let t = std.num.min(weight,w*0.43)
+        match mark {
+            0x326 => accent_comma(center,top,w*0.78,h,false,mut words)
+            0x327 => accent_cedilla(center,top,w,h,t,mut words)
+            _ => accent_ogonek(center,top,w,h,t,mut words)
+        }
+    } else {
+        let y = body.top+gap
+        let height = match mark {
+            0x304 => weight*0.85,
+            0x307 | 0x308 => std.num.clamp(s.dot*0.70,39.0,93.0),
+            0x30a => 115.0+weight*0.50,
+            0x303 => 75.0+weight*0.58,
+            _ => 104.0+weight*0.48
+        }
+        let span = match mark {
+            0x300 | 0x301 => 113.0+weight*0.77,
+            0x307 => height,
+            0x308 => height*2.35,
+            0x30a => height*1.12,
+            0x30b => 204.0+weight*1.39,
+            0x327 => 87.0+weight*0.87,
+            _ => 188.0+weight*1.20
+        }
+        let h = std.num.min(height,920.0-y)
+        let bearing = std.num.clamp(advance*0.068,5.0,24.0)
+        let w = std.num.min(span,std.num.max(56.0,advance-2.0*bearing))
+        let center = std.num.clamp(x,w*0.5+bearing,std.num.max(w*0.5+bearing,advance-w*0.5-bearing))
+        let t = std.num.min(weight,std.num.min(w*(if mark == 0x30b { 0.21 } else { 0.34 }),h*0.55))
+        accent_above(mark,center,y,w,h,t,s,mut words)
+    }
+    let right = donor[1]
+    for i in 0..((words.len()-at-end)/3) {
+        let j = at+end+3*i
+        right = std.num.max(right,words[j]+(if side { 7 } else { 4 }))
+    }
+    words[at+1] = right
+    words[at+2] = ((words.len()-at-4)/3).to_i32()
+}
+
+fn latin_add_accents(s: LatinStyle, mut words: Vec<i32>) {
+    let index = latin_records(words)
+    if index.len() == 0 { return }
+    for accent in latin_accents() {
+        if index[accent.code] != 0 || index[accent.base] == 0 { continue }
+        let base: Vec<i32> = []
+        for word in latin_record(words,index,accent.base) { base.push(word) }
+        let bounds = latin_bounds(base)
+        if bounds.top <= 814.0 && bounds.bottom >= -180.0 &&
+           (accent.mark < 0x326 || accent.code == 0x0123 || bounds.bottom > -74.0) {
+            latin_accent(accent,base,s,mut words)
+        }
+    }
+}

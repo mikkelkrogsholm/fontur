@@ -1,0 +1,49 @@
+namespace fontur
+
+test "Latin accent expansion preserves donors and positions the marks on the correct side" {
+    let style = LatinStyle {}
+    let packet: Vec<i32> = []
+    for cp in 65..91 {
+        let at = latin_begin(cp.to_i32(),mut packet)
+        packet[at+3] = 0
+        for p in [xy(0.0,0.0),xy(0.0,720.0),xy(290.0,720.0),xy(290.0,0.0)] {
+            latin_line(p.x,p.y,mut packet)
+        }
+        close_round(mut packet)
+        latin_finish(at,20.0,20.0,style,mut packet)
+    }
+    let out = Vec.filled<i32>(72000,0)
+    let size = expand_latin(packet,mut out).to_u64()
+    assert size > packet.len()
+    let index = latin_records(out[0..size])
+    assert index.len() == LATIN_CODE_LIMIT
+    for accent in latin_accents() {
+        let donor = latin_record(out,index,accent.base)
+        let glyph = latin_record(out,index,accent.code)
+        assert glyph.len() > donor.len() || accent.base == 105 || accent.base == 106
+        assert glyph[3] == 1
+        let bounds = latin_bounds(glyph)
+        assert bounds.bottom >= -180.0 && bounds.top <= 920.0
+        assert bounds.left >= 0.0 && bounds.right < glyph[1].to_f64()
+        let below = accent.mark >= 0x326 && accent.code != 0x0123
+        let side = accent.code == 0x010f || accent.code == 0x013d || accent.code == 0x013e || accent.code == 0x0165
+        let dotless = !below && (accent.base == 105 || accent.base == 106)
+        let end = if dotless { accent_dot_start(donor,style) } else { donor.len() }
+        for i in 4..end { assert glyph[i] == donor[i] }
+        let body = latin_bounds(donor[0..end])
+        let mark = latin_point_bounds(glyph[end..glyph.len()])
+        if below { assert mark.top < body.bottom }
+        else if !side { assert mark.bottom > body.top }
+        if !side { assert glyph[1] == donor[1] }
+    }
+    let dotted_i = latin_record(out,index,105)
+    let dotless_end = accent_dot_start(dotted_i,style)
+    assert dotless_end > 4 && dotless_end < dotted_i.len()
+    let iogonek = latin_record(out,index,0x012f)
+    for i in 4..dotted_i.len() { assert iogonek[i] == dotted_i[i] }
+    let idot = latin_record(out,index,0x0130)
+    let capital_i = latin_record(out,index,73)
+    assert idot.len() > capital_i.len()
+    for i in 4..capital_i.len() { assert idot[i] == capital_i[i] }
+    assert index[229] != 0
+}

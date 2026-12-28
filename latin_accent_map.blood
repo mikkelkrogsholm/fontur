@@ -1,0 +1,192 @@
+namespace fontur
+
+// Canonical single-mark Latin decompositions in the export repertoire.
+// Å and å already have drawings in the original and lowercase packets.
+@derive(Copy)
+struct LatinAccent {
+    code: u64
+    base: u64
+    mark: u32
+}
+
+fn latin_accents() -> [LatinAccent; 163] {
+    [
+        // Grave accent
+        LatinAccent { code: 0x00c0, base: 65, mark: 0x300 }, // À = A + ̀
+        LatinAccent { code: 0x00c8, base: 69, mark: 0x300 }, // È = E + ̀
+        LatinAccent { code: 0x00cc, base: 73, mark: 0x300 }, // Ì = I + ̀
+        LatinAccent { code: 0x00d2, base: 79, mark: 0x300 }, // Ò = O + ̀
+        LatinAccent { code: 0x00d9, base: 85, mark: 0x300 }, // Ù = U + ̀
+        LatinAccent { code: 0x00e0, base: 97, mark: 0x300 }, // à = a + ̀
+        LatinAccent { code: 0x00e8, base: 101, mark: 0x300 }, // è = e + ̀
+        LatinAccent { code: 0x00ec, base: 105, mark: 0x300 }, // ì = i + ̀
+        LatinAccent { code: 0x00f2, base: 111, mark: 0x300 }, // ò = o + ̀
+        LatinAccent { code: 0x00f9, base: 117, mark: 0x300 }, // ù = u + ̀
+        // Acute accent
+        LatinAccent { code: 0x00c1, base: 65, mark: 0x301 }, // Á = A + ́
+        LatinAccent { code: 0x00c9, base: 69, mark: 0x301 }, // É = E + ́
+        LatinAccent { code: 0x00cd, base: 73, mark: 0x301 }, // Í = I + ́
+        LatinAccent { code: 0x00d3, base: 79, mark: 0x301 }, // Ó = O + ́
+        LatinAccent { code: 0x00da, base: 85, mark: 0x301 }, // Ú = U + ́
+        LatinAccent { code: 0x00dd, base: 89, mark: 0x301 }, // Ý = Y + ́
+        LatinAccent { code: 0x00e1, base: 97, mark: 0x301 }, // á = a + ́
+        LatinAccent { code: 0x00e9, base: 101, mark: 0x301 }, // é = e + ́
+        LatinAccent { code: 0x00ed, base: 105, mark: 0x301 }, // í = i + ́
+        LatinAccent { code: 0x00f3, base: 111, mark: 0x301 }, // ó = o + ́
+        LatinAccent { code: 0x00fa, base: 117, mark: 0x301 }, // ú = u + ́
+        LatinAccent { code: 0x00fd, base: 121, mark: 0x301 }, // ý = y + ́
+        LatinAccent { code: 0x0106, base: 67, mark: 0x301 }, // Ć = C + ́
+        LatinAccent { code: 0x0107, base: 99, mark: 0x301 }, // ć = c + ́
+        LatinAccent { code: 0x0139, base: 76, mark: 0x301 }, // Ĺ = L + ́
+        LatinAccent { code: 0x013a, base: 108, mark: 0x301 }, // ĺ = l + ́
+        LatinAccent { code: 0x0143, base: 78, mark: 0x301 }, // Ń = N + ́
+        LatinAccent { code: 0x0144, base: 110, mark: 0x301 }, // ń = n + ́
+        LatinAccent { code: 0x0154, base: 82, mark: 0x301 }, // Ŕ = R + ́
+        LatinAccent { code: 0x0155, base: 114, mark: 0x301 }, // ŕ = r + ́
+        LatinAccent { code: 0x015a, base: 83, mark: 0x301 }, // Ś = S + ́
+        LatinAccent { code: 0x015b, base: 115, mark: 0x301 }, // ś = s + ́
+        LatinAccent { code: 0x0179, base: 90, mark: 0x301 }, // Ź = Z + ́
+        LatinAccent { code: 0x017a, base: 122, mark: 0x301 }, // ź = z + ́
+        // Circumflex accent
+        LatinAccent { code: 0x00c2, base: 65, mark: 0x302 }, // Â = A + ̂
+        LatinAccent { code: 0x00ca, base: 69, mark: 0x302 }, // Ê = E + ̂
+        LatinAccent { code: 0x00ce, base: 73, mark: 0x302 }, // Î = I + ̂
+        LatinAccent { code: 0x00d4, base: 79, mark: 0x302 }, // Ô = O + ̂
+        LatinAccent { code: 0x00db, base: 85, mark: 0x302 }, // Û = U + ̂
+        LatinAccent { code: 0x00e2, base: 97, mark: 0x302 }, // â = a + ̂
+        LatinAccent { code: 0x00ea, base: 101, mark: 0x302 }, // ê = e + ̂
+        LatinAccent { code: 0x00ee, base: 105, mark: 0x302 }, // î = i + ̂
+        LatinAccent { code: 0x00f4, base: 111, mark: 0x302 }, // ô = o + ̂
+        LatinAccent { code: 0x00fb, base: 117, mark: 0x302 }, // û = u + ̂
+        LatinAccent { code: 0x0108, base: 67, mark: 0x302 }, // Ĉ = C + ̂
+        LatinAccent { code: 0x0109, base: 99, mark: 0x302 }, // ĉ = c + ̂
+        LatinAccent { code: 0x011c, base: 71, mark: 0x302 }, // Ĝ = G + ̂
+        LatinAccent { code: 0x011d, base: 103, mark: 0x302 }, // ĝ = g + ̂
+        LatinAccent { code: 0x0124, base: 72, mark: 0x302 }, // Ĥ = H + ̂
+        LatinAccent { code: 0x0125, base: 104, mark: 0x302 }, // ĥ = h + ̂
+        LatinAccent { code: 0x0134, base: 74, mark: 0x302 }, // Ĵ = J + ̂
+        LatinAccent { code: 0x0135, base: 106, mark: 0x302 }, // ĵ = j + ̂
+        LatinAccent { code: 0x015c, base: 83, mark: 0x302 }, // Ŝ = S + ̂
+        LatinAccent { code: 0x015d, base: 115, mark: 0x302 }, // ŝ = s + ̂
+        LatinAccent { code: 0x0174, base: 87, mark: 0x302 }, // Ŵ = W + ̂
+        LatinAccent { code: 0x0175, base: 119, mark: 0x302 }, // ŵ = w + ̂
+        LatinAccent { code: 0x0176, base: 89, mark: 0x302 }, // Ŷ = Y + ̂
+        LatinAccent { code: 0x0177, base: 121, mark: 0x302 }, // ŷ = y + ̂
+        // Tilde
+        LatinAccent { code: 0x00c3, base: 65, mark: 0x303 }, // Ã = A + ̃
+        LatinAccent { code: 0x00d1, base: 78, mark: 0x303 }, // Ñ = N + ̃
+        LatinAccent { code: 0x00d5, base: 79, mark: 0x303 }, // Õ = O + ̃
+        LatinAccent { code: 0x00e3, base: 97, mark: 0x303 }, // ã = a + ̃
+        LatinAccent { code: 0x00f1, base: 110, mark: 0x303 }, // ñ = n + ̃
+        LatinAccent { code: 0x00f5, base: 111, mark: 0x303 }, // õ = o + ̃
+        LatinAccent { code: 0x0128, base: 73, mark: 0x303 }, // Ĩ = I + ̃
+        LatinAccent { code: 0x0129, base: 105, mark: 0x303 }, // ĩ = i + ̃
+        LatinAccent { code: 0x0168, base: 85, mark: 0x303 }, // Ũ = U + ̃
+        LatinAccent { code: 0x0169, base: 117, mark: 0x303 }, // ũ = u + ̃
+        // Macron
+        LatinAccent { code: 0x0100, base: 65, mark: 0x304 }, // Ā = A + ̄
+        LatinAccent { code: 0x0101, base: 97, mark: 0x304 }, // ā = a + ̄
+        LatinAccent { code: 0x0112, base: 69, mark: 0x304 }, // Ē = E + ̄
+        LatinAccent { code: 0x0113, base: 101, mark: 0x304 }, // ē = e + ̄
+        LatinAccent { code: 0x012a, base: 73, mark: 0x304 }, // Ī = I + ̄
+        LatinAccent { code: 0x012b, base: 105, mark: 0x304 }, // ī = i + ̄
+        LatinAccent { code: 0x014c, base: 79, mark: 0x304 }, // Ō = O + ̄
+        LatinAccent { code: 0x014d, base: 111, mark: 0x304 }, // ō = o + ̄
+        LatinAccent { code: 0x016a, base: 85, mark: 0x304 }, // Ū = U + ̄
+        LatinAccent { code: 0x016b, base: 117, mark: 0x304 }, // ū = u + ̄
+        // Breve
+        LatinAccent { code: 0x0102, base: 65, mark: 0x306 }, // Ă = A + ̆
+        LatinAccent { code: 0x0103, base: 97, mark: 0x306 }, // ă = a + ̆
+        LatinAccent { code: 0x0114, base: 69, mark: 0x306 }, // Ĕ = E + ̆
+        LatinAccent { code: 0x0115, base: 101, mark: 0x306 }, // ĕ = e + ̆
+        LatinAccent { code: 0x011e, base: 71, mark: 0x306 }, // Ğ = G + ̆
+        LatinAccent { code: 0x011f, base: 103, mark: 0x306 }, // ğ = g + ̆
+        LatinAccent { code: 0x012c, base: 73, mark: 0x306 }, // Ĭ = I + ̆
+        LatinAccent { code: 0x012d, base: 105, mark: 0x306 }, // ĭ = i + ̆
+        LatinAccent { code: 0x014e, base: 79, mark: 0x306 }, // Ŏ = O + ̆
+        LatinAccent { code: 0x014f, base: 111, mark: 0x306 }, // ŏ = o + ̆
+        LatinAccent { code: 0x016c, base: 85, mark: 0x306 }, // Ŭ = U + ̆
+        LatinAccent { code: 0x016d, base: 117, mark: 0x306 }, // ŭ = u + ̆
+        // Dot above
+        LatinAccent { code: 0x010a, base: 67, mark: 0x307 }, // Ċ = C + ̇
+        LatinAccent { code: 0x010b, base: 99, mark: 0x307 }, // ċ = c + ̇
+        LatinAccent { code: 0x0116, base: 69, mark: 0x307 }, // Ė = E + ̇
+        LatinAccent { code: 0x0117, base: 101, mark: 0x307 }, // ė = e + ̇
+        LatinAccent { code: 0x0120, base: 71, mark: 0x307 }, // Ġ = G + ̇
+        LatinAccent { code: 0x0121, base: 103, mark: 0x307 }, // ġ = g + ̇
+        LatinAccent { code: 0x0130, base: 73, mark: 0x307 }, // İ = I + ̇
+        LatinAccent { code: 0x017b, base: 90, mark: 0x307 }, // Ż = Z + ̇
+        LatinAccent { code: 0x017c, base: 122, mark: 0x307 }, // ż = z + ̇
+        // Diaeresis
+        LatinAccent { code: 0x00c4, base: 65, mark: 0x308 }, // Ä = A + ̈
+        LatinAccent { code: 0x00cb, base: 69, mark: 0x308 }, // Ë = E + ̈
+        LatinAccent { code: 0x00cf, base: 73, mark: 0x308 }, // Ï = I + ̈
+        LatinAccent { code: 0x00d6, base: 79, mark: 0x308 }, // Ö = O + ̈
+        LatinAccent { code: 0x00dc, base: 85, mark: 0x308 }, // Ü = U + ̈
+        LatinAccent { code: 0x00e4, base: 97, mark: 0x308 }, // ä = a + ̈
+        LatinAccent { code: 0x00eb, base: 101, mark: 0x308 }, // ë = e + ̈
+        LatinAccent { code: 0x00ef, base: 105, mark: 0x308 }, // ï = i + ̈
+        LatinAccent { code: 0x00f6, base: 111, mark: 0x308 }, // ö = o + ̈
+        LatinAccent { code: 0x00fc, base: 117, mark: 0x308 }, // ü = u + ̈
+        LatinAccent { code: 0x00ff, base: 121, mark: 0x308 }, // ÿ = y + ̈
+        LatinAccent { code: 0x0178, base: 89, mark: 0x308 }, // Ÿ = Y + ̈
+        // Ring above
+        LatinAccent { code: 0x016e, base: 85, mark: 0x30a }, // Ů = U + ̊
+        LatinAccent { code: 0x016f, base: 117, mark: 0x30a }, // ů = u + ̊
+        // Double acute accent
+        LatinAccent { code: 0x0150, base: 79, mark: 0x30b }, // Ő = O + ̋
+        LatinAccent { code: 0x0151, base: 111, mark: 0x30b }, // ő = o + ̋
+        LatinAccent { code: 0x0170, base: 85, mark: 0x30b }, // Ű = U + ̋
+        LatinAccent { code: 0x0171, base: 117, mark: 0x30b }, // ű = u + ̋
+        // Caron
+        LatinAccent { code: 0x010c, base: 67, mark: 0x30c }, // Č = C + ̌
+        LatinAccent { code: 0x010d, base: 99, mark: 0x30c }, // č = c + ̌
+        LatinAccent { code: 0x010e, base: 68, mark: 0x30c }, // Ď = D + ̌
+        LatinAccent { code: 0x010f, base: 100, mark: 0x30c }, // ď = d + ̌
+        LatinAccent { code: 0x011a, base: 69, mark: 0x30c }, // Ě = E + ̌
+        LatinAccent { code: 0x011b, base: 101, mark: 0x30c }, // ě = e + ̌
+        LatinAccent { code: 0x013d, base: 76, mark: 0x30c }, // Ľ = L + ̌
+        LatinAccent { code: 0x013e, base: 108, mark: 0x30c }, // ľ = l + ̌
+        LatinAccent { code: 0x0147, base: 78, mark: 0x30c }, // Ň = N + ̌
+        LatinAccent { code: 0x0148, base: 110, mark: 0x30c }, // ň = n + ̌
+        LatinAccent { code: 0x0158, base: 82, mark: 0x30c }, // Ř = R + ̌
+        LatinAccent { code: 0x0159, base: 114, mark: 0x30c }, // ř = r + ̌
+        LatinAccent { code: 0x0160, base: 83, mark: 0x30c }, // Š = S + ̌
+        LatinAccent { code: 0x0161, base: 115, mark: 0x30c }, // š = s + ̌
+        LatinAccent { code: 0x0164, base: 84, mark: 0x30c }, // Ť = T + ̌
+        LatinAccent { code: 0x0165, base: 116, mark: 0x30c }, // ť = t + ̌
+        LatinAccent { code: 0x017d, base: 90, mark: 0x30c }, // Ž = Z + ̌
+        LatinAccent { code: 0x017e, base: 122, mark: 0x30c }, // ž = z + ̌
+        // Comma below
+        LatinAccent { code: 0x0218, base: 83, mark: 0x326 }, // Ș = S + ̦
+        LatinAccent { code: 0x0219, base: 115, mark: 0x326 }, // ș = s + ̦
+        LatinAccent { code: 0x021a, base: 84, mark: 0x326 }, // Ț = T + ̦
+        LatinAccent { code: 0x021b, base: 116, mark: 0x326 }, // ț = t + ̦
+        // Cedilla
+        LatinAccent { code: 0x00c7, base: 67, mark: 0x327 }, // Ç = C + ̧
+        LatinAccent { code: 0x00e7, base: 99, mark: 0x327 }, // ç = c + ̧
+        LatinAccent { code: 0x0122, base: 71, mark: 0x327 }, // Ģ = G + ̧
+        LatinAccent { code: 0x0123, base: 103, mark: 0x327 }, // ģ = g + ̧
+        LatinAccent { code: 0x0136, base: 75, mark: 0x327 }, // Ķ = K + ̧
+        LatinAccent { code: 0x0137, base: 107, mark: 0x327 }, // ķ = k + ̧
+        LatinAccent { code: 0x013b, base: 76, mark: 0x327 }, // Ļ = L + ̧
+        LatinAccent { code: 0x013c, base: 108, mark: 0x327 }, // ļ = l + ̧
+        LatinAccent { code: 0x0145, base: 78, mark: 0x327 }, // Ņ = N + ̧
+        LatinAccent { code: 0x0146, base: 110, mark: 0x327 }, // ņ = n + ̧
+        LatinAccent { code: 0x0156, base: 82, mark: 0x327 }, // Ŗ = R + ̧
+        LatinAccent { code: 0x0157, base: 114, mark: 0x327 }, // ŗ = r + ̧
+        LatinAccent { code: 0x015e, base: 83, mark: 0x327 }, // Ş = S + ̧
+        LatinAccent { code: 0x015f, base: 115, mark: 0x327 }, // ş = s + ̧
+        LatinAccent { code: 0x0162, base: 84, mark: 0x327 }, // Ţ = T + ̧
+        LatinAccent { code: 0x0163, base: 116, mark: 0x327 }, // ţ = t + ̧
+        // Ogonek
+        LatinAccent { code: 0x0104, base: 65, mark: 0x328 }, // Ą = A + ̨
+        LatinAccent { code: 0x0105, base: 97, mark: 0x328 }, // ą = a + ̨
+        LatinAccent { code: 0x0118, base: 69, mark: 0x328 }, // Ę = E + ̨
+        LatinAccent { code: 0x0119, base: 101, mark: 0x328 }, // ę = e + ̨
+        LatinAccent { code: 0x012e, base: 73, mark: 0x328 }, // Į = I + ̨
+        LatinAccent { code: 0x012f, base: 105, mark: 0x328 }, // į = i + ̨
+        LatinAccent { code: 0x0172, base: 85, mark: 0x328 }, // Ų = U + ̨
+        LatinAccent { code: 0x0173, base: 117, mark: 0x328 }, // ų = u + ̨
+    ]
+}

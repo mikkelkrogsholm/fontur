@@ -117,3 +117,21 @@ The [existing benchmark](04.json) reproduces [00](00.json), [02](02.json) and [0
 Genuine lowercase scored 0% in 00 and equals the visible scores in 02–04. Danish scores and point counts match 03. The lowest individual export overlap remains 99.53%. Slab `k v x` recover their 02 scores, gaining 12.64, 21.52 and 13.04 percentage points over 03. Serif `k v` gain 11.03 and 35.73 points. Serif `x` loses 0.88 points as it returns to its 02 width. Mono `k` regains its 02 score of 48.16%, up from 40.32%, at the 562-unit advance from 03.
 
 Keep 04. The wider diagonals sit more evenly alongside the arches in Slab and Serif in `kvik`, `vækst` and `København`. Ink retains the very dark triangular lower arm in `k` visible in 02 and 03. The remaining 273 mappings stay open.
+
+## 05 · Draw 163 precomposed accented letters
+
+Add the missing letters whose canonical decomposition is an ASCII base plus one mark. Build the 14 marks from each face's stroke weight and proportions. Use the existing base drawing and advance, remove the dot from `i j` under upper marks, retain the dot on `į`, and give `İ` its own dot. Draw right-hand carons on `ď ť ľ Ľ` and a turned comma above `ģ`. Give `ȘșȚț` distinct comma-below outlines. The existing `Å å` drawings are retained.
+
+The [Latin benchmark](05-latin.json) maps 240 of 350 code points, up from 76 in [00](00-latin.json) and 77 in [04](04-latin.json). It counts 238 distinct ink drawings, up from 46 and 75. The two spaces share one blank glyph at advance 290. The case alias and duplicate outline counts are zero. All 75 drawings and their advances match 04 byte for byte on the five designs and Ink. The 46 original records and their exported outlines and advances retain their 00 fingerprints. The [existing benchmark](05.json) reproduces [00](00.json) and [04](04.json) apart from runtime. All five default TTFs, all five default SVGs and both specimen sheets match both trials byte for byte.
+
+| Design | Visible lowercase 00 → 04 → 05 | New accented lowercase mean | Points 04 → 05 | TTF / Latin SVG bytes 04 → 05 | TTF/path overlap at 448 px 04 → 05 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Heavy | 7.83% → 16.44% → 61.33% | 69.83% | 1806 → 7021 | 7960 / 20574 → 27532 / 75861 | 99.91% → 99.90% |
+| Narrow | 5.47% → 14.42% → 53.07% | 60.12% | 1826 → 7170 | 8024 / 20517 → 27952 / 75967 | 99.84% → 99.84% |
+| Slab | 8.19% → 15.88% → 55.69% | 61.93% | 2113 → 8266 | 8712 / 22800 → 30516 / 84882 | 99.88% → 99.87% |
+| Serif | 4.52% → 11.15% → 39.24% | 43.70% | 2155 → 8468 | 8904 / 23024 → 31460 / 86267 | 99.81% → 99.79% |
+| Mono | 7.68% → 12.04% → 42.10% | 46.77% | 1778 → 7146 | 7904 / 20007 → 27912 / 75777 | 99.85% → 99.83% |
+
+Genuine lowercase scored 0% in 00 and equals visible lowercase in 04 and 05. The 81 new lowercase letters account for the gains across all five designs. Every previous per-letter score, the ASCII and Danish subscores, and the previous per-letter export overlaps match 04. The lowest individual export overlap is 99.49% for Serif `ë`, down from 99.53% in 04. The uncached build passed all 31 Blood tests with zero lint findings. Independent fontTools and Shapely checks passed on all 978 new outlines across the five designs and Ink. The outlines span −180 to 915 units, with at least 11 units of clearance from each mark to its base.
+
+The reviewed specimens show `École` and `Țară` fully drawn, with `Ł` and `ß` still missing. The shorter right-hand mark on `ť` clears its crossbar. Cedillas and ogoneks sit just below the base with a small visible gap. Serif `ĵ` scores 16.47%, and Mono `ď` scores 27.66%; the latter widens by 70 units to fit its caron. Keep 05 for the added coverage and preservation of the accepted drawings. The remaining 110 mappings stay open.
