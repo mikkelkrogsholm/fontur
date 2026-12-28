@@ -110,6 +110,8 @@ dialog p.sub{margin:7px 0}
   aside section{padding:14px 0}.source select,.ranges .row{margin-top:9px}.foot{padding:7px 0}
 }
 @media(max-width:890px){
+  header{height:auto;min-height:74px;padding-block:12px;flex-wrap:wrap}
+  .actions{flex-basis:100%}
   main{grid-template-columns:1fr}
   aside{border:0;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
   .sheet{min-height:330px;grid-template-rows:auto minmax(195px,1fr) auto}
@@ -119,8 +121,9 @@ dialog p.sub{margin:7px 0}
 @media(max-width:600px){
   header{padding:13px 15px;height:auto;flex-wrap:wrap;gap:7px}
   .brand{font-size:22px}.brand svg{width:30px;height:30px}
-  .actions{flex-basis:100%;gap:6px;margin-top:5px}
-  .actions button{flex:1;padding:0 6px;font-size:12px;gap:5px}
+  .actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-basis:100%;gap:6px;margin-top:5px}
+  .actions button{grid-column:span 2;padding:0 6px;font-size:12px;gap:5px}
+  .actions #save,.actions #export{grid-column:span 3}
   .tools,.sheet-bottom,.proof,.collection{padding-left:15px;padding-right:15px}
   .sheet{min-height:257px;grid-template-rows:auto minmax(155px,1fr) auto}
   .sheet-bottom{padding-bottom:14px;gap:8px;flex-wrap:wrap}
@@ -208,4 +211,8 @@ dialog p.sub{margin:7px 0}
   .review-specimens svg{height:74px}
   #reviewToggle{padding-inline:7px;font-size:12px;min-height:31px}
   #reviewLock{padding-inline:9px}
+}
+@media(max-width:360px){
+  .collection > .row{flex-wrap:wrap;column-gap:8px;row-gap:6px}
+  #reviewToggle{margin-left:0}
 }

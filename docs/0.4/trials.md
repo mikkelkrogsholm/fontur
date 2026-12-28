@@ -79,3 +79,32 @@ node tests/extended.cjs build/04/02/measure.json docs/0.4/01.json docs/0.3/00.js
 node tests/review.cjs build/04/02
 node tests/browser.cjs chromium
 ```
+
+## 03 · Save and reopen a project
+
+The lead kept 03. **Save project** downloads a version 1 `.fontur` file for the active source. A built-in source is stored by identity. An uploaded source is embedded with its original filename. The file includes labels, construction and spacing settings, recipes, preview text and view, guides, family name, selected glyph, Pen controls, accepted and discarded decisions, and locks. An open proposal must be accepted or discarded before saving.
+
+**Open project** restores the workspace from a local file. It validates the version, size, settings and drawing records before replacing the current workspace. Protected locks are checked against the source with their original tracing settings. Accepted and locked drawings retain the saved outline and advance through later global settings changes.
+
+The [default measurements](03.json) reproduce 00 and 02 for every recorded field apart from elapsed time. All five default fixture SVGs and TTFs and both specimen sheets match both baselines byte for byte. The sheets were inspected locally. The 112 px Narrow result remains 94.64% and the 448 px result remains 99.86%. The four built-in FONTUR wordmarks and TTFs also matched 00 and 02 byte for byte in Chromium. Each TTF matched the shipped font. The uncached build passed all 24 Blood tests with zero lint findings. Default runtime in the five measurements ranged from 3.5 to 6.3 ms. The bundled HTML grew by 12,097 bytes.
+
+The project test downloaded the project, closed the browser context and reopened the file in a fresh context. Chromium covered all five rasterized KONTUR development designs, Slab and Ink. Firefox and WebKit covered Heavy, Slab and Ink. Each case compared the SVG and TTF bytes for **HIMMEL** and **NORDHAVET**, the locked T, the revised Pen H, its discarded Wide proposal, and a generated lock. The 320 px checks used the actual keyboard file chooser and checked header and review controls for clipping. Chromium also checked a relabelled Display preset at 752 px, exclusion of a previously uploaded workspace, refusal of a substitute built-in image, and eight malformed files that left the active workspace intact. The existing Chromium browser and review suites passed.
+
+Chromium and Firefox ran with the browser context offline. WebKit blocked every HTTP and HTTPS request from context creation because its offline flag also blocks local navigation and file reads. The test recorded zero attempted web requests in each engine. Exact round trips for traced sources were verified within each browser engine. Firefox refused a Chromium Display project with six supplied locks when its rasterization produced different outlines. A Chromium Ink project with revised H and locked T reopened in Firefox with identical SVG and TTF bytes. Cross-engine portability for traced sources is a separate issue.
+
+```sh
+export NODE_PATH=/home/admin/Projects/blood-lang/projekter/fontur/node_modules
+BLOOD_NO_VERDICT_CACHE=1 ./build.sh
+node tests/measure.cjs build/04/03 --extended
+node tests/extended.cjs build/04/03/measure.json docs/0.4/02.json docs/0.3/00.json --complete --reproduce
+node tests/extended.cjs build/04/03/measure.json docs/0.4/00.json docs/0.3/00.json --complete --reproduce
+node tests/project.cjs build/04/03 all tests/designs/five.json
+node tests/review.cjs build/04/03
+node tests/browser.cjs chromium
+for file in Heavy.svg Heavy.ttf Narrow.svg Narrow.ttf Slab.svg Slab.ttf Serif.svg Serif.ttf Mono.svg Mono.ttf compare.png extras.png; do
+  cmp "build/04/03/$file" "build/04/00/$file" &&
+  cmp "build/04/03/$file" "build/04/02/$file" || exit 1
+done
+```
+
+Local evidence is in `build/04/03`, including `build.log`, `measure.log`, `reproduce.log`, `reproduce-00.log`, `artifacts.log`, `presets.log`, `project.log`, `review.log` and `browser.log`.

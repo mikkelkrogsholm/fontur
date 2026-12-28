@@ -38,7 +38,8 @@ const ranges=['width','arm','level','space','threshold'];
 const switches=['invert','extend',...groups.map(([id])=>id)];
 const customFields=['labels','text',...ranges];
 const presets=new Map([['display','0'],['slab','1'],['relay','2'],['ink','ink']]);
-const letters=()=>$('labels').value.normalize('NFC').replace(/\s/g,'').toUpperCase();
+const normalizedLabels=value=>value.normalize('NFC').replace(/\s/g,'').toUpperCase();
+const letters=()=>normalizedLabels($('labels').value);
 const labelPattern=/^[A-ZÆØÅ0-9-]+$/;
 const allowed=/^[A-ZÆØÅ0-9 .,:!?@-]*$/;
 function notify(msg){
@@ -109,6 +110,12 @@ function captureSettings(){
     view,showSigns
   };
 }
+function applySettings(settings){
+  customFields.forEach((id,i)=>$(id).value=settings.values[i]);
+  switches.forEach((id,i)=>$(id).checked=settings.checks[i]);
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',settings.recipes[i]));
+  showSigns=settings.showSigns;
+}
 function saveCustomSettings(){
   if(!fixed&&custom&&source?.url===custom.url)custom.settings=captureSettings();
 }
@@ -122,7 +129,7 @@ function captureWorkshop(){
     review:reviewState
   }));
 }
-function loadInk(linkedText){
+function loadInk(linkedText,workshop){
   ++revision;
   saveCustomSettings();
   const text=$('text').value;
@@ -132,13 +139,14 @@ function loadInk(linkedText){
   $('family').value='Fontur Ink';
   setFixed(true);
   reviewSource('ink');
+  if(workshop)applyWorkshop(workshop);
   const packet=Int32Array.from(inkPacket);
   face=resolveFace({packet,glyphs:unpack(packet)});
-  showSigns=reviewState.active&&signs.includes(reviewSelection());
+  if(!workshop)showSigns=reviewState.active&&signs.includes(reviewSelection());
   updateInkName();
-  $('export').disabled=false;
+  $('export').disabled=$('saveProject').disabled=false;
   showGlyphs();
-  changeView('type');
+  changeView(workshop?.settings.view??'type');
 }
 async function load(url,index,name,{linkedText,restore}={}){
   const ticket=++revision;
@@ -146,6 +154,10 @@ async function load(url,index,name,{linkedText,restore}={}){
   try {next=await readImage(url)}
   catch(e){if(ticket===revision)notify(e.message);return}
   if(ticket!==revision)return;
+  activateImage(next,index,name,{linkedText,restore});
+}
+function activateImage(next,index,name,{linkedText,restore,workshop}={}){
+  const {url}=next;
   const user=index==='custom';
   const keepPreview=!user&&(fixed||source&&source.url!==custom?.url)&&allowed.test($('text').value.normalize('NFC').toUpperCase());
   saveCustomSettings();
@@ -164,24 +176,22 @@ async function load(url,index,name,{linkedText,restore}={}){
   $('importOpts').hidden=!user;
   $('family').value=user?'Fontur Custom':['Fontur Display','Fontur Slab','Fontur Relay'][index];
   resetSettings();
-  if(restore){
-    customFields.forEach((id,i)=>$(id).value=restore.values[i]);
-    switches.forEach((id,i)=>$(id).checked=restore.checks[i]);
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',restore.recipes[i]));
-    showSigns=restore.showSigns;
-  }
+  if(restore)applySettings(restore);
   reviewSource(index,user&&!restore);
-  refresh(true);
-  changeView(restore?.view??(user?'source':'type'));
-  if(user&&!restore)$('labels').focus();
+  if(workshop)applyWorkshop(workshop);
+  $('saveProject').disabled=false;
+  refresh(!workshop);
+  changeView(workshop?.settings.view??restore?.view??(user?'source':'type'));
+  if(user&&!restore&&!workshop)$('labels').focus();
 }
 function upload(file){
   if(!file)return;
-  if(file.size>12*1024*1024)return notify('Try an image smaller than 12 MB.');
+  if(file.size>imageLimit)return notify('Try an image smaller than 12 MB.');
   if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))return notify('Choose a PNG, JPEG, WebP or SVG image.');
+  const ticket=++revision;
   const reader=new FileReader();
-  reader.onload=()=>load(reader.result,'custom',file.name);
-  reader.onerror=()=>notify('Could not read this file.');
+  reader.onload=()=>{if(ticket===revision)load(reader.result,'custom',file.name)};
+  reader.onerror=()=>{if(ticket===revision)notify('Could not read this file.')};
   reader.readAsDataURL(file);
 }
 function collect(){
@@ -214,6 +224,7 @@ function collect(){
   });
   const result=buildGlyphs(ink,source.w,boxes,code,[cut,+$('space').value,+$('width').value,
     +$('arm').value,100-$('level').value,mask]);
+  result.trace={threshold:cut,space:+$('space').value,invert:$('invert').checked};
   const made=[...result.glyphs.values()].filter(g=>g.made).length;
   const all=[...result.glyphs.keys()];
   const missing=[...requested].filter(c=>!result.glyphs.has(c));
@@ -472,4 +483,5 @@ function openPreset(){
 }
 window.addEventListener('hashchange',openPreset);
 beginReview();
+beginProjects();
 if(!openPreset())load(samples[0],'0');

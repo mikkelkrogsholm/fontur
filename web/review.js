@@ -217,9 +217,11 @@ function beginReview(){
     const edit=edits[ch]??={};
     if(edit.locked){
       delete edit.locked;
+      delete edit.trace;
       if(!edit.accepted&&!edit.discarded)delete edits[ch];
     }else{
       edit.locked=Array.from(edit.accepted??baseFace.records.get(ch));
+      if(!fixed&&!edit.locked[3])edit.trace=baseFace.trace;
     }
     reviewDraft=null;
     refreshReview();

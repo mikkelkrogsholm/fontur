@@ -15,7 +15,10 @@
   <span class="version">0.3</span>
   <div class="actions">
     <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+    <input id="projectFile" type="file" accept=".fontur" hidden>
     <button id="open"><i data-icon="folder"></i>Open image</button>
+    <button id="openProject">Open project</button>
+    <button id="saveProject" disabled>Save project</button>
     <button id="save" disabled><i data-icon="vector"></i>Save SVG</button>
     <button class="primary" id="export" disabled><i data-icon="download"></i>Export TTF</button>
   </div>
@@ -164,6 +167,7 @@
   <p>Draw KONTUR in your own style for 29 capitals, ten digits and seven signs. The signs are . , : - ! ? @. Fontur draws the missing characters in orange. Extra letters and digits in the source always override suggestions.</p>
   <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
+  <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Accept or discard any open proposal first. Open the saved file in Fontur to continue offline.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Lowercase keys type capitals. Unavailable characters are left out.</p>
   <p>Images and fonts stay in your browser. The Blood engine runs offline as WebAssembly.</p>
   <form method="dialog"><button class="primary">Got it</button></form>
