@@ -444,9 +444,9 @@ function paint(){
   $('raw').hidden=view!=='source';
   $('art').hidden=$('empty').hidden=true;
   $('stats').textContent='';
-  $('save').disabled=true;
   preview=null;
   if(!face){
+    $('save').disabled=true;
     if(view!=='source')showEmpty('Check the source lettering.');
     return;
   }

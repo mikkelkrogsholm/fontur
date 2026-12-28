@@ -14,6 +14,7 @@ The five [fixed designs](../../tests/designs/five.json) supplied the same six KO
 | 03 | `68d275d` | Added rotation across neighboring words. HarfBuzz rejected the initial build's GSUB for a sparse Full Latin font. Compact coverage fixed ordinary sparse inputs, then interleaved records exposed a second coverage limit. Sharing coverage by lookback distance resolved that case. [Word rotation trials](word-trial.md) |
 | 04 | `2ea405f` | Added offline import, fitting, and approval of one isolated drawing as an alternate, including for protected and locked letters |
 | 05 | `da4fbf4` | Fixed the inherited self-crossing in the initial holdout Slab `m` and its two proportional alternates. The first candidate also fixed the crossing and moved a fixed Serif point by one unit. The selected revision preserved the fixed Serif output. [Lowercase shoulder trials](arch.md) |
+| 06 | This revision | Preserved keyboard focus on **Save SVG** when a valid proof repaints. Chromium, Firefox and WebKit retained focus through a viewport resize and saved the SVG with Enter. |
 
 ## Fixed benchmark
 
@@ -27,9 +28,9 @@ Every selected stage reproduced the 0.5/13 report apart from elapsed time. All 3
 | Serif | 97.79 / 68.25 | 99.81 | 1,277 | 5,988 / 14,377 | 46.64 / 99.77 | 11,016 | 41,548 / 113,425 |
 | Mono | 97.99 / 73.76 | 99.87 | 1,009 | 5,224 / 12,154 | 49.29 / 99.82 | 9,528 | 37,592 / 101,629 |
 
-With substitutions enabled, the test adds Narrow and Wide drawings for each of the 58 eligible Full Latin letters. These 116 forms are included in each point total. Enabled fonts were byte-identical across 01–02 and across 03–05. Stage 03 adds 3,744 bytes per measured font for word rotation.
+With substitutions enabled, the test adds Narrow and Wide drawings for each of the 58 eligible Full Latin letters. These 116 forms are included in each point total. Enabled fonts were byte-identical across 01–02 and across 03–06. Stage 03 adds 3,744 bytes per measured font for word rotation.
 
-| Design | Enabled points, 01–05 | Enabled TTF bytes, 01–02 | Enabled TTF bytes, 03–05 |
+| Design | Enabled points, 01–06 | Enabled TTF bytes, 01–02 | Enabled TTF bytes, 03–06 |
 | --- | ---: | ---: | ---: |
 | Heavy | 12,125 | 56,784 | 60,528 |
 | Narrow | 12,307 | 57,332 | 61,076 |
@@ -45,7 +46,7 @@ The [first holdout](../../tests/designs/validation-06.json) and [final holdout](
 
 The integrated build passed 39 Blood tests with zero lint findings. Strict Latin checks passed on the five fixed fonts and 34 settings exports. The standalone Full Latin runs passed 14 strict font checks each on the fixed set and both holdouts. Chromium, Firefox and WebKit exercised the contextual preview, SVG and TTF export, saved and disabled alternates, imported artwork and byte-exact project reopening. The import test covers locked and protected letters, disconnected parts, a lowercase descender, and stale or invalid files.
 
-The offline archive contains the standalone HTML and reproduced the four shipped fonts. The four library TTFs and their ZIP match `3dcc28f` byte for byte.
+The portable project suite passed all 24 directed browser transfers with zero HTTP requests. The offline archive contains the standalone HTML and reproduced the four shipped fonts. The four library TTFs and their ZIP match `3dcc28f` byte for byte.
 
 ## Reproduce the automated checks
 
@@ -53,15 +54,15 @@ Run from the repository root with the local reference fonts, Playwright browsers
 
 ```sh
 BLOOD_NO_VERDICT_CACHE=1 ./build.sh
-node tests/measure.cjs build/06/05 --extended
-node tests/latin.cjs build/06/05
-node tests/context.cjs build/06/05/context build/06/05
-node tests/latin-settings.cjs build/06/05/settings
-python3 -B tests/check-latin.py build/06/05/latin build/06/05/settings
+node tests/measure.cjs build/06/06 --extended
+node tests/latin.cjs build/06/06
+node tests/context.cjs build/06/06/context build/06/06
+node tests/latin-settings.cjs build/06/06/settings
+python3 -B tests/check-latin.py build/06/06/latin build/06/06/settings
 node tests/browser.cjs
-node tests/latin-workshop.cjs build/06/05/latin-workshop
-node tests/context-workshop.cjs build/06/05/workshop
-node tests/import-alternate.cjs build/06/05/import
+node tests/latin-workshop.cjs build/06/06/latin-workshop
+node tests/context-workshop.cjs build/06/06/workshop
+node tests/import-alternate.cjs build/06/06/import
 for set in validation-06 final-06; do
   out="build/06/$set"
   node tests/measure.cjs "$out" --extended "tests/designs/$set.json"

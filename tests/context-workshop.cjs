@@ -36,7 +36,14 @@ async function keep(page, kind, pressure) {
 }
 
 async function exports(page, verifyWords = false) {
-  const svg = (await download(page, '#save')).bytes;
+  const focused = await page.locator('#save').evaluate(button => {
+    button.focus();
+    paint();
+    return !button.disabled && document.activeElement === button;
+  });
+  assert.ok(focused, 'repainting a valid proof keeps keyboard focus on Save SVG');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+  const svg = fs.readFileSync(await file.path());
   await press(page, '#export');
   await page.waitForFunction(() => document.querySelector('#exportProof').style.fontFamily === 'CurrentProof');
   assert.equal(await page.locator('#exportProof').evaluate(node => getComputedStyle(node).fontFeatureSettings), '"calt" 0');
