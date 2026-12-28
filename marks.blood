@@ -68,10 +68,65 @@ priv fn question(w: f64, style: CapitalStyle, d: f64, control: f64, gap: f64, mu
     dot(gap+cx,0.0,d,control,mut words)
 }
 
+// The outer spiral returns along its inside edge. Join the little a at
+// the bottom of the turn, leaving clear air under its stem.
+priv fn at_sign(w: f64, style: CapitalStyle, control: f64, gap: f64, mut words: Vec<i32>) {
+    let v = std.num.clamp(style.round_side*0.56+6.0,33.0,std.num.min(w*0.119,104.0))
+    let h = std.num.clamp(style.horizontal*0.53+7.0,30.0,v)
+    let stem = std.num.min(w*0.135,v*1.17)
+    let curl = w*0.777
+    let exit = xy(w*0.83,-36.0)
+    let base = xy(w*0.48,-108.0)
+    let left = xy(0.0,298.0)
+    let top = xy(w*0.515,720.0)
+    let right = xy(w,349.0)
+    let joint = xy(curl,73.0)
+    round_point(exit,gap,1,mut words)
+    round_point(xy(w*0.69,base.y),gap,0,mut words)
+    round_point(base,gap,1,mut words)
+    quadrant(base,xy(left.x,base.y),left,control,gap,mut words)
+    quadrant(left,xy(left.x,top.y),top,control,gap,mut words)
+    quadrant(top,xy(right.x,top.y),right,control,gap,mut words)
+    quadrant(right,xy(right.x,joint.y),joint,control,gap,mut words)
+    round_point(xy(w*0.637,73.0),gap,0,mut words)
+    round_point(xy(w*0.61,154.0),gap,1,mut words)
+
+    let foot = xy(w*0.425,86.0)
+    let west = xy(w*0.211,297.0)
+    let head = xy(w*0.44,508.0)
+    round_point(xy(w*0.546,foot.y),gap,0,mut words)
+    round_point(foot,gap,1,mut words)
+    quadrant(foot,xy(west.x,foot.y),west,control,gap,mut words)
+    quadrant(west,xy(west.x,head.y),head,control,gap,mut words)
+    round_point(xy(w*0.556,head.y),gap,0,mut words)
+    round_point(xy(w*0.61,449.0),gap,1,mut words)
+    round_point(xy(w*0.61,500.0),gap,1,mut words)
+    round_point(xy(w*0.61+stem,500.0),gap,1,mut words)
+    let turn = xy(w*0.61+stem,210.0)
+    let inner = xy(curl,joint.y+h)
+    let east = xy(w-v,right.y)
+    let north = xy(top.x,top.y-h)
+    let west_inner = xy(v,left.y)
+    let south = xy(base.x,base.y+h)
+    round_point(turn,gap,1,mut words)
+    quadrant(turn,xy(turn.x,inner.y),inner,control,gap,mut words)
+    quadrant(inner,xy(east.x,inner.y),east,control,gap,mut words)
+    quadrant(east,xy(east.x,north.y),north,control,gap,mut words)
+    quadrant(north,xy(west_inner.x,north.y),west_inner,control,gap,mut words)
+    quadrant(west_inner,xy(west_inner.x,south.y),south,control,gap,mut words)
+    round_point(xy(w*0.66,south.y),gap,0,mut words)
+    round_point(xy(exit.x-h*0.40,exit.y+h),gap,1,mut words)
+    close_round(mut words)
+
+    let rx = (w*0.399-stem)*0.5
+    ring(gap+w*0.61-rx,west.y,rx,211.0-h*1.10,control,true,mut words)
+}
+
 fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let stroke = std.num.clamp(style.upright*0.90,30.0,176.0)
     let d = std.num.clamp(style.upright*0.64+49.0,64.0,168.0)
     let width = match cp {
+        64 => std.num.clamp(style.round_width*1.28,680.0,1110.0)
         63 => std.num.max(style.width*0.70,d*2.38)
         45 => std.num.max(style.width*0.48,2.0*d)
         33 => std.num.max(stroke,d)
@@ -92,6 +147,7 @@ fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
         polygon(dash,x,mut words)
     } else if cp == 33 { exclamation(width,stroke,d,curve,x,mut words) }
     else if cp == 63 { question(width,style,d,curve,x,mut words) }
+    else if cp == 64 { at_sign(width,style,curve,x,mut words) }
     else if cp == 44 { comma(d,curve,x,mut words) }
     else {
         dot(x+d*0.5,0.0,d,curve,mut words)

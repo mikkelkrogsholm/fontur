@@ -37,3 +37,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 06 · Draw a question mark from the bowl and stem measurements
 
 **Keep** The softened terminal, tapered neck and matching dot read clearly in “HVAD SÅ?” across the original samples. The five question marks score 44.74–67.82%, adding 34 points and 116 TTF bytes each. A–Z stays identical. The low-resolution Narrow alert is unchanged in cause and the 448 px check passes. [Five design measurements](06.json)
+
+### 07 · Make an open spiral with a joined a for the at sign
+
+**Keep** All three example addresses render an unbroken outer stroke and an open inner counter. The sign adds 59 points per font. The five scores of 31.35–40.43% suggest the spiral sits too high and wide in the heavier faces. Narrow still passes the independent large rendering. [Five design measurements](07.json)
