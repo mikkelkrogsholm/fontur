@@ -2,7 +2,7 @@
 
 **Draw a word. Make a font.** Fontur turns a single row of lettering into a TrueType font and an editable SVG wordmark. The engine is written in [Blood](https://blood-lang.org/) (blood-lang) and runs as WebAssembly in your browser.
 
-[Download Fontur.html](https://github.com/mikkelkrogsholm/fontur/raw/refs/heads/main/Fontur.html) · [Get the sample font](https://github.com/mikkelkrogsholm/fontur/raw/refs/heads/main/docs/Fontur-Display.ttf) · [Inspect the SVG](docs/fontur.svg)
+[Download Fontur (ZIP)](https://github.com/mikkelkrogsholm/fontur/raw/refs/heads/main/docs/Fontur.zip) · [Get the sample font](https://github.com/mikkelkrogsholm/fontur/raw/refs/heads/main/docs/Fontur-Display.ttf) · [Inspect the SVG](docs/fontur.svg)
 
 ## Fontur drew its own F
 
@@ -14,7 +14,7 @@ The app uses the first F as its icon. All three source drawings live in [example
 
 ## Try it
 
-Save **Fontur.html** and open it in a browser. The app fits in one file and works offline. Your images stay on your device.
+Unzip the download and open **Fontur.html** in a browser. The app fits in one file and works offline. Your images stay on your device.
 
 1. Switch from **Kontur Display** to **Kontur Slab**. Open **Outlines** to see how the curves change.
 2. Select **E**, **L** and **H** under **Construct letters**. Type **HELLO** in the preview. Only the O came from the original drawing.
@@ -53,7 +53,7 @@ Use Blood 0.0.25, a WebAssembly linker and Node.js. The build looks for `wasm-ld
 ./build.sh
 ```
 
-This checks, tests and lints the Blood package and builds **Fontur.html**. Only the browser tests need npm dependencies.
+This checks, tests and lints the Blood package and builds **Fontur.html**. Run `./package-offline.sh` with the `zip` command installed to refresh the offline download. Only the browser tests need npm dependencies.
 
 ```sh
 npm ci
