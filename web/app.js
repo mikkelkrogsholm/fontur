@@ -473,10 +473,11 @@ function paint(){
 }
 function showEmpty(msg){$('empty').textContent=msg;$('empty').hidden=false}
 function wordmark(proof){
-  // Include descenders when present. Keep the 0.2 canvas for capitals.
-  const [top,bottom]=drawingRange(proof.items.map(({g})=>g),-190,740);
-  const y=fullLatin?top:-190;
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 '+y+' '+proof.width+' '+(bottom-y)+'" role="img" aria-label="'+xmlAttribute(proof.str)+'">'+paths(proof)+'</svg>';
+  // Keep the original frame and extend it for drawings outside that frame.
+  const [top,bottom]=drawingRange(proof.items.map(({g})=>g),-190,720,0);
+  const y=top<-190?top-20:-190;
+  const height=bottom+20-y;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 '+y+' '+proof.width+' '+height+'" role="img" aria-label="'+xmlAttribute(proof.str)+'">'+paths(proof)+'</svg>';
 }
 $('save').onclick=()=>{
   if(!preview)return;
