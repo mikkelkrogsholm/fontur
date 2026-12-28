@@ -67,7 +67,7 @@ priv fn coordinate_flag(delta: i32, small: i32, positive: i32) -> i32 {
 priv fn encode_glyph(mut b: Vec<u8>, pts: [i32], width: i32) -> Metrics {
     if pts.len() == 0 { return Metrics { advance: width } }
     let count = pts.len()/3
-    let m = Metrics { advance: width, count: count.to_i32(), x0: pts[0], y0: pts[1] }
+    let m = Metrics { advance: width, count: count.to_i32(), x0: pts[0], y0: pts[1], x1: pts[0], y1: pts[1] }
     for k in 0..count {
         let i = k*3
         m.x0 = std.num.min(m.x0,pts[i])

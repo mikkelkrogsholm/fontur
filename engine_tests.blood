@@ -474,6 +474,15 @@ test "TrueType short vectors distinguish zero, both signs and long deltas" {
     assert data.len() == 24
 }
 
+test "TrueType glyph bounds preserve negative maxima" {
+    let points: [i32; 12] = [-90,-70,1, -90,-30,1, -10,-30,1, -10,-70,3]
+    let data: Vec<u8> = []
+    let m = encode_glyph(mut data,points,300)
+    assert m.x0 == -90 && m.y0 == -70 && m.x1 == -10 && m.y1 == -30
+    let bounds: [u8; 8] = [255,166,255,186,255,246,255,226]
+    for i in 0..8 { assert data[2+i] == bounds[i] }
+}
+
 test "long donor terminals keep E and F apertures open across the sliders" {
     let stride: u64 = 164
     let h: u64 = 120
