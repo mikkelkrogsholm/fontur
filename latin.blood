@@ -1,0 +1,284 @@
+namespace fontur
+
+const LATIN_MAX_DRAWINGS: u64 = 348
+const LATIN_MAX_WORDS: u64 = 1200000
+const LATIN_CODE_LIMIT: u64 = 65535
+
+struct LatinStyle {
+    x_height: f64 = 510.0
+    ascender: f64 = 720.0
+    descent: f64 = 172.0
+    round_width: f64 = 453.0
+    arch_width: f64 = 445.0
+    stem: f64 = 100.0
+    wall: f64 = 100.0
+    bar: f64 = 85.0
+    serif: f64 = 0.0
+    serif_depth: f64 = 0.0
+    bracket: f64 = 0.0
+    overshoot: f64 = 8.0
+    control: f64 = 0.414
+    bearing: f64 = 28.0
+    round_bearing: f64 = 25.0
+    dot: f64 = 105.0
+}
+
+// Validate one drawing before reading its point slice. The first point
+// of each contour is on-curve, as required by the packet and SVG bridge.
+fn latin_record_end(words: [i32], at: u64) -> u64 {
+    if at+4 > words.len() { return 0 }
+    let cp = words[at]
+    let n = words[at+2]
+    if cp <= 32 || cp == 160 || cp >= LATIN_CODE_LIMIT.to_i32() ||
+       (cp >= 0xd800 && cp <= 0xdfff) || n < 3 || n > 16000 ||
+       words[at+1] < 1 || words[at+1] > 5000 ||
+       words[at+3] < 0 || words[at+3] > 1 { return 0 }
+    let end = at+4+3*n.to_u64()
+    if end > words.len() { return 0 }
+    let first = at+4
+    for i in 0..n.to_u64() {
+        let p = at+4+3*i
+        let flags = words[p+2]
+        if words[p] < 0 || words[p] > 6000 || words[p+1] < -180 || words[p+1] > 1200 ||
+           flags < 0 || flags > 3 || (p == first && (flags & 1) == 0) { return 0 }
+        if (flags & 2) != 0 {
+            if p-first < 6 { return 0 }
+            first = p+3
+        }
+    }
+    if first != end { return 0 }
+    end
+}
+
+fn latin_records(words: [i32]) -> Vec<u64> {
+    if words.len() == 0 || words.len() > LATIN_MAX_WORDS { return [] }
+    let index = Vec.filled<u64>(LATIN_CODE_LIMIT,0)
+    let at: u64 = 0
+    let count: u64 = 0
+    while at < words.len() {
+        let end = latin_record_end(words,at)
+        if end == 0 || count == LATIN_MAX_DRAWINGS { return [] }
+        let cp = words[at].to_u64()
+        if index[cp] != 0 { return [] }
+        index[cp] = at+1
+        at = end
+        count += 1
+    }
+    move index
+}
+
+fn latin_record(words: [i32], index: [u64], cp: u64) -> [i32] {
+    if cp >= index.len() || index[cp] == 0 { return words[0..0] }
+    let at = index[cp]-1
+    words[at..(at+4+3*words[at+2].to_u64())]
+}
+
+@derive(Copy)
+priv struct LatinBounds {
+    left: f64 = 6000.0
+    right: f64 = 0.0
+    bottom: f64 = 1200.0
+    top: f64 = -180.0
+}
+
+priv fn latin_bounds(record: [i32]) -> LatinBounds {
+    let box = LatinBounds {}
+    for i in 0..((record.len()-4)/3) {
+        let at = 4+3*i
+        let x = record[at].to_f64()
+        let y = record[at+1].to_f64()
+        box.left = std.num.min(box.left,x)
+        box.right = std.num.max(box.right,x)
+        box.bottom = std.num.min(box.bottom,y)
+        box.top = std.num.max(box.top,y)
+    }
+    box
+}
+
+@derive(Copy)
+priv struct LatinSpan {
+    left: f64 = 6000.0
+    next: f64 = 6000.0
+    right: f64 = -180.0
+    previous: f64 = -180.0
+    count: u32 = 0
+}
+
+priv fn scan_segment(a: Point, b: Point, axis: f64, vertical: bool, mut span: LatinSpan) {
+    let ay = if vertical { a.x } else { a.y }
+    let by = if vertical { b.x } else { b.y }
+    if (ay <= axis) == (by <= axis) { return }
+    let ax = if vertical { a.y } else { a.x }
+    let bx = if vertical { b.y } else { b.x }
+    let x = ax+(bx-ax)*(axis-ay)/(by-ay)
+    span.next = std.num.min(std.num.max(span.left,x),span.next)
+    span.left = std.num.min(span.left,x)
+    span.previous = std.num.max(std.num.min(span.right,x),span.previous)
+    span.right = std.num.max(span.right,x)
+    span.count += 1
+}
+
+// Read the donor at an axis crossing. Include implied quadratic points,
+// so an off-curve extremum cannot be mistaken for the edge of a stem.
+priv fn latin_scan(record: [i32], axis: f64, vertical: bool) -> LatinSpan {
+    let span = LatinSpan {}
+    let first: u64 = 4
+    while first < record.len() {
+        let end = first
+        while (record[end+2] & 2) == 0 { end += 3 }
+        let start = xy(record[first].to_f64(),record[first+1].to_f64())
+        let last = start
+        let i = first+3
+        while i <= end {
+            let p = xy(record[i].to_f64(),record[i+1].to_f64())
+            if (record[i+2] & 1) != 0 {
+                scan_segment(last,p,axis,vertical,mut span)
+                last = p
+                i += 3
+                continue
+            }
+            let next = if i == end { first } else { i+3 }
+            let q = xy(record[next].to_f64(),record[next+1].to_f64())
+            let on = (record[next+2] & 1) != 0
+            let target = if on { q } else { interpolate(p,q,0.5) }
+            let previous = last
+            for step in 1..9 {
+                let sampled = bezier(last,p,target,step.to_f64()/8.0)
+                scan_segment(previous,sampled,axis,vertical,mut span)
+                previous = sampled
+            }
+            last = target
+            i += if on { 6 } else { 3 }
+        }
+        scan_segment(last,start,axis,vertical,mut span)
+        first = end+3
+    }
+    span
+}
+
+fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
+    let upright = latin_record(words,index,72)
+    if upright.len() == 0 { upright = latin_record(words,index,75) }
+    let round = latin_record(words,index,79)
+    if upright.len() == 0 || round.len() == 0 { return LatinStyle {} }
+
+    let h = latin_bounds(upright)
+    let o = latin_bounds(round)
+    let ow = o.right-o.left
+    let oh = o.top-o.bottom
+    let hw = h.right-h.left
+    let up = latin_scan(upright,h.bottom+0.29*(h.top-h.bottom),false)
+    let foot = latin_scan(upright,h.bottom+0.022*(h.top-h.bottom),false)
+    let above = latin_scan(upright,h.bottom+0.12*(h.top-h.bottom),false)
+    let middle = latin_scan(round,(o.bottom+o.top)/2.0,false)
+    let top = latin_scan(round,(o.left+o.right)/2.0,true)
+    let shoulder = latin_scan(round,o.bottom+oh*0.85,false)
+    let stem = std.num.clamp(if up.count >= 4 { up.next-up.left } else { hw*0.18 },22.0,245.0)
+    let side = if middle.count >= 4 { (middle.next-middle.left+middle.right-middle.previous)/2.0 } else { stem }
+    let cross = if top.count >= 4 { (top.next-top.left+top.right-top.previous)/2.0 } else { stem*0.85 }
+    let bar = std.num.clamp(cross,stem*0.25,stem*1.12)
+    let extension = if up.count >= 4 && foot.count >= 4 { up.left-foot.left } else { 0.0 }
+    let serif = if extension > 12.0 { std.num.min(extension*0.80,stem*0.75) } else { 0.0 }
+    let bracket = if serif > 0.0 && above.count >= 4 {
+        std.num.clamp((up.left-above.left)*0.55,0.0,serif*0.45)
+    } else { 0.0 }
+    let bearing = std.num.clamp((h.left+upright[1].to_f64()-h.right)/2.0,8.0,140.0)
+    let round_bearing = std.num.clamp((o.left+round[1].to_f64()-o.right)/2.0,bearing*0.50,bearing)
+    let height = std.num.clamp(514.0+(655.0-ow)*0.072+stem*0.09-serif*0.24,475.0,555.0)
+    let period = latin_record(words,index,46)
+    let dot = if period.len() == 0 { stem }
+              else {
+                  let bounds = latin_bounds(period)
+                  (bounds.right-bounds.left+bounds.top-bounds.bottom)/2.0
+              }
+    LatinStyle {
+        x_height: height,
+        ascender: std.num.clamp(h.top,696.0,730.0),
+        descent: std.num.clamp(157.0+stem*0.105,160.0,180.0),
+        round_width: std.num.clamp(ow*0.76,230.0,935.0),
+        arch_width: std.num.clamp(hw*0.78,228.0,930.0),
+        stem: stem*0.96,
+        wall: std.num.clamp(side*0.92,stem*0.65,stem*1.23),
+        bar: std.num.min(bar*0.91,height*0.295),
+        serif: serif,
+        serif_depth: std.num.clamp(bar*0.53,19.0,serif*0.60+19.0),
+        bracket: bracket,
+        overshoot: std.num.clamp(5.0+oh*0.006,6.0,12.0),
+        control: std.num.clamp(0.414+((shoulder.right-shoulder.left)/std.num.max(ow,1.0)-0.714)*1.10,0.27,0.63),
+        bearing: bearing,
+        round_bearing: round_bearing,
+        dot: std.num.clamp(dot*0.89,stem*0.75,stem*1.13)
+    }
+}
+
+// Geometry is local. Compute the final bearings from the drawn extents.
+// Keep this independent of the recipe so accents can reuse whole records.
+fn latin_begin(cp: i32, mut words: Vec<i32>) -> u64 {
+    let at = words.len()
+    words.push(cp)
+    words.push(0)
+    words.push(0)
+    words.push(1)
+    at
+}
+
+fn latin_finish(at: u64, left: f64, right: f64, mut words: Vec<i32>) {
+    let count = (words.len()-at-4)/3
+    let lo = words[at+4]
+    let hi = lo
+    for i in 0..count {
+        let x = words[at+4+3*i]
+        lo = std.num.min(lo,x)
+        hi = std.num.max(hi,x)
+    }
+    let offset = (left+0.5).to_i32()-lo
+    for i in 0..count { words[at+4+3*i] += offset }
+    words[at+1] = hi+offset+(right+0.5).to_i32()
+    words[at+2] = count.to_i32()
+}
+
+// Reflect the local recipe while preserving winding and first point flags.
+fn latin_reflect(start: u64, width: f64, turn: bool, height: f64, mut words: Vec<i32>) {
+    let first = start
+    while first < words.len() {
+        let end = first
+        while (words[end+2] & 2) == 0 { end += 3 }
+        for i in 0..((end-first)/3+1) {
+            let at = first+3*i
+            words[at] = (width+0.5).to_i32()-words[at]
+            if turn { words[at+1] = (height+0.5).to_i32()-words[at+1] }
+        }
+        if !turn {
+            words[end+2] &= 1
+            let a = first+3
+            let b = end
+            while a < b {
+                for k in 0..3 {
+                    let v = words[a+k]
+                    words[a+k] = words[b+k]
+                    words[b+k] = v
+                }
+                a += 3
+                b -= 3
+            }
+            words[end+2] |= 2
+        }
+        first = end+3
+    }
+}
+
+@export("ft_latin")
+pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
+    if out.len() < words.len() { return 0 }
+    let index = latin_records(words)
+    if index.len() == 0 { return 0 }
+    let style = latin_style(words,index)
+    let result: Vec<i32> = []
+    for value in words { result.push(value) }
+    for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {
+        if index[cp.to_u64()] == 0 { latin_lowercase(cp,style,mut result) }
+    }
+    if result.len() > out.len() || latin_records(result).len() == 0 { return 0 }
+    for i in 0..result.len() { out[i] = result[i] }
+    result.len().to_u32()
+}

@@ -30,6 +30,17 @@ function buildGlyphs(ink,w,boxes,labels,options){
   const packet = new Int32Array(e.memory.buffer,words[0],len).slice();
   return {packet, glyphs:unpack(packet)};
 }
+function expandLatin(packet){
+  if(!(packet instanceof Int32Array) || !packet.length || packet.length>1200000){
+    throw Error('Invalid Latin glyph packet.');
+  }
+  const {e,buffer}=runtime();
+  const result=buffer(new Int32Array(Math.min(1200000,packet.length+600000)));
+  const len=e.ft_latin(...buffer(packet),...result);
+  if(!len) throw Error('The Latin glyph packet could not be expanded.');
+  const expanded=new Int32Array(e.memory.buffer,result[0],len).slice();
+  return {packet:expanded,glyphs:unpack(expanded)};
+}
 // Replace one generated record in a packet with the returned record.
 function proposeGlyph(record,{kind,pressure=50,symmetric=true,crossing=false}={}){
   const mode=['Narrow','Wide','Pen'].indexOf(kind);
@@ -46,7 +57,7 @@ function proposeGlyph(record,{kind,pressure=50,symmetric=true,crossing=false}={}
 }
 function trueType(packet,family){
   const {e,buffer} = runtime();
-  const font = buffer(new Uint8Array(4096+2*packet.length));
+  const font = buffer(new Uint8Array(8192+2*packet.length));
   const size = e.ft_font(...buffer(packet),...buffer(new TextEncoder().encode(family)),...font);
   if(!size) throw Error('The font could not be saved. Check its family name.');
   return new Uint8Array(e.memory.buffer,font[0],size).slice();

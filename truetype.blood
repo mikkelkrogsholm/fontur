@@ -110,8 +110,7 @@ priv fn encode_glyph(mut b: Vec<u8>, pts: [i32], width: i32) -> Metrics {
     m
 }
 
-// One format 4 segment per scalar. The lowercase aliases point to the
-// same glyphs as the capitals. No outlines are duplicated.
+// One format 4 segment per scalar. Shared IDs need only one drawing.
 priv fn character_map(mut b: Vec<u8>, ids: [i32]) -> i32 {
     let cps: Vec<i32> = []
     for i in 0..ids.len() {
@@ -191,20 +190,77 @@ priv fn naming(mut b: Vec<u8>, family: [u8]) {
     for c in values { b.push(c) }
 }
 
-priv fn os_table(mut b: Vec<u8>, last: i32, avg: i32) {
+@derive(Copy)
+priv struct FontLayout {
+    ascender: i32 = 920
+    descender: i32 = -180
+    x_height: i32 = 720
+    unicode_first: u32 = 1
+    unicode_second: u32 = 0
+}
+
+priv fn os_table(mut b: Vec<u8>, last: i32, avg: i32, layout: FontLayout) {
     let fields: [i32; 15] = [4,avg,400,5,0,650,600,0,75,650,600,0,350,50,290]
     for v in fields { short(mut b,v) }
     short(mut b,0)
     for i in 0..10 { b.push(0) }
-    long(mut b,if last > 127 { 3 } else { 1 })
-    for i in 0..3 { long(mut b,0) }
+    long(mut b,layout.unicode_first)
+    long(mut b,layout.unicode_second)
+    for i in 0..2 { long(mut b,0) }
     long(mut b,0x464e5452)
-    let info: [i32; 8] = [192,32,last,920,-180,0,920,180]
+    let info: [i32; 8] = [192,32,last,layout.ascender,layout.descender,0,layout.ascender,-layout.descender]
     for v in info { short(mut b,v) }
     long(mut b,0)
     long(mut b,0)
-    let more: [i32; 5] = [720,720,0,32,1]
+    let more: [i32; 5] = [layout.x_height,720,0,32,1]
     for v in more { short(mut b,v) }
+}
+
+priv fn font_latin_layout(words: [i32], ids: [i32], peak: Metrics, index: [u64]) -> FontLayout {
+    let layout = FontLayout {
+        ascender: std.num.max(920,peak.y1),
+        descender: std.num.min(-180,peak.y0),
+        unicode_first: 3
+    }
+    let body = latin_record(words,index,120)
+    let dotted = body.len() == 0
+    if dotted { body = latin_record(words,index,105) }
+    if body.len() > 0 {
+        layout.x_height = 0
+        for i in 0..body[2].to_u64() {
+            let at = 4+3*i
+            layout.x_height = std.num.max(layout.x_height,body[at+1])
+            if dotted && (body[at+2] & 2) != 0 { break }
+        }
+    } else { layout.x_height = latin_style(words,index).x_height.to_i32() }
+    for cp in 256..ids.len() {
+        if ids[cp] == 0 { continue }
+        if cp <= 383 { layout.unicode_first |= 4 }
+        if cp >= 384 && cp <= 591 { layout.unicode_first |= 8 }
+        if cp >= 0x1e00 && cp <= 0x1eff { layout.unicode_first |= 1 << 29 }
+        if cp >= 8192 && cp <= 8303 { layout.unicode_first |= 0x80000000 }
+        if cp >= 8352 && cp <= 8399 { layout.unicode_second |= 2 }
+        if cp >= 8448 && cp <= 8527 { layout.unicode_second |= 8 }
+        if cp >= 8592 && cp <= 8703 { layout.unicode_second |= 32 }
+        if cp >= 8704 && cp <= 8959 { layout.unicode_second |= 64 }
+    }
+    layout
+}
+
+// The original workshop generates capitals, digits and basic marks. A
+// drawn lowercase or a wider code point requests the expanded mapping.
+priv fn expanded_font(words: [i32]) -> bool {
+    let at: u64 = 0
+    let count: u64 = 0
+    while at+4 <= words.len() {
+        let cp = words[at]
+        if (cp >= 97 && cp <= 122) || cp >= 223 || cp == 160 || count >= 70 { return true }
+        let n = words[at+2]
+        if n < 2 || n > 16000 { return false }
+        at += 4+3*n.to_u64()
+        count += 1
+    }
+    false
 }
 
 // TrueType requires real glyph zero. A hollow box makes accidental use
@@ -216,8 +272,12 @@ priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
     put(mut buf,8,0x00030020)
     let missing: [i32; 24] = [40,0,1,40,720,1,480,720,1,480,0,3,
                                96,56,1,424,56,1,424,664,1,96,664,3]
-    let ids = Vec.filled<i32>(256,0)
+    let expanded = expanded_font(words)
+    let latin_index: Vec<u64> = if expanded { latin_records(words) } else { [] }
+    if expanded && latin_index.len() == 0 { return [] }
+    let ids = Vec.filled<i32>(if expanded { LATIN_CODE_LIMIT } else { 256 },0)
     ids[32] = 1
+    if expanded { ids[160] = 1 }
     let start = buf.len()
     let offsets: Vec<u32> = [0]
     let metrics: Vec<Metrics> = []
@@ -226,21 +286,23 @@ priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
     metrics.push(Metrics { advance: 290 })
     let index: u64 = 0
     while index < words.len() {
-        if index+4 > words.len() || metrics.len() > 71 { return [] }
+        if index+4 > words.len() || (!expanded && metrics.len() > 71) { return [] }
         let cp = words[index]
         let advance = words[index+1]
         let n = words[index+2]
-        if cp <= 32 || cp >= 224 || n < 2 || n > 16000 || advance < 1 || advance > 5000 { return [] }
+        if !expanded && (cp <= 32 || cp >= 224 || n < 2 || n > 16000 || advance < 1 || advance > 5000) { return [] }
         let next = index+4+3*n.to_u64()
-        if next > words.len() || words[next-1] < 2 { return [] }
-        for k in 0..n.to_u64() {
-            let j = index+4+3*k
-            if words[j] < 0 || words[j] > 6000 || words[j+1] < -180 || words[j+1] > 1200 ||
-               words[j+2] < 0 || words[j+2] > 3 { return [] }
+        if !expanded {
+            if next > words.len() || words[next-1] < 2 { return [] }
+            for k in 0..n.to_u64() {
+                let j = index+4+3*k
+                if words[j] < 0 || words[j] > 6000 || words[j+1] < -180 || words[j+1] > 1200 ||
+                   words[j+2] < 0 || words[j+2] > 3 { return [] }
+            }
         }
         let gid = metrics.len().to_i32()
         ids[cp.to_u64()] = gid
-        if (cp >= 65 && cp <= 90) || cp == 197 || cp == 198 || cp == 216 {
+        if !expanded && ((cp >= 65 && cp <= 90) || cp == 197 || cp == 198 || cp == 216) {
             ids[cp.to_u64()+32] = gid
         }
         offsets.push((buf.len()-start).to_u32())
@@ -270,7 +332,9 @@ priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
     let last_cp = character_map(mut buf,ids)
     record(mut buf,1,"cmap",at)
     at = buf.len()
-    os_table(mut buf,last_cp,sum/total)
+    let layout = if expanded { font_latin_layout(words,ids,peak,latin_index) }
+                 else { FontLayout { unicode_first: if last_cp > 127 { 3 } else { 1 } } }
+    os_table(mut buf,last_cp,sum/total,layout)
     record(mut buf,0,"OS/2",at)
     let head = buf.len()
     long(mut buf,65536)
@@ -288,7 +352,7 @@ priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
     record(mut buf,3,"head",head)
     at = buf.len()
     long(mut buf,65536)
-    let hhea: [i32; 16] = [920,-180,0,peak.advance,peak.x0,min_right,peak.x1,1,0,0,0,0,0,0,0,total]
+    let hhea: [i32; 16] = [layout.ascender,layout.descender,0,peak.advance,peak.x0,min_right,peak.x1,1,0,0,0,0,0,0,0,total]
     for v in hhea { short(mut buf,v) }
     record(mut buf,4,"hhea",at)
     at = buf.len()

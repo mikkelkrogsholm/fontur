@@ -43,3 +43,21 @@ Every face in the [Latin baseline](00-latin.json) maps 76 of 350 code points. Th
 | Mono | 1009 | 5224 | 11108 | 7.68% | 33.05% | 36.02% | 99.87% |
 
 The lowest 448 px overlap for any individual outline was 99.60%. An isolated synthetic fixture verified partial expansion, including a drawn lowercase, retained aliases, missing glyphs and the soft-hyphen proof. Trial 00 is the starting selection. It consumes no measured trial.
+
+## 01 · First lowercase families and expanded TrueType mapping
+
+Infer the lowercase proportions, weight, contrast, shoulders, serifs and bearings from the original outlines. The Blood recipes share quadratic bowls and arches and draw distinct `bdhijlmnopqru`. The expanded export retains all 46 original records, maps the 13 new drawings directly and uses one blank glyph for U+0020 and U+00A0 at advance 290. Trial 00 mapped 76 characters through 46 drawings, 29 case aliases and one space. Trial 01 maps 61 characters through 59 distinct drawings and two spaces. There are no duplicate drawings or case aliases in the expanded export.
+
+The [existing benchmark](01.json) reproduced every row of [00](00.json) apart from runtime. The five original TrueType files, five SVGs and both specimen sheets match 00 byte for byte. The uncached build passed all 27 Blood tests with zero lint findings. Native export tests exercised 348 drawing records, sparse Unicode mappings through U+2265, both spaces and the TrueType checksum. The [Latin benchmark](01-latin.json) verified the original records and exported outlines and advances on all five designs. The independent contour review checked every new drawing for crossings, counter containment and dot separation across the five designs and Ink. Ink also retains all 46 original records and reproduces its legacy export bytes.
+
+| Design | Points 00 → 01 | TTF bytes 00 → 01 | Latin SVG bytes 00 → 01 | Genuine lowercase 00 → 01 | Visible lowercase 00 → 01 | Visible ASCII 00 → 01 | TTF/path overlap at 448 px 00 → 01 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Heavy | 1037 → 1334 | 5296 → 6220 | 11631 → 15280 | 0% → 7.75% | 7.83% → 7.75% | 33.45% → 37.55% | 99.91% → 99.91% |
+| Narrow | 1057 → 1354 | 5360 → 6280 | 11647 → 15304 | 0% → 7.32% | 5.47% → 7.32% | 23.65% → 35.49% | 99.86% → 99.85% |
+| Slab | 1235 → 1613 | 5796 → 6908 | 12992 → 17299 | 0% → 7.19% | 8.19% → 7.19% | 35.75% → 34.86% | 99.88% → 99.88% |
+| Serif | 1277 → 1655 | 5988 → 7092 | 13330 → 17584 | 0% → 4.29% | 4.52% → 4.29% | 19.60% → 20.78% | 99.81% → 99.82% |
+| Mono | 1009 → 1306 | 5224 → 6144 | 11108 → 14714 | 0% → 4.18% | 7.68% → 4.18% | 33.05% → 20.26% | 99.87% → 99.86% |
+
+The lowest individual render overlap remains 99.60%. Exported x-height is 502–532 units across the five designs and 537 in Ink, with a 720-unit cap height. The specimen sheets show disproportionate width in the Serif arches, especially `h n u` at 10–13% overlap, and Slab `n` is nearly as wide as its capital `H`. The `j` hook is among the weakest shapes across the five designs. Ink's new strokes are thin beside the uneven weights in its original drawings. Mono has the largest visible-score drop after removing the case aliases. Danish lowercase remains undrawn and its visible score falls to zero in all five designs.
+
+Keep 01 as the first working lowercase and export foundation. Further lowercase, accents and symbols remain open.

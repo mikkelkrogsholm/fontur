@@ -1,0 +1,118 @@
+namespace fontur
+
+test "lowercase outlines close, wind correctly and keep counters and terminals separate" {
+    let styles: [LatinStyle; 4] = [
+        LatinStyle {},
+        LatinStyle { x_height: 555.0, round_width: 230.0, arch_width: 228.0,
+                     stem: 235.0, wall: 235.0, bar: 160.0, descent: 180.0, dot: 225.0, control: 0.63 },
+        LatinStyle { round_width: 570.0, arch_width: 566.0, stem: 129.0, wall: 126.0,
+                     bar: 60.0, serif: 70.0, serif_depth: 41.0, bracket: 19.0, control: 0.36 },
+        LatinStyle { round_width: 282.0, arch_width: 280.0, stem: 27.0, wall: 30.0,
+                     bar: 22.0, control: 0.52, dot: 41.0 }
+    ]
+    for s in styles {
+        for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {
+            let glyph: Vec<i32> = []
+            latin_lowercase(cp,s,mut glyph)
+            assert latin_record_end(glyph,0) == glyph.len()
+            let descends = cp == 106 || cp == 112 || cp == 113
+            let counter = cp == 98 || cp == 100 || cp == 111 || cp == 112 || cp == 113
+            let dotted = cp == 105 || cp == 106
+            let low = 720
+            let high = 0
+            let rings: u32 = 0
+            let first: u64 = 4
+            let outer: Vec<Point> = []
+            for i in 0..glyph[2].to_u64() {
+                let j = 4+3*i
+                assert glyph[j] >= 0 && glyph[j] < glyph[1]
+                low = std.num.min(low,glyph[j+1])
+                high = std.num.max(high,glyph[j+1])
+                if (glyph[j+2] & 2) == 0 { continue }
+                let contour = glyph[first..(j+3)]
+                assert has_counter(contour) == (counter && rings == 1)
+                let path = sample_open_outline(contour)
+                for k in 0..path.len() {
+                    let end = (k+1)%path.len()
+                    for l in (k+2)..path.len() {
+                        let after = (l+1)%path.len()
+                        if after != k {
+                            assert !figure_edges_cross(path[k],path[end],path[l],path[after])
+                        }
+                    }
+                    if rings == 1 {
+                        if counter {
+                            assert figure_encloses(outer,path[k])
+                            for l in 0..outer.len() {
+                                assert !near_figure_edge(path[k],outer[l],outer[(l+1)%outer.len()])
+                                assert !figure_edges_cross(path[k],path[end],outer[l],outer[(l+1)%outer.len()])
+                            }
+                        } else { assert path[k].y > s.x_height+20.0 }
+                    }
+                }
+                if rings == 0 { outer = move path }
+                first = j+3
+                rings += 1
+            }
+            assert rings == (if counter || dotted { 2u32 } else { 1u32 })
+            assert (low < -140) == descends
+            if cp == 98 || cp == 100 || cp == 104 || cp == 108 { assert high == s.ascender.to_i32() }
+            if cp == 111 { assert high == (s.x_height+s.overshoot+0.5).to_i32() && low < 0 }
+        }
+    }
+}
+
+test "Latin expansion keeps all existing records and rejects invalid contours and output slices" {
+    let packet: Vec<i32> = []
+    for value in [73i32,155,4,0,27,0,1,27,720,1,127,720,1,127,0,3] { packet.push(value) }
+    let out = Vec.filled<i32>(9000,0)
+    let size = expand_latin(packet,mut out).to_u64()
+    assert size > packet.len()
+    for i in 0..packet.len() { assert packet[i] == out[i] }
+    assert latin_records(out[0..size]).len() == LATIN_CODE_LIMIT
+    let again = Vec.filled<i32>(size,0)
+    assert expand_latin(out[0..size],mut again).to_u64() == size
+    for i in 0..size { assert again[i] == out[i] }
+    let short = Vec.filled<i32>(size-1,0)
+    assert expand_latin(packet,mut short) == 0
+    assert expand_latin(packet[0..(packet.len()-1)],mut again) == 0
+    packet[6] = 0
+    assert expand_latin(packet,mut again) == 0
+    packet[6] = 1
+    let size = packet.len()
+    for i in 0..size { packet.push(packet[i]) }
+    assert expand_latin(packet,mut again) == 0
+}
+
+test "expanded TrueType maps actual drawings, shares spaces and accepts 348 distinct code points" {
+    let packet: Vec<i32> = []
+    let stub: [i32; 13] = [65,280,3,1,25,0,1,25,530,1,250,0,3]
+    for cp in 33..379 {
+        if cp == 160 { continue }
+        packet.push(cp.to_i32())
+        for i in 1..stub.len() { packet.push(stub[i]) }
+    }
+    for cp in [0x1e9ei32,0x2264,0x2265] {
+        packet.push(cp)
+        for i in 1..stub.len() { packet.push(stub[i]) }
+    }
+    assert packet.len() == 348*stub.len()
+    let bytes = Vec.filled<u8>(26000,0)
+    let n = font(packet,std.bytes.of_str("Latin"),mut bytes).to_u64()
+    assert n > 10000 && checksum(bytes[0..n]) == 0xb1b0afba
+    assert ttf_glyph(bytes,32) == 1 && ttf_glyph(bytes,160) == 1
+    assert ttf_glyph(bytes,65) > 1 && ttf_glyph(bytes,97) > 1
+    assert ttf_glyph(bytes,65) != ttf_glyph(bytes,97)
+    assert ttf_glyph(bytes,0x2265) == 349 && ttf_glyph(bytes,0x2266) == 0
+    let os = 65536*ttf_short(bytes,20)+ttf_short(bytes,22)
+    assert ttf_short(bytes,os+86) == 530 && ttf_short(bytes,os+88) == 720
+    assert ttf_short(bytes,os+66) == 0x2265
+
+    let small: [i32; 26] = [65,280,3,1,25,0,1,25,720,1,250,0,3,
+                            98,280,3,1,25,0,1,25,530,1,250,0,3]
+    assert font(small,std.bytes.of_str("Latin"),mut bytes) > 0
+    assert ttf_glyph(bytes,97) == 0 && ttf_glyph(bytes,98) > 0
+    packet.push(0x2266)
+    for i in 1..stub.len() { packet.push(stub[i]) }
+    assert font(packet,std.bytes.of_str("Latin"),mut bytes) == 0
+}
