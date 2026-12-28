@@ -32,9 +32,13 @@ fn quarter_controls(q: Quarter, gap: f64, mut words: Vec<i32>) {
     round_point(q.trail,gap,0,mut words)
 }
 
+fn draw_quarter(q: Quarter, gap: f64, mut words: Vec<i32>) {
+    quarter_controls(q,gap,mut words)
+    round_point(q.end,gap,1,mut words)
+}
+
 fn quadrant(start: Point, corner: Point, end: Point, control: f64, gap: f64, mut words: Vec<i32>) {
-    quarter_controls(quarter(start,corner,end,control),gap,mut words)
-    round_point(end,gap,1,mut words)
+    draw_quarter(quarter(start,corner,end,control),gap,mut words)
 }
 
 priv fn bezier(a: Point, b: Point, c: Point, t: f64) -> Point {

@@ -1,0 +1,112 @@
+namespace fontur
+
+priv fn hook_turn(start: Point, bottom: Point, end: Point, control: f64, gap: f64, mut words: Vec<i32>) {
+    quadrant(start,xy(start.x,bottom.y),bottom,control,gap,mut words)
+    quadrant(bottom,xy(end.x,bottom.y),end,control,gap,mut words)
+}
+
+priv fn letter_j(w: f64, style: CapitalStyle, hook: f64, gap: f64, mut words: Vec<i32>) {
+    let serif = style.serif
+    let stem_right = w-serif
+    let stem_left = stem_right-style.upright
+    let bar = std.num.min(style.horizontal,CAP_HEIGHT*0.28)
+    let turn = std.num.max(CAP_HEIGHT*0.30,bar+CAP_HEIGHT*0.14)
+    let control = style.round_control
+    let outer_left = xy(0.0,turn)
+    let outer_right = xy(stem_right,turn)
+    let inner_left = xy(hook,turn)
+    let inner_right = xy(stem_left,turn)
+
+    round_point(outer_left,gap,1,mut words)
+    round_point(inner_left,gap,1,mut words)
+    hook_turn(inner_left,xy((hook+stem_left)/2.0,bar),inner_right,control,gap,mut words)
+    if serif > 0.0 {
+        let thick = std.num.min(style.horizontal*0.92,serif*0.66)
+        round_point(xy(stem_left,CAP_HEIGHT-thick),gap,1,mut words)
+        round_point(xy(stem_left-serif,CAP_HEIGHT-thick),gap,1,mut words)
+        round_point(xy(stem_left-serif,CAP_HEIGHT),gap,1,mut words)
+        round_point(xy(w,CAP_HEIGHT),gap,1,mut words)
+        round_point(xy(w,CAP_HEIGHT-thick),gap,1,mut words)
+        round_point(xy(stem_right,CAP_HEIGHT-thick),gap,1,mut words)
+    } else {
+        round_point(xy(stem_left,CAP_HEIGHT),gap,1,mut words)
+        round_point(xy(stem_right,CAP_HEIGHT),gap,1,mut words)
+    }
+    round_point(outer_right,gap,1,mut words)
+    let curl = quarter(xy(stem_right/2.0,0.0),xy(0.0,0.0),outer_left,control)
+    quadrant(outer_right,xy(stem_right,0.0),curl.start,control,gap,mut words)
+    // The final controls join back to the hook opening.
+    quarter_controls(curl,gap,mut words)
+    close_round(mut words)
+}
+
+priv fn sweep(start: Point, lead: Point, trail: Point, end: Point, gap: f64, mut words: Vec<i32>) {
+    draw_quarter(Quarter { start: start, lead: lead, trail: trail, end: end },gap,mut words)
+}
+
+priv fn letter_s(w: f64, style: CapitalStyle, wall: f64, gap: f64, mut words: Vec<i32>) {
+    let control = style.round_control
+    let bar = std.num.min(style.horizontal,CAP_HEIGHT*0.27)
+    let center = w/2.0
+    let mid_y = CAP_HEIGHT/2.0
+    let bottom_y = CAP_HEIGHT*0.33
+    let top_y = CAP_HEIGHT-bottom_y
+    let spine = std.num.min(bar*0.85+wall*0.15,CAP_HEIGHT*0.23)
+    let high = xy(center,mid_y+spine/2.0)
+    let low = xy(center,mid_y-spine/2.0)
+    let run = (center-wall)*0.56
+    let rise = (low.y-bottom_y)*0.44
+
+    let top_out = xy(center,CAP_HEIGHT)
+    let top_in = xy(center,CAP_HEIGHT-bar)
+    let left_out = xy(0.0,top_y)
+    let left_in = xy(wall,top_y)
+    let bottom_out = xy(center,0.0)
+    let bottom_in = xy(center,bar)
+    let right_out = xy(w,bottom_y)
+    let right_in = xy(w-wall,bottom_y)
+    let upper_out = quarter(top_out,xy(w,top_out.y),xy(w,top_y),control)
+    let upper_in = quarter(top_in,xy(right_in.x,top_in.y),xy(right_in.x,top_y),control)
+    let lower_out = quarter(bottom_out,xy(0.0,bottom_out.y),xy(0.0,bottom_y),control)
+    let lower_in = quarter(bottom_in,xy(wall,bottom_in.y),xy(wall,bottom_y),control)
+    let upper_tip = 0.64
+    let lower_tip = 0.70
+
+    round_point(quarter_at(upper_in,upper_tip),gap,1,mut words)
+    quarter_slice(upper_in,upper_tip,0.0,gap,mut words)
+    quadrant(top_in,xy(wall,top_in.y),left_in,control,gap,mut words)
+    // Both sides of the spine have the same tangent through the waist.
+    sweep(left_in,xy(wall,top_y-(top_y-high.y)*0.52),xy(center-run,high.y+rise),high,gap,mut words)
+    sweep(high,xy(center+run,high.y-rise),xy(w,bottom_y+(high.y-bottom_y)*0.58),right_out,gap,mut words)
+    quadrant(right_out,xy(w,0.0),bottom_out,control,gap,mut words)
+    quarter_slice(lower_out,0.0,lower_tip,gap,mut words)
+    round_point(quarter_at(lower_in,lower_tip),gap,1,mut words)
+    quarter_slice(lower_in,lower_tip,0.0,gap,mut words)
+    quadrant(bottom_in,xy(right_in.x,bar),right_in,control,gap,mut words)
+    sweep(right_in,xy(right_in.x,bottom_y+(low.y-bottom_y)*0.52),xy(center+run,low.y-rise),low,gap,mut words)
+    sweep(low,xy(center-run,low.y+rise),xy(0.0,top_y-(top_y-low.y)*0.58),left_out,gap,mut words)
+    quadrant(left_out,xy(0.0,CAP_HEIGHT),top_out,control,gap,mut words)
+    quarter_slice(upper_out,0.0,upper_tip,gap,mut words)
+    close_round(mut words)
+}
+
+fn open_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let wall = style.round_side*0.70+style.upright*0.30
+    let hook = wall*0.88
+    let j = cp == 74
+    let width = if j {
+        std.num.max(style.round_width*(0.66+style.extension*0.07),
+                    hook+style.upright+CAP_HEIGHT*0.13)+style.serif
+    } else {
+        std.num.max(style.round_width*(0.88+style.extension*0.07),wall*2.0+CAP_HEIGHT*0.125)
+    }
+    let w = (width+0.5).to_i32()
+    let base = words.len()
+    words.push(cp.to_i32())
+    words.push(w+2*gap)
+    words.push(0)
+    words.push(1)
+    if j { letter_j(w.to_f64(),style,hook,gap.to_f64(),mut words) }
+    else { letter_s(w.to_f64(),style,wall,gap.to_f64(),mut words) }
+    words[base+2] = ((words.len()-base-4)/3).to_i32()
+}

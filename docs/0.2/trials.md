@@ -58,3 +58,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 10 · Carry stem serifs into B, D and P
 
 **Keep** Measuring the left overhang improves hidden overlap by 3.62 points in Slab and 4.21 in Serif. This costs 14 points and 72 font bytes each. The other three designs are unaffected. Removing an unnecessary Copy annotation cleared a Blood lint notice and a full rerun confirmed unchanged results. [Five design measurements](10.json)
+
+### 11 · Complete the set with J and S
+
+**Keep** All five now export 26 distinct letters, with mean hidden overlap at 69.46%. The new J has a readable hook but is much too wide on Narrow (7.37%) and Serif (13.08%). The S curves remain smooth on the three example drawings. Independent parsing and round trips pass on all five. [Five design measurements](11.json)

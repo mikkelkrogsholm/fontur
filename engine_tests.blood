@@ -115,11 +115,11 @@ test "extended mode keeps original glyphs and needs a usable donor set" {
     for i in 0..original { assert baseline[i] == words[i] }
 
     let at = original
-    let ids: [i32; 13] = [65,77,86,87,88,89,90,66,68,80,67,71,81]
+    let ids: [i32; 15] = [65,77,86,87,88,89,90,66,68,80,67,71,81,74,83]
     for cp in ids {
         assert words[at] == cp && words[at+3] == 1
         let end = at+4+3*words[at+2].to_u64()
-        if cp == 66 || cp == 68 || cp == 80 || cp == 67 || cp == 71 || cp == 81 {
+        if cp == 66 || cp == 68 || cp == 80 || cp == 67 || cp == 71 || cp == 81 || cp == 74 || cp == 83 {
             let start = at+4
             let rings: u32 = 0
             let controls: u32 = 0
@@ -136,7 +136,7 @@ test "extended mode keeps original glyphs and needs a usable donor set" {
                     start = p+3
                 }
             }
-            let expected = if cp == 66 { 3 } else if cp == 67 || cp == 71 { 1 } else { 2 }
+            let expected = if cp == 66 { 3 } else if cp == 67 || cp == 71 || cp == 74 || cp == 83 { 1 } else { 2 }
             assert rings == expected && controls >= 8 && baseline == 0
         }
         at = end
@@ -155,6 +155,21 @@ test "extended mode keeps original glyphs and needs a usable donor set" {
     codes[1] = 65
     codes[2] = 79
     assert build(pixels,80,boxes,codes,opts,mut words).to_u64() == original
+
+    let supplied: [u32; 5] = [84,79,78,74,83]
+    let supplied_boxes: [u32; 20] = [0,0,24,40,26,0,52,40,54,0,80,40,0,0,24,40,26,0,52,40]
+    let with_open = build(pixels,80,supplied_boxes,supplied,opts,mut words).to_u64()
+    assert with_open > original
+    at = 0
+    let preserved: u32 = 0
+    while at < with_open {
+        if words[at] == 74 || words[at] == 83 {
+            assert words[at+3] == 0
+            preserved += 1
+        }
+        at += 4+3*words[at+2].to_u64()
+    }
+    assert at == with_open && preserved == 2
 }
 
 priv fn signed_turn(p: [i32], a: u64, b: u64, c: u64) -> i32 {
@@ -213,6 +228,82 @@ test "angular outlines stay simple and correctly wound at width and weight extre
                     }
                 }
             }
+        }
+    }
+}
+
+priv fn outline_point(words: [i32], i: u64) -> Point {
+    xy(words[i].to_f64(),words[i+1].to_f64())
+}
+
+priv fn sample_open_outline(words: [i32]) -> Vec<Point> {
+    let last = outline_point(words,0)
+    let samples: Vec<Point> = [last]
+    let i: u64 = 3
+    while i < words.len() {
+        let p = outline_point(words,i)
+        if (words[i+2] & 1) != 0 {
+            samples.push(p)
+            last = p
+            i += 3
+            continue
+        }
+        let next = (i+3)%words.len()
+        let q = outline_point(words,next)
+        let on_curve = (words[next+2] & 1) != 0
+        let end = if on_curve { q } else { interpolate(p,q,0.5) }
+        let count: u64 = if next == 0 { 8 } else { 9 }
+        for step in 1..count { samples.push(bezier(last,p,end,step.to_f64()/8.0)) }
+        last = end
+        i += if on_curve { 6 } else { 3 }
+    }
+    move samples
+}
+
+priv fn turn_at(a: Point, b: Point, c: Point) -> f64 {
+    (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
+}
+
+test "open hooks and sweeps keep one simple contour at narrow and wide settings" {
+    let styles: [CapitalStyle; 3] = [
+        CapitalStyle { upright: 198.0, horizontal: 169.0, round_width: 731.0, round_side: 205.0,
+                       round_control: 0.51, extension: 0.85 },
+        CapitalStyle { upright: 166.0, horizontal: 83.0, round_width: 713.0, round_side: 187.0,
+                       round_control: 0.43, serif: 94.0 },
+        CapitalStyle { upright: 90.0, horizontal: 86.0, round_width: 634.0, round_side: 90.0,
+                       round_control: 0.63, extension: 0.40 }
+    ]
+    let scales: [f64; 2] = [60.0/90.0,140.0/90.0]
+    let ids: [u32; 2] = [74,83]
+    for style in styles {
+        for scale in scales {
+            let adjusted = CapitalStyle {
+                upright: style.upright, horizontal: style.horizontal, round_width: style.round_width*scale,
+                round_side: style.round_side, round_control: style.round_control,
+                serif: style.serif, extension: style.extension
+            }
+            let glyphs: Vec<i32> = []
+            for cp in ids {
+                let start = glyphs.len()
+                open_capital(cp,adjusted,23,mut glyphs)
+                let outline = glyphs[(start+4)..glyphs.len()]
+                assert (outline[2] & 1) != 0 && !has_counter(outline)
+                let path = sample_open_outline(outline)
+                let n = path.len()
+                for a in 0..n {
+                    let b = (a+1)%n
+                    for c in (a+2)..n {
+                        let d = (c+1)%n
+                        if d == a { continue }
+                        let lhs = turn_at(path[a],path[b],path[c])*turn_at(path[a],path[b],path[d])
+                        let rhs = turn_at(path[c],path[d],path[a])*turn_at(path[c],path[d],path[b])
+                        assert lhs >= 0.0 || rhs >= 0.0
+                    }
+                }
+            }
+            let ttf = Vec.filled<u8>(4096,0)
+            let n = font(glyphs,std.bytes.of_str("Test"),mut ttf).to_u64()
+            assert n > 600 && checksum(ttf[0..n]) == 0xb1b0afba
         }
     }
 }
