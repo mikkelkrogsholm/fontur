@@ -90,7 +90,7 @@ fn slash_o(source: [u8], w: u64, cut: u8, style: CapitalStyle, gap: i32, mut wor
 fn join_ae(style: CapitalStyle, arm: f64, gap: i32, mut words: Vec<i32>) {
     let cap = CAP_HEIGHT
     let stem = style.upright
-    let leg = style.upright*0.35+style.horizontal*0.55
+    let leg = style.upright*0.11+style.horizontal*0.71
     let bar = std.num.min(style.horizontal,cap*0.23)
     let shelf = std.num.min(style.serif*0.72,style.width*0.09)
     let tip = std.num.min(style.serif*0.62,bar*0.43)
@@ -100,12 +100,12 @@ fn join_ae(style: CapitalStyle, arm: f64, gap: i32, mut words: Vec<i32>) {
                   (1.08+style.extension*0.25-style.broad_bar*0.03)
     let width = std.num.max(natural,left_space+right_space)
     let w = (width+0.5).to_i32()
-    let join = std.num.max(left_space,std.num.min(width*0.48,width-right_space))
+    let join = std.num.max(left_space,std.num.min(width*0.5,width-right_space))
     let stem_right = join+stem
-    let overlap = std.num.min(stem*0.24,(join-shelf)*0.11)
+    let overlap = std.num.min(stem*0.07,(join-shelf)*0.04)
     let outer = edge(shelf,0.0,join+overlap,cap)
     let projection = std.f64.sqrt(1.0+outer.slope*outer.slope)
-    let inner = inset(outer,std.num.min(leg,(join-shelf)*0.32/projection))
+    let inner = inset(outer,std.num.min(leg,(join-shelf)*0.292/projection))
     let apex = on_x(inner,join)
 
     // Keep room for both E apertures, the A counter and the serif tips.
@@ -115,6 +115,9 @@ fn join_ae(style: CapitalStyle, arm: f64, gap: i32, mut words: Vec<i32>) {
     let center = std.num.clamp(style.crossbar*0.62+cap*0.52*0.38,low+thick/2.0,high-thick/2.0)
     let above = center+thick/2.0
     let below = center-thick/2.0
+    // Give the diagonal a lower crossbar so its triangular counter stays open.
+    let lower_bar = std.num.min(below,cap*0.32)
+    let upper_bar = std.num.min(above,lower_bar+thick*0.9)
     let upper = cap-bar
     let top_end = width-(width-stem_right)*0.035
     let mid_end = stem_right+(width-stem_right)*(0.45+0.43*arm)
@@ -135,11 +138,11 @@ fn join_ae(style: CapitalStyle, arm: f64, gap: i32, mut words: Vec<i32>) {
         xy(mid_end-mid_tip,below),xy(stem_right,below),xy(stem_right,bar),
         xy(width-tip*1.6,bar),xy(width-tip*0.65,bar+tip),xy(width,bar+tip),xy(width,0.0),
         xy(join-shelf*0.62,0.0),xy(join-shelf*0.62,tip),xy(join,tip),
-        xy(join,below),at(inner,below),at(inner,tip),
+        xy(join,lower_bar),at(inner,lower_bar),at(inner,tip),
         xy(foot_end,tip),xy(foot_end,0.0)
     ]
     polygon(points,gap.to_f64(),mut words)
-    let counter: [Point; 3] = [at(inner,above),xy(join,above),apex]
+    let counter: [Point; 3] = [at(inner,upper_bar),xy(join,upper_bar),apex]
     polygon(counter,gap.to_f64(),mut words)
     words[base+2] = ((words.len()-base-4)/3).to_i32()
 }

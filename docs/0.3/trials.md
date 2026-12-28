@@ -45,3 +45,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 08 · Lower the spiral and limit its expansion
 
 **Keep** The a now sits close to the middle of the colon. The five-sign comparison for @ improves in Heavy (+9.11), Narrow (+18.67) and Slab (+27.38), at a cost in Serif (−2.60) and Mono (−6.18). Mean overlap of the seven marks rises to 62.94% with the same point count. The new bottom of −161 fits both exports. [Five design measurements](08.json)
+
+### 09 · Open the triangular counter of Æ
+
+**Keep** Separating the two crossbars leaves more air in “BLÅBÆR”, particularly in the heaviest example. Æ gains 5.01, 9.18 and 8.87 points in Heavy, Serif and Mono. It loses 0.92 and 1.79 in Narrow and Slab. The Danish mean rises from 68.21% to 69.56% at no point cost. [Five design measurements](09.json)
