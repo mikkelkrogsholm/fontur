@@ -135,3 +135,21 @@ The [Latin benchmark](05-latin.json) maps 240 of 350 code points, up from 76 in 
 Genuine lowercase scored 0% in 00 and equals visible lowercase in 04 and 05. The 81 new lowercase letters account for the gains across all five designs. Every previous per-letter score, the ASCII and Danish subscores, and the previous per-letter export overlaps match 04. The lowest individual export overlap is 99.49% for Serif `ë`, down from 99.53% in 04. The uncached build passed all 31 Blood tests with zero lint findings. Independent fontTools and Shapely checks passed on all 978 new outlines across the five designs and Ink. The outlines span −180 to 915 units, with at least 11 units of clearance from each mark to its base.
 
 The reviewed specimens show `École` and `Țară` fully drawn, with `Ł` and `ß` still missing. The shorter right-hand mark on `ť` clears its crossbar. Cedillas and ogoneks sit just below the base with a small visible gap. Serif `ĵ` scores 16.47%, and Mono `ď` scores 27.66%; the latter widens by 70 units to fit its caron. Keep 05 for the added coverage and preservation of the accepted drawings. The remaining 110 mappings stay open.
+
+## 06 · Draw the remaining 29 Latin letters
+
+Add `ª µ º Ð Þ ß ð þ Đ đ Ħ ħ ı Ĳ ĳ ĸ Ŀ ŀ Ł ł ŉ Ŋ ŋ Œ œ Ŧ ŧ ſ ẞ`. Reuse packet contours for the ordinals, dotless i, IJ pairs, kra and middle-dot forms. Draw joined bowls, descenders and crossed stems with each face’s proportions and stroke weights. Join the O and E contours in both cases. Give `ß` a rounded upper turn and `ẞ` an angular capital shoulder.
+
+The [Latin benchmark](06-latin.json) maps 269 of 350 code points per face, up from 76 in [00](00-latin.json) and 240 in [05](05-latin.json). It counts 267 distinct ink drawings, up from 46 and 238. U+0020 and U+00A0 share one blank glyph at advance 290. Case aliases and duplicate ink outlines both total zero. All 238 earlier records and their exported outlines and advances match 05 on the five designs and Ink. The 46 original records, outlines and advances retain their 00 fingerprints. The [existing benchmark](06.json) reproduces [00](00.json) and [05](05.json) apart from runtime. All five default TTFs, all five default SVGs and both specimen sheets match both trials byte for byte.
+
+| Design | Visible lowercase 00 → 05 → 06 | Mean for the 16 new lowercase letters | Points 05 → 06 | TTF / Latin SVG bytes 05 → 06 | TTF/path overlap at 448 px 05 → 06 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Heavy | 7.83% → 61.33% → 70.41% | 71.49% | 7021 → 7812 | 27532 / 75861 → 30436 / 84624 | 99.90% → 99.90% |
+| Narrow | 5.47% → 53.07% → 60.20% | 56.13% | 7170 → 7947 | 27952 / 75967 → 30816 / 84472 | 99.84% → 99.84% |
+| Slab | 8.19% → 55.69% → 64.01% | 65.51% | 8266 → 9191 | 30516 / 84882 → 33708 / 94564 | 99.87% → 99.88% |
+| Serif | 4.52% → 39.24% → 45.99% | 53.13% | 8468 → 9405 | 31460 / 86267 → 34708 / 96010 | 99.79% → 99.79% |
+| Mono | 7.68% → 42.10% → 48.23% | 48.28% | 7146 → 7931 | 27912 / 75777 → 30800 / 84430 | 99.83% → 99.83% |
+
+Genuine lowercase scored 0% in 00 and equals visible lowercase in 05 and 06. All earlier lowercase and export overlap scores match 05, including the ASCII and Danish subscores. The lowest individual export overlap is 99.47% for Serif `ª`, down from 99.49% in 05. The uncached build passed all 32 Blood tests with zero lint findings. Independent fontTools and Shapely checks passed on all 174 new outlines across the five designs and Ink. New point bounds span −177 to 733 units, and the sampled minimum clearance between contours is 5.5 units in Ink `ª`.
+
+The five coverage sheets and the six-design word proof show the new letters in `Łódź`, `Straße`, `STRAẞE`, `Œuvre` and `cœur`. Narrow `ĳ` scores 24.89%, Serif `ß` 33.78% and Mono `ŀ` 13.80%. Ink `ĸ` inherits the dark diagonal from its capital K donor. Keep 06 for full letter coverage and the gains in lowercase fidelity across all five designs. The 81 remaining mappings are punctuation, symbols and non-letter numbers.

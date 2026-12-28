@@ -1,0 +1,41 @@
+namespace fontur
+
+test "special Latin letters add 29 distinct bounded records and retain input drawings" {
+    let packet: Vec<i32> = []
+    for cp in [73i32,74,75,76] {
+        let at = latin_begin(cp,mut packet)
+        special_polygon([xy(0.0,0.0),xy(0.0,720.0),xy(80.0,720.0),
+                         xy(80.0,0.0)],mut packet)
+        latin_finish(at,20.0,25.0,LatinStyle {},mut packet)
+    }
+    let out = Vec.filled<i32>(32000,0)
+    let size = expand_latin(packet,mut out).to_u64()
+    assert size > packet.len()
+    let record = out[0..size]
+    let index = latin_records(record)
+    assert index.len() == LATIN_CODE_LIMIT
+    for i in 0..packet.len() { assert packet[i] == record[i] }
+    for cp in LATIN_SPECIALS {
+        let glyph = latin_record(record,index,cp.to_u64())
+        assert glyph.len() > 0 && glyph[3] == 1
+        let box = latin_bounds(glyph)
+        assert box.left > 0.0 && box.right < glyph[1].to_f64()
+        assert box.bottom >= -180.0 && box.top <= 920.0
+        for other in LATIN_SPECIALS {
+            if other >= cp { continue }
+            let candidate = latin_record(record,index,other.to_u64())
+            if glyph.len() != candidate.len() { continue }
+            let distinct = false
+            for i in 4..glyph.len() {
+                if glyph[i] != candidate[i] { distinct = true }
+            }
+            assert distinct
+        }
+    }
+    let dotless = latin_record(record,index,0x0131)
+    let dotted = latin_record(record,index,105)
+    assert dotless[2] < dotted[2]
+    assert latin_bounds(dotless).top < latin_bounds(dotted).top
+    assert latin_bounds(latin_record(record,index,0x014a)).bottom < -150.0
+    assert latin_bounds(latin_record(record,index,0x014b)).bottom < -150.0
+}

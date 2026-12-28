@@ -100,7 +100,7 @@ test "lowercase outlines close, wind correctly and keep counters and terminals s
 test "Latin expansion keeps all existing records and rejects invalid contours and output slices" {
     let packet: Vec<i32> = []
     for value in [73i32,155,4,0,27,0,1,27,720,1,127,720,1,127,0,3] { packet.push(value) }
-    let out = Vec.filled<i32>(24000,0)
+    let out = Vec.filled<i32>(32000,0)
     let size = expand_latin(packet,mut out).to_u64()
     assert size > packet.len()
     for i in 0..packet.len() { assert packet[i] == out[i] }

@@ -1,0 +1,326 @@
+namespace fontur
+
+// Draw from the outside of a right descender to its inside. The hook
+// turns left beneath the baseline while keeping its terminal open.
+priv fn special_eng_hook(right: f64, stem: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let reach = std.num.max(79.0,stem*0.68)
+    let inside = right-stem
+    let tip = inside-reach
+    let low = -s.descent
+    let bend = low*0.24
+    let bar = std.num.min(s.bar,s.descent*0.49)
+    let outer = xy(right,bend)
+    let bottom = xy(inside-reach*0.24,low)
+    let inner = xy(inside,bend)
+    let under = xy(bottom.x,low+bar)
+    latin_line(outer.x,outer.y,mut words)
+    special_turn(outer,xy(right,low),bottom,s,mut words)
+    latin_quad(xy(tip+reach*0.31,low),xy(tip,low+bar*0.36),mut words)
+    latin_line(tip+reach*0.15,low+bar*1.14,mut words)
+    latin_quad(xy(tip+reach*0.43,under.y),under,mut words)
+    special_turn(under,xy(inside,under.y),inner,s,mut words)
+}
+
+fn special_eng(s: LatinStyle, mut words: Vec<i32>) {
+    let stem = s.stem*0.98
+    let w = std.num.max(s.diagonal_width*1.19,stem*2.0+179.0)
+    let h = 720.0
+    let foot = s.serif
+    let left = foot
+    let right = left+w
+    let start = left+stem
+    let end = right-stem
+    let tip = start+stem*0.13
+    let span = end-tip
+    let weight = s.stem*0.62+s.wall*0.32
+    let estimate = h*0.70/span
+    let land = std.num.clamp(31.0+weight*std.f64.sqrt(1.0+estimate*estimate),h*0.24,h*0.55)
+    let slope = (h-land)/span
+    let offset = std.num.min(land-18.0,weight*std.f64.sqrt(1.0+slope*slope))
+    stem_left(left,0.0,h,foot,foot,s,mut words)
+    latin_line(tip,h,mut words)
+    latin_line(end,land,mut words)
+    if foot > 0.0 {
+        latin_line(end,h-s.serif_depth,mut words)
+        latin_line(end-foot,h-s.serif_depth,mut words)
+        latin_line(end-foot,h,mut words)
+    } else { latin_line(end,h,mut words) }
+    latin_line(right+foot,h,mut words)
+    if foot > 0.0 {
+        latin_line(right+foot,h-s.serif_depth,mut words)
+        latin_line(right,h-s.serif_depth,mut words)
+    }
+    special_eng_hook(right,stem,s,mut words)
+    latin_line(end,land-offset,mut words)
+    latin_line(start,h-offset+slope*(tip-start),mut words)
+    stem_right_foot(start,0.0,foot,s,mut words)
+    close_round(mut words)
+}
+
+fn special_hooked_arch(code: i32, s: LatinStyle, mut words: Vec<i32>) {
+    let left = s.serif
+    let stem = s.stem
+    let inner = left+stem
+    let w = std.num.max(s.arch_width-s.serif*1.06,2.0*stem+104.0)
+    let right = left+w
+    let h = s.x_height
+    let foot = std.num.min(s.serif,(w-2.0*stem)*0.27)
+    if code == 0x014b {
+        let arch = latin_arch(inner,right,s)
+        stem_left(left,0.0,h,s.serif,s.serif,s,mut words)
+        latin_line(inner,h,mut words)
+        latin_line(arch.entry.x,arch.entry.y,mut words)
+        latin_arch_outer(arch,s,mut words)
+        special_eng_hook(right,stem,s,mut words)
+        latin_arch_inner(arch,s,mut words)
+        stem_right_foot(inner,0.0,foot,s,mut words)
+    } else {
+        let floor = -s.overshoot
+        let outer_bottom = xy(left+w*0.44,floor)
+        let inner_bottom = xy(left+w*0.48,floor+s.bar*0.87)
+        let inner_right = right-stem
+        let outer_join = xy(inner,floor+65.0)
+        let inner_join = xy(inner,inner_bottom.y+82.0)
+        let raised = xy(inner_right,inner_bottom.y+110.0)
+        stem_left(left,-s.descent,h,foot,foot,s,mut words)
+        latin_line(inner,h,mut words)
+        latin_line(inner_join.x,inner_join.y,mut words)
+        special_turn(inner_join,xy(inner,inner_bottom.y),inner_bottom,s,mut words)
+        special_turn(inner_bottom,xy(inner_right,inner_bottom.y),raised,s,mut words)
+        latin_line(inner_right,h,mut words)
+        latin_line(right,h,mut words)
+        stem_right_foot(right,0.0,foot,s,mut words)
+        latin_line(inner_right,0.0,mut words)
+        latin_line(inner_right,floor+65.0,mut words)
+        special_turn(xy(inner_right,floor+65.0),xy(inner_right,floor),outer_bottom,s,mut words)
+        special_turn(outer_bottom,xy(inner,floor),outer_join,s,mut words)
+        stem_right_foot(inner,-s.descent,foot,s,mut words)
+    }
+    close_round(mut words)
+}
+
+fn special_h(code: i32, s: LatinStyle, mut words: Vec<i32>) {
+    let stem = s.stem
+    let w = std.num.max(s.arch_width-s.serif*0.9,stem*2.0+104.0)
+    if code == 0x0127 {
+        let left = std.num.max(s.serif,stem*0.61+27.0)
+        let inner = left+stem
+        let h = s.ascender
+        let right = left+w
+        let low = s.x_height+(h-s.x_height)*0.37
+        let t = std.num.min(std.num.clamp(s.bar*0.55,24.0,65.0),(h-low)*0.55)
+        let reach = left
+        let foot = std.num.min(s.serif,(w-2.0*stem)*0.28)
+        let arch = latin_arch(inner,right,s)
+        latin_line(left-foot,0.0,mut words)
+        if foot > 0.0 {
+            latin_line(left-foot,s.serif_depth,mut words)
+            latin_line(left,s.serif_depth,mut words)
+        }
+        latin_line(left,low,mut words)
+        latin_line(left-reach,low,mut words)
+        latin_line(left-reach,low+t,mut words)
+        latin_line(left,low+t,mut words)
+        latin_line(left,h,mut words)
+        latin_line(inner,h,mut words)
+        latin_line(inner,low+t,mut words)
+        latin_line(inner+reach*0.76,low+t,mut words)
+        latin_line(inner+reach*0.76,low,mut words)
+        latin_line(inner,low,mut words)
+        latin_line(arch.entry.x,arch.entry.y,mut words)
+        latin_arch_outer(arch,s,mut words)
+        stem_right_foot(right,0.0,foot,s,mut words)
+        stem_inner_foot(arch.inner_side.x,foot,s,mut words)
+        latin_arch_inner(arch,s,mut words)
+        stem_right_foot(inner,0.0,foot,s,mut words)
+        close_round(mut words)
+        return
+    }
+    let h = 720.0
+    let ext = std.num.max(stem*0.40+37.0,s.serif+13.0)
+    let left = ext
+    let a = left+stem
+    let d = a+w-stem
+    let b = d-stem
+    let low = h*0.45
+    let high = h*0.76
+    let main = std.num.min(s.bar,h*0.18)
+    let second = std.num.clamp(s.bar*0.59,24.0,72.0)
+    let foot = std.num.min(s.serif*0.72,(b-a)*0.34)
+    let depth = s.serif_depth
+    let path: [Point; 36] = [
+        xy(left-foot,0.0),xy(left-foot,depth),xy(left,depth),xy(left,high),
+        xy(0.0,high),xy(0.0,high+second),xy(left,high+second),
+        xy(left,h-depth),xy(left-foot,h-depth),xy(left-foot,h),
+        xy(a+foot,h),xy(a+foot,h-depth),xy(a,h-depth),xy(a,high+second),
+        xy(b,high+second),xy(b,h-depth),xy(b-foot,h-depth),xy(b-foot,h),
+        xy(d+foot,h),xy(d+foot,h-depth),xy(d,h-depth),xy(d,high+second),
+        xy(d+ext,high+second),xy(d+ext,high),xy(d,high),xy(d,depth),
+        xy(d+foot,depth),xy(d+foot,0.0),xy(b-foot,0.0),xy(b-foot,depth),
+        xy(b,depth),xy(b,low),xy(a,low),xy(a,depth),xy(a+foot,depth),xy(a+foot,0.0)
+    ]
+    special_outline(path,mut words)
+    special_polygon([xy(a,low+main),xy(b,low+main),xy(b,high),xy(a,high)],mut words)
+}
+
+// Axis-aligned serif points coincide with their stems in unserifed styles.
+priv fn special_outline(points: [Point], mut words: Vec<i32>) {
+    let prev = xy(-999.0,-999.0)
+    for p in points {
+        if p.x != prev.x || p.y != prev.y {
+            latin_line(p.x,p.y,mut words)
+            prev = p
+        }
+    }
+    close_round(mut words)
+}
+
+fn special_slash_l(code: i32, s: LatinStyle, mut words: Vec<i32>) {
+    let upper = code == 0x0141
+    let h = if upper { 720.0 } else { s.ascender }
+    let stem = s.stem*(if upper { 1.0 } else { 0.93 })
+    let ext = std.num.max(stem*0.52,49.0)+s.serif*0.18
+    let right = ext+stem
+    let y = h*(if upper { 0.39 } else { 0.46 })
+    let slope = if upper { 0.46 } else { 0.55 }
+    let t = std.num.clamp(s.bar*0.69,23.0,81.0)
+    let reach = ext*(if upper { 0.98 } else { 0.74 })
+    let foot = s.serif
+    let depth = s.serif_depth
+    let end = right+(if upper { std.num.max(s.arch_width*0.82,stem+72.0) } else { std.num.max(32.0,foot*1.03) })
+    let sole = if upper { s.bar } else { std.num.clamp(s.bar*0.60,25.0,60.0) }
+    let rise = if upper { sole+depth*1.08 } else { sole*0.72 }
+    let a = y+stem*slope
+    special_outline([
+        xy(ext-foot,0.0),xy(ext-foot,depth),xy(ext,depth),xy(ext,y),
+        xy(0.0,y-ext*slope),xy(0.0,y-ext*slope+t),xy(ext,y+t),
+        xy(ext,h-depth),xy(ext-foot,h-depth),xy(ext-foot,h),xy(right+foot,h),
+        xy(right+foot,h-depth),xy(right,h-depth),xy(right,a+t),
+        xy(right+reach,a+reach*slope+t),xy(right+reach,a+reach*slope),xy(right,a),
+        xy(right,sole),xy(end-std.num.max(8.0,foot*0.27),sole),xy(end,rise),xy(end,0.0)
+    ],mut words)
+}
+
+fn special_stroke_t(code: i32, s: LatinStyle, mut words: Vec<i32>) {
+    let stem = s.stem
+    let t = std.num.clamp(s.bar*0.61,23.0,72.0)
+    if code == 0x0166 {
+        let w = std.num.max(s.diagonal_width*1.08,stem+172.0)
+        let h = 720.0
+        let x = (w-stem)*0.5
+        let right = x+stem
+        let bar = s.bar
+        let serif = s.serif
+        let d = s.serif_depth
+        let y = h*0.41
+        let reach = (w-stem)*0.35
+        special_outline([
+            xy(x-serif,0.0),xy(x-serif,d),xy(x,d),xy(x,y),xy(x-reach,y),
+            xy(x-reach,y+t),xy(x,y+t),xy(x,h-bar),xy(d,h-bar),xy(0.0,h-bar-d*0.81),
+            xy(0.0,h),xy(w,h),xy(w,h-bar-d*0.81),xy(w-d,h-bar),xy(right,h-bar),
+            xy(right,y+t),xy(right+reach,y+t),xy(right+reach,y),xy(right,y),
+            xy(right,d),xy(right+serif,d),xy(right+serif,0.0)
+        ],mut words)
+        return
+    }
+    let reach = std.num.max(stem*0.61,50.0)
+    let x = reach
+    let right = x+stem
+    let top = std.num.min(s.ascender-31.0,s.x_height+114.0)
+    let bar_y = s.x_height*0.80
+    let low = s.x_height*0.38
+    let bar = std.num.min(s.bar,bar_y*0.24)
+    let bend = low*0.47
+    let bottom = xy(right+reach*0.34,-s.overshoot*0.68)
+    let inside = xy(right+reach*0.35,bottom.y+bar)
+    let exit = xy(right+reach,bottom.y+bar*0.60)
+    for p in [xy(x,bend),xy(x,low),xy(x-reach*0.84,low),xy(x-reach*0.84,low+t),
+              xy(x,low+t),xy(x,bar_y),xy(0.0,bar_y),xy(0.0,bar_y+bar),
+              xy(x,bar_y+bar),xy(x,top),xy(right,top),xy(right,bar_y+bar),
+              xy(right+reach,bar_y+bar),xy(right+reach,bar_y),xy(right,bar_y),
+              xy(right,low+t),xy(right+reach*0.69,low+t),xy(right+reach*0.69,low),xy(right,low),
+              xy(right,bend)] { latin_line(p.x,p.y,mut words) }
+    special_turn(xy(right,bend),xy(right,inside.y),inside,s,mut words)
+    latin_quad(xy(right+reach*0.69,inside.y),xy(exit.x,exit.y+bar*0.31),mut words)
+    latin_line(exit.x,exit.y-bar*0.60,mut words)
+    latin_quad(xy(right+reach*0.72,bottom.y),bottom,mut words)
+    quarter_controls(quarter(bottom,xy(x,bottom.y),xy(x,bend),s.control),0.0,mut words)
+    close_round(mut words)
+}
+
+fn special_long_s(s: LatinStyle, mut words: Vec<i32>) {
+    let foot = s.serif
+    let x = std.num.max(33.0,s.stem*0.30)+foot
+    let inner = x+s.stem*0.91
+    let h = s.ascender
+    let shoulder = std.num.max(72.0,s.x_height*0.19)
+    let end = inner+shoulder
+    let bar = std.num.min(s.bar,h*0.16)
+    let top = xy(inner+shoulder*0.43,h)
+    let side = xy(x,h-std.num.max(137.0,s.stem*0.84))
+    let join = xy(inner,side.y)
+    let crown = xy(inner+shoulder*0.39,h-bar)
+    latin_line(x-foot,0.0,mut words)
+    if foot > 0.0 {
+        latin_line(x-foot,s.serif_depth,mut words)
+        latin_line(x,s.serif_depth,mut words)
+    }
+    latin_line(side.x,side.y,mut words)
+    special_turn(side,xy(x,h),top,s,mut words)
+    latin_quad(xy(end-shoulder*0.12,h),xy(end,h-bar*0.42),mut words)
+    latin_line(end-shoulder*0.18,h-bar*1.34,mut words)
+    latin_quad(xy(inner+shoulder*0.65,crown.y),crown,mut words)
+    special_turn(crown,xy(inner,crown.y),join,s,mut words)
+    stem_right_foot(inner,0.0,foot,s,mut words)
+    close_round(mut words)
+}
+
+fn special_sharp_s(code: i32, s: LatinStyle, mut words: Vec<i32>) {
+    let upper = code == 0x1e9e
+    let h = if upper { 720.0 } else { s.ascender }
+    let stem = s.stem*(if upper { 1.0 } else { 0.91 })
+    let bar = s.bar
+    let w = std.num.max(s.round_width*(if upper { 1.20 } else { 1.01 }),stem+s.wall+165.0)
+    let x = s.serif
+    let inner = x+stem
+    let right = x+w
+    let medial = if upper { h*0.54 } else { s.x_height*0.65 }
+    let neck = inner+(w-stem)*0.29
+    let side = xy(right,medial*0.50)
+    let low = xy(inner+(w-stem)*0.50,-s.overshoot*0.74)
+    let top = xy(inner+(w-stem)*0.42,h)
+    let high = xy(right-w*0.06,h*(if upper { 0.79 } else { 0.83 }))
+    let exit = xy(inner+(w-stem)*0.19,low.y+bar*0.30)
+    let return_point = xy(low.x,low.y+bar*0.84)
+    let inside = xy(right-s.wall*0.91,side.y)
+    let reverse = xy(neck,medial-s.bar*0.61)
+    let foot = std.num.min(s.serif,(exit.x-inner)*0.68)
+    latin_line(x-foot,0.0,mut words)
+    if foot > 0.0 {
+        latin_line(x-foot,s.serif_depth,mut words)
+        latin_line(x,s.serif_depth,mut words)
+    }
+    let shoulder = xy(x,h-std.num.max(h*0.25,stem*0.94))
+    latin_line(shoulder.x,shoulder.y,mut words)
+    special_turn(shoulder,xy(x,h),top,s,mut words)
+    if upper {
+        latin_line(right-w*0.24,h,mut words)
+        latin_line(high.x,high.y,mut words)
+    } else { special_turn(top,xy(high.x,h),high,s,mut words) }
+    latin_line(neck+w*0.16,medial,mut words)
+    latin_quad(xy(right,medial*0.93),side,mut words)
+    special_turn(side,xy(right,low.y),low,s,mut words)
+    latin_quad(xy(exit.x+24.0,low.y),exit,mut words)
+    latin_line(exit.x+8.0,exit.y+bar*0.90,mut words)
+    latin_quad(xy(return_point.x-24.0,return_point.y),return_point,mut words)
+    special_turn(return_point,xy(inside.x,return_point.y),inside,s,mut words)
+    latin_quad(xy(inside.x,reverse.y),reverse,mut words)
+    latin_line(neck,medial+bar*0.42,mut words)
+    latin_line(high.x-(w-stem)*0.29,high.y-bar*0.28,mut words)
+    let crown = xy(top.x,h-bar)
+    latin_quad(xy(crown.x+(w-stem)*0.22,crown.y),crown,mut words)
+    let inner_shoulder = xy(inner,shoulder.y)
+    special_turn(crown,xy(inner,crown.y),inner_shoulder,s,mut words)
+    stem_right_foot(inner,0.0,foot,s,mut words)
+    close_round(mut words)
+}

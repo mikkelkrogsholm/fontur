@@ -1,0 +1,266 @@
+namespace fontur
+
+fn special_turn(a: Point, corner: Point, b: Point, s: LatinStyle, mut words: Vec<i32>) {
+    quadrant(a,corner,b,s.control,0.0,mut words)
+}
+
+priv fn special_flat_eye(left: f64, right: f64, bottom: f64, top: f64,
+                        notch: f64, notch_y: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let center = (bottom+top)*0.5
+    let x = left+(right-left)*0.21
+    latin_line(left,top,mut words)
+    if notch > 0.0 {
+        let half = std.num.min(s.bar*0.32,(top-bottom)*0.13)
+        latin_line(left,notch_y+half,mut words)
+        latin_line(left+notch,notch_y+half,mut words)
+        latin_line(left+notch,notch_y-half,mut words)
+        latin_line(left,notch_y-half,mut words)
+    }
+    latin_line(left,bottom,mut words)
+    let low = xy(x,bottom)
+    latin_line(low.x,low.y,mut words)
+    let edge = xy(right,center)
+    let high = xy(x,top)
+    special_turn(low,xy(right,bottom),edge,s,mut words)
+    special_turn(edge,xy(right,top),high,s,mut words)
+    close_round(mut words)
+}
+
+fn special_stem_bowl(code: i32, s: LatinStyle, mut words: Vec<i32>) {
+    if code == 0x0111 {
+        special_lower_d(s,mut words)
+        return
+    }
+    let capital_d = code == 0x00d0 || code == 0x0110
+    let lower = code == 0x00fe
+    let high = if lower { s.ascender } else { 720.0 }
+    let low = if lower { -s.descent } else { 0.0 }
+    let top = if capital_d { high } else if lower { s.x_height+s.overshoot } else { high*0.82 }
+    let bottom = if capital_d { 0.0 } else if lower { -s.overshoot } else { high*0.16 }
+    let stem = s.stem*(if lower { 0.94 } else { 1.08 })
+    let wall = s.wall*(if lower { 0.95 } else { 1.05 })
+    let weight = std.num.min(s.bar,(top-bottom)*0.22)
+    let extension = std.num.max(57.0,s.serif+s.stem*0.38)*(if code == 0x0110 { 1.17 } else { 1.0 })
+    let left = if capital_d { extension } else { s.serif }
+    let join = left+stem
+    let span = std.num.max(s.round_width*(if lower { 0.94 } else { 1.11 }),stem+wall+113.0)
+    let right = left+span
+    let mid = (bottom+top)*0.50
+    let x = join+(right-join)*0.21
+    let top_bowl = xy(x,top)
+    let bottom_bowl = xy(x,bottom)
+    let bulge = xy(right,mid)
+    let foot = s.serif*0.76
+    latin_line(left-foot,low,mut words)
+    if foot > 0.0 {
+        latin_line(left-foot,low+s.serif_depth,mut words)
+        latin_line(left,low+s.serif_depth,mut words)
+    }
+    let bar_y = mid+(if code == 0x0110 { 19.0 } else { 0.0 })
+    if capital_d {
+        let half = std.num.min(s.bar*0.33,48.0)
+        latin_line(left,bar_y-half,mut words)
+        latin_line(left-extension,bar_y-half,mut words)
+        latin_line(left-extension,bar_y+half,mut words)
+        latin_line(left,bar_y+half,mut words)
+    }
+    if foot > 0.0 {
+        latin_line(left,high-s.serif_depth,mut words)
+        latin_line(left-foot,high-s.serif_depth,mut words)
+    }
+    latin_line(left-foot,high,mut words)
+    if !capital_d {
+        latin_line(join,high,mut words)
+        let upper_join = xy(join,top-weight*0.74)
+        latin_line(upper_join.x,upper_join.y,mut words)
+        special_turn(upper_join,xy(join,top),top_bowl,s,mut words)
+    } else { latin_line(x,top,mut words) }
+    special_turn(top_bowl,xy(right,top),bulge,s,mut words)
+    special_turn(bulge,xy(right,bottom),bottom_bowl,s,mut words)
+    if !capital_d {
+        let lower_join = xy(join,bottom+weight*0.74)
+        special_turn(bottom_bowl,xy(join,bottom),lower_join,s,mut words)
+        stem_right_foot(join,low,foot,s,mut words)
+    }
+    close_round(mut words)
+    let notch = if code == 0x00d0 { (right-wall-join)*0.44 }
+                else if code == 0x0110 { (right-wall-join)*0.71 } else { 0.0 }
+    special_flat_eye(join,right-wall,bottom+weight,top-weight,notch,bar_y,s,mut words)
+}
+
+priv fn special_lower_d(s: LatinStyle, mut words: Vec<i32>) {
+    let reach = std.num.clamp(s.stem*0.69,47.0,117.0)+s.serif*0.27
+    let t = std.num.clamp(s.bar*0.64,23.0,75.0)
+    let start = words.len()
+    let h = s.x_height
+    let roof = h+s.overshoot
+    let floor = -s.overshoot
+    let y = h*0.51
+    let left = reach
+    let stem = left+s.stem
+    let w = left+std.num.max(s.round_width,s.stem+s.wall+125.0)
+    let bar_low = h+(s.ascender-h-t)*0.54
+    let foot = std.num.min(s.serif*0.70,reach)
+    let a = xy(stem,roof-43.0)
+    let b = xy(stem+(w-stem)*0.46,roof)
+    let c = xy(w,y)
+    let d = xy(b.x,floor)
+    let e = xy(stem,floor+49.0)
+    latin_line(left-foot,0.0,mut words)
+    if foot > 0.0 {
+        latin_line(left-foot,s.serif_depth,mut words)
+        latin_line(left,s.serif_depth,mut words)
+    }
+    latin_line(left,bar_low,mut words)
+    latin_line(left-reach,bar_low,mut words)
+    latin_line(left-reach,bar_low+t,mut words)
+    latin_line(left,bar_low+t,mut words)
+    latin_line(left,s.ascender,mut words)
+    latin_line(stem,s.ascender,mut words)
+    latin_line(stem,bar_low+t,mut words)
+    latin_line(stem+reach*0.70,bar_low+t,mut words)
+    latin_line(stem+reach*0.70,bar_low,mut words)
+    latin_line(stem,bar_low,mut words)
+    latin_line(a.x,a.y,mut words)
+    special_turn(a,xy(stem,roof),b,s,mut words)
+    special_turn(b,xy(w,roof),c,s,mut words)
+    special_turn(c,xy(w,floor),d,s,mut words)
+    special_turn(d,xy(stem,floor),e,s,mut words)
+    latin_line(stem,0.0,mut words)
+    close_round(mut words)
+    let rx = (w-s.wall-stem)*0.5
+    let ry = (roof-floor-s.bar*1.82)*0.5
+    ring(stem+rx,(floor+roof)*0.5,rx,ry,s.control,true,mut words)
+    latin_reflect(start,w,false,0.0,mut words)
+}
+
+fn special_eth(s: LatinStyle, mut words: Vec<i32>) {
+    let h = s.x_height
+    let w = std.num.max(s.round_width,2.0*s.wall+125.0)
+    let roof = h*0.88
+    let floor = -s.overshoot
+    let center = h*0.40
+    let x = w*0.49
+    let lo = xy(x,floor)
+    let left = xy(0.0,center)
+    let crown = xy(x,roof)
+    let join = xy(w*0.74,roof-35.0)
+    let edge = xy(w,center)
+    let neck = std.num.min(s.wall,w*0.23)
+    let t = std.num.clamp(s.bar*0.57,22.0,67.0)
+    let top = s.ascender
+    let y = roof+(top-roof)*0.45
+    let cross = w*0.43
+    let reach = std.num.clamp(w*0.20,52.0,114.0)
+    latin_line(lo.x,lo.y,mut words)
+    special_turn(lo,xy(0.0,floor),left,s,mut words)
+    special_turn(left,xy(0.0,roof),crown,s,mut words)
+    latin_quad(xy(w*0.66,roof),join,mut words)
+    latin_quad(xy(w*0.66,roof+31.0),xy(cross+neck*0.26,y-t*0.36),mut words)
+    latin_line(cross-reach,y-t*0.91,mut words)
+    latin_line(cross-reach*1.13,y+t*0.07,mut words)
+    latin_line(cross-neck*0.54,y+t*0.50,mut words)
+    latin_line(w*0.20,top-22.0,mut words)
+    latin_line(w*0.30,top,mut words)
+    latin_quad(xy(w*0.45,top-21.0),xy(cross+neck*0.68,y+t*0.96),mut words)
+    latin_line(cross+neck*0.68+reach*0.78,y+t*1.50,mut words)
+    latin_line(cross+neck*0.68+reach*0.95,y+t*0.56,mut words)
+    latin_line(cross+neck*0.92,y+t*0.03,mut words)
+    latin_quad(xy(w,roof-36.0),edge,mut words)
+    let q = quarter(edge,xy(w,floor),lo,s.control)
+    quarter_controls(q,0.0,mut words)
+    close_round(mut words)
+    let ry = (roof-floor)*0.50-s.bar*0.90
+    ring(x,(floor+roof)*0.5,w*0.5-s.wall,ry,s.control,true,mut words)
+}
+
+priv fn special_cap_oe(s: LatinStyle, mut words: Vec<i32>) {
+    let h = 720.0
+    let round = std.num.max(s.round_width*0.90,2.0*s.wall+103.0)
+    let x = round*0.50
+    let stem = std.num.min(s.stem,round*0.36)
+    let w = round+std.num.max(s.round_width*0.56,stem+91.0)
+    let mid = h*0.51
+    let bar = s.bar
+    let top = xy(x,h)
+    let low = xy(x,0.0)
+    let left = xy(0.0,mid)
+    let upright = round+stem*0.22
+    let tip = std.num.min(s.serif_depth,bar*0.59)
+    latin_line(low.x,low.y,mut words)
+    special_turn(low,xy(0.0,0.0),left,s,mut words)
+    special_turn(left,xy(0.0,h),top,s,mut words)
+    for p in [xy(w,h),xy(w,h-bar-tip),xy(w-tip,h-bar),xy(upright,h-bar),
+              xy(upright,mid+bar*0.40),xy(w-stem*0.42,mid+bar*0.40),
+              xy(w-stem*0.42,mid-bar*0.40),xy(upright,mid-bar*0.40),
+              xy(upright,bar),xy(w-tip,bar),xy(w,bar+tip),xy(w,0.0)] {
+        latin_line(p.x,p.y,mut words)
+    }
+    close_round(mut words)
+    let i = xy(s.wall,mid)
+    let hi = xy(x,h-bar)
+    let lo = xy(x,bar)
+    latin_line(hi.x,hi.y,mut words)
+    special_turn(hi,xy(i.x,hi.y),i,s,mut words)
+    special_turn(i,xy(i.x,lo.y),lo,s,mut words)
+    latin_line(round-stem*0.78,lo.y,mut words)
+    latin_line(round-stem*0.78,hi.y,mut words)
+    close_round(mut words)
+}
+
+fn special_oe(code: i32, s: LatinStyle, mut words: Vec<i32>) {
+    if code == 0x0152 {
+        special_cap_oe(s,mut words)
+        return
+    }
+    let half = std.num.max(s.round_width*(0.78-0.09*s.cell_weight),s.wall*1.80+80.0)
+    let bridge = half-s.wall*0.47
+    let w = bridge+half
+    let left_x = half*0.48
+    let right_x = bridge+half*0.49
+    let h = s.x_height
+    let roof = h+s.overshoot
+    let floor = -s.overshoot
+    let bar = std.num.min(s.bar,h*0.24)
+    let mid = h*0.47
+    let low = xy(left_x,floor)
+    let top = xy(left_x,roof)
+    let left = xy(0.0,mid)
+    let upper_join = xy(bridge,h*0.81)
+    let lower_join = xy(bridge,h*0.16)
+    let crown = xy(right_x,roof)
+    let bottom = xy(right_x,floor)
+    let right = xy(w,mid)
+    let inner_x = bridge+s.wall*0.47
+    let inner = xy(inner_x,mid)
+    let inside = xy(right_x,floor+bar)
+    latin_line(low.x,low.y,mut words)
+    special_turn(low,xy(0.0,floor),left,s,mut words)
+    special_turn(left,xy(0.0,roof),top,s,mut words)
+    special_turn(top,xy(bridge,roof),upper_join,s,mut words)
+    special_turn(upper_join,xy(bridge,roof),crown,s,mut words)
+    special_turn(crown,xy(w,roof),right,s,mut words)
+    latin_line(inner.x,inner.y,mut words)
+    special_turn(inner,xy(inner_x,inside.y),inside,s,mut words)
+    let inside_exit = quarter(inside,xy(w-s.wall*0.38,inside.y),xy(w-s.wall*0.38,mid),s.control)
+    let outside_exit = quarter(bottom,xy(w,floor),right,s.control)
+    quarter_slice(inside_exit,0.0,0.67,0.0,mut words)
+    let cut = quarter_at(outside_exit,0.76)
+    latin_line(cut.x,cut.y,mut words)
+    quarter_slice(outside_exit,0.76,0.0,0.0,mut words)
+    special_turn(bottom,xy(bridge,floor),lower_join,s,mut words)
+    quarter_controls(quarter(lower_join,xy(bridge,floor),low,s.control),0.0,mut words)
+    close_round(mut words)
+    let end = bridge-s.wall*0.45
+    ring((s.wall+end)*0.5,(floor+roof)*0.5,(end-s.wall)*0.5,(roof-floor)*0.5-bar,s.control,true,mut words)
+    let right_eye = w-s.wall*0.68
+    let y = mid+bar*0.74
+    let eye = xy(right_eye,y)
+    let brow = xy(right_x,roof-bar)
+    let inner_eye = xy(inner_x,y)
+    latin_line(inner_eye.x,inner_eye.y,mut words)
+    latin_line(eye.x,eye.y,mut words)
+    special_turn(eye,xy(right_eye,brow.y),brow,s,mut words)
+    quarter_controls(quarter(brow,xy(inner_x,brow.y),inner_eye,s.control),0.0,mut words)
+    close_round(mut words)
+}

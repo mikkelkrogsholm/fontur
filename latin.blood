@@ -304,6 +304,7 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
         }
     }
     latin_add_accents(style,mut result)
+    latin_add_specials(style,mut result)
     if result.len() > out.len() || latin_records(result).len() == 0 { return 0 }
     for i in 0..result.len() { out[i] = result[i] }
     result.len().to_u32()
