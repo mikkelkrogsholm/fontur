@@ -61,3 +61,21 @@ The [existing benchmark](01.json) reproduced every row of [00](00.json) apart fr
 The lowest individual render overlap remains 99.60%. Exported x-height is 502–532 units across the five designs and 537 in Ink, with a 720-unit cap height. The specimen sheets show disproportionate width in the Serif arches, especially `h n u` at 10–13% overlap, and Slab `n` is nearly as wide as its capital `H`. The `j` hook is among the weakest shapes across the five designs. Ink's new strokes are thin beside the uneven weights in its original drawings. Mono has the largest visible-score drop after removing the case aliases. Danish lowercase remains undrawn and its visible score falls to zero in all five designs.
 
 Keep 01 as the first working lowercase and export foundation. Further lowercase, accents and symbols remain open.
+
+## 02 · Complete the basic and Danish lowercase alphabet
+
+Draw `acefgkstv wxyzæøå` using the lowercase proportions, contrast and bearings established in 01. Use a double-storey `a`, a single-storey `g` with a hooked descender, joined bowls for `æ`, a split counter for `ø`, and the same `a` with a separate ring for `å`. Reuse the donor diagonals for `v w x` when they have a single outer contour. Ink's capital `V` has a counter, so its lowercase uses the diagonal recipe.
+
+The [Latin benchmark](02-latin.json) maps 77 of 350 code points per face, up from 61 in [01](01-latin.json) and 76 in [00](00-latin.json). It counts 75 distinct ink drawings, up from 59 in 01 and 46 in 00. All 29 ASCII and Danish lowercase letters have their own drawings. Space and NBSP share the sole blank glyph at advance 290. All 59 records from 01 and their exported outlines, advances and cmap assignments match byte for byte on all five designs and Ink. The [existing benchmark](02.json) reproduces 00 and 01 apart from runtime. The five default TTFs, five default SVGs and both specimen sheets match both trials byte for byte.
+
+| Design | Points 00 → 01 → 02 | TTF bytes 00 → 01 → 02 | Latin SVG bytes 00 → 01 → 02 | Visible lowercase 00 → 01 → 02 | Visible ASCII 00 → 01 → 02 | Visible Danish 00 → 01 → 02 | TTF/path overlap at 448 px |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Heavy | 1037 → 1334 → 1806 | 5296 → 6220 → 7960 | 11631 → 15280 → 20574 | 7.83% → 7.75% → 16.44% | 33.45% → 37.55% → 71.36% | 39.02% → 0% → 72.07% | 99.91% |
+| Narrow | 1057 → 1354 → 1826 | 5360 → 6280 → 8024 | 11647 → 15304 → 20517 | 5.47% → 7.32% → 14.42% | 23.65% → 35.49% → 63.45% | 24.71% → 0% → 55.82% | 99.84% |
+| Slab | 1235 → 1613 → 2113 | 5796 → 6908 → 8716 | 12992 → 17299 → 22819 | 8.19% → 7.19% → 15.58% | 35.75% → 34.86% → 67.84% | 34.21% → 0% → 66.17% | 99.87% |
+| Serif | 1277 → 1655 → 2155 | 5988 → 7092 → 8908 | 13330 → 17584 → 23043 | 4.52% → 4.29% → 9.65% | 19.60% → 20.78% → 41.69% | 20.03% → 0% → 44.19% | 99.81% |
+| Mono | 1009 → 1306 → 1778 | 5224 → 6144 → 7884 | 11108 → 14714 → 19923 | 7.68% → 4.18% → 8.89% | 33.05% → 20.26% → 38.58% | 36.02% → 0% → 38.90% | 99.85% |
+
+Genuine lowercase scored 0% in 00 and equals the visible scores in 01 and 02. The uncached build passed all 29 Blood tests with zero lint findings. Native tests cover winding, crossings, counter containment, ascenders, descenders and the reused `a` outline. Independent contour checks passed on all 16 new drawings in the five designs and Ink. The lowest individual export overlap declined from 99.60% in 01 to 99.53%.
+
+Keep 02. In the word specimens all five designs render `København` and `Blåbærgrød` in mixed case. The `v` and `w` need spacing review, the Slab `g` has a heavy right side, the Serif `h m n u` remain wide, and the Mono lowercase has tight spacing. Narrow `f` scores 29.76%, Serif `w` scores 22.69%, and Mono `v` scores 19.91%. The remaining 273 mappings, including accented letters beyond Danish and `ß`, stay open.

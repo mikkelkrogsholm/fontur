@@ -1,0 +1,537 @@
+namespace fontur
+
+priv fn lower_at(p: Point, mut words: Vec<i32>) {
+    emit(mut words,p,1)
+}
+
+priv fn lower_turn(a: Point, corner: Point, b: Point, s: LatinStyle, mut words: Vec<i32>) {
+    quadrant(a,corner,b,s.control,0.0,mut words)
+}
+
+@derive(Copy)
+priv struct LowerOval {
+    top: Point = Point {}
+    right: Point = Point {}
+    bottom: Point = Point {}
+    left: Point = Point {}
+}
+
+priv fn lower_oval_points(w: f64, inset: f64, low: f64, high: f64, center_y: f64) -> LowerOval {
+    LowerOval { top: xy(w*0.49,high), right: xy(w-inset,center_y),
+                bottom: xy(w*0.49,low), left: xy(inset,center_y) }
+}
+
+priv fn lower_c(s: LatinStyle, mut words: Vec<i32>) {
+    let w = std.num.max(s.round_width*0.93,2.0*s.wall+72.0)
+    let h = s.x_height
+    let a = lower_oval_points(w,0.0,-s.overshoot,h+s.overshoot,h*0.5)
+    let b = lower_oval_points(w,s.wall,a.bottom.y+s.bar,a.top.y-s.bar,a.left.y)
+    let upper = quarter(a.top,xy(a.right.x,a.top.y),a.right,s.control)
+    let inner_upper = quarter(b.top,xy(b.right.x,b.top.y),b.right,s.control)
+    let lower = quarter(a.bottom,xy(a.right.x,a.bottom.y),a.right,s.control)
+    let inner_lower = quarter(b.bottom,xy(b.right.x,b.bottom.y),b.right,s.control)
+    let cut = std.num.clamp(0.76-s.bar/h*0.34,0.65,0.75)
+    lower_at(quarter_at(upper,cut),mut words)
+    lower_at(quarter_at(inner_upper,cut),mut words)
+    quarter_slice(inner_upper,cut,0.0,0.0,mut words)
+    lower_turn(b.top,xy(b.left.x,b.top.y),b.left,s,mut words)
+    lower_turn(b.left,xy(b.left.x,b.bottom.y),b.bottom,s,mut words)
+    quarter_slice(inner_lower,0.0,cut,0.0,mut words)
+    lower_at(quarter_at(lower,cut),mut words)
+    quarter_slice(lower,cut,0.0,0.0,mut words)
+    lower_turn(a.bottom,xy(a.left.x,a.bottom.y),a.left,s,mut words)
+    lower_turn(a.left,xy(a.left.x,a.top.y),a.top,s,mut words)
+    quarter_slice(upper,0.0,cut,0.0,mut words)
+    for i in 0..3 { let _ = words.pop() ?? 0 }
+    close_round(mut words)
+}
+
+// The lower sweep of e is also the right half of the a-e ligature.
+priv fn e_exit(w: f64, x: f64, y: f64, s: LatinStyle, mut words: Vec<i32>) {
+    let bottom = xy(x,-s.overshoot)
+    let inside = xy(x,bottom.y+s.bar*0.89)
+    let lower = quarter(bottom,xy(w,bottom.y),xy(w,y),s.control)
+    let counter = quarter(inside,xy(w-s.wall*0.78,inside.y),xy(w-s.wall*0.78,y),s.control)
+    quarter_slice(counter,0.0,0.70,0.0,mut words)
+    lower_at(quarter_at(lower,0.73),mut words)
+    quarter_slice(lower,0.73,0.0,0.0,mut words)
+}
+
+priv fn e_eye(left: f64, mid: f64, right: f64, y: f64, high: f64,
+              s: LatinStyle, mut words: Vec<i32>) {
+    lower_at(xy(left,y),mut words)
+    lower_at(xy(right,y),mut words)
+    lower_turn(xy(right,y),xy(right,high),xy(mid,high),s,mut words)
+    quarter_controls(quarter(xy(mid,high),xy(left,high),xy(left,y),s.control),0.0,mut words)
+    close_round(mut words)
+}
+
+priv fn lower_e(s: LatinStyle, mut words: Vec<i32>) {
+    let h = s.x_height
+    let w = std.num.max(s.round_width*0.97,2.0*s.wall+80.0)
+    let y = h*0.50-s.bar*0.41
+    let a = lower_oval_points(w,0.0,-s.overshoot,h+s.overshoot,y)
+    let b = lower_oval_points(w,s.wall,a.bottom.y+s.bar*0.89,a.top.y-s.bar,y)
+    lower_at(a.right,mut words)
+    lower_at(b.left,mut words)
+    lower_turn(b.left,xy(b.left.x,b.bottom.y),b.bottom,s,mut words)
+    e_exit(w,b.bottom.x,h*0.42,s,mut words)
+    lower_turn(a.bottom,xy(0.0,a.bottom.y),a.left,s,mut words)
+    lower_turn(a.left,xy(0.0,a.top.y),a.top,s,mut words)
+    quarter_controls(quarter(a.top,xy(w,a.top.y),a.right,s.control),0.0,mut words)
+    close_round(mut words)
+    e_eye(b.left.x,b.top.x,b.right.x,y+s.bar*0.80,b.top.y,s,mut words)
+}
+
+priv struct LowerA {
+    width: f64 = 0.0
+    stem: f64 = 0.0
+    crown: Point = Point {}
+    shoulder: Point = Point {}
+    inner_crown: Point = Point {}
+    inner_shoulder: Point = Point {}
+    floor: f64 = 0.0
+    bowl_roof: f64 = 0.0
+}
+
+priv fn lower_a_shape(s: LatinStyle) -> LowerA {
+    let w = std.num.max(s.round_width*0.925,s.stem+s.wall+118.0)
+    let stem = w-s.stem*0.92
+    let h = s.x_height
+    let x = stem*0.53
+    let roof = h+s.overshoot
+    LowerA {
+        width: w,
+        stem: stem,
+        crown: xy(x,roof),
+        shoulder: xy(w,h*0.655),
+        inner_crown: xy(x,roof-s.bar*0.84),
+        inner_shoulder: xy(stem,h*0.65),
+        floor: -s.overshoot,
+        bowl_roof: h*0.55
+    }
+}
+
+priv fn a_entry(a: LowerA, s: LatinStyle, mut words: Vec<i32>) {
+    let outer = quarter(a.crown,xy(a.stem*0.025,a.crown.y),xy(a.stem*0.025,a.shoulder.y),s.control)
+    lower_at(quarter_at(outer,0.69),mut words)
+    quarter_slice(outer,0.69,0.0,0.0,mut words)
+}
+
+priv fn a_tip(a: LowerA, s: LatinStyle, mut words: Vec<i32>) {
+    let inner_x = s.wall*0.62+a.stem*0.025
+    let inner = quarter(a.inner_crown,xy(inner_x,a.inner_crown.y),
+                        xy(inner_x,a.inner_shoulder.y-12.0),s.control)
+    quarter_slice(inner,0.0,0.67,0.0,mut words)
+}
+
+priv fn a_bowl(a: LowerA, join: Point, s: LatinStyle, mut words: Vec<i32>) {
+    let bottom = xy(a.stem*0.43,a.floor)
+    let side = xy(0.0,a.bowl_roof*0.48)
+    let top = xy(a.stem*0.49,a.bowl_roof)
+    lower_turn(join,xy(join.x,bottom.y),bottom,s,mut words)
+    lower_turn(bottom,xy(side.x,bottom.y),side,s,mut words)
+    lower_turn(side,xy(side.x,top.y),top,s,mut words)
+    lower_turn(top,xy(a.stem,top.y),xy(a.stem,top.y-18.0),s,mut words)
+}
+
+priv fn a_eye(a: LowerA, s: LatinStyle, mut words: Vec<i32>) {
+    let right = a.stem-std.num.max(8.0,s.stem*0.12)
+    let x = std.num.max(a.stem*0.49,s.wall*0.75+(right-s.wall*0.75)*0.45)
+    let low = a.floor+s.bar*0.76
+    let top = a.bowl_roof-s.bar*0.66
+    let y = (low+top)*0.5
+    let left = xy(s.wall*0.75,y)
+    let bottom = xy(x,low)
+    let crown = xy(x,top)
+    let edge = xy(right,y)
+    lower_at(crown,mut words)
+    lower_turn(crown,xy(left.x,top),left,s,mut words)
+    lower_turn(left,xy(left.x,low),bottom,s,mut words)
+    lower_turn(bottom,xy(right,low),edge,s,mut words)
+    quarter_controls(quarter(edge,xy(right,top),crown,s.control),0.0,mut words)
+    close_round(mut words)
+}
+
+priv fn lower_a(s: LatinStyle, mut words: Vec<i32>) -> LowerA {
+    let a = lower_a_shape(s)
+    a_entry(a,s,mut words)
+    lower_turn(a.crown,xy(a.width,a.crown.y),a.shoulder,s,mut words)
+    stem_right_foot(a.width,0.0,s.serif*0.47,s,mut words)
+    lower_at(xy(a.stem,0.0),mut words)
+    let join = xy(a.stem,s.x_height*0.105)
+    lower_at(join,mut words)
+    a_bowl(a,join,s,mut words)
+    lower_at(a.inner_shoulder,mut words)
+    lower_turn(a.inner_shoulder,xy(a.stem,a.inner_crown.y),a.inner_crown,s,mut words)
+    a_tip(a,s,mut words)
+    close_round(mut words)
+    a_eye(a,s,mut words)
+    a
+}
+
+priv fn lower_ae(s: LatinStyle, mut words: Vec<i32>) {
+    let a = lower_a_shape(s)
+    let h = s.x_height
+    let span = std.num.max(s.round_width*0.70,s.wall*1.52+82.0)
+    let w = a.stem+span
+    let x = a.stem+span*0.50
+    let y = h*0.50-s.bar*0.41
+    let roof = h+s.overshoot
+    let inner_bottom = xy(x,-s.overshoot+s.bar*0.89)
+    let lower_join = xy(a.stem,h*0.118)
+    let notch = xy(a.stem+s.stem*0.36,h*0.83)
+    let top = xy(x,roof)
+    a_entry(a,s,mut words)
+    lower_turn(a.crown,xy(notch.x,roof),notch,s,mut words)
+    lower_turn(notch,xy(notch.x,top.y),top,s,mut words)
+    lower_turn(top,xy(w,roof),xy(w,y),s,mut words)
+    let inner_left = a.stem+s.wall*0.54
+    lower_at(xy(inner_left,y),mut words)
+    lower_turn(xy(inner_left,y),xy(inner_left,inner_bottom.y),inner_bottom,s,mut words)
+    e_exit(w,x,h*0.42,s,mut words)
+    let floor = xy(x,-s.overshoot)
+    quadrant(floor,xy(a.stem,-s.overshoot),lower_join,s.control,0.0,mut words)
+    a_bowl(a,lower_join,s,mut words)
+    lower_at(a.inner_shoulder,mut words)
+    lower_turn(a.inner_shoulder,xy(a.stem,a.inner_crown.y),a.inner_crown,s,mut words)
+    a_tip(a,s,mut words)
+    close_round(mut words)
+    a_eye(a,s,mut words)
+    e_eye(inner_left,x,w-s.wall*0.78,y+s.bar*0.80,roof-s.bar,s,mut words)
+}
+
+priv fn lower_aring(s: LatinStyle, mut words: Vec<i32>) {
+    let a = lower_a(s,mut words)
+    let bottom = a.crown.y+std.num.clamp(s.wall*0.15,19.0,32.0)
+    let ry = std.num.clamp((s.ascender-bottom)*0.42,43.0,70.0)
+    let rx = ry*1.06
+    let wall = std.num.clamp(s.wall*0.30,16.0,rx*0.62)
+    let bar = std.num.clamp(s.bar*0.38,15.0,ry*0.62)
+    let x = a.crown.x+(a.width-a.crown.x)*0.13
+    ring(x,bottom+ry,rx,ry,s.control,false,mut words)
+    ring(x,bottom+ry,rx-wall,ry-bar,s.control,true,mut words)
+}
+
+priv fn slash_cross(q: Quarter, center: Point, slope: f64, offset: f64) -> f64 {
+    let lo = 0.0
+    let hi = 1.0
+    for step in 0..16 {
+        let middle = (lo+hi)*0.5
+        let p = quarter_at(q,middle)
+        if p.y-center.y-slope*(p.x-center.x) > offset { lo = middle }
+        else { hi = middle }
+    }
+    (lo+hi)*0.5
+}
+
+priv fn oval_slash_end(p: Point, q: Point, slope: f64, extent: f64, mut words: Vec<i32>) {
+    let along_p = p.x+slope*p.y
+    let along_q = q.x+slope*q.y
+    let end = (if extent > 0.0 { std.num.max(along_p,along_q) }
+               else { std.num.min(along_p,along_q) })+extent
+    let px = (end-p.x-slope*p.y)/(1.0+slope*slope)
+    let qx = (end-q.x-slope*q.y)/(1.0+slope*slope)
+    lower_at(xy(p.x+px,p.y+slope*px),mut words)
+    lower_at(xy(q.x+qx,q.y+slope*qx),mut words)
+}
+
+priv fn lower_oslash(s: LatinStyle, mut words: Vec<i32>) {
+    let w = std.num.max(s.round_width,2.0*s.wall+72.0)
+    let h = s.x_height
+    let m = xy(w*0.5,h*0.5)
+    let ry = m.y+s.overshoot
+    let ix = m.x-s.wall
+    let iy = ry-s.bar
+    let slope = h/w*0.94
+    let pen = (s.stem*0.24+s.bar*0.19)*std.f64.sqrt(1.0+slope*slope)
+    let half = std.num.min(pen,std.num.min(ix*slope,iy)*0.63)
+    let top = xy(m.x,m.y+ry)
+    let right = xy(w,m.y)
+    let bottom = xy(m.x,m.y-ry)
+    let left = xy(0.0,m.y)
+    let upper = quarter(top,xy(w,top.y),right,s.control)
+    let lower = quarter(bottom,xy(0.0,bottom.y),left,s.control)
+    let a = slash_cross(upper,m,slope,half)
+    let b = slash_cross(upper,m,slope,-half)
+    let extent = std.num.clamp(s.wall*0.31,23.0,45.0)*std.f64.sqrt(1.0+slope*slope)
+    lower_at(top,mut words)
+    quarter_slice(upper,0.0,a,0.0,mut words)
+    oval_slash_end(quarter_at(upper,a),quarter_at(upper,b),slope,extent,mut words)
+    lower_at(quarter_at(upper,b),mut words)
+    quarter_slice(upper,b,1.0,0.0,mut words)
+    lower_turn(right,xy(w,bottom.y),bottom,s,mut words)
+    quarter_slice(lower,0.0,a,0.0,mut words)
+    // The opposite terminal has the same perpendicular cut.
+    oval_slash_end(quarter_at(lower,a),quarter_at(lower,b),slope,-extent,mut words)
+    lower_at(quarter_at(lower,b),mut words)
+    quarter_slice(lower,b,1.0,0.0,mut words)
+    quarter_controls(quarter(left,xy(0.0,top.y),top,s.control),0.0,mut words)
+    close_round(mut words)
+
+    let inner_top = xy(m.x,m.y+iy)
+    let inner_bottom = xy(m.x,m.y-iy)
+    let inner_left = xy(m.x-ix,m.y)
+    let inner_upper = quarter(inner_top,xy(m.x+ix,inner_top.y),xy(m.x+ix,m.y),s.control)
+    let inner_lower = quarter(inner_bottom,xy(inner_left.x,inner_bottom.y),inner_left,s.control)
+    let a = slash_cross(inner_upper,m,slope,half)
+    let b = slash_cross(inner_upper,m,slope,-half)
+    let first = words.len()
+    lower_at(quarter_at(inner_upper,a),mut words)
+    quarter_slice(inner_upper,a,0.0,0.0,mut words)
+    lower_turn(inner_top,xy(inner_left.x,inner_top.y),inner_left,s,mut words)
+    quarter_slice(inner_lower,1.0,b,0.0,mut words)
+    close_round(mut words)
+    let end = words.len()
+    for i in first..end { words.push(words[i]) }
+    latin_reflect(end,w,true,h,mut words)
+}
+
+priv fn lower_g(s: LatinStyle, mut words: Vec<i32>) {
+    let w = std.num.max(s.round_width, s.stem+s.wall+85.0)
+    let top = s.x_height+s.overshoot
+    let stem = w-s.stem*0.90
+    let low = -s.descent
+    let h = s.x_height
+    let floor = -s.overshoot
+    let center = stem*0.47
+    let left = xy(0.0,h*0.50)
+    let crown = xy(center,top)
+    let bottom = xy(center,floor)
+    let join = xy(stem,h*0.115)
+    let deep = xy(stem*0.47,low)
+    let inner_deep = xy(deep.x,low+std.num.min(s.bar*0.89,s.descent*0.57))
+    let outer_bend = xy(w,-h*0.042)
+    let inside_bend = xy(stem,-h*0.038)
+    let outer_hook = quarter(deep,xy(0.0,low),xy(0.0,-h*0.12),s.control)
+    let inner_hook = quarter(inner_deep,xy(s.wall*0.43,inner_deep.y),
+                             xy(s.wall*0.43,-h*0.07),s.control)
+    lower_at(crown,mut words)
+    lower_turn(crown,xy(stem,top),xy(stem,h*0.865),s,mut words)
+    if s.serif > 0.0 {
+        lower_at(xy(stem,h*0.97),mut words)
+        lower_at(xy(w+s.serif*0.46,h*0.995),mut words)
+        lower_at(xy(w+s.serif*0.46,h-s.serif_depth*0.64),mut words)
+        lower_at(xy(w,h-s.serif_depth*0.64),mut words)
+    } else {
+        lower_at(xy(stem,h),mut words)
+        lower_at(xy(w,h),mut words)
+    }
+    lower_at(outer_bend,mut words)
+    lower_turn(outer_bend,xy(w,low),deep,s,mut words)
+    quarter_slice(outer_hook,0.0,0.83,0.0,mut words)
+    lower_at(quarter_at(inner_hook,0.80),mut words)
+    quarter_slice(inner_hook,0.80,0.0,0.0,mut words)
+    lower_turn(inner_deep,xy(stem,inner_deep.y),inside_bend,s,mut words)
+    lower_at(join,mut words)
+    lower_turn(join,xy(stem,floor),bottom,s,mut words)
+    lower_turn(bottom,xy(0.0,floor),left,s,mut words)
+    quarter_controls(quarter(left,xy(0.0,top),crown,s.control),0.0,mut words)
+    close_round(mut words)
+
+    let cx = std.num.clamp(center,s.wall*0.77+24.0,stem-22.0)
+    let rx = std.num.min(cx-s.wall*0.72,stem+s.stem*0.08-cx)
+    let bar = s.bar*0.94
+    ring(cx,(top+floor)*0.5,rx,(top-floor)*0.5-bar,s.control,true,mut words)
+}
+
+priv fn lower_f(s: LatinStyle, mut words: Vec<i32>) {
+    let x = std.num.max(s.serif,s.stem*0.43)
+    let stem = x+s.stem
+    let roof = s.ascender+s.overshoot*0.45
+    let width = std.num.max(s.round_width*0.72,stem+s.wall*0.68+58.0)
+    let y = s.x_height
+    let bar = s.bar*0.74
+    let xbar = stem+(width-stem)*0.66
+    let bend = xy(x,y+(roof-y)*0.46)
+    let crown = xy(stem+(width-stem)*0.21,roof)
+    let inner = xy(crown.x+(width-stem)*0.04,roof-std.num.min(s.bar*0.73,(roof-y)*0.42))
+    let start = xy(x-s.serif,0.0)
+    lower_at(start,mut words)
+    if s.serif > 0.0 {
+        lower_at(xy(start.x,s.serif_depth),mut words)
+        lower_at(xy(x,s.serif_depth),mut words)
+    }
+    lower_at(xy(x,y-bar),mut words)
+    lower_at(xy(0.0,y-bar),mut words)
+    lower_at(xy(0.0,y),mut words)
+    lower_at(xy(x,y),mut words)
+    lower_at(bend,mut words)
+    lower_turn(bend,xy(x,roof),crown,s,mut words)
+    latin_quad(xy(width-(width-stem)*0.15,roof),xy(width,roof-(width-stem)*0.12),mut words)
+    lower_at(xy(width-(width-stem)*0.15,inner.y-(width-stem)*0.08),mut words)
+    latin_quad(xy(inner.x+(width-stem)*0.28,inner.y),inner,mut words)
+    lower_turn(inner,xy(stem,inner.y),xy(stem,y+(inner.y-y)*0.53),s,mut words)
+    lower_at(xy(stem,y),mut words)
+    lower_at(xy(xbar,y),mut words)
+    lower_at(xy(xbar,y-bar),mut words)
+    lower_at(xy(stem,y-bar),mut words)
+    stem_right_foot(stem,0.0,s.serif*0.82,s,mut words)
+    close_round(mut words)
+}
+
+priv fn lower_t(s: LatinStyle, mut words: Vec<i32>) {
+    let y = s.x_height
+    let x = s.stem*0.44
+    let stem = x+s.stem*0.94
+    let w = std.num.max(s.round_width*0.69,stem+s.wall*0.56+39.0)
+    let roof = y+(s.ascender-y)*0.56
+    let bar = s.bar*0.74
+    let floor = -s.overshoot
+    let low = xy(stem+(w-stem)*0.27,floor)
+    let inner = xy(stem+(w-stem)*0.42,floor+bar)
+    let bend = xy(stem,y*0.26+bar*0.19)
+    let tip = xy(w,bar*0.12+29.0)
+    lower_at(xy(x,y-bar),mut words)
+    lower_at(xy(0.0,y-bar),mut words)
+    lower_at(xy(0.0,y),mut words)
+    lower_at(xy(x,y),mut words)
+    lower_at(xy(x,roof-(roof-y)*0.36),mut words)
+    lower_at(xy(stem,roof),mut words)
+    lower_at(xy(stem,y),mut words)
+    lower_at(xy(w-(w-stem)*0.055,y),mut words)
+    lower_at(xy(w-(w-stem)*0.055,y-bar),mut words)
+    lower_at(xy(stem,y-bar),mut words)
+    lower_at(bend,mut words)
+    lower_turn(bend,xy(stem,inner.y),inner,s,mut words)
+    latin_quad(xy(w-(w-stem)*0.30,inner.y),xy(w-(w-stem)*0.12,inner.y+16.0),mut words)
+    lower_at(tip,mut words)
+    latin_quad(xy(w-(w-stem)*0.30,floor),low,mut words)
+    lower_turn(low,xy(x,floor),xy(x,y*0.26),s,mut words)
+    close_round(mut words)
+}
+
+priv fn lower_k(s: LatinStyle, mut words: Vec<i32>) {
+    let x = s.serif
+    let stem = x+s.stem
+    let h = s.x_height
+    let width = std.num.max(s.arch_width*0.98,stem+s.wall*1.17+79.0)
+    let arm = width-stem
+    let diagonal = std.num.min(s.stem*0.85+s.bar*0.12,arm*0.51)
+    let joint = xy(stem+arm*0.37,h*0.516)
+    let foot = std.num.min(s.serif,arm*0.18)
+    stem_left(x,0.0,s.ascender,s.serif,s.serif,s,mut words)
+    lower_at(xy(stem,s.ascender),mut words)
+    lower_at(xy(stem,h*0.435),mut words)
+    lower_at(xy(width-diagonal,h),mut words)
+    lower_at(xy(width,h),mut words)
+    lower_at(joint,mut words)
+    lower_at(xy(width+diagonal*0.08,0.0),mut words)
+    lower_at(xy(width-diagonal*1.08,0.0),mut words)
+    lower_at(xy(stem,h*0.32),mut words)
+    stem_right_foot(stem,0.0,foot,s,mut words)
+    close_round(mut words)
+}
+
+priv fn lower_y(s: LatinStyle, mut words: Vec<i32>) {
+    let h = s.x_height
+    let pen = s.stem*0.66+s.wall*0.12+s.bar*0.12
+    let w = std.num.max(s.arch_width*0.97,pen*2.85+79.0)
+    let outer = edge(w*0.48,-36.0,w,h)
+    let inner = inset(outer,-pen*0.94)
+    let left = edge(w*0.34,0.0,0.0,h)
+    let inside = inset(left,pen)
+    let apex = meet(inner,inside)
+    let join = meet(inner,left)
+    let floor = -s.descent
+    let bar = std.num.min(s.bar*0.86,s.descent*0.55)
+    let bend = at(outer,-s.descent*0.56)
+    let inside_bend = at(inner,std.num.min(-s.descent*0.38,join.y-12.0))
+    let toe = std.num.clamp(inside_bend.x*0.58+w*0.018,w*0.065,w*0.22)
+    let low = xy(toe,floor)
+    let bottom = xy(toe*1.06,floor+bar)
+    let curl = std.num.max(bottom.x,inside_bend.x-(inside_bend.y-bottom.y)*outer.slope)
+    lower_at(xy(0.0,h),mut words)
+    lower_at(at(inside,h),mut words)
+    lower_at(apex,mut words)
+    lower_at(at(inner,h),mut words)
+    lower_at(xy(w,h),mut words)
+    lower_at(bend,mut words)
+    latin_quad(xy(bend.x-(s.descent*0.44)*outer.slope,floor),low,mut words)
+    latin_quad(xy(toe*0.37,floor),xy(0.0,floor+bar*0.46),mut words)
+    lower_at(xy(toe*0.28,floor+bar*1.20),mut words)
+    latin_quad(xy(toe*0.62,bottom.y),bottom,mut words)
+    latin_quad(xy(curl,bottom.y),inside_bend,mut words)
+    lower_at(join,mut words)
+    close_round(mut words)
+}
+
+priv fn lower_diagonal(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
+    let pen = s.stem*0.74+s.bar*0.23
+    let w = match cp {
+        119 => std.num.max(s.arch_width*1.43,pen*4.85+18.0)
+        122 => std.num.max(s.arch_width*0.86,pen*2.35+40.0)
+        _ => std.num.max(s.arch_width*0.92,pen*2.78+29.0)
+    }
+    let at = words.len()
+    let contours: u32 = 0
+    if donor.len() > 0 {
+        for i in 0..donor[2].to_u64() {
+            if (donor[6+3*i] & 2) != 0 { contours += 1 }
+        }
+    }
+    let single_outline = contours == 1 && !has_counter(donor[4..donor.len()])
+    if single_outline && cp != 122 {
+        // Diagonal capitals already express this face's angles, joins and
+        // terminals. Retain the contour, then fit lowercase width and height.
+        let bounds = latin_bounds(donor)
+        if bounds.right-bounds.left > 0.0 && bounds.top-bounds.bottom > 0.0 {
+            for i in 0..donor[2].to_u64() {
+                let j = 4+3*i
+                let x = (donor[j].to_f64()-bounds.left)*w/(bounds.right-bounds.left)
+                let y = (donor[j+1].to_f64()-bounds.bottom)*s.x_height/(bounds.top-bounds.bottom)
+                emit(mut words,xy(x,y),donor[j+2])
+            }
+            return
+        }
+    }
+    let scaled = w*CAP_HEIGHT/s.x_height
+    match cp {
+        118 => letter_v(scaled,pen,0.0,mut words)
+        119 => letter_w(scaled,pen,0.0,mut words)
+        120 => letter_x(scaled,pen,0.0,mut words)
+        _ => letter_z(scaled,pen, s.bar*0.82*CAP_HEIGHT/s.x_height,0.0,mut words)
+    }
+    for i in 0..((words.len()-at)/3) {
+        let j = at+3*i
+        words[j] = (words[j].to_f64()*s.x_height/CAP_HEIGHT+0.5).to_i32()
+        words[j+1] = (words[j+1].to_f64()*s.x_height/CAP_HEIGHT+0.5).to_i32()
+    }
+}
+
+priv fn lower_s(s: LatinStyle, mut words: Vec<i32>) {
+    let ry = s.x_height+2.0*s.overshoot
+    let scale = ry/CAP_HEIGHT
+    let wall = s.wall*0.90
+    let w = std.num.max(s.round_width*0.85,wall*2.0+79.0)
+    let style = CapitalStyle { horizontal: s.bar*0.91/scale, round_control: s.control }
+    let at = words.len()
+    letter_s(w,style,wall,0.0,mut words)
+    for i in 0..((words.len()-at)/3) {
+        let j = at+3*i+1
+        let y = words[j].to_f64()*scale-s.overshoot
+        words[j] = (if y < 0.0 { y-0.5 } else { y+0.5 }).to_i32()
+    }
+}
+
+fn latin_rest(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
+    let at = latin_begin(cp,mut words)
+    match cp {
+        97 => { lower_a(s,mut words) }
+        99 => lower_c(s,mut words)
+        101 => lower_e(s,mut words)
+        102 => lower_f(s,mut words)
+        103 => lower_g(s,mut words)
+        107 => lower_k(s,mut words)
+        115 => lower_s(s,mut words)
+        116 => lower_t(s,mut words)
+        121 => lower_y(s,mut words)
+        229 => lower_aring(s,mut words)
+        230 => lower_ae(s,mut words)
+        248 => lower_oslash(s,mut words)
+        _ => lower_diagonal(cp,donor,s,mut words)
+    }
+    let round = cp == 97 || cp == 99 || cp == 101 || cp == 103 || cp == 115 || cp >= 229
+    let gap = if round { s.round_bearing } else { s.bearing }
+    latin_finish(at,gap,gap,mut words)
+}

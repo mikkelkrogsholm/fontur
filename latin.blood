@@ -278,6 +278,13 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
     for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {
         if index[cp.to_u64()] == 0 { latin_lowercase(cp,style,mut result) }
     }
+    for cp in [97i32,99,101,102,103,107,115,116,118,119,120,121,122,229,230,248] {
+        if index[cp.to_u64()] == 0 {
+            let uppercase = if cp >= 118 && cp <= 120 { (cp-32).to_u64() } else { 0u64 }
+            let donor = latin_record(words,index,uppercase)
+            latin_rest(cp,donor,style,mut result)
+        }
+    }
     if result.len() > out.len() || latin_records(result).len() == 0 { return 0 }
     for i in 0..result.len() { out[i] = result[i] }
     result.len().to_u32()

@@ -1,0 +1,83 @@
+namespace fontur
+
+priv fn test_latin_contours(cp: i32, s: LatinStyle) {
+    let glyph: Vec<i32> = []
+    latin_rest(cp,[],s,mut glyph)
+    assert latin_record_end(glyph,0) == glyph.len()
+    let contours: Vec<Vec<Point>> = []
+    let first: u64 = 4
+    let low = 720
+    let high = 0
+    for i in 0..glyph[2].to_u64() {
+        let j = 4+3*i
+        assert glyph[j] >= 0 && glyph[j] < glyph[1]
+        low = std.num.min(low,glyph[j+1])
+        high = std.num.max(high,glyph[j+1])
+        if (glyph[j+2] & 2) == 0 { continue }
+        let contour = glyph[first..(j+3)]
+        let n = contours.len()
+        let inner = n == 1 || n == 3 || (n == 2 && cp != 229)
+        assert has_counter(contour) == inner
+        let path = sample_open_outline(contour)
+        for k in 0..path.len() {
+            let end = (k+1)%path.len()
+            for l in (k+2)..path.len() {
+                let after = (l+1)%path.len()
+                if after != k {
+                    assert !figure_edges_cross(path[k],path[end],path[l],path[after])
+                }
+            }
+            if cp == 229 && n >= 2 { assert path[k].y > s.x_height+s.overshoot+17.0 }
+            if n > 0 {
+                for prev in 0..n {
+                    let outer = contours[prev]
+                    let encloses = inner && prev == (if n == 3 { 2u64 } else { 0u64 })
+                    assert figure_encloses(outer,path[k]) == encloses
+                    for l in 0..outer.len() {
+                        assert !near_figure_edge(path[k],outer[l],outer[(l+1)%outer.len()])
+                        assert !figure_edges_cross(path[k],path[end],outer[l],outer[(l+1)%outer.len()])
+                    }
+                }
+            }
+        }
+        contours.push(move path)
+        first = j+3
+    }
+    let expected = match cp {
+        97 | 101 | 103 => 2u64
+        230 | 248 => 3u64
+        229 => 4u64
+        _ => 1u64
+    }
+    assert contours.len() == expected
+    assert (low < -140) == (cp == 103 || cp == 121)
+    if cp == 102 || cp == 107 { assert high >= s.ascender.to_i32() }
+    if cp == 116 { assert high > s.x_height.to_i32() && high < s.ascender.to_i32() }
+}
+
+test "remaining lowercase outlines keep their winding, crossings and counters at varied weights" {
+    let styles: [LatinStyle; 4] = [
+        LatinStyle {},
+        LatinStyle { x_height: 555.0, round_width: 230.0, arch_width: 228.0,
+                     stem: 235.0, wall: 235.0, bar: 160.0, descent: 180.0, control: 0.63 },
+        LatinStyle { round_width: 570.0, arch_width: 566.0, stem: 129.0, wall: 126.0,
+                     bar: 60.0, serif: 70.0, serif_depth: 41.0, bracket: 19.0, control: 0.36 },
+        LatinStyle { round_width: 282.0, arch_width: 280.0, stem: 27.0, wall: 30.0,
+                     bar: 22.0, control: 0.52 }
+    ]
+    for s in styles {
+        for cp in [97i32,99,101,102,103,107,115,116,118,119,120,121,122,229,230,248] {
+            test_latin_contours(cp,s)
+        }
+    }
+}
+
+test "a-ring preserves the base a outline and advance" {
+    let a: Vec<i32> = []
+    let aring: Vec<i32> = []
+    let s = LatinStyle {}
+    latin_rest(97,[],s,mut a)
+    latin_rest(229,[],s,mut aring)
+    assert a[1] == aring[1] && a[2] < aring[2]
+    for i in 4..a.len() { assert a[i] == aring[i] }
+}
