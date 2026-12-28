@@ -152,6 +152,40 @@ fn latin_arch_inner(a: LatinArch, s: LatinStyle, mut words: Vec<i32>) {
     quadrant(a.inner_crown,xy(a.inner_entry.x,a.inner_crown.y),a.inner_entry,s.control,0.0,mut words)
 }
 
+// Invert x on each quadratic of the rising quarter to read its height.
+priv fn arch_height_at(q: Quarter, x: f64) -> f64 {
+    let mid = interpolate(q.lead,q.trail,0.5)
+    let at = std.num.clamp(x,q.start.x,q.end.x)
+    if at <= mid.x {
+        return bezier(q.start,q.lead,mid,std.f64.sqrt((at-q.start.x)/(mid.x-q.start.x))).y
+    }
+    let dx = at-mid.x
+    let lead = q.trail.x-mid.x
+    let curve = q.end.x-q.trail.x-lead
+    bezier(mid,q.trail,q.end,dx/(lead+std.f64.sqrt(lead*lead+curve*dx))).y
+}
+
+// Both heights increase in x, so the end heights bound every gap in
+// this interval.
+priv fn arch_clearance(outer: Quarter, inner: Quarter, left: f64, right: f64, depth: u32) -> f64 {
+    let shortage = arch_height_at(inner,right)-arch_height_at(outer,left)+0.01
+    if shortage <= 0.0 { return 0.0 }
+    if depth >= 9 { return shortage }
+    let mid = (left+right)*0.5
+    std.num.max(arch_clearance(outer,inner,left,mid,depth+1),
+                arch_clearance(outer,inner,mid,right,depth+1))
+}
+
+priv fn arch_grid(p: Point) -> Point {
+    xy((p.x+0.5).to_i32().to_f64(),(p.y+0.5).to_i32().to_f64())
+}
+
+priv fn rounded_arch_rise(entry: Point, crown: Point, control: f64) -> Quarter {
+    let q = quarter(entry,xy(entry.x,crown.y),crown,control)
+    Quarter { start: arch_grid(q.start), lead: arch_grid(q.lead),
+              trail: arch_grid(q.trail), end: arch_grid(q.end) }
+}
+
 priv fn lower_arch(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
     let start = words.len()
     let turned = cp == 117
@@ -181,6 +215,21 @@ priv fn lower_arch(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
         // Match their junction y before continuing to the second crown.
         last.entry.y = arch.side.y
         last.inner_entry.y = std.num.min(last.inner_entry.y,arch.side.y-s.bar*0.68)
+        let outer = rounded_arch_rise(last.entry,last.crown,s.control)
+        let inner = rounded_arch_rise(last.inner_entry,last.inner_crown,s.control)
+        // The edges share their starting x and vertical controls. In a
+        // proportion alternate, the relative rounding of each other x
+        // can cost one grid unit, or 1.26 units before narrowing.
+        outer.trail.x += 1.26
+        outer.end.x += 1.26
+        inner.trail.x -= 1.26
+        inner.end.x -= 1.26
+        let clearance = arch_clearance(outer,inner,inner.start.x,inner.end.x,0)
+        if clearance > 0.0 {
+            let shift = (clearance+1.0).to_i32().to_f64()
+            last.inner_entry.y -= shift
+            last.inner_crown.y -= shift
+        }
         latin_arch_outer(last,s,mut words)
         stem_right_foot(final_right,0.0,foot,s,mut words)
         stem_inner_foot(last.inner_side.x,foot,s,mut words)
