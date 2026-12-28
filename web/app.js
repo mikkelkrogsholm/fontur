@@ -38,6 +38,7 @@ const ranges=['width','arm','level','space','threshold'];
 const switches=['invert','extend',...groups.map(([id])=>id)];
 const customFields=['labels','text',...ranges];
 const presets=new Map([['display','0'],['slab','1'],['relay','2'],['ink','ink']]);
+const restoredPresets=new Map();
 const normalizedLabels=value=>value.normalize('NFC').replace(/\s/g,'').toUpperCase();
 const letters=()=>normalizedLabels($('labels').value);
 const labelPattern=/^[A-ZÆØÅ0-9-]+$/;
@@ -117,12 +118,12 @@ function applySettings(settings){
   showSigns=settings.showSigns;
 }
 function saveCustomSettings(){
-  if(!fixed&&custom&&source?.url===custom.url)custom.settings=captureSettings();
+  if(!fixed&&custom&&source===custom.image)custom.settings=captureSettings();
 }
 function captureWorkshop(){
   return JSON.parse(JSON.stringify({
     source:fixed?'ink':reviewState.source,
-    image:reviewState.source==='custom'?{url:custom.url,name:custom.name}:null,
+    image:reviewState.source==='custom'?{url:custom.image.url,name:custom.name}:null,
     settings:captureSettings(),
     guides:$('guides').checked,
     family:$('family').value,
@@ -133,7 +134,7 @@ function loadInk(linkedText,workshop){
   ++revision;
   saveCustomSettings();
   const text=$('text').value;
-  const keepPreview=(fixed||source&&source.url!==custom?.url)&&allowed.test(text.normalize('NFC').toUpperCase());
+  const keepPreview=(fixed||source&&source!==custom?.image)&&allowed.test(text.normalize('NFC').toUpperCase());
   $('text').value=linkedText??(keepPreview?text:'FONTUR');
   $('style').value='ink';
   $('family').value='Fontur Ink';
@@ -151,7 +152,7 @@ function loadInk(linkedText,workshop){
 async function load(url,index,name,{linkedText,restore}={}){
   const ticket=++revision;
   let next;
-  try {next=await readImage(url)}
+  try {next=(restore?custom.image:restoredPresets.get(index))??await readImage(url)}
   catch(e){if(ticket===revision)notify(e.message);return}
   if(ticket!==revision)return;
   activateImage(next,index,name,{linkedText,restore});
@@ -159,12 +160,12 @@ async function load(url,index,name,{linkedText,restore}={}){
 function activateImage(next,index,name,{linkedText,restore,workshop}={}){
   const {url}=next;
   const user=index==='custom';
-  const keepPreview=!user&&(fixed||source&&source.url!==custom?.url)&&allowed.test($('text').value.normalize('NFC').toUpperCase());
+  const keepPreview=!user&&(fixed||source&&source!==custom?.image)&&allowed.test($('text').value.normalize('NFC').toUpperCase());
   saveCustomSettings();
   source=next;
   setFixed(false);
   if(user){
-    custom={url,name};
+    custom={image:next,name};
     const option=$('style').lastElementChild;
     option.textContent=name;option.hidden=false;
   }
@@ -452,7 +453,7 @@ $('invert').onchange=()=>refresh();
 $('style').onchange=()=>{
   const id=$('style').value;
   if(id==='ink')loadInk();
-  else if(id==='custom')load(custom.url,id,custom.name,{restore:custom.settings});
+  else if(id==='custom')load(custom.image.url,id,custom.name,{restore:custom.settings});
   else load(samples[+id],id);
 };
 $('reset').onclick=()=>{

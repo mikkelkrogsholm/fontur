@@ -6,7 +6,6 @@ const {pathToFileURL}=require('node:url');
 const playwright=require('playwright-core');
 
 const [output='build/project',selection='chromium',manifest='tests/designs/five.json']=process.argv.slice(2);
-const designs=JSON.parse(fs.readFileSync(manifest));
 const app=pathToFileURL(path.resolve('Fontur.html')).href;
 const phrases=['HIMMEL','NORDHAVET'];
 const selectGlyph=(page,ch)=>page.locator('#glyphs button[data-char="'+ch+'"]').press('Enter');
@@ -169,7 +168,8 @@ async function exercise(browser,width,{design,start='',source,family,invert=fals
     file=await download(page,'#saveProject');
     assert.match(file.name,/\.fontur$/);
     const project=JSON.parse(file.bytes);
-    assert.equal(project.version,1);
+    assert.equal(project.version,2);
+    assert.equal(project.sample===null,ink);
     assert.equal(project.source,source);
     assert.deepEqual(project.image,design?{name:label+'.png',url:png}:null);
     assert.deepEqual(project.review.pen,{pressure:100,symmetric:false,crossing:true});
@@ -253,7 +253,8 @@ async function activeSourceOnly(browser){
   }finally{await session.context.close()}
 }
 
-(async()=>{
+async function main(){
+  const designs=JSON.parse(fs.readFileSync(manifest));
   fs.mkdirSync(output,{recursive:true});
   const engines=selection==='all'?['chromium','firefox','webkit']:[selection];
   for(const engine of engines){
@@ -268,4 +269,7 @@ async function activeSourceOnly(browser){
       if(engine==='chromium')await activeSourceOnly(browser);
     }finally{await browser.close()}
   }
-})().catch(err=>{console.error(err);process.exitCode=1});
+}
+
+if(require.main===module)main().catch(err=>{console.error(err);process.exitCode=1});
+module.exports={offline,download,open,exportsFor,record,selectGlyph,propose,upload,phrases};

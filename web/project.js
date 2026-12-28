@@ -33,6 +33,68 @@ function checkProjectImage(image){
     !/[^A-Za-z0-9+/]/.test(data.slice(0,-2))&&/^(?:[A-Za-z0-9+/]{2}|[A-Za-z0-9+/]=|==)$/.test(data.slice(-2)),
     'The embedded image has invalid data or exceeds 12 MB.');
 }
+const sampleError='The project contains an invalid working sample.';
+// The v2 sample is base64 gzip of the dark plane followed by the light plane.
+async function encodeProjectSample(image){
+  if(image.sample)return image.sample;
+  const {w,dark,light}=image;
+  const compressed=new Blob([dark,light]).stream().pipeThrough(new CompressionStream('gzip'));
+  const packed=new Uint8Array(await new Response(compressed).arrayBuffer());
+  let bytes='';
+  for(let i=0;i<packed.length;i+=16384)bytes+=String.fromCharCode(...packed.subarray(i,i+16384));
+  return image.sample={w,h:dark.length/w,data:btoa(bytes)};
+}
+function closeSampleChannel(saved,decoded,tolerance){
+  let difference=0,mass=0;
+  for(let i=0;i<decoded.length;i++){
+    difference+=Math.abs(saved[i]-decoded[i]);
+    mass+=decoded[i];
+  }
+  return difference<=Math.max(8*255,mass*tolerance);
+}
+async function restoreProjectSample(sample,image,uploaded){
+  const length=image.dark.length;
+  requireProject(isObject(sample)&&sample.w===image.w&&sample.h===length/image.w&&
+    typeof sample.data==='string'&&sample.data.length>0&&sample.data.length%4===0&&
+    sample.data.length<=4*Math.ceil((2*length+65536)/3),sampleError);
+  const bytes=new Uint8Array(2*length);
+  let offset=0;
+  try{
+    const raw=atob(sample.data);
+    const packed=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)packed[i]=raw.charCodeAt(i);
+    requireProject(packed.length>=18&&new DataView(packed.buffer).getUint32(packed.length-4,true)===bytes.length,sampleError);
+    let cursor=0;
+    const stream=new ReadableStream({
+      pull(controller){
+        // Bound each input chunk so an expanding stream can be stopped promptly.
+        const end=Math.min(cursor+4096,packed.length);
+        controller.enqueue(packed.subarray(cursor,end));
+        cursor=end;
+        if(cursor===packed.length)controller.close();
+      }
+    });
+    const reader=stream.pipeThrough(new DecompressionStream('gzip')).getReader();
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(value.length>bytes.length-offset){
+        await reader.cancel();
+        throw Error(sampleError);
+      }
+      bytes.set(value,offset);
+      offset+=value.length;
+    }
+  }catch{throw Error(sampleError)}
+  requireProject(offset===bytes.length,sampleError);
+  const dark=bytes.subarray(0,length),light=bytes.subarray(length);
+  for(let i=0;i<length;i++)requireProject(dark[i]+light[i]<=255,sampleError);
+  // Compare each channel against its own ink mass, including for opaque backgrounds.
+  const tolerance=uploaded?0.12:0.04;
+  requireProject(closeSampleChannel(dark,image.dark,tolerance)&&closeSampleChannel(light,image.light,tolerance),
+    'The working sample does not match the project source.');
+  return {...image,dark,light,sample};
+}
 function checkPen(options){
   requireProject(isObject(options)&&bounded(options.pressure,0,100)&&
     isBool(options.symmetric)&&isBool(options.crossing));
@@ -64,11 +126,12 @@ function checkRecord(record,ch,made){
 }
 function checkWorkshop(project){
   requireProject(isObject(project)&&project.format==='Fontur','This file is not a Fontur project.');
-  requireProject(project.version===1,'This Fontur project version is not supported.');
+  requireProject(project.version===1||project.version===2,'This Fontur project version is not supported.');
   requireProject(projectSourceId(project.source)!==undefined,'The project refers to an unknown source.');
   const ink=project.source==='ink', uploaded=project.source==='custom';
   if(uploaded)checkProjectImage(project.image);
   else requireProject(project.image===null,'The project cannot replace a built-in source image.');
+  if(project.version===2)requireProject(ink?project.sample===null:isObject(project.sample),sampleError);
   checkProjectSettings(project.settings,ink);
   requireProject(isBool(project.guides)&&singleLine(project.family,$('family').maxLength));
   const review=project.review;
@@ -140,18 +203,18 @@ function checkSourceLocks(project,image){
   }
 }
 function captureProject(){
-  const source=reviewState.source==='custom'?'custom':[...presets].find(([,id])=>id===reviewState.source)[0];
+  const sourceKey=reviewState.source==='custom'?'custom':[...presets].find(([,id])=>id===reviewState.source)[0];
   const {selected,edits}=reviewState.workspaces[reviewKey()]??{selected:'H',edits:{}};
   const settings=captureSettings();
-  const image=source==='custom'?{url:custom.url,name:custom.name}:null;
-  if(source==='ink'){
+  const image=sourceKey==='custom'?{url:custom.image.url,name:custom.name}:null;
+  if(sourceKey==='ink'){
     // Ink cannot edit the other sources' labels, recipes or geometry settings.
     settings.values=['KONTUR',settings.values[1],...ranges.map(id=>$(id).defaultValue)];
     settings.checks=[false,true,true,true,true];
     settings.recipes=buttons.map((_,i)=>String(i===0));
   }
   return {
-    format:'Fontur',version:1,source,image,settings,guides:$('guides').checked,family:$('family').value,
+    format:'Fontur',version:2,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
     review:{
       active:reviewState.active,selected,edits,
       pen:{pressure:+$('pressure').value,symmetric:$('symmetric').checked,crossing:$('crossing').checked}
@@ -169,17 +232,20 @@ function applyWorkshop(project){
   $('symmetric').checked=pen.symmetric;
   $('crossing').checked=pen.crossing;
 }
-function saveProject(){
+async function saveProject(){
   if(!reviewState.source)return;
   if(reviewDraft){
     notify('Accept or discard the current proposal before saving the project.');
     return;
   }
   try{
-    const project=captureProject();
+    const project=structuredClone(captureProject());
+    if(!fixed)project.sample=await encodeProjectSample(source);
     checkWorkshop(project);
     const name=project.family.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Fontur';
-    download(JSON.stringify(project),'application/json',name+'.fontur');
+    const contents=new Blob([JSON.stringify(project)],{type:'application/json'});
+    requireProject(contents.size<=projectLimit,'The project exceeds 24 MB. Try a smaller source image.');
+    download(contents,contents.type,name+'.fontur');
     notify('Project saved.');
   }catch(err){notify(err.message)}
 }
@@ -194,17 +260,23 @@ async function openProject(file){
     if(ticket!==revision)return;
     checkWorkshop(project);
     const index=projectSourceId(project.source);
-    const image=index==='ink'?null:await readImage(project.image?.url??samples[+index]);
+    let image=index==='ink'?null:await readImage(project.image?.url??samples[+index]);
+    if(ticket!==revision)return;
+    if(image&&project.version===2)image=await restoreProjectSample(project.sample,image,index==='custom');
     if(ticket!==revision)return;
     checkSourceLocks(project,image);
 
     cancelAnimationFrame(settingsFrame);
     custom=undefined;
+    restoredPresets.clear();
     const customOption=$('style').lastElementChild;
     customOption.hidden=true;
     customOption.textContent='My image';
     if(index==='ink')loadInk(undefined,project);
-    else activateImage(image,index,project.image?.name,{workshop:project});
+    else{
+      if(index!=='custom')restoredPresets.set(index,image);
+      activateImage(image,index,project.image?.name,{workshop:project});
+    }
     notify('Project opened.');
   }catch(err){if(ticket===revision)notify(err.message)}
 }

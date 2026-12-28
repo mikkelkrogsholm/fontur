@@ -108,3 +108,38 @@ done
 ```
 
 Local evidence is in `build/04/03`, including `build.log`, `measure.log`, `reproduce.log`, `reproduce-00.log`, `artifacts.log`, `presets.log`, `project.log`, `review.log` and `browser.log`.
+
+## 04 · Portable tracing projects
+
+The lead kept 04. Version 2 saves the exact working pixels used by Blood alongside the original source. The project keeps a preset by identity or embeds an upload with its original filename. It stores the sample dimensions and the two 8-bit dark and light planes in one base64-encoded gzip stream. Ink needs no tracing sample. Version 1 projects still open using the receiving browser's rasterization and upgrade on the next save. The lead reopened a version 1 Display project with all six supplied locks, revised H and saved a 39,451-byte version 2 file. It reopened with exact project state, SVG and TTF bytes.
+
+Opening checks the dimensions against the decoded original, bounds inflated data to two bytes per pixel and checks that dark plus light fits in one byte per pixel. The sum of pixel differences in each channel may use up to 4% of that channel's decoded mass for a preset or 12% for an upload, with a floor of eight full-coverage pixels for small differences. The original source remains the image shown in the workshop. Supplied locks are verified against the saved sample at their historical tracing settings. Reselecting a restored source within the session reuses its sample. The original file and sample both count against the 24 MiB project limit. Large, hard-to-compress uploads can reach that limit.
+
+The offline portability test ran all six directed Chromium, Firefox and WebKit pairings against four fixtures. Display kept all six supplied locks and a revised Pen H with a discarded Wide proposal. The other fixtures were a real `examples/kontur.svg` upload, an inverted KONTUR PNG and Ink. Each of the 24 fresh-context reopens compared the project, outline and advance records and the exact SVG and TTF bytes for **HIMMEL** and **NORDHAVET**. It also checked traced source re-selection after switching to Relay. Six invalid samples, including invalid dimensions, corrupt and oversized gzip data, impossible pixel values and a mirrored Display drawing, left the current project intact. The same-browser project suite passed with zero attempted HTTP or HTTPS requests, as did the portability test.
+
+| Fixture | Raw sample bytes | Gzip sample bytes | Complete project bytes |
+| --- | ---: | ---: | ---: |
+| Display | 2,373,120 | 24,480–30,656 | 35,388–43,624 |
+| SVG upload | 2,373,120 | 24,480–30,656 | 34,922–43,158 |
+| PNG upload | 2,016,000 | 15,760–17,551 | 42,051–83,407 |
+| Ink | 0 | 0 | 2,267 |
+
+The [default measurements](04.json) reproduce 00 and 03 for every field apart from elapsed time. All five default SVGs and TTFs and both specimen sheets match both trials byte for byte. Both sheets were visually checked. The Narrow result remains 94.64% at 112 px and 99.86% at 448 px. The default rows took 3.6–5.6 ms. The uncached build passed all 24 Blood tests with zero lint findings. The bundled HTML grew by 3,577 bytes.
+
+The four built-in FONTUR SVG and TTF exports matched 00 and 03 within Chromium, Firefox and WebKit. Their Chromium TTFs also matched the shipped fonts. A fresh Display export remains 5,312 TTF bytes in Chromium and 5,320 in Firefox and WebKit. A reopened version 2 project traces from the saved pixels regardless of which of those browsers opens it.
+
+```sh
+export NODE_PATH=/home/admin/Projects/blood-lang/projekter/fontur/node_modules
+BLOOD_NO_VERDICT_CACHE=1 ./build.sh
+node tests/measure.cjs build/04/04 --extended
+node tests/extended.cjs build/04/04/measure.json docs/0.4/03.json docs/0.3/00.json --complete --reproduce
+node tests/extended.cjs build/04/04/measure.json docs/0.4/00.json docs/0.3/00.json --complete --reproduce
+node tests/project.cjs build/04/04 all
+node tests/portable.cjs
+for file in Heavy.svg Heavy.ttf Narrow.svg Narrow.ttf Slab.svg Slab.ttf Serif.svg Serif.ttf Mono.svg Mono.ttf compare.png extras.png; do
+  cmp "build/04/04/$file" "build/04/00/$file" &&
+  cmp "build/04/04/$file" "build/04/03/$file" || exit 1
+done
+```
+
+Local evidence is in `build/04/04`, including `build.log`, `measure.log`, `reproduce.log`, `reproduce-00.log`, `artifacts.log`, `presets.log`, `project.log` and `portable.log`.
