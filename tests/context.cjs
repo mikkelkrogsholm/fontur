@@ -23,8 +23,9 @@ const cases=['','B','BBBBBBBBBBBB','ABBB','ABBBA','AB EB IB OB UB','AC EC IC OC 
   'aa aA Aa abBa AEb Aæ øø åå','A b E b I b O b','AO EBB BOO ABBA ABA','ZBB ZZ BBBBB'];
 const explicit=new Map([
   ['B',[0]],['BBBBBBBBBBBB',[0,1,2,3,4,5,0,1,2,3,4,5]],['ABBB',[0,0,1,2]],
-  ['AB EB IB OB UB',[0,1,0,0,2,0,0,3,0,0,4,0,0,5]],['AEIB AOB OEA',[0,1,2,3,0,0,1,4,0,0,4,2]],
-  ['AIUB',[0,1,3,5]],['A B A-B A.B A😀B',Array(15).fill(0)],
+  // Word initials rotate independently of the following vowel-selected drawing.
+  ['AB EB IB OB UB',[0,1,0,1,2,0,2,3,0,3,4,0,4,5]],['AEIB AOB OEA',[0,1,2,3,0,1,1,4,0,2,4,2]],
+  ['AIUB',[0,1,3,5]],['A B A-B A.B A😀B',[0,0,1,0,2,0,0,0,1,0,0,0,1,0,0]],
 ]);
 const family='Fontur Context';
 const run=[];
@@ -55,16 +56,56 @@ wide[1]=950;
 wide[8]=1110;
 const narrow=forms.find(r=>r[0]===66 && r[1]===562);
 narrow[1]=390;
-const mixed=new Map([...explicit,['aA Aa abBa AEb',[0,1,0,0,1,0,0,0,1,0,0,0,1,2]]]);
+const mixed=new Map([...explicit,['aA Aa abBa AEb',[0,1,0,1,2,0,2,0,1,0,0,3,1,2]]]);
 testFont('compact',compact,forms,[...cases,'aA Aa abBa AEb'],mixed);
 
-testFont('no-vowels',pack([record('B')]),[record('B',1)],['AB BBB B'],new Map());
+const bare=new Map([['B B B',[0,0,1,0,0]],['BBB BBB BBB',[0,1,0,0,1,0,1,0,0,1,0]]]);
+testFont('no-vowels',pack([record('B')]),[record('B',1)],[...bare.keys(),'AB BBB B'],bare);
+
+const sparse=new Map([
+  ['MOM MOM MOM',[0,0,2,0,1,0,2,0,2,0,2]],
+  ['MOM  MOM MOM',[0,0,2,0,0,0,0,2,0,1,0,2]],
+  ['MOM- MOM MOM',[0,0,2,0,0,0,0,2,0,1,0,2]],
+  ['MOM -MOM MOM',[0,0,2,0,0,0,0,2,0,1,0,2]],
+  ['oMo OMO oMo',[0,2,0,0,0,0,0,0,0,1,0]],
+  ['MOM AAAM AAAAM MOM',[0,0,2,0,0,0,0,1,0,0,0,0,0,1,0,2,0,2]],
+  ['MMM MMM MMM',[0,1,2,0,1,2,0,0,2,0,1]],
+  ['MZZZZZZZZZ MOM',[...Array(11).fill(0),1,0,2]],
+  ['MZZZZZZZZZZ MOM',[...Array(12).fill(0),0,0,2]],
+]);
+testFont('sparse',compact,[record('M',1),record('M',2)],[...sparse.keys()],sparse);
 
 const full=expandLatin(ink).packet;
 const allForms=Array.from({length:5},(_,i)=>[...letters].reverse().map(c=>record(c,i+1))).flat();
+const sparseFull=[...[1,2,3,4,5].map(i=>record('H',i)),...[...'håÆØ'].map(c=>record(c,1))];
+const workshopPhrase='HIM HIM HIM  HHHHHHH hh åå ÆÆ ØØ AH EH IH OH UH';
+const workshopForms=[
+  [0,0,0],[1,0,0],[2,0,0],[],[0,1,2,3,4,5,0],[1,0],[0,1],[1,0],[0,1],
+  [0,1],[0,2],[0,3],[0,4],[0,5],
+].flatMap((word,i)=>i?[0,...word]:word);
+const sparseFullCases=new Map([[workshopPhrase,workshopForms]]);
+testFont('sparse-full-latin',full,sparseFull,[workshopPhrase],sparseFullCases);
+// An API packet may interleave letters and signs, fragmenting the shared coverage.
+const lettersInPacket=[],signsInPacket=[];
+for(let i=0;i<full.length;){
+  const end=i+4+3*full[i+2];
+  const records=/\p{L}/u.test(String.fromCodePoint(full[i]))?lettersInPacket:signsInPacket;
+  records.push([...full.slice(i,end)]);
+  i=end;
+}
+const interleaved=[];
+for(let i=0;i<Math.max(lettersInPacket.length,signsInPacket.length);i++){
+  if(lettersInPacket[i]) interleaved.push(lettersInPacket[i]);
+  if(signsInPacket[i]) interleaved.push(signsInPacket[i]);
+}
+testFont('interleaved-full-latin',pack(interleaved),sparseFull,[workshopPhrase],sparseFullCases);
 const runs=[...letters].map(c=>c.repeat(11));
 const neighbours=[...letters].map(c=>[...'AEIOUaeiou'].map(v=>v+c).join(' '));
-testFont('full-latin',full,allForms,[...cases,...runs,...neighbours]);
+const fullCases=new Map([...explicit,
+  ['MOM\u00a0MOM\u00a0MOM',[0,0,4,0,1,0,4,0,2,0,4]],
+  ['áM áM áM',[0,0,0,0,1,0,0,2]],
+]);
+testFont('full-latin',full,allForms,[...cases,...runs,...neighbours,'MOM\u00a0MOM\u00a0MOM','áM áM áM'],fullCases);
 
 const valid=record('A',1);
 const invalid=[

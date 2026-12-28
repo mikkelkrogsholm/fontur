@@ -438,6 +438,8 @@ pub fn preview_context(words: [i32], alternates: [i32], text: [u32], mut out: [u
     if index.len() == 0 { return 0 }
     let expanded = expanded_font(words)
     let ids = Vec.filled<i32>(if expanded { LATIN_CODE_LIMIT } else { 256 },0)
+    ids[32] = 1
+    if expanded { ids[160] = 1 }
     let at: u64 = 0
     let gid: i32 = 2
     while at < words.len() {

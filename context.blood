@@ -3,11 +3,15 @@ namespace fontur
 const CONTEXT_MAX_WORDS: u64 = 1200000
 const CONTEXT_MAX_FORMS: i32 = 5
 const CONTEXT_MAX_RECORDS: i32 = 58*CONTEXT_MAX_FORMS
+const WORD_BACK_LIMIT: i32 = 10
+const WORD_PREFIX_LIMIT: i32 = 3
+const SPACE_GLYPH: u64 = 1
 const CONTEXT_VOWELS: [u64; 10] = [65,69,73,79,85,97,101,105,111,117]
 
 @derive(Copy)
 struct ContextForms {
     trigger: i32 = 0
+    letter: bool = false
     count: i32 = 0
     glyphs: [i32; 5] = [0,0,0,0,0]
     offsets: [u32; 5] = [0,0,0,0,0]
@@ -16,6 +20,11 @@ struct ContextForms {
 priv fn context_letter(cp: i32) -> bool {
     (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122) ||
     cp == 197 || cp == 198 || cp == 216 || cp == 229 || cp == 230 || cp == 248
+}
+
+priv fn word_letter(cp: i32) -> bool {
+    context_letter(cp) || (cp >= 0xc0 && cp <= 0x24f && cp != 0xd7 && cp != 0xf7) ||
+    (cp >= 0x1e00 && cp <= 0x1eff)
 }
 
 priv fn same_outline(a: [i32], b: [i32]) -> bool {
@@ -35,6 +44,12 @@ fn context_forms(words: [i32], alternates: [i32], index: [u64], ids: [i32],
         if gid != 0 { forms[gid].trigger = (i%CONTEXT_MAX_FORMS.to_u64()+1).to_i32() }
     }
     let at: u64 = 0
+    while at < words.len() {
+        let cp = words[at]
+        if word_letter(cp) { forms[ids[cp.to_u64()].to_u64()].letter = true }
+        at += 4+3*words[at+2].to_u64()
+    }
+    at = 0
     let count: i32 = 0
     while at < alternates.len() {
         let end = latin_record_end(alternates,at)
@@ -75,8 +90,34 @@ priv fn context_id(ids: [i32], cp: u32) -> u64 {
     if cp.to_u64() >= ids.len() { 0 } else { ids[cp.to_u64()].to_u64() }
 }
 
-// A lookup visits original input glyphs left to right. Backtrack sees the
-// substituted glyph, while lookahead still sees the original glyph.
+priv fn previous_word_form(ids: [i32], forms: [ContextForms], text: [u32],
+                           choices: [u8], at: u64) -> i32 {
+    let edge = at
+    let prefix = 0
+    while edge > 0 {
+        let gid = context_id(ids,text[edge-1])
+        if gid == SPACE_GLYPH { break }
+        if prefix == WORD_PREFIX_LIMIT || !forms[gid].letter || forms[gid].count > 0 { return -1 }
+        prefix += 1
+        edge -= 1
+    }
+    if edge < 2 { return -1 }
+    edge -= 1
+    let length = 0
+    let selected = -1
+    while edge > 0 {
+        let gid = context_id(ids,text[edge-1])
+        if !forms[gid].letter { break }
+        if length == WORD_BACK_LIMIT { return -1 }
+        edge -= 1
+        length += 1
+        if forms[gid].count > 0 { selected = choices[edge].to_i32() }
+    }
+    selected
+}
+
+// A lookup visits input glyphs left to right. Backtrack sees the substituted
+// glyphs, while lookahead and an unvaried word prefix use original glyphs.
 fn context_select(ids: [i32], forms: [ContextForms], text: [u32], mut out: [u8]) {
     let previous: u64 = 0
     let previous_form: i32 = 0
@@ -86,8 +127,12 @@ fn context_select(ids: [i32], forms: [ContextForms], text: [u32], mut out: [u8])
         let chosen: i32 = 0
         if count > 0 {
             if previous == gid { chosen = next_repeat(previous_form,count) }
-            else if i+1 == text.len() || context_id(ids,text[i+1]) != gid {
-                chosen = following_form(forms[previous].trigger,count)
+            else {
+                let seed = previous_word_form(ids,forms,text,out,i)
+                if seed >= 0 { chosen = next_repeat(seed,count) }
+                else if i+1 == text.len() || context_id(ids,text[i+1]) != gid {
+                    chosen = following_form(forms[previous].trigger,count)
+                }
             }
         }
         out[i] = chosen.to_u8()
@@ -105,10 +150,33 @@ priv fn tag(mut b: Vec<u8>, value: str) {
     for i in 0..4 { b.push(value.byte(i)) }
 }
 
+priv fn coverage_ranges(glyphs: [i32]) -> u64 {
+    let ranges: u64 = 1
+    for i in 1..glyphs.len() {
+        if glyphs[i] != glyphs[i-1]+1 { ranges += 1 }
+    }
+    ranges
+}
+
 priv fn coverage(mut b: Vec<u8>, glyphs: [i32]) {
-    short(mut b,1)
-    short(mut b,glyphs.len().to_i32())
-    for gid in glyphs { short(mut b,gid) }
+    let ranges = coverage_ranges(glyphs)
+    if 3*ranges >= glyphs.len() {
+        short(mut b,1)
+        short(mut b,glyphs.len().to_i32())
+        for gid in glyphs { short(mut b,gid) }
+        return
+    }
+    // Dense ranges keep repeated checks of shared coverage inexpensive.
+    short(mut b,2)
+    short(mut b,ranges.to_i32())
+    let start: u64 = 0
+    for end in 1..(glyphs.len()+1) {
+        if end < glyphs.len() && glyphs[end] == glyphs[end-1]+1 { continue }
+        short(mut b,glyphs[start])
+        short(mut b,glyphs[end-1])
+        short(mut b,start.to_i32())
+        start = end
+    }
 }
 
 // Chaining contextual substitution format 3. Every rule has one input
@@ -145,20 +213,63 @@ priv fn chain(mut b: Vec<u8>, back: [i32], input: [i32], ahead: [i32], action: i
     }
 }
 
-priv fn single_lookup(mut b: Vec<u8>, forms: [ContextForms], slot: i32, repeat: bool) {
+@derive(Copy)
+priv enum ContextAction { Repeat, Vowel, Word }
+
+priv fn single_lookup(mut b: Vec<u8>, forms: [ContextForms], slot: i32, action: ContextAction) {
     let sources: Vec<i32> = []
     let targets: Vec<i32> = []
     for gid in 1..forms.len() {
         let form = forms[gid]
-        if form.count == 0 || (repeat && form.count < slot) { continue }
-        let choice = if repeat { slot } else { following_form(slot,form.count) }
+        if form.count == 0 || (action is .Repeat && form.count < slot) { continue }
+        let choice = match action {
+            ContextAction.Repeat => slot
+            ContextAction.Vowel => following_form(slot,form.count)
+            ContextAction.Word => next_repeat(slot,form.count)
+        }
         sources.push(gid.to_i32())
-        targets.push(form.glyphs[(choice-1).to_u64()])
+        targets.push(if choice == 0 { gid.to_i32() } else { form.glyphs[(choice-1).to_u64()] })
     }
     let head: [i32; 7] = [1,0,1,8,2,6+2*targets.len().to_i32(),targets.len().to_i32()]
     for v in head { short(mut b,v) }
     for gid in targets { short(mut b,gid) }
     coverage(mut b,sources)
+}
+
+// Format 3 offsets can point at the same coverage from many subtables.
+// This keeps the alphabet, unvaried prefixes and form groups shared.
+const WORD_SPACE: u64 = 0
+const WORD_LETTERS: u64 = 1
+const WORD_PLAIN: u64 = 2
+const WORD_ACTIVE: u64 = 3
+const WORD_PHASE: u64 = 4
+
+@derive(Copy)
+priv struct CoverageRef { at: u64, origin: u64, group: u64 }
+
+priv fn word_ref(mut b: Vec<u8>, mut refs: Vec<CoverageRef>, origin: u64, group: u64) {
+    refs.push(CoverageRef { at: b.len(), origin: origin, group: group })
+    short(mut b,0)
+}
+
+priv fn word_chain(mut b: Vec<u8>, mut refs: Vec<CoverageRef>, distance: i32,
+                   prefix: i32, phase: i32, action: i32, groups: [u64; 2]) {
+    let at = b.len()
+    short(mut b,3)
+    short(mut b,distance+1)
+    word_ref(mut b,mut refs,at,WORD_SPACE)
+    for i in 1..distance { word_ref(mut b,mut refs,at,groups[0]) }
+    let source = if action == 0 { groups[0] } else { WORD_PHASE+phase.to_u64() }
+    word_ref(mut b,mut refs,at,source)
+    short(mut b,prefix+1)
+    for i in 0..prefix { word_ref(mut b,mut refs,at,groups[1]) }
+    word_ref(mut b,mut refs,at,if action == 0 { groups[0] } else { WORD_ACTIVE })
+    short(mut b,0)
+    short(mut b,if action == 0 { 0 } else { 1 })
+    if action != 0 {
+        short(mut b,prefix)
+        short(mut b,action)
+    }
 }
 
 fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
@@ -181,18 +292,34 @@ fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
     let list = start+50
     let triggers = Vec.filled<i32>(glyph_count,0)
     let active: Vec<i32> = []
+    let plain: Vec<i32> = []
+    let letters = Vec.filled<bool>(glyph_count,false)
+    let phases = Vec.filled<i32>(glyph_count,-1)
     let max_forms: i32 = 0
     let chain_count: i32 = 0
     for gid in 1..forms.len() {
         let form = forms[gid]
         triggers[gid] = form.trigger
-        for i in 0..form.count.to_u64() { triggers[form.glyphs[i].to_u64()] = form.trigger }
-        if form.count == 0 { continue }
+        letters[gid] = form.letter
+        for i in 0..form.count.to_u64() {
+            let alternate = form.glyphs[i].to_u64()
+            triggers[alternate] = form.trigger
+            letters[alternate] = true
+            phases[alternate] = i.to_i32()+1
+        }
+        if form.count == 0 {
+            if form.letter { plain.push(gid.to_i32()) }
+            continue
+        }
         active.push(gid.to_i32())
+        phases[gid] = 0
         max_forms = std.num.max(max_forms,form.count)
         chain_count += form.count+2
     }
-    let lookup_count = 1+max_forms+CONTEXT_MAX_FORMS
+    let word_lookup = 1+max_forms+CONTEXT_MAX_FORMS
+    let lookup_count = word_lookup+max_forms+1
+    let prefix_limit = if plain.len() > 0 { WORD_PREFIX_LIMIT } else { 0 }
+    let word_count = 1+WORD_BACK_LIMIT*(prefix_limit+1)*(max_forms+1)
     short(mut b,lookup_count)
     for i in 0..lookup_count { short(mut b,0) }
     set_short(mut b,list+2,b.len()-list)
@@ -205,8 +332,8 @@ fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
     }
     short(mut b,6)
     short(mut b,0)
-    short(mut b,chain_count+vowel_count)
-    for i in 0..(chain_count+vowel_count) { short(mut b,0) }
+    short(mut b,chain_count+vowel_count+word_count)
+    for i in 0..(chain_count+vowel_count+word_count) { short(mut b,0) }
     let slot = chaining+6
     for gid in active {
         let form = forms[gid.to_u64()]
@@ -216,6 +343,37 @@ fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
             chain(mut b,[back],[gid],[],next_repeat(previous,form.count))
             slot += 2
         }
+    }
+    let alphabet: Vec<i32> = []
+    for gid in 1..glyph_count {
+        if letters[gid] { alphabet.push(gid.to_i32()) }
+    }
+    let letter_size = std.num.min(alphabet.len(),3*coverage_ranges(alphabet))
+    let prefix_size = std.num.min(plain.len(),3*coverage_ranges(plain))
+    // A heavily interleaved glyph order can leave large coverages even in
+    // range format. Share these within each lookback distance so validation
+    // of thousands of references does not exhaust the shaper's budget.
+    let separate = letter_size+prefix_size > 200
+    let copied = WORD_PHASE+(max_forms+1).to_u64()
+    let refs: Vec<CoverageRef> = []
+    // Match the longest eligible lookback first. A longer letter span
+    // suppresses word rotation, leaving the repeat and vowel rules available.
+    set_short(mut b,slot,b.len()-chaining)
+    word_chain(mut b,mut refs,WORD_BACK_LIMIT+1,0,0,0,[WORD_LETTERS,WORD_PLAIN])
+    slot += 2
+    for step in 0..WORD_BACK_LIMIT {
+        let distance = WORD_BACK_LIMIT-step
+        let offset = copied+2*step.to_u64()
+        let groups: [u64; 2] = if separate { [offset,offset+1] } else { [WORD_LETTERS,WORD_PLAIN] }
+        for prefix in 0..(prefix_limit+1) {
+            for phase in 0..(max_forms+1) {
+                set_short(mut b,slot,b.len()-chaining)
+                word_chain(mut b,mut refs,distance,prefix,phase,word_lookup+phase,groups)
+                slot += 2
+            }
+        }
+    }
+    for gid in active {
         set_short(mut b,slot,b.len()-chaining)
         chain(mut b,[],[gid],[gid],0)
         slot += 2
@@ -230,9 +388,36 @@ fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
         chain(mut b,back,active,[],max_forms+vowel)
         slot += 2
     }
+    let copy_count: u64 = if separate { WORD_BACK_LIMIT.to_u64() } else { 0 }
+    let cover_at = Vec.filled<u64>(copied+2*copy_count,0)
+    cover_at[WORD_SPACE] = b.len()
+    coverage(mut b,[SPACE_GLYPH.to_i32()])
+    cover_at[WORD_LETTERS] = b.len()
+    coverage(mut b,alphabet)
+    cover_at[WORD_PLAIN] = b.len()
+    if plain.len() > 0 { coverage(mut b,plain) }
+    cover_at[WORD_ACTIVE] = b.len()
+    coverage(mut b,active)
+    for phase in 0..(max_forms+1) {
+        let members: Vec<i32> = []
+        for gid in 1..phases.len() {
+            if phases[gid] == phase { members.push(gid.to_i32()) }
+        }
+        cover_at[WORD_PHASE+phase.to_u64()] = b.len()
+        coverage(mut b,members)
+    }
+    for copy in 0..copy_count {
+        let offset = copied+2*copy
+        cover_at[offset] = b.len()
+        coverage(mut b,alphabet)
+        cover_at[offset+1] = b.len()
+        if plain.len() > 0 { coverage(mut b,plain) }
+    }
+    for ref in refs { set_short(mut b,ref.at,cover_at[ref.group]-ref.origin) }
     for i in 1..lookup_count {
         set_short(mut b,list+2+2*i.to_u64(),b.len()-list)
-        let repeat = i <= max_forms
-        single_lookup(mut b,forms,if repeat { i } else { i-max_forms },repeat)
+        if i >= word_lookup { single_lookup(mut b,forms,i-word_lookup,ContextAction.Word) }
+        else if i > max_forms { single_lookup(mut b,forms,i-max_forms,ContextAction.Vowel) }
+        else { single_lookup(mut b,forms,i,ContextAction.Repeat) }
     }
 }

@@ -7,9 +7,13 @@ const playwright = require('playwright-core');
 const {offline, download, open, selectGlyph, propose} = require('./project.cjs');
 
 const [output = 'build/06/02/workshop', selection = 'chromium,firefox,webkit'] = process.argv.slice(2);
-const phrase = 'HHHHHHH hh åå ÆÆ ØØ AH EH IH OH UH';
+const phrase = 'HIM HIM HIM  HHHHHHH hh åå ÆÆ ØØ AH EH IH OH UH';
 const plain = [...phrase].map(() => 0);
-const varied = [0,1,2,3,4,5,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,2,0,0,3,0,0,4,0,0,5];
+const varied = [
+  [0,0,0],[1,0,0],[2,0,0],[], // Successive word initials and a double-space reset.
+  [0,1,2,3,4,5,0],[1,0],[0,1],[1,0],[0,1],
+  [0,1],[0,2],[0,3],[0,4],[0,5],
+].flatMap((word,i)=>i?[0,...word]:word);
 assert.equal(varied.length, phrase.length);
 const press = (page, selector) => page.locator(selector).press('Enter');
 const save = page => download(page, '#saveProject');
@@ -31,29 +35,61 @@ async function keep(page, kind, pressure) {
   await press(page, '#reviewKeepAlternate');
 }
 
-async function exports(page) {
+async function exports(page, verifyWords = false) {
   const svg = (await download(page, '#save')).bytes;
   await press(page, '#export');
   await page.waitForFunction(() => document.querySelector('#exportProof').style.fontFamily === 'CurrentProof');
+  assert.equal(await page.locator('#exportProof').evaluate(node => getComputedStyle(node).fontFeatureSettings), '"calt" 0');
   const sample = page.locator('#exportContextProof');
   if(await sample.isVisible()) {
     assert.equal(await sample.textContent(), phrase);
-    // These are laid out with the actual preview font and the browser's OpenType shaper.
-    const [normal, nominal] = await sample.evaluate(node => {
-      const widths = [];
-      for(const value of ['1', '0']) {
-        const span = document.createElement('span');
-        Object.assign(span.style, {display: 'inline-block', whiteSpace: 'pre', fontFeatureSettings: '"calt" ' + value});
-        span.textContent = node.textContent;
-        node.append(span);
-        widths.push(span.getBoundingClientRect().width);
-        span.remove();
+    const browser = page.context().browser().browserType().name();
+    const webkit = browser === 'webkit';
+    const widths = await sample.evaluate((node, checkWebKit) => {
+      const text = node.textContent;
+      const span = document.createElement('span');
+      Object.assign(span.style, {display: 'inline-block', whiteSpace: 'pre'});
+      node.append(span);
+      function measure(content, value) {
+        span.textContent = content;
+        span.style.fontFeatureSettings = '"calt" ' + value;
+        return span.getBoundingClientRect().width;
       }
-      return widths;
-    });
+      const result = {normal: measure(text, 1), nominal: measure(text, 0)};
+      if(checkWebKit) {
+        // Both separators map to the same glyph. WebKit undercounts a seeded
+        // word with ordinary spaces even though it paints the alternate.
+        result.nonbreaking = measure(text.replaceAll(' ', '\u00a0'), 1);
+        result.suffix = measure(text.split('  ').at(-1), 1);
+      }
+      span.remove();
+      return result;
+    }, webkit);
     const width = Number(/viewBox="0 -?\d+ (\d+)/.exec(svg.toString())[1]);
-    assert.ok(Math.abs(normal - width * 0.032) < 0.2, `${normal} != SVG width ${width * 0.032}`);
-    assert.notEqual(normal, nominal, 'font dialog must actually shape with calt');
+    const shaped = webkit ? widths.nonbreaking : widths.normal;
+    assert.ok(Math.abs(shaped - width * 0.032) < 0.2, `${shaped} != SVG width ${width * 0.032}`);
+    assert.notEqual(widths.normal, widths.nominal, 'font dialog must actually shape with calt');
+    if(webkit) {
+      const suffix = await sample.evaluate(node => layout(false, node.textContent.split('  ').at(-1)).width);
+      assert.ok(Math.abs(widths.suffix - suffix * 0.032) < 0.2, 'WebKit advances within the run');
+    }
+    if(verifyWords) {
+      await sample.evaluate(node => {
+        const span = document.createElement('span');
+        span.id = 'wordRotationTest';
+        Object.assign(span.style, {display: 'block', width: '235px', height: '48px', whiteSpace: 'pre'});
+        span.textContent = node.textContent.split('  ')[0];
+        node.append(span);
+      });
+      const words = page.locator('#wordRotationTest');
+      const rendered = [];
+      for(const value of ['0','1']) {
+        await words.evaluate((node, setting) => node.style.fontFeatureSettings = '"calt" ' + setting, value);
+        rendered.push(await words.screenshot({path: path.join(output, `words-${browser}-${value}.png`)}));
+      }
+      assert.notDeepEqual(...rendered, 'font dialog paints word rotation in HIM HIM HIM');
+      await words.evaluate(node => node.remove());
+    }
   }
   const ttf = (await download(page, '#fontForm button[type=submit]')).bytes;
   return {svg, ttf};
@@ -226,7 +262,7 @@ async function exercise(browser, width) {
     await page.fill('#text', phrase);
     await select(page, 'H');
     assert.ok(await page.isChecked(context));
-    const enabled = await exports(page);
+    const enabled = await exports(page, true);
     await checkSvg(page, enabled.svg, varied);
     assert.notDeepEqual(enabled.svg, original.svg);
     assert.notDeepEqual(enabled.ttf, original.ttf);

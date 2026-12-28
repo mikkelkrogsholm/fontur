@@ -175,7 +175,7 @@ dialog p.sub{margin:7px 0}
 #glyphCategory,#glyphSearch{width:auto;min-width:0}
 #glyphSearch{flex:1 1 155px;max-width:230px}
 #glyphSearchStatus:not([hidden]){display:block;margin-top:8px}
-#exportProof{max-height:200px;overflow:auto}
+#exportProof{max-height:200px;overflow:auto;font-feature-settings:"calt" 0}
 @media(max-width:1010px){.collection .sub{display:none}}
 @media(max-width:665px){
   #glyphs,#glyphs.signs{grid-template-columns:repeat(6,minmax(0,1fr))}
