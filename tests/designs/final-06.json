@@ -1,0 +1,27 @@
+[
+  [
+    "Thin",
+    "lato/Lato-Thin.ttf",
+    "11b51a8bb6361be3e4642de40b49c210ecb4a19b8bf630f3335ff07813726f3b"
+  ],
+  [
+    "Heavy",
+    "lato/Lato-Heavy.ttf",
+    "4ce7ec20cd9c391b271b4149ad8cf5a71301d98965403f14fc5530d017146dbb"
+  ],
+  [
+    "Sans",
+    "dejavu/DejaVuSans-Bold.ttf",
+    "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895"
+  ],
+  [
+    "Serif",
+    "dejavu/DejaVuSerifCondensed-Bold.ttf",
+    "3a48e198db686dcea39b3116c582b66427c2bc41c44409f19e5af7e0da446190"
+  ],
+  [
+    "Mono",
+    "freefont/FreeMono.ttf",
+    "9691040d4d89266db211cd9da1094cf1991beaaf5e01cc752bc1dab84d483534"
+  ]
+]

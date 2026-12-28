@@ -1,0 +1,27 @@
+[
+  [
+    "Humanist",
+    "lato/Lato-Semibold.ttf",
+    "2dc5d31e2cf1e29f3430eb2dfa1ba9911e08ee401b61dd12f40e0acb047a17a3"
+  ],
+  [
+    "Slab",
+    "freefont/FreeSerifBold.ttf",
+    "f078f2ac5d38addc71e2c123d86584341360b5bf27bc1cf238574ebe4f5a0f4d"
+  ],
+  [
+    "Narrow",
+    "dejavu/DejaVuSansCondensed-Bold.ttf",
+    "8d9984f4eaae48bb3677966491b55538738283c1de177d60df1681a1b7844ffc"
+  ],
+  [
+    "Serif",
+    "liberation/LiberationSerif-Bold.ttf",
+    "9e66c25e20868756bf12eb24a520a4552727c9cd108f577f7ae33e3c0110e39c"
+  ],
+  [
+    "Mono",
+    "noto/NotoSansMono-Bold.ttf",
+    "b22563d5f03b345a62115e78d8789c9ed99c2cfa8059fad6e7a5c4ced288e21e"
+  ]
+]

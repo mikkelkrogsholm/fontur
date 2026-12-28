@@ -4,6 +4,8 @@
 
 Proof your lettering in the browser, then save an SVG wordmark or an installable TrueType display font. The [Blood](https://blood-lang.org/) (blood-lang) engine runs as WebAssembly inside one offline HTML file.
 
+*[Local 0.6 development preview](docs/0.6/trials.md)* · Contextual alternates and local artwork import in this checkout.
+
 ## Try the 0.5 workshop
 
 [Open the 0.5 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Browse the font library](https://mikkelkrogsholm.github.io/fontur/)
