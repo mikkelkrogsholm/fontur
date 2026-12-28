@@ -10,9 +10,9 @@ The [five designs](../../tests/designs/five.json) are local TrueType fonts with 
 
 Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` to the root containing the listed folders if needed. The output folder includes a reference and result sheet, SVGs, fonts and a JSON report. These local test artifacts are excluded from Git. The reference typefaces are not bundled in Fontur.
 
-* **Hidden** is the mean alpha intersection over union in percent across all 20 unseen letters. Missing letters contribute zero. A large gain can come from filling gaps. **First** separately tracks the five letters available in 0.1 with all suggestions enabled (F, E, L, I and H). **Traced** covers only the six input letters.
+* **Hidden** is the mean alpha intersection over union in percent across all 20 unseen letters. Missing letters contribute zero. A large gain can come from filling gaps. **Earlier** separately tracks the five letters available in 0.1 with all suggestions enabled (F, E, L, I and H). **Traced** covers only the six input letters.
 * The reference drawing is centered and scaled to a 112 px ink height, keeping its aspect ratio. Fontur uses a 112 px cap height and centers the advance. The per-letter scores reward both shape and width. They cannot tell whether a letter is aesthetically pleasing.
-* **Match** compares a browser-rendered TrueType glyph with the corresponding vector preview, averaged over present letters. Also track the number of unique paths, control and on-curve points, font and SVG bytes, and the median engine time in ms of three warm runs in Chromium. Timings are descriptive and vary between runs.
+* **Export** compares a browser-rendered TrueType glyph with the corresponding vector preview, averaged over present letters. Also track the number of unique paths, control and on-curve points, font and SVG bytes, and the median engine time in ms of three warm runs in Chromium. Timings are descriptive and vary between runs.
 * Each trial uses the same source hash check and a visual review. The enhanced construction flag is ignored by 0.1. Real inputs may include styles the recipes cannot reconstruct.
 
 ### 00 · Fixed baseline
@@ -94,3 +94,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 19 · Pack short coordinate differences in TrueType
 
 **Keep** Use [OpenType simple glyph flags](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf#simple-glyph-description) for zero and small deltas. Mean size falls from 4,688 to 3,414 bytes (27.2%). FontTools decoded the same coordinates, contour ends, flags, mappings and metrics in all five pairs. All five SVGs are byte-identical to 18. [Five design measurements](19.json)
+
+### 20 · Keep the arms of E and F apart at all three slider settings
+
+**Keep** The supplied Slab example revealed an extra hole in E. Across 27 combinations of width, crossbar height and arm length, the old tips closed E in 18 settings and F in seven. Reserving clearance from the next arm or the foot fixes all 25 failures. All three examples now have the expected contours at every tested position. The five development fonts and SVGs remain byte-identical to 19. [Five design measurements](20.json)

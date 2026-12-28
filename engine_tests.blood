@@ -473,3 +473,40 @@ test "TrueType short vectors distinguish zero, both signs and long deltas" {
     for i in 0..9 { assert data[14+i] == bytes[i] }
     assert data.len() == 24
 }
+
+test "long donor terminals keep E and F apertures open across the sliders" {
+    let stride: u64 = 164
+    let h: u64 = 120
+    let pixels = Vec.filled<u8>(stride*h,0)
+    for y in 0..h {
+        for x in 0..stride {
+            let upright = x >= 7 && x < 25
+            let foot = y >= 100 && x < 48
+            let t = x >= 64 && (y < 14 || (x >= 102 && x < 126) || (x >= 142 && y < 39))
+            if upright || foot || t { pixels[y*stride+x] = 255 }
+        }
+    }
+    let boxes: [u32; 8] = [0,0,60,120,64,0,164,120]
+    let codes: [u32; 2] = [75,84]
+    let widths: [u32; 3] = [65,90,125]
+    let arms: [u32; 3] = [35,82,100]
+    let bars: [u32; 3] = [30,44,70]
+    let words = Vec.filled<i32>(4096,0)
+    for width in widths {
+        for arm in arms {
+            for bar in bars {
+                let opts: [u32; 6] = [128,26,width,arm,bar,3]
+                let n = build(pixels,stride.to_u32(),boxes,codes,opts,mut words).to_u64()
+                assert n > 0
+                let at: u64 = 0
+                for cp in [75i32,84,70,69] {
+                    assert words[at] == cp
+                    let end = at+4+3*words[at+2].to_u64()
+                    if cp == 70 || cp == 69 { assert !has_counter(words[(at+4)..end]) }
+                    at = end
+                }
+                assert at == n
+            }
+        }
+    }
+}

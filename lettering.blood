@@ -114,6 +114,36 @@ priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, n: Sample, s: Stro
     let mid = std.num.min(h-bar,opts[4].to_u64()*h/100-bar/2)
     let mid_end = s.right+(width-s.right)*opts[3].to_u64()/100
     let cap_start = top.w*7/10
+    let depths: [u64; 3] = [h,h,h]
+    if cp == 69 || cp == 70 {
+        // Blank rows separate projecting arms even at small raster sizes.
+        let core = (s.depth*h+top.h-1)/top.h
+        let cap_rows = ((top.h/3)*h+top.h-1)/top.h
+        let gap = std.num.max(1,std.num.min(h/28,core/3))
+        let limit = h
+        if cp == 70 {
+            for y in (5*h/6)..h {
+                if src[(up.y+y)*stride+up.x+s.right] >= cut {
+                    limit = y-gap
+                    break
+                }
+            }
+        }
+        let lower_arm = if cp == 69 { 1u64 } else { 0 }
+        let main = std.num.min(core,(limit-gap*(1+lower_arm))/(2+lower_arm))
+        mid = std.num.clamp(mid,main+gap,limit-main-lower_arm*(main+gap))
+        depths[0] = mid-gap
+        let available = limit-mid-lower_arm*gap
+        depths[1] = std.num.min(cap_rows,available/(1+lower_arm))
+
+        // A short projection cannot carry a full-depth tip. Keep the
+        // sampled crossbar and shorten only its overhanging extension.
+        let projection = mid_end-s.right
+        if projection*top.h < (top.w-cap_start)*h {
+            depths[1] = std.num.min(depths[1],main+projection/3)
+        }
+        depths[2] = available-depths[1]
+    }
     let extra = top.h/3-s.depth
     for y in 0..h {
         let at = (up.y+y)*stride+up.x
@@ -142,6 +172,7 @@ priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, n: Sample, s: Stro
             if index == 2 && cp == 70 { continue }
             if index == 1 && y < mid { continue }
             let dy = if index == 0 { y } else if index == 1 { y-mid } else { h-1-y }
+            if dy >= depths[index] { continue }
             let row = dy*top.h/h
             if row >= s.depth+extra { continue }
             let last = if index == 1 { mid_end } else { right }
