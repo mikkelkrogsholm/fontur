@@ -28,18 +28,24 @@ async function evaluate({name,data,extended}){
     return c.getContext('2d',{willReadFrequently:true});
   };
   function samples(text,additional=false){
+    const normalWidth=620,height=560,origin=30,font='360px Target';
+    const measure=canvas(1,1);
+    measure.font=font;
     const target=new Map();
     for(const c of text){
-      const ctx=canvas(620,560);
-      ctx.font='360px Target';
-      ctx.fillText(c,30,additional?410:340);
-      const rgba=ctx.getImageData(0,0,620,560).data;
-      let top=560,bottom=0,left=620,right=0;
-      for(let y=0;y<560;y++)for(let x=0;x<620;x++)if(rgba[(y*620+x)*4+3]>=128){
+      // Keep the existing raster placement unless the glyph approaches the left edge.
+      const margin=measure.measureText(c).actualBoundingBoxLeft>=origin-1?120:0;
+      const width=normalWidth+2*margin;
+      const ctx=canvas(width,height);
+      ctx.font=font;
+      ctx.fillText(c,origin+margin,additional?410:340);
+      const rgba=ctx.getImageData(0,0,width,height).data;
+      let top=height,bottom=0,left=width,right=0;
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(rgba[(y*width+x)*4+3]>=128){
         top=Math.min(y,top);bottom=Math.max(y+1,bottom);
         left=Math.min(x,left);right=Math.max(x+1,right);
       }
-      if(top>=bottom||!top||right>=620||!left||bottom>=560)throw Error('Clipped '+c);
+      if(top>=bottom||!top||right>=width||!left||bottom>=height)throw Error('Clipped '+c);
       target.set(c,{image:ctx.canvas,x:left,y:top,w:right-left,h:bottom-top});
     }
     return target;
