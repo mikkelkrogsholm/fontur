@@ -370,3 +370,57 @@ test "a broken first stem falls back to N for the whole alphabet" {
     for i in 0..4 { at += 4+packet[at+2].to_u64()*3 }
     assert partial > at && packet[at] == 70 && packet[at+3] == 1
 }
+
+test "diagonal serifs fit the advance with open A and V shapes" {
+    let ids: [u32; 2] = [65,86]
+    let widths: [f64; 3] = [260.0,680.0,1260.0]
+    let bars: [f64; 3] = [26.0,83.0,225.0]
+    for width in widths {
+        for bar in bars {
+            let style = CapitalStyle { width: width, upright: 166.0, horizontal: bar, serif: 94.0, crossbar: 403.0 }
+            let bare = CapitalStyle { width: width, upright: 166.0, horizontal: bar, crossbar: 403.0 }
+            for cp in ids {
+                let glyph: Vec<i32> = []
+                let flat: Vec<i32> = []
+                angular(cp,style,23,mut glyph)
+                angular(cp,bare,23,mut flat)
+                assert glyph[1] >= flat[1] && glyph[1]-flat[1] <= 102
+                if width == 680.0 && bar == 83.0 { assert glyph[2] > flat[2] }
+                let n = glyph[2].to_u64()
+                let outline = glyph[4..glyph.len()]
+                let split = n
+                let left = 0
+                let right = glyph[1]
+                let mid = glyph[1]/2
+                let terminal = if cp == 65 { 0 } else { 720 }
+                for i in 0..n {
+                    let p = i*3
+                    let x = outline[p]
+                    assert x >= 23 && x <= glyph[1]-23 && outline[p+1] >= 0 && outline[p+1] <= 720
+                    if outline[p+2] == 3 { split = std.num.min(split,i+1) }
+                    if outline[p+1] == terminal {
+                        if x < mid { left = std.num.max(left,x) }
+                        else { right = std.num.min(right,x) }
+                    }
+                }
+                assert right-left >= 56
+                assert has_counter(outline) == (cp == 65)
+                let underbar = 720
+                for a in 0..n {
+                    let b = if a+1 == split { 0 } else if a+1 == n { split } else { a+1 }
+                    if outline[3*a] > mid && outline[3*b] < mid && outline[3*a+1] == outline[3*b+1] {
+                        underbar = std.num.min(underbar,outline[3*a+1])
+                    }
+                    for c in (a+1)..n {
+                        let d = if c+1 == split { 0 } else if c+1 == n { split } else { c+1 }
+                        if c == b || d == a { continue }
+                        let lhs = signed_turn(outline,3*a,3*b,3*c).to_i64()*signed_turn(outline,3*a,3*b,3*d).to_i64()
+                        let rhs = signed_turn(outline,3*c,3*d,3*a).to_i64()*signed_turn(outline,3*c,3*d,3*b).to_i64()
+                        assert lhs >= 0 || rhs >= 0
+                    }
+                }
+                if cp == 65 { assert outline[3*split+1]-underbar >= 10 }
+            }
+        }
+    }
+}

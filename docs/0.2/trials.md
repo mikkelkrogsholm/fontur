@@ -82,3 +82,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 16 · Fit serif feet on A and V inside the original advance
 
 **Reject** The new contrast suits the Slab drawing but compresses the opening. V loses 8.23 points in Slab and 4.11 in Serif. Serif A also loses 10.80 points. This adds 16 points and 80 font bytes to each serif design. Restore 15 and try allowing room for the projecting ends. [Five design measurements](16.json)
+
+### 17 · Make space for the projected serifs on A and V
+
+**Keep** Adding one and a half times the measured projection to the total advance avoids squeezing the diagonals. Against 15, Slab gains 21.35 on A and 9.45 on V. Serif gains 14.13 and 24.48. The other three designs are unchanged. The two serif fonts add 80 bytes each. [Five design measurements](17.json)

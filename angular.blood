@@ -85,6 +85,87 @@ priv fn letter_v(w: f64, s: f64, gap: f64, mut words: Vec<i32>) {
     polygon(points,gap,mut words)
 }
 
+@derive(Copy)
+priv struct DiagonalSerif {
+    reach: f64 = 0.0
+    depth: f64 = 0.0
+    thin: f64 = 0.0
+    thick: f64 = 0.0
+}
+
+priv fn diagonal_serif(w: f64, s: f64, style: CapitalStyle) -> DiagonalSerif {
+    if style.serif < std.num.max(15.0,style.upright*0.19) { return DiagonalSerif {} }
+    DiagonalSerif {
+        reach: std.num.min(style.serif*0.72,(w-2.85*s)/2.0),
+        depth: std.num.min(style.horizontal*0.78,std.num.min(style.serif*0.62,CAP_HEIGHT*0.095)),
+        thin: std.num.clamp(style.horizontal*1.08,s*0.58,s),
+        thick: std.num.max(s,s*0.65+style.upright*0.35)
+    }
+}
+
+// Fit the two inward shelves into the opening without growing the advance.
+priv fn inner_overhang(left: Point, right: Point, reach: f64) -> f64 {
+    std.num.min(reach*0.78,(right.x-left.x-CAP_HEIGHT*0.09)/2.0)
+}
+
+priv fn serif_a(w: f64, s: f64, style: CapitalStyle, gap: f64, mut words: Vec<i32>) -> bool {
+    let serif = diagonal_serif(w,s,style)
+    if serif.reach < 9.0 || serif.depth < 6.0 { return false }
+    let peak = w/2.0-s*0.36
+    let left = edge(serif.reach,0.0,peak,CAP_HEIGHT)
+    let right = edge(w-serif.reach,0.0,w-peak,CAP_HEIGHT)
+    let left_inner = inset(left,serif.thin)
+    let right_inner = inset(right,-serif.thick)
+    let apex = meet(left_inner,right_inner)
+    let top = std.num.min(style.crossbar*0.70+style.horizontal*0.44,apex.y*0.68)
+    let bottom = std.num.max(CAP_HEIGHT*0.08,top-style.horizontal*0.88)
+    let depth = std.num.min(serif.depth,bottom*0.67)
+    let foot_left = at(left_inner,depth)
+    let foot_right = at(right_inner,depth)
+    let overhang = inner_overhang(foot_left,foot_right,serif.reach)
+    let side_left = at(left_inner,top)
+    let side_right = at(right_inner,top)
+    if overhang < 8.0 || top-bottom < 11.0 || apex.y-top < CAP_HEIGHT*0.085 ||
+       side_right.x-side_left.x < CAP_HEIGHT*0.071 { return false }
+    let end_left = foot_left.x+overhang
+    let end_right = foot_right.x-overhang
+    let points: [Point; 16] = [
+        xy(0.0,0.0),xy(0.0,depth),at(left,depth),at(left,CAP_HEIGHT),at(right,CAP_HEIGHT),
+        at(right,depth),xy(w,depth),xy(w,0.0),xy(end_right,0.0),xy(end_right,depth),
+        foot_right,at(right_inner,bottom),at(left_inner,bottom),foot_left,
+        xy(end_left,depth),xy(end_left,0.0)
+    ]
+    polygon(points,gap,mut words)
+    let counter: [Point; 3] = [side_left,side_right,apex]
+    polygon(counter,gap,mut words)
+    true
+}
+
+priv fn serif_v(w: f64, s: f64, style: CapitalStyle, gap: f64, mut words: Vec<i32>) -> bool {
+    let serif = diagonal_serif(w,s,style)
+    if serif.reach < 9.0 || serif.depth < 6.0 { return false }
+    let foot = w/2.0-s*0.24
+    let left = edge(foot,0.0,serif.reach,CAP_HEIGHT)
+    let right = edge(w-foot,0.0,w-serif.reach,CAP_HEIGHT)
+    let left_inner = inset(left,serif.thick)
+    let right_inner = inset(right,-serif.thin)
+    let shelf = CAP_HEIGHT-serif.depth
+    let cap_left = at(left_inner,shelf)
+    let cap_right = at(right_inner,shelf)
+    let overhang = inner_overhang(cap_left,cap_right,serif.reach)
+    let joint = meet(left_inner,right_inner)
+    if overhang < 8.0 || joint.y > shelf-CAP_HEIGHT*0.09 { return false }
+    let end_left = cap_left.x+overhang
+    let end_right = cap_right.x-overhang
+    let points: [Point; 15] = [
+        xy(0.0,CAP_HEIGHT),xy(end_left,CAP_HEIGHT),xy(end_left,shelf),cap_left,joint,
+        cap_right,xy(end_right,shelf),xy(end_right,CAP_HEIGHT),xy(w,CAP_HEIGHT),xy(w,shelf),
+        at(right,shelf),at(right,0.0),at(left,0.0),at(left,shelf),xy(0.0,shelf)
+    ]
+    polygon(points,gap,mut words)
+    true
+}
+
 priv fn letter_w(w: f64, s: f64, gap: f64, mut words: Vec<i32>) {
     let mid = w/2.0
     let valley = w*0.245
@@ -179,6 +260,11 @@ fn angular(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
         90 => std.num.max(style.width*0.98,2.4*s)
         _ => std.num.max(style.width,2.75*s)
     }
+    // Allow room for the terminals to project beyond the body.
+    if cp == 65 || cp == 86 {
+        let serif = diagonal_serif(width,s,style)
+        if serif.reach >= 9.0 && serif.depth >= 6.0 { width += serif.reach*1.50 }
+    }
     let w = (width+0.5).to_i32()
     let base = words.len()
     words.push(cp.to_i32())
@@ -188,9 +274,9 @@ fn angular(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let b = gap.to_f64()
     let x = w.to_f64()
     match cp {
-        65 => letter_a(x,s,style.horizontal,style.crossbar,b,mut words)
+        65 => if !serif_a(x,s,style,b,mut words) { letter_a(x,s,style.horizontal,style.crossbar,b,mut words) }
         77 => letter_m(x,s,style.upright,b,mut words)
-        86 => letter_v(x,s,b,mut words)
+        86 => if !serif_v(x,s,style,b,mut words) { letter_v(x,s,b,mut words) }
         87 => letter_w(x,s,b,mut words)
         88 => letter_x(x,s,b,mut words)
         89 => letter_y(x,s,style.upright,b,mut words)
