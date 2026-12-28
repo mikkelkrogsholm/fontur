@@ -66,3 +66,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 12 · Shorten the J sweep and cut before the upright tangent
 
 **Keep** Four designs improve, including Serif J from 13.08% to 76.07%. Mono J loses 38.40 points and is visibly too narrow. The overall gain is 1.25 points for two more points per glyph. The mismatch in Mono warrants a separate test of how wide the T is relative to the O. [Five design measurements](12.json)
+
+### 13 · Use N as a width limit for bare E, F and L
+
+**Keep** Narrow gains 15.90, 16.18 and 24.92 points on E, F and L. Mono L also gains 12.95, while E loses 23.60 and F loses 3.04. Mean overlap for the five original suggestions rises from 80.08% to 81.81%. Three designs are unchanged. [Five design measurements](13.json)

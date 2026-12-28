@@ -78,7 +78,11 @@ priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, n: Sample, s: Stro
     let stem = s.right-s.left
     let bar = std.num.max<u64>(1,s.depth*h/top.h)
     let top_width = top.w*h/top.h
-    let width = std.num.max(s.right+2*bar,top_width*opts[2].to_u64()/100)
+    // T can overhang the rest of the design. Keep the arms inside the
+    // normal body width from N when the upright has no projecting foot.
+    let body = if n.h > 0 && s.left*60 <= h { std.num.min(top_width,n.w*h/n.h) }
+               else { top_width }
+    let width = std.num.max(s.right+2*bar,body*opts[2].to_u64()/100)
     // H uses the two straight stems of N as a width reference. Mirrored feet must leave
     // an open gap even at the narrowest setting or H acquires two holes.
     if cp == 72 {
