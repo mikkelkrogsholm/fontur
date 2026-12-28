@@ -70,10 +70,14 @@
         <figure id="reviewProposedFigure" hidden><div id="reviewProposed"></div><figcaption id="reviewProposedCaption">Proposed</figcaption></figure>
       </div>
       <div class="review-options">
-        <div id="reviewKinds" class="tabs" role="group" aria-label="Propose a drawing">
-          <button data-proposal="Narrow" aria-pressed="false">Narrow</button>
-          <button data-proposal="Wide" aria-pressed="false">Wide</button>
-          <button data-proposal="Pen" aria-pressed="false">Pen</button>
+        <div class="review-tools">
+          <div id="reviewKinds" class="tabs" role="group" aria-label="Propose a drawing">
+            <button data-proposal="Narrow" aria-pressed="false">Narrow</button>
+            <button data-proposal="Wide" aria-pressed="false">Wide</button>
+            <button data-proposal="Pen" aria-pressed="false">Pen</button>
+          </div>
+          <button id="reviewImportAlternate" hidden>Import alternate</button>
+          <input id="alternateFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
         </div>
         <div id="reviewPen" hidden>
           <div class="row"><label for="pressure">Pen pressure</label><output for="pressure">50%</output></div>
@@ -191,6 +195,7 @@
   <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Choose <strong>Keep as alternate</strong> to save a proposal alongside the current drawing. With <strong>Contextual alternates</strong> on, Fontur varies repeated letters, letters that follow vowels, and the first varied letter of nearby words in the preview and exports. Turn it off to use the base drawings while keeping your alternates.</p>
+  <p>Use <strong>Import alternate</strong> in review to fit one dark letter from a PNG, JPEG, WebP or SVG to the selected glyph. Check the preview and choose <strong>Keep as alternate</strong>.</p>
   <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Resolve any open proposal first. Open the saved file in Fontur to continue offline.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Turn off Full Latin for the original capitals with lowercase aliases.</p>
   <p>Images and fonts stay in your browser. The Blood engine runs offline as WebAssembly.</p>

@@ -55,6 +55,13 @@ function proposeGlyph(record,{kind,pressure=50,symmetric=true,crossing=false}={}
   if(!len) throw Error('This proposal is unavailable for the selected glyph.');
   return new Int32Array(e.memory.buffer,result[0],len).slice();
 }
+function traceAlternate(ink,width,threshold,base){
+  const {e,buffer}=runtime();
+  const result=buffer(new Int32Array(48004));
+  const len=e.ft_trace_alternate(...buffer(ink),width,threshold,...buffer(Int32Array.from(base)),...result);
+  if(!len)throw Error('Could not trace a usable glyph. Use one dark drawing on a light or transparent background.');
+  return new Int32Array(e.memory.buffer,result[0],len).slice();
+}
 function checkContextPackets(packet,alternates){
   if(!(packet instanceof Int32Array) || !packet.length || packet.length>1200000 ||
      !(alternates instanceof Int32Array) || alternates.length>1200000){

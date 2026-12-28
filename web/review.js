@@ -3,6 +3,7 @@
 const reviewState={active:false,source:null,workspaces:{}};
 const contextFormLimit=5;
 let baseFace, reviewDraft;
+let alternateImportRevision=0;
 const proposalButtons=()=>document.querySelectorAll('[data-proposal]');
 function reviewSource(key, fresh=false){
   if(fresh){
@@ -10,6 +11,7 @@ function reviewSource(key, fresh=false){
       if(workspace.startsWith(key+'/'))delete reviewState.workspaces[workspace];
     }
   }
+  alternateImportRevision++;
   reviewState.source=key;
   reviewDraft=null;
   resetPenControls();
@@ -45,6 +47,7 @@ function contextFormError(ch,record){
   if(sameOutline(face.records.get(ch),record))return 'This outline matches the current drawing.';
   if(saved.some(form=>sameOutline(form,record)))return 'This alternate is already saved.';
   if(saved.length>=contextFormLimit)return 'Remove an alternate before keeping another for '+ch+'.';
+  if(record.length>remainingProjectDrawingWords())return 'The project has too much drawing data. Remove a saved alternate before adding another.';
   return '';
 }
 function keepContextForm(ch,record){
@@ -52,6 +55,30 @@ function keepContextForm(ch,record){
   if(error)throw Error(error);
   const context=reviewWorkspace().context??={enabled:true,forms:{}};
   (context.forms[ch]??=[]).push(Array.from(record));
+}
+async function importAlternate(file){
+  if(!file||!reviewState.active||!face)return;
+  const ch=reviewSelection(), key=reviewKey(), base=face.records.get(ch);
+  if(!contextLetter(ch))return;
+  const ticket=++alternateImportRevision, previous=reviewDraft;
+  const current=()=>ticket===alternateImportRevision&&reviewState.active&&reviewKey()===key&&
+    reviewSelection()===ch&&face?.records.get(ch)===base&&reviewDraft===previous;
+  if(!file.size||file.size>imageLimit)return notify('Choose an alternate image smaller than 12 MB.');
+  if(!letteringImageType.test(file.type))return notify('Choose a PNG, JPEG, WebP or SVG image.');
+  const url=URL.createObjectURL(file);
+  try{
+    const image=await readImage(url);
+    if(!current())return;
+    const record=traceAlternate(image.dark,image.w,fixed?128:+$('threshold').value,base);
+    const error=contextFormError(ch,record);
+    if(error)throw Error(error);
+    reviewDraft={key,record,base,glyph:unpack(record).get(ch),imported:true};
+    renderReview();
+    if(view==='source')changeView('type');
+    else paint();
+    $('reviewKeepAlternate').focus();
+  }catch(error){if(current())notify(error.message)}
+  finally{URL.revokeObjectURL(url)}
 }
 function clearEmptyContext(workspace){
   if(!workspace.context.enabled&&!Object.keys(workspace.context.forms).length)delete workspace.context;
@@ -184,6 +211,7 @@ function renderReview(){
   if(!open)return;
   const ch=reviewSelection(), g=face.glyphs.get(ch), edit=reviewWorkspace().edits[ch];
   const proposed=reviewDraft?.glyph;
+  const imported=!!reviewDraft?.imported;
   const locked=!!edit?.locked, revised=!!edit?.accepted;
   $('reviewHeading').textContent='Review '+(ch===softHyphen?'soft hyphen':ch);
   $('reviewStatus').textContent=[g.made?(fixed?'Designed glyph':'Constructed'):'Protected source',
@@ -196,18 +224,23 @@ function renderReview(){
   $('reviewCurrentCaption').textContent='Current · '+g.advance+' units';
   $('reviewProposedFigure').hidden=!proposed;
   $('reviewProposed').innerHTML=proposed?drawReviewGlyph(proposed,width,(width-proposed.advance)/2,range):'';
-  if(proposed)$('reviewProposedCaption').textContent='Proposed · '+proposed.advance+' units';
+  if(proposed)$('reviewProposedCaption').textContent=(imported?'Imported':'Proposed')+' · '+proposed.advance+' units';
   $('reviewKinds').hidden=!g.made||locked;
+  $('reviewImportAlternate').hidden=!contextLetter(ch);
   for(const button of proposalButtons()){
     button.hidden=button.dataset.proposal==='Pen'&&!['A','H','V'].includes(ch);
-    button.setAttribute('aria-pressed',String(button.dataset.proposal===reviewDraft?.options.kind));
+    button.setAttribute('aria-pressed',String(button.dataset.proposal===reviewDraft?.options?.kind));
   }
-  $('reviewPen').hidden=reviewDraft?.options.kind!=='Pen';
+  $('reviewPen').hidden=reviewDraft?.options?.kind!=='Pen';
   document.querySelector('output[for=pressure]').textContent=$('pressure').value+'%';
-  $('reviewAccept').hidden=$('reviewDiscard').hidden=!proposed;
+  $('reviewAccept').hidden=!proposed||imported;
+  $('reviewDiscard').hidden=!proposed;
+  $('reviewKeepAlternate').classList.toggle('primary',imported);
   $('reviewRevert').hidden=!revised||locked||!!proposed;
-  $('reviewNote').textContent=locked?'The outline and advance stay fixed as family settings change.':
-    !g.made?'This drawing comes from the source and is protected from proposals.':
+  $('reviewNote').textContent=imported?'Check the fit, then keep the imported drawing as an alternate.':
+    locked?'The outline and advance stay fixed as family settings change.':
+    !g.made?(contextLetter(ch)?'The source drawing is protected. Import artwork to add an alternate.':
+      'This drawing comes from the source and is protected from proposals.'):
     proposed?((proposed.advance!==g.advance?'Advance changes by '+(proposed.advance-g.advance)+' units. ':'')+
       'Exports use the current drawing until you accept.'):
     'Wide may increase the advance and change spacing.';
@@ -225,7 +258,7 @@ function updateReviewWord(){
   const contains=ch===softHyphen?previewText()===ch:previewText().includes(ch);
   $('reviewShow').hidden=contains;
   $('reviewShow').textContent='Show '+(ch===softHyphen?'soft hyphen':ch);
-  $('reviewWord').textContent=contains?(reviewDraft?'Preview shows the proposal.':''):
+  $('reviewWord').textContent=contains?(reviewDraft?(reviewDraft.imported?'Preview shows the imported alternate.':'Preview shows the proposal.'):''):
     (ch===softHyphen?'The soft hyphen':ch)+' is absent from the preview.';
 }
 function updateReviewDraft(kind){
@@ -243,8 +276,12 @@ function reconcileReview(sourceChanged){
   const workspace=reviewWorkspace(), ch=reviewSelection();
   if(!fullLatin&&(sourceChanged||ch!==workspace.selected))showSigns=signs.includes(ch);
   if(reviewDraft){
-    if(reviewDraft.key===reviewKey()&&reviewDraft.glyph.char===ch)updateReviewDraft(reviewDraft.options.kind);
-    else reviewDraft=null;
+    if(reviewDraft.key!==reviewKey()||reviewDraft.glyph.char!==ch)reviewDraft=null;
+    else if(!reviewDraft.imported)updateReviewDraft(reviewDraft.options.kind);
+    else if(!sameRecord(reviewDraft.base,face.records.get(ch))){
+      reviewDraft=null;
+      notify('Import the alternate again to fit the new drawing.');
+    }
   }
 }
 function refreshReview(){
@@ -254,6 +291,7 @@ function refreshReview(){
   paint();
 }
 function setReview(active){
+  alternateImportRevision++;
   reviewState.active=active;
   reviewDraft=null;
   if(active){
@@ -266,6 +304,7 @@ function setReview(active){
 }
 function selectReviewGlyph(ch){
   if(ch!==reviewSelection()){
+    alternateImportRevision++;
     reviewDraft=null;
     resetPenControls();
   }
@@ -277,6 +316,16 @@ function selectReviewGlyph(ch){
   paint();
 }
 function beginReview(){
+  $('reviewImportAlternate').onclick=()=>{
+    const ch=reviewSelection();
+    if(contextRecords(ch).length>=contextFormLimit)return notify('Remove an alternate before keeping another for '+ch+'.');
+    $('alternateFile').click();
+  };
+  $('alternateFile').onchange=()=>{
+    const file=$('alternateFile').files[0];
+    $('alternateFile').value='';
+    importAlternate(file);
+  };
   $('contextEnabled').onchange=()=>{
     const workspace=reviewWorkspace();
     const context=workspace.context??={enabled:false,forms:{}};
@@ -290,7 +339,7 @@ function beginReview(){
   };
   for(const button of proposalButtons())button.onclick=()=>{
     const kind=button.dataset.proposal;
-    if(kind==='Pen'&&reviewDraft?.options.kind!=='Pen'){
+    if(kind==='Pen'&&reviewDraft?.options?.kind!=='Pen'){
       const accepted=reviewWorkspace().edits[reviewSelection()]?.options;
       if(accepted?.kind==='Pen'){
         $('pressure').value=accepted.pressure;
@@ -339,7 +388,7 @@ function beginReview(){
     refreshReview();
   };
   $('reviewAccept').onclick=()=>{
-    if(!reviewDraft)return;
+    if(!reviewDraft?.options)return;
     const ch=reviewDraft.glyph.char;
     if(contextRecords(ch).some(form=>sameOutline(form,reviewDraft.record))){
       notify('Remove the matching alternate before accepting this drawing.');
@@ -363,14 +412,16 @@ function beginReview(){
   };
   $('reviewDiscard').onclick=()=>{
     if(!reviewDraft)return;
-    const ch=reviewDraft.glyph.char;
-    const edit=reviewWorkspace().edits[ch]??={};
-    edit.discarded=reviewDraft.options;
-    const {kind}=reviewDraft.options;
+    const {glyph,options}=reviewDraft;
+    if(options){
+      const edit=reviewWorkspace().edits[glyph.char]??={};
+      edit.discarded=options;
+    }
     reviewDraft=null;
     renderReview();
     paint();
-    for(const button of proposalButtons())if(button.dataset.proposal===kind)button.focus();
+    if(!options)$('reviewImportAlternate').focus();
+    for(const button of proposalButtons())if(button.dataset.proposal===options?.kind)button.focus();
   };
   $('reviewRevert').onclick=()=>{
     const edits=reviewWorkspace().edits, ch=reviewSelection(), edit=edits[ch];

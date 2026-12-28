@@ -202,7 +202,9 @@ dialog p.sub{margin:7px 0}
 .review-specimens svg{display:block;width:100%;height:98px}
 .review-specimens figcaption{padding:4px 6px 7px;text-align:center;font:11px var(--mono);color:var(--muted)}
 .review-guides{fill:none;stroke:#d9dad2;stroke-width:6}
+.review-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .review-options .tabs{width:max-content;max-width:100%}
+#reviewImportAlternate{min-height:33px;padding-inline:12px}
 #reviewNote{margin-top:8px}
 #reviewPen{margin-top:8px}
 #reviewPen label{font-size:13px}

@@ -1,4 +1,5 @@
 const projectLimit=24*1024*1024;
+const projectDrawingLimit=600000;
 const imageLimit=12*1024*1024;
 const projectSourceId=key=>key==='custom'?key:presets.get(key);
 const validView=['type','outline','source'];
@@ -134,13 +135,28 @@ function checkProjectContext(context,edits){
       'The project contains an invalid alternate letter or too many forms.');
     const base=activeRecord(edits[ch]);
     for(const [index,record] of forms.entries()){
-      checkRecord(record,ch,true,3);
+      // Imported artwork uses the source flag and proposals use the constructed flag.
+      checkRecord(record,ch,record?.[3]===1,3);
       requireProject(!sameOutline(record,base)&&!forms.slice(0,index).some(form=>sameOutline(form,record)),
         'The project contains duplicate alternate outlines.');
       words+=record.length;
     }
   }
   return words;
+}
+function remainingProjectDrawingWords(){
+  const activeKey=reviewKey(), prefix=reviewState.source+'/';
+  let remaining=projectDrawingLimit;
+  for(const [key,workspace] of Object.entries(reviewState.workspaces)){
+    if(key!==activeKey&&!key.startsWith(prefix))continue;
+    for(const edit of Object.values(workspace.edits)){
+      remaining-=(edit.accepted?.length??0)+(edit.locked?.length??0);
+    }
+    for(const records of Object.values(workspace.context?.forms??{})){
+      for(const record of records)remaining-=record.length;
+    }
+  }
+  return remaining;
 }
 function checkReviewWorkspace(review,supplied,ink,version){
   const expanded=version>=3;
@@ -210,7 +226,7 @@ function checkWorkshop(project){
       }
     }
   }
-  requireProject(words<=600000,'The project contains too much drawing data.');
+  requireProject(words<=projectDrawingLimit,'The project contains too much drawing data.');
   if(ink){
     const latin=expanded&&project.latin;
     const revised=Object.entries(review.edits).some(([ch,edit])=>edit.accepted&&(latin||originalGlyphs.includes(ch)));

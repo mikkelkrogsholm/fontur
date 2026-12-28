@@ -56,6 +56,7 @@ const normalizedLabels=value=>value.normalize('NFC').replace(/\s/g,'').toUpperCa
 const letters=()=>normalizedLabels($('labels').value);
 const labelPattern=/^[A-ZÆØÅ0-9-]+$/;
 const allowed=/^[A-ZÆØÅ0-9 .,:!?@-]*$/;
+const letteringImageType=/^image\/(png|jpeg|webp|svg\+xml)$/;
 const defaultProof=()=> $('fullLatin').checked?'København':'FONTUR';
 const previewText=()=>{
   const text=$('text').value.normalize('NFC');
@@ -237,7 +238,7 @@ function activateImage(next,index,name,{linkedText,restore,workshop}={}){
 function upload(file){
   if(!file)return;
   if(file.size>imageLimit)return notify('Try an image smaller than 12 MB.');
-  if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))return notify('Choose a PNG, JPEG, WebP or SVG image.');
+  if(!letteringImageType.test(file.type))return notify('Choose a PNG, JPEG, WebP or SVG image.');
   const ticket=++revision;
   const reader=new FileReader();
   reader.onload=()=>{if(ticket===revision)load(reader.result,'custom',file.name)};
