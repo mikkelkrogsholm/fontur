@@ -1,0 +1,53 @@
+"""Independent check of the TTF files created by tests/measure.cjs."""
+from pathlib import Path
+from sys import argv
+from io import BytesIO
+
+from fontTools.ttLib import TTFont
+from fontTools.pens.areaPen import AreaPen
+from fontTools.pens.recordingPen import RecordingPen
+
+
+def contours(glyphs, name):
+    recording = RecordingPen()
+    glyphs[name].draw(recording)
+    for operation, args in recording.value:
+        if operation == "moveTo":
+            pen = AreaPen(glyphs)
+        getattr(pen, operation)(*args)
+        if operation == "closePath":
+            yield pen.value
+
+
+def verify(file):
+    font = TTFont(file, checkChecksums=2)
+    for tag in font.keys()[1:]:
+        font[tag]
+    glyphs = font.getGlyphSet()
+    cmap = font.getBestCmap()
+    assert len({cmap[cp] for cp in range(65, 91)}) == 26
+    for cp in range(65, 91):
+        letter = chr(cp)
+        assert cmap[cp] == cmap[cp + 32]
+        name = cmap[cp]
+        glyph = font['glyf'][name]
+        areas = list(contours(glyphs, name))
+        assert any(a < 0 for a in areas) and sum(areas) < 0, (file, letter, areas)
+        assert glyph.xMin >= -10 and glyph.xMax <= glyphs[name].width + 10, (file, letter, 'width')
+        assert glyph.yMin >= -180 and glyph.yMax <= 920, (file, letter, 'height')
+        # Q can use a separate tail contour. R may be an open design.
+        if letter not in 'QR':
+            holes = 2 if letter == 'B' else int(letter in 'ADOP')
+            assert sum(a > 0 for a in areas) == holes, (file, letter, areas)
+    out = BytesIO()
+    font.save(out)
+    out.seek(0)
+    assert TTFont(out).getBestCmap() == cmap
+    print(file.name, '26 upper/lower mappings, bounds, contours and round trip passed')
+
+
+if __name__ == '__main__':
+    files = sorted(Path(argv[1]).glob('*.ttf'))
+    assert len(files) == 5
+    for file in files:
+        verify(file)

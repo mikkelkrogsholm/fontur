@@ -307,3 +307,29 @@ test "open hooks and sweeps keep one simple contour at narrow and wide settings"
         }
     }
 }
+
+test "slab feet do not close H at condensed widths" {
+    let image = Vec.filled<u8>(44*24,0)
+    for y in 0..24 {
+        for x in 0..44 {
+            let foot = (y < 3 || y >= 21) && x < 14
+            let upright = x >= 4 && x < 10
+            let t = x >= 24 && (y < 3 || (x >= 31 && x < 37))
+            if foot || upright || t { image[44*y+x] = 255 }
+        }
+    }
+    let boxes: [u32; 8] = [0,0,14,24,24,0,44,24]
+    let codes: [u32; 2] = [75,84]
+    let opts: [u32; 6] = [128,28,65,82,51,16]
+    let words = Vec.filled<i32>(2048,0)
+    let n = build(image,44,boxes,codes,opts,mut words).to_u64()
+    assert n > 0
+    let at: u64 = 0
+    for i in 0..2 { at += 4+words[at+2].to_u64()*3 }
+    assert words[at] == 72
+    let contours: u64 = 0
+    for j in 0..words[at+2].to_u64() {
+        if words[at+6+j*3] >= 2 { contours += 1 }
+    }
+    assert contours == 1
+}

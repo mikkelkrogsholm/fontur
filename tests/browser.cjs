@@ -60,6 +60,8 @@ async function overlap(page,font,svg,word){
       const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
       ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.font='300px ProofCheck';
+      // Whole-pixel advances accumulate up to 3px of drift over a full alphabet.
+      if(word.length===26)ctx.textRendering='geometricPrecision';
       ctx.fillText(word,2,910*s);
       const b=ctx.getImageData(0,0,canvas.width,canvas.height).data;
       let common=0,all=0;
@@ -85,20 +87,21 @@ async function test(target){
     page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
     await page.goto(url);
     await page.waitForSelector('#art svg');
-    const shapes=new Set(), marks=[];
+    const shapes=new Set(), marks=[], alphabets=[];
     for(const [index,name] of ['Display','Slab','Relay'].entries()){
       if(index)await page.selectOption('#style',String(index));
       await page.waitForFunction(n=>document.querySelector('#family').value==='Fontur '+n,name);
       assert.equal(await page.inputValue('#labels'),'KONTUR');
       assert.equal(await page.inputValue('#text'),'FONTUR');
-      assert.equal(await page.textContent('#glyphCount'),'7');
+      assert.equal(await page.textContent('#glyphCount'),'26');
+      assert.equal(await page.locator('#glyphs span').allTextContents().then(c=>c.join('')),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
       assert.equal(await page.textContent('#found'),'6 shapes');
-      assert.equal(await page.locator('.constructed').count(),1);
+      assert.equal(await page.locator('.constructed').count(),20);
       const svg=await download(page,'#save');
       marks.push(svg.toString());
       assert.equal((svg.toString().match(/<path/g)||[]).length,6);
       assert.doesNotMatch(svg.toString(),/<image|<text/);
-      const f=await page.getAttribute('.constructed path','d');
+      const f=await page.getAttribute('button[aria-label="Append F"] path','d');
       shapes.add(f);
       assert.ok(svg.includes(f));
       if(!index){
@@ -115,19 +118,30 @@ async function test(target){
       console.log(target,name,font.length+' bytes, SVG/TTF overlap '+(100*score).toFixed(2)+'%');
       assert.ok(score>.96);
       if(saveAssets&&target==='chromium'&&!index)fs.writeFileSync('docs/Fontur-Display.ttf',font);
+      await page.fill('#text','ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      const abc=await download(page,'#save');
+      alphabets.push(abc.toString());
+      assert.equal((abc.toString().match(/<path/g)||[]).length,26);
+      const fullScore=await overlap(page,font,abc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      console.log(target,name,'alphabet match',fullScore.toFixed(4));
+      assert.ok(fullScore>.95);
+      await page.fill('#text','FONTUR');
       if(target==='chromium')fs.writeFileSync('build/'+name+'.ttf',font);
     }
     assert.equal(shapes.size,3);
     if(saveAssets&&target==='chromium')require('./specimen.cjs')(marks);
+    if(saveAssets&&target==='chromium')require('./alphabet.cjs')(alphabets);
     await page.click('button[data-view=outline]');
     assert.ok(await page.locator('#art circle').count()>30);
     await page.click('button[data-view=type]');
-    const before=await page.getAttribute('.constructed path','d');
+    const before=await page.getAttribute('button[aria-label="Append F"] path','d');
     await page.focus('#arm');
     await page.keyboard.press('Home');
-    await page.waitForFunction(old=>document.querySelector('.constructed path').getAttribute('d')!==old,before);
+    await page.waitForFunction(old=>document.querySelector('button[aria-label="Append F"] path').getAttribute('d')!==old,before);
     await page.click('#reset');
-    assert.equal(await page.getAttribute('.constructed path','d'),before);
+    assert.equal(await page.getAttribute('button[aria-label="Append F"] path','d'),before);
+    await page.uncheck('#extend');
+    assert.equal(await page.textContent('#glyphCount'),'7');
     await page.click('#recipes button:first-child');
     assert.ok(await page.isDisabled('#save'));
     assert.match(await page.textContent('#message'),/Missing letters/);

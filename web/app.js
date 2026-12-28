@@ -57,6 +57,7 @@ function download(bytes,type,name){
 function resetSettings(){
   for(const key of ranges) $(key).value=$(key).defaultValue;
   $('invert').checked=false;
+  $('extend').checked=true;
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));
 }
 async function readImage(url){
@@ -125,7 +126,12 @@ function collect(){
   if(!labelPattern.test(code)||!code.replaceAll('-','')) throw Error('Use A–Z, Æ, Ø, Å, digits or a dash to skip a shape.');
   const donor=Array.from('KHELNR').find(c=>code.includes(c));
   const canBuild=!!donor&&code.includes('T');
-  let mask=0;
+  const available=canBuild&&code.includes('O');
+  const full=available&&$('extend').checked;
+  $('toggle').hidden=!available;
+  $('recipes').hidden=full;
+  $('contributions').hidden=!full;
+  let mask=full?63:0;
   buttons.forEach((b,i)=>{
     const original=code.includes(b.textContent);
     b.disabled=!canBuild||original;
@@ -135,19 +141,25 @@ function collect(){
   const result=buildGlyphs(ink,source.w,boxes,code,[cut,+$('space').value,+$('width').value,
     +$('arm').value,100-$('level').value,mask]);
   const made=[...result.glyphs.values()].filter(g=>g.made).length;
+  const all=[...result.glyphs.keys()];
+  const missing=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>!result.glyphs.has(c));
   $('method').textContent=!canBuild?'Include a T and a straight K, H, E, L, N or R to construct new letters.':
-    mask&&!made?'No clear stem or top bar. Try a straight, upright sample.':
+    mask&&!made&&missing.length?'No clear stem or top bar. Try a straight, upright sample.':
+    full&&!missing.length?'Adjust the new letters below. Your source shapes stay intact.':
+    full?'Supply '+missing.join(', ')+' to complete the alphabet. Start with KONTUR for a full set.':
     'Borrow the stem of '+donor+' and the top bar of T. Choose which letters to add.';
-  $('width').disabled=!(mask&23)||!made;
-  $('arm').disabled=!(mask&3)||!made;
-  $('level').disabled=!(mask&19)||!made;
+  $('contributions').textContent=(all.length-made)+' supplied  ·  '+made+' constructed';
+  $('width').disabled=!(mask&55)||!made;
+  $('arm').disabled=!['E','F'].some(c=>result.glyphs.get(c)?.made);
+  $('level').disabled=!(mask&51)||!made;
   return result;
 }
 function showGlyphs(){
   $('glyphs').replaceChildren();
   $('glyphCount').textContent=face?.glyphs.size||0;
   if(!face)return;
-  for(const g of face.glyphs.values()){
+  const ordered=[...face.glyphs.values()].sort((a,b)=>a.char.localeCompare(b.char,"da"));
+  for(const g of ordered){
     const btn=document.createElement('button');
     if(g.made)btn.className='constructed';
     btn.setAttribute('aria-label','Append '+g.char);
@@ -177,6 +189,8 @@ function refresh(){
   } catch(e) {
     face=null;
     report(e instanceof WebAssembly.RuntimeError?'Image too complex. Try a cleaner crop.':e.message);
+    $('toggle').hidden=$('contributions').hidden=true;
+    $('recipes').hidden=false;
     buttons.forEach(b=>b.disabled=true);
     for(const k of ['width','arm','level'])$(k).disabled=true;
     $('method').textContent='Label the source to begin.';
@@ -263,9 +277,9 @@ $('save').onclick=()=>{
 let currentFont;
 $('export').onclick=async()=>{
   if(!face)return;
-  const all=[...face.glyphs.keys()].join(' ');
+  const all=[...face.glyphs.keys()].sort((a,b)=>a.localeCompare(b,'da')).join(' ');
   $('exportProof').textContent=all;
-  $('coverage').textContent=face.glyphs.size+' capitals plus space. Lowercase keys use the same shapes.';
+  $('coverage').textContent=face.glyphs.size+' glyphs plus space. Lowercase keys use the same shapes.';
   $('naming').showModal();
   try{
     const font=new FontFace('CurrentProof',trueType(face.packet,'Fontur Preview'));
@@ -299,6 +313,7 @@ $('labels').oninput=()=>{
   }
 };
 $('guides').onchange=paint;
+$('extend').onchange=refresh;
 $('invert').onchange=refresh;
 $('style').onchange=()=>{
   const id=$('style').value;
