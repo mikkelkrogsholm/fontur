@@ -414,15 +414,30 @@ priv fn lower_k(s: LatinStyle, mut words: Vec<i32>) {
     let diagonal = std.num.min(s.stem*0.85+s.bar*0.12,arm*0.51)
     let joint = xy(stem+arm*0.37,h*0.516)
     let foot = std.num.min(s.serif,arm*0.18)
+    let upper_land = h*0.435
+    let lower_land = h*0.32
+    let lower_outer = width+diagonal*0.08
+    let lower_inner = width-diagonal*1.08
+    let terminal = lower_outer-lower_inner
+    let old_leg = edge(lower_outer,0.0,joint.x,joint.y)
+    let spread = at(old_leg,lower_land).x-stem
+    // Keep the wider join where the terminal and feet can carry its weight.
+    let blend = std.num.clamp((spread-terminal*1.75-foot)/(terminal*1.4),0.0,1.0)
+    let upper_inside = edge(stem,upper_land,width-diagonal,h)
+    let upper_outside = Edge { base: upper_inside.base+diagonal, slope: upper_inside.slope }
+    let raised_land = std.num.max(lower_land,on_x(upper_outside,stem).y)
+    let lower_inside = edge(lower_inner,0.0,stem,raised_land)
+    let lower_outside = Edge { base: lower_outer, slope: lower_inside.slope }
+    let pen_joint = meet(upper_outside,lower_outside)
     stem_left(x,0.0,s.ascender,s.serif,s.serif,s,mut words)
     lower_at(xy(stem,s.ascender),mut words)
-    lower_at(xy(stem,h*0.435),mut words)
+    lower_at(xy(stem,upper_land),mut words)
     lower_at(xy(width-diagonal,h),mut words)
     lower_at(xy(width,h),mut words)
-    lower_at(joint,mut words)
-    lower_at(xy(width+diagonal*0.08,0.0),mut words)
-    lower_at(xy(width-diagonal*1.08,0.0),mut words)
-    lower_at(xy(stem,h*0.32),mut words)
+    lower_at(xy(joint.x+(pen_joint.x-joint.x)*blend,joint.y+(pen_joint.y-joint.y)*blend),mut words)
+    lower_at(xy(lower_outer,0.0),mut words)
+    lower_at(xy(lower_inner,0.0),mut words)
+    lower_at(xy(stem,lower_land+(raised_land-lower_land)*blend),mut words)
     stem_right_foot(stem,0.0,foot,s,mut words)
     close_round(mut words)
 }
