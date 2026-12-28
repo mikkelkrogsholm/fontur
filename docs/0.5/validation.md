@@ -2,7 +2,7 @@
 
 [Trial 13](trials.md#13--fit-the-i-family-to-the-inferred-spacing) is the selected engine and workshop. The version 0.5.0 package passed an uncached build with 38 Blood tests and zero lint findings. The five default SVGs, five default TrueType fonts and both specimen sheets match [trial 00](00.json) and [trial 13](13.json) byte for byte. The original measurements reproduce both trials apart from elapsed time. The [Latin measurements](13-latin.json), all expanded TTFs and SVGs, coverage sheets, word sheets and 34 workshop settings exports reproduce trial 13 byte for byte. The strict contour, TrueType and Unicode checker passed all 39 expanded release exports.
 
-The offline ZIP contains one file, identical to the standalone `Fontur.html`. Chromium opened the extracted archive and exported all four bundled faces in original mode. Their TrueType bytes match the public samples. The four public library TTFs and the library ZIP also match public revision `0e5314b`. This is a local release. GitHub Pages serves 0.3.
+The offline ZIP contains one file, identical to the standalone `Fontur.html`. Chromium opened the extracted archive and exported all four bundled faces in original mode. Their TrueType bytes match the public samples. The four public library TTFs and the library ZIP also match public revision `0e5314b`. GitHub Pages publishes the 0.5.0 workshop and its offline ZIP alongside the original font library.
 
 ## Five independent inputs
 

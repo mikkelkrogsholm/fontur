@@ -6,7 +6,9 @@ Proof your lettering in the browser, then save an SVG wordmark or an installable
 
 ## Try the 0.5 workshop
 
-Open [Fontur.html](Fontur.html) from this checkout, or extract [docs/Fontur.zip](docs/Fontur.zip) and open the HTML inside. Images and projects stay on your device. The public workshop and font library serve 0.3.
+[Open the 0.5 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Browse the font library](https://mikkelkrogsholm.github.io/fontur/)
+
+For offline use, extract the ZIP and open `Fontur.html`. Images and projects stay on your device.
 
 1. Choose **Kontur Display** and type **København** or pick **Blåbærgrød – 29,95 €** under **Try a phrase**. Switch to **Kontur Slab** to see how the same characters change with the source drawing.
 2. With **Full Latin** active, choose **Lowercase** in the glyph grid or search for a character or Unicode code such as `U+00E5`. **Outlines** shows the curves and points.
@@ -14,7 +16,7 @@ Open [Fontur.html](Fontur.html) from this checkout, or extract [docs/Fontur.zip]
 
 ![Fontur 0.5 proofing København in Kontur Display with the Lowercase glyph category open.](docs/0.5/workshop.png)
 
-Full Latin is active by default on a fresh workshop when all 46 base glyphs are available. Turn it off to use the original repertoire of 46 drawings plus space, with lowercase keys using the capital outlines. Existing library links open the original mode and pass the face and proof text in the URL fragment. [Public font library](https://mikkelkrogsholm.github.io/fontur/) · [Public 0.3 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Public 0.3 ZIP](https://mikkelkrogsholm.github.io/fontur/Fontur.zip)
+Full Latin is active by default on a fresh workshop when all 46 base glyphs are available. Turn it off to use the original repertoire of 46 drawings plus space, with lowercase keys using the capital outlines. Existing library links open the original mode and pass the face and proof text in the URL fragment.
 
 ![BLÅBÆR 29,95, SØNDAG 10:30 and HEJ@FONTUR.DK. The dark letters come from the six drawings. Fontur made the orange ones.](docs/phrases.svg)
 
@@ -31,7 +33,7 @@ The original-mode defaults reproduce 0.3 and 0.4. The figures share an advance b
 
 ## Font library
 
-Type once to proof all four faces. The specimens accept up to 48 characters from A–Z, Æ Ø Å, 0–9, `. , : - ! ? @` and space. Lowercase keys select capitals. The workshop links carry the selected face and proof text in the URL fragment.
+Type once to proof all four faces. The specimens accept up to 48 characters from A–Z, Æ Ø Å, 0–9, `. , : - ! ? @` and space. Lowercase keys select capitals. The downloads contain the four original faces. The workshop links carry the selected face and proof text in the URL fragment. In the workshop, enable Full Latin to export 350 characters with distinct lowercase letters.
 
 [Download all four fonts (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur-Fonts.zip) · [Ink TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Ink.ttf) · [Display TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Display.ttf) · [Slab TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Slab.ttf) · [Relay TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Relay.ttf)
 

@@ -241,6 +241,6 @@ The uncached build passed all 38 Blood tests with zero lint findings. Strict che
 
 ## Closeout
 
-Trial 13 is the selection for the local 0.5.0 workshop. The run counted 13 changed candidates. Trial 11 was rejected because it changed the original SVG frame, trial 12 corrected the frame and trial 13 improved the I-family. The reruns, reference raster margin fix and packaging are post-selection checks.
+Trial 13 is the selection for the 0.5.0 workshop. The run counted 13 changed candidates. Trial 11 was rejected because it changed the original SVG frame, trial 12 corrected the frame and trial 13 improved the I-family. The reruns, reference raster margin fix and packaging are post-selection checks.
 
 The release reproduces trial 13 and the original-mode artifacts from 00. Every expanded development and independent face has 350 mappings and 348 distinct drawings. The [validation report](validation.md) records the five held-out runs against the actual 0.4 package, the cross-browser project checks and the offline release verification. All five held-out sources are now known.

@@ -93,7 +93,6 @@ The project test downloaded the project, closed the browser context and reopened
 Chromium and Firefox ran with the browser context offline. WebKit blocked every HTTP and HTTPS request from context creation because its offline flag also blocks local navigation and file reads. The test recorded zero attempted web requests in each engine. Exact round trips for traced sources were verified within each browser engine. Firefox refused a Chromium Display project with six supplied locks when its rasterization produced different outlines. A Chromium Ink project with revised H and locked T reopened in Firefox with identical SVG and TTF bytes. Cross-engine portability for traced sources is a separate issue.
 
 ```sh
-export NODE_PATH=/home/admin/Projects/blood-lang/projekter/fontur/node_modules
 BLOOD_NO_VERDICT_CACHE=1 ./build.sh
 node tests/measure.cjs build/04/03 --extended
 node tests/extended.cjs build/04/03/measure.json docs/0.4/02.json docs/0.3/00.json --complete --reproduce
@@ -129,7 +128,6 @@ The [default measurements](04.json) reproduce 00 and 03 for every field apart fr
 The four built-in FONTUR SVG and TTF exports matched 00 and 03 within Chromium, Firefox and WebKit. Their Chromium TTFs also matched the shipped fonts. A fresh Display export remains 5,312 TTF bytes in Chromium and 5,320 in Firefox and WebKit. A reopened version 2 project traces from the saved pixels regardless of which of those browsers opens it.
 
 ```sh
-export NODE_PATH=/home/admin/Projects/blood-lang/projekter/fontur/node_modules
 BLOOD_NO_VERDICT_CACHE=1 ./build.sh
 node tests/measure.cjs build/04/04 --extended
 node tests/extended.cjs build/04/04/measure.json docs/0.4/03.json docs/0.3/00.json --complete --reproduce
