@@ -98,3 +98,11 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 20 · Keep the arms of E and F apart at all three slider settings
 
 **Keep** The supplied Slab example revealed an extra hole in E. Across 27 combinations of width, crossbar height and arm length, the old tips closed E in 18 settings and F in seven. Reserving clearance from the next arm or the foot fixes all 25 failures. All three examples now have the expected contours at every tested position. The five development fonts and SVGs remain byte-identical to 19. [Five design measurements](20.json)
+
+## Selection
+
+Trial 20 met the 0.2 goal. The run stopped after 20 trials. We kept 19 changes and rejected trial 16. The 100 evaluated hidden letters now score 73.11% on average. For the 25 letters that both versions can construct, mean overlap rose from 73.12% to 84.42%. Each design improved on both measures. The six traced paths in every font retained their original fingerprints.
+
+Q, S and W have the lowest mean overlap across the five fixed designs. The Q reserves space above the baseline for its tail. A narrow J can still have a much wider hook than the drawing. The output is useful for trying a display alphabet and deciding which letters to draw next.
+
+[Full measurements](measurements.md) · [Final tests on ten additional designs](validation.md)

@@ -12,3 +12,5 @@ Follow the Kontur workflow. The lead owns the goal, baseline, integration and qu
 * Continue autonomously until the goal, agreed limit or a real blocker. Test the final selection in the supported browsers, including held-out sources, and verify offline packaging. Keep GitHub Pages disabled until the owner decides to enable it.
 
 See docs/0.2 for the run, tests/designs/five.json for source fingerprints and tests/measure.cjs for scoring.
+
+[Version 0.2](docs/0.2/trials.md) reached its goal after 20 trials. Trial 20 is the selected engine. The [first](tests/designs/holdout.json) and [second](tests/designs/final.json) validation sets are now known. Select fresh files for independent validation of a later release.
