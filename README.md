@@ -109,7 +109,7 @@ The Blood module has no host imports. There is no font library or server in the 
 
 ## Build and test
 
-Use Blood 0.0.25, a WebAssembly linker and Node.js. The build looks for `wasm-ld` and also checks the Rust toolchain. Set `BLOOD_WASM_LD` to specify another path.
+Use Blood 0.0.26, a WebAssembly linker and Node.js. The build looks for `wasm-ld` and also checks the Rust toolchain. Set `BLOOD_WASM_LD` to specify another path.
 
 ```sh
 ./build.sh
