@@ -71,8 +71,9 @@ priv fn question(w: f64, style: CapitalStyle, d: f64, control: f64, gap: f64, mu
 // The outer spiral returns along its inside edge. Join the little a at
 // the bottom of the turn, leaving clear air under its stem.
 priv fn at_sign(w: f64, style: CapitalStyle, control: f64, gap: f64, mut words: Vec<i32>) {
-    let v = std.num.clamp(style.round_side*0.56+6.0,33.0,std.num.min(w*0.119,104.0))
-    let h = std.num.clamp(style.horizontal*0.53+7.0,30.0,v)
+    let start = words.len()
+    let v = std.num.clamp(style.round_side*0.59+8.0,33.0,std.num.min(w*0.119,104.0))
+    let h = std.num.clamp(style.horizontal*0.56+9.0,30.0,v)
     let stem = std.num.min(w*0.135,v*1.17)
     let curl = w*0.777
     let exit = xy(w*0.83,-36.0)
@@ -120,13 +121,15 @@ priv fn at_sign(w: f64, style: CapitalStyle, control: f64, gap: f64, mut words: 
 
     let rx = (w*0.399-stem)*0.5
     ring(gap+w*0.61-rx,west.y,rx,211.0-h*1.10,control,true,mut words)
+    // Center the small a at the midpoint of the colon.
+    for i in 0..((words.len()-start)/3) { words[start+3*i+1] -= 53 }
 }
 
 fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let stroke = std.num.clamp(style.upright*0.90,30.0,176.0)
     let d = std.num.clamp(style.upright*0.64+49.0,64.0,168.0)
     let width = match cp {
-        64 => std.num.clamp(style.round_width*1.28,680.0,1110.0)
+        64 => std.num.clamp(style.round_width*0.94+178.0,680.0,980.0)
         63 => std.num.max(style.width*0.70,d*2.38)
         45 => std.num.max(style.width*0.48,2.0*d)
         33 => std.num.max(stroke,d)

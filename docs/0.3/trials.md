@@ -41,3 +41,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 07 · Make an open spiral with a joined a for the at sign
 
 **Keep** All three example addresses render an unbroken outer stroke and an open inner counter. The sign adds 59 points per font. The five scores of 31.35–40.43% suggest the spiral sits too high and wide in the heavier faces. Narrow still passes the independent large rendering. [Five design measurements](07.json)
+
+### 08 · Lower the spiral and limit its expansion
+
+**Keep** The a now sits close to the middle of the colon. The five-sign comparison for @ improves in Heavy (+9.11), Narrow (+18.67) and Slab (+27.38), at a cost in Serif (−2.60) and Mono (−6.18). Mean overlap of the seven marks rises to 62.94% with the same point count. The new bottom of −161 fits both exports. [Five design measurements](08.json)
