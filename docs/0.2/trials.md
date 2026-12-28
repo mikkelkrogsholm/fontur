@@ -1,0 +1,24 @@
+# Fontur 0.2 trials
+
+Start from [0.1.0 at 86f11f2](https://github.com/mikkelkrogsholm/fontur/tree/86f11f2). Use up to 20 changes, one at a time. Stop when the five design tests, the app and independent validation meet the goal or when the budget of measured changes runs out. Keep the latest accepted engine and compare changed shapes with that engine and the locked baseline. Repeated builds of the same candidate do not count.
+
+The original six KONTUR outlines must stay unchanged. Look for a distinct, usable A–Z with no missing letters, recognizable strokes and open counters. Match the 20 unseen drawings more closely than 0.1 in each of the five designs. Keep the font editable by tracking points and file size.
+
+## Method
+
+The [five designs](../../tests/designs/five.json) are local TrueType fonts with locked SHA-256 fingerprints. Heavy is Lato Black, Narrow is DejaVu Sans Condensed, Slab is DejaVu Serif Bold, Serif is Liberation Serif and Mono is Liberation Mono Regular. The benchmark draws KONTUR with clear gaps and passes only those six images, their labels and fixed controls to Blood. It renders all remaining targets separately after export. The generator has no access to the font files or family names.
+
+Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` to the root containing the listed folders if needed. The output folder includes a reference and result sheet, SVGs, fonts and a JSON report. These local test artifacts are excluded from Git. The reference typefaces are not bundled in Fontur.
+
+* **Hidden** is the mean alpha intersection over union in percent across all 20 unseen letters. Missing letters contribute zero. A large gain can come from filling gaps. **First** separately tracks the five letters available in 0.1 with all suggestions enabled (F, E, L, I and H). **Traced** covers only the six input letters.
+* The reference drawing is centered and scaled to a 112 px ink height, keeping its aspect ratio. Fontur uses a 112 px cap height and centers the advance. The per-letter scores reward both shape and width. They cannot tell whether a letter is aesthetically pleasing.
+* **Match** compares a browser-rendered TrueType glyph with the corresponding vector preview, averaged over present letters. Also track the number of unique paths, control and on-curve points, font and SVG bytes, and the median engine time in ms of three warm runs in Chromium. Timings are descriptive and vary between runs.
+* Each trial uses the same source hash check and a visual review. The enhanced construction flag is ignored by 0.1. Real inputs may include styles the recipes cannot reconstruct.
+
+### 00 · Fixed baseline
+
+**Reference.** [Original measurements](00.json) cover 11 of 26 capitals per design. The mean hidden score is 18.28%, or 73.12% for the five existing suggestions alone. Mirrored feet join across H in both serifs, creating two unwanted counters.
+
+### 01 · Angular capitals from the upright and round donors
+
+**Keep** Seven more capitals raise coverage to 18 on every design. Mean hidden overlap rises from 18.28% to 40.57% with 75 additional points per font. The traced and earlier five outlines stay intact. M is pinched at its upper corners and much too wide on Mono, and heavy A has a tiny counter. [Five design measurements](01.json)

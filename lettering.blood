@@ -133,8 +133,38 @@ priv fn preference(code: u32) -> u32 {
     }
 }
 
+// Tracing already separates counters and winds them counterclockwise.
+priv fn has_counter(points: [i32]) -> bool {
+    let first: u64 = 0
+    let area: i64 = 0
+    for i in 0..(points.len()/3) {
+        let a = 3*i
+        let last = (points[a+2] & 2) != 0
+        let b = if last { first } else { a+3 }
+        area += (points[a]*points[b+1]-points[b]*points[a+1]).to_i64()
+        if last {
+            if area > 0 { return true }
+            area = 0
+            first = a+3
+        }
+    }
+    false
+}
+
+priv fn capital_style(stem: Sample, cap: Sample, round: Sample, s: Stroke, opts: [u32]) -> CapitalStyle {
+    let cap_width = cap.w.to_f64()*CAP_HEIGHT/cap.h.to_f64()
+    let round_width = round.w.to_f64()*CAP_HEIGHT/round.h.to_f64()
+    let width = (cap_width*0.56+round_width*0.44)*opts[2].to_f64()/90.0
+    CapitalStyle {
+        width: std.num.clamp(width,260.0,1260.0),
+        upright: std.num.clamp((s.right-s.left).to_f64()*CAP_HEIGHT/stem.h.to_f64(),16.0,248.0),
+        horizontal: std.num.clamp(s.depth.to_f64()*CAP_HEIGHT/cap.h.to_f64(),16.0,225.0),
+        crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0)
+    }
+}
+
 // Settings are threshold, side bearing, width %, arm %, crossbar position
-// from the cap in %, and a mask requesting F E L I H respectively.
+// from the cap in %, and a mask requesting F E L I H and angular capitals.
 @export("ft_build")
 pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
              opts: [u32], mut out: [i32]) -> u32 {
@@ -148,6 +178,9 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
     let stem = Sample {}
     let best: u32 = 0
     let cap = Sample {}
+    let round = Sample {}
+    let extended = (opts[5] & 32) != 0
+    let uprights = Vec.filled<Sample>(if extended { 7 } else { 0 }, Sample {})
     let seen = Vec.filled<u8>(256,0)
     for i in 0..codes.len() {
         let cp = codes[i]
@@ -163,13 +196,18 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
         let box = Sample { x: x, y: y, w: end-x, h: bottom-y }
         let source = crop(ink,w,box)
         let height = if cp == 197 { 885.0 } else { 720.0 }
+        let start = words.len()
         if !draw(source,box.w,cut,cp,0,opts[1].to_i32(),height,mut words) { return 0 }
         if words.len() > out.len() { return 0 }
-        if preference(cp) > best {
+        let rank = preference(cp)
+        if rank > best {
             stem = box
-            best = preference(cp)
+            best = rank
         }
+        if extended && rank > 0 { uprights[rank.to_u64()] = box }
         if cp == 84 { cap = box }
+        if extended && cp == 79 && box.w >= 5 && box.h >= 8 &&
+           has_counter(words[(start+4)..words.len()]) { round = box }
     }
     // Do not guess if the donor pair does not contain usable strokes.
     if cap.w >= 5 && cap.h >= 8 && stem.w >= 4 && stem.h >= 8 && opts[5] > 0 {
@@ -182,6 +220,20 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
                     if !make(ink,w,stem,cap,s,cut,code,opts,mut words) { return 0 }
                 }
             }
+        }
+    }
+    if extended && cap.w >= 5 && cap.h >= 8 && round.w > 0 {
+        for i in 0..6 {
+            let donor = uprights[6-i]
+            if donor.w < 4 || donor.h < 8 { continue }
+            let s = measure(ink,w,donor,cap,cut)
+            if s.right == s.left || s.depth == 0 || s.depth >= cap.h/3 { continue }
+            let style = capital_style(donor,cap,round,s,opts)
+            let recipes: [u32; 7] = [65,77,86,87,88,89,90]
+            for code in recipes {
+                if seen[code.to_u64()] == 0 { angular(code,style,opts[1].to_i32(),mut words) }
+            }
+            break
         }
     }
     if words.len() > out.len() { return 0 }

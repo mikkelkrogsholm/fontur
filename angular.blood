@@ -1,0 +1,212 @@
+namespace fontur
+
+const CAP_HEIGHT: f64 = 720.0
+
+@derive(Copy)
+struct CapitalStyle {
+    width: f64 = 0.0
+    upright: f64 = 0.0
+    horizontal: f64 = 0.0
+    crossbar: f64 = 0.0
+}
+
+// A diagonal edge written as x = base + slope*y. The pen width is
+// measured perpendicular to the stroke, then projected onto a cap cut.
+@derive(Copy)
+priv struct Edge {
+    base: f64 = 0.0
+    slope: f64 = 0.0
+}
+
+priv fn edge(x0: f64, y0: f64, x1: f64, y1: f64) -> Edge {
+    let slope = (x1-x0)/(y1-y0)
+    Edge { base: x0-slope*y0, slope: slope }
+}
+
+priv fn xy(x: f64, y: f64) -> Point {
+    Point { x: x, y: y }
+}
+
+priv fn at(edge: Edge, y: f64) -> Point {
+    xy(edge.base+edge.slope*y,y)
+}
+
+priv fn on_x(edge: Edge, x: f64) -> Point {
+    xy(x,(x-edge.base)/edge.slope)
+}
+
+priv fn meet(a: Edge, b: Edge) -> Point {
+    at(a,(b.base-a.base)/(a.slope-b.slope))
+}
+
+priv fn mirror(p: Point, w: f64) -> Point {
+    xy(w-p.x,p.y)
+}
+
+priv fn inset(edge: Edge, weight: f64) -> Edge {
+    Edge { base: edge.base+weight*std.f64.sqrt(1.0+edge.slope*edge.slope), slope: edge.slope }
+}
+
+// Points are supplied clockwise for the outline and counterclockwise
+// for a counter. Round onto the font grid before removing duplicates.
+priv fn polygon(points: [Point], gap: f64, mut words: Vec<i32>) {
+    let start = words.len()
+    let last = points[points.len()-1]
+    let prev_x = (gap+last.x+0.5).to_i32()
+    let prev_y = (last.y+0.5).to_i32()
+    for p in points {
+        let x = (gap+p.x+0.5).to_i32()
+        let y = (p.y+0.5).to_i32()
+        if x == prev_x && y == prev_y { continue }
+        words.push(x)
+        words.push(y)
+        words.push(1)
+        prev_x = x
+        prev_y = y
+    }
+    if words.len() > start { words[words.len()-1] = 3 }
+}
+
+priv fn letter_a(w: f64, s: f64, bar: f64, crossbar: f64, gap: f64, mut words: Vec<i32>) {
+    let mid = w/2.0
+    let outer = edge(0.0,0.0,mid-s*0.29,CAP_HEIGHT)
+    let inner = inset(outer,s)
+    let apex = on_x(inner,mid)
+    let top = std.num.min(crossbar+bar/2.0,apex.y-CAP_HEIGHT*0.085)
+    let bottom = std.num.max(CAP_HEIGHT*0.04,top-bar)
+    let foot = at(inner,0.0)
+    let under = at(inner,bottom)
+    let points: [Point; 8] = [
+        xy(0.0,0.0),at(outer,CAP_HEIGHT),mirror(at(outer,CAP_HEIGHT),w),xy(w,0.0),
+        mirror(foot,w),mirror(under,w),under,foot
+    ]
+    polygon(points,gap,mut words)
+    let side = at(inner,top)
+    let counter: [Point; 3] = [side,mirror(side,w),apex]
+    polygon(counter,gap,mut words)
+}
+
+priv fn letter_v(w: f64, s: f64, gap: f64, mut words: Vec<i32>) {
+    let outer = edge(w/2.0-s*0.28,0.0,0.0,CAP_HEIGHT)
+    let inner = inset(outer,s)
+    let foot = at(outer,0.0)
+    let cap = at(inner,CAP_HEIGHT)
+    let points: [Point; 7] = [
+        xy(0.0,CAP_HEIGHT),cap,on_x(inner,w/2.0),mirror(cap,w),xy(w,CAP_HEIGHT),
+        mirror(foot,w),foot
+    ]
+    polygon(points,gap,mut words)
+}
+
+priv fn letter_w(w: f64, s: f64, gap: f64, mut words: Vec<i32>) {
+    let mid = w/2.0
+    let valley = w*0.245
+    let foot = valley-s*0.25
+    let fall = edge(foot,0.0,0.0,CAP_HEIGHT)
+    let rise = edge(valley+s*0.25,0.0,mid+s*0.58,CAP_HEIGHT)
+    let inside_fall = inset(fall,s)
+    let inside_rise = inset(rise,-s*0.92)
+    let cap = at(inside_rise,CAP_HEIGHT)
+    let v = meet(inside_fall,inside_rise)
+    let points: [Point; 13] = [
+        xy(0.0,CAP_HEIGHT),at(inside_fall,CAP_HEIGHT),v,cap,mirror(cap,w),mirror(v,w),
+        mirror(at(inside_fall,CAP_HEIGHT),w),xy(w,CAP_HEIGHT),mirror(at(fall,0.0),w),
+        mirror(at(rise,0.0),w),on_x(rise,mid),at(rise,0.0),at(fall,0.0)
+    ]
+    polygon(points,gap,mut words)
+}
+
+// Solve width = slope*rise + stroke*sqrt(1+slope*slope) for
+// the diagonal run. This puts both projected edges inside the advance.
+priv fn diagonal_run(width: f64, rise: f64, stroke: f64) -> f64 {
+    let square = width*width-stroke*stroke
+    square*rise/(width*rise+stroke*std.f64.sqrt(square+rise*rise))
+}
+
+priv fn letter_x(w: f64, s: f64, gap: f64, mut words: Vec<i32>) {
+    let mid = w/2.0
+    let run = diagonal_run(w,CAP_HEIGHT,s)
+    let rising = edge(0.0,0.0,run,CAP_HEIGHT)
+    let rising_right = inset(rising,s)
+    let falling = edge(w,0.0,w-run,CAP_HEIGHT)
+    let falling_left = inset(falling,-s)
+    let crotch = meet(rising,falling_left)
+    let top = at(falling,CAP_HEIGHT)
+    let foot = at(rising_right,0.0)
+    let points: [Point; 12] = [
+        xy(0.0,0.0),crotch,xy(0.0,CAP_HEIGHT),top,on_x(falling,mid),mirror(top,w),
+        xy(w,CAP_HEIGHT),mirror(crotch,w),xy(w,0.0),mirror(foot,w),
+        on_x(rising_right,mid),foot
+    ]
+    polygon(points,gap,mut words)
+}
+
+priv fn letter_y(w: f64, s: f64, upright: f64, gap: f64, mut words: Vec<i32>) {
+    let mid = w/2.0
+    let stem = mid-upright/2.0
+    let split = CAP_HEIGHT*0.40
+    let outer = edge(stem,split,0.0,CAP_HEIGHT)
+    let inner = inset(outer,s)
+    let cap = at(inner,CAP_HEIGHT)
+    let joint = at(outer,split)
+    let points: [Point; 9] = [
+        xy(stem,0.0),joint,at(outer,CAP_HEIGHT),cap,on_x(inner,mid),mirror(cap,w),
+        mirror(at(outer,CAP_HEIGHT),w),mirror(joint,w),xy(w-stem,0.0)
+    ]
+    polygon(points,gap,mut words)
+}
+
+priv fn letter_z(w: f64, s: f64, bar: f64, gap: f64, mut words: Vec<i32>) {
+    let top = CAP_HEIGHT-bar
+    let reach = w-diagonal_run(w,top-bar,s)
+    let points: [Point; 10] = [
+        xy(0.0,0.0),xy(0.0,bar),xy(w-reach,top),xy(0.0,top),xy(0.0,CAP_HEIGHT),
+        xy(w,CAP_HEIGHT),xy(w,top),xy(reach,bar),xy(w,bar),xy(w,0.0)
+    ]
+    polygon(points,gap,mut words)
+}
+
+priv fn letter_m(w: f64, s: f64, upright: f64, gap: f64, mut words: Vec<i32>) {
+    let mid = w/2.0
+    let outer = edge(mid-s*0.27,0.0,upright*0.86,CAP_HEIGHT)
+    let inner = inset(outer,s)
+    let cap = at(outer,CAP_HEIGHT)
+    let foot = at(outer,0.0)
+    let joint = on_x(outer,upright)
+    let points: [Point; 13] = [
+        xy(0.0,0.0),xy(0.0,CAP_HEIGHT),cap,on_x(inner,mid),mirror(cap,w),
+        xy(w,CAP_HEIGHT),xy(w,0.0),xy(w-upright,0.0),mirror(joint,w),mirror(foot,w),
+        foot,joint,xy(upright,0.0)
+    ]
+    polygon(points,gap,mut words)
+}
+
+fn angular(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let s = style.upright*0.78+style.horizontal*0.22
+    let width = match cp {
+        65 => std.num.max(style.width,3.05*s)
+        77 => std.num.max(style.width*1.24,2.2*(style.upright+s))
+        87 => std.num.max(style.width*1.43,s*4.85)
+        89 => std.num.max(style.width,2.4*s)
+        90 => std.num.max(style.width*0.98,2.4*s)
+        _ => std.num.max(style.width,2.75*s)
+    }
+    let w = (width+0.5).to_i32()
+    let base = words.len()
+    words.push(cp.to_i32())
+    words.push(w+2*gap)
+    words.push(0)
+    words.push(1)
+    let b = gap.to_f64()
+    let x = w.to_f64()
+    match cp {
+        65 => letter_a(x,s,style.horizontal,style.crossbar,b,mut words)
+        77 => letter_m(x,s,style.upright,b,mut words)
+        86 => letter_v(x,s,b,mut words)
+        87 => letter_w(x,s,b,mut words)
+        88 => letter_x(x,s,b,mut words)
+        89 => letter_y(x,s,style.upright,b,mut words)
+        _ => letter_z(x,s,style.horizontal,b,mut words)
+    }
+    words[base+2] = ((words.len()-base-4)/3).to_i32()
+}

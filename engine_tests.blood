@@ -91,3 +91,107 @@ test "bad settings, reversed crops and small output buffers are rejected" {
     boxes[0] = 6
     assert build(pixels,5,boxes,codes,opts,mut words) == 0
 }
+
+test "angular mode keeps original glyphs and needs a usable donor set" {
+    let pixels = Vec.filled<u8>(80*40,0)
+    for y in 0..40 {
+        for x in 0..80 {
+            let t = x < 24 && (y < 7 || (x >= 8 && x < 16))
+            let o = x >= 26 && x < 52 && (y < 6 || y >= 34 || x < 32 || x >= 46)
+            let n = x >= 54 && (x < 61 || x >= 73 || x-54 == y/2)
+            if t || o || n { pixels[y*80+x] = 255 }
+        }
+    }
+    let boxes: [u32; 12] = [0,0,24,40,26,0,52,40,54,0,80,40]
+    let codes: [u32; 3] = [84,79,78]
+    let opts: [u32; 6] = [128,26,90,80,44,32]
+    let words = Vec.filled<i32>(4096,0)
+    let baseline = Vec.filled<i32>(4096,0)
+    let n = build(pixels,80,boxes,codes,opts,mut words).to_u64()
+    assert n > 0
+    opts[5] = 0
+    let original = build(pixels,80,boxes,codes,opts,mut baseline).to_u64()
+    assert original > 0 && n > original
+    for i in 0..original { assert baseline[i] == words[i] }
+
+    let at = original
+    let ids: [i32; 7] = [65,77,86,87,88,89,90]
+    for cp in ids {
+        assert words[at] == cp && words[at+3] == 1
+        at += 4+3*words[at+2].to_u64()
+    }
+    assert at == n
+    let ttf = Vec.filled<u8>(8192,0)
+    assert font(words[0..n],std.bytes.of_str("Test"),mut ttf) > 0
+
+    opts[5] = 32
+    opts[2] = 125
+    let wide = build(pixels,80,boxes,codes,opts,mut baseline).to_u64()
+    assert wide > original && baseline[original+1] > words[original+1]
+    codes[1] = 81
+    let without_round = build(pixels,80,boxes,codes,opts,mut words).to_u64()
+    assert without_round == original
+    codes[1] = 65
+    codes[2] = 79
+    assert build(pixels,80,boxes,codes,opts,mut words).to_u64() == original
+}
+
+priv fn signed_turn(p: [i32], a: u64, b: u64, c: u64) -> i32 {
+    (p[b]-p[a])*(p[c+1]-p[a+1])-(p[b+1]-p[a+1])*(p[c]-p[a])
+}
+
+test "angular outlines stay simple and correctly wound at width and weight extremes" {
+    let ids: [u32; 7] = [65,77,86,87,88,89,90]
+    let widths: [f64; 3] = [260.0,680.0,1260.0]
+    let uprights: [f64; 3] = [16.0,195.0,248.0]
+    let bars: [f64; 3] = [16.0,165.0,225.0]
+    let crossbars: [f64; 2] = [216.0,504.0]
+    for width in widths {
+        for upright in uprights {
+            for bar in bars {
+                for crossbar in crossbars {
+                    let style = CapitalStyle { width: width, upright: upright, horizontal: bar, crossbar: crossbar }
+                    for cp in ids {
+                        let glyph: Vec<i32> = []
+                        angular(cp,style,23,mut glyph)
+                        assert glyph[2] > 4 && glyph[2] <= 13
+                        let rings: u32 = 0
+                        let start: u64 = 4
+                        let low = 720
+                        let high = 0
+                        for i in 0..glyph[2].to_u64() {
+                            let end = 4+3*i
+                            assert glyph[end] >= 23 && glyph[end] <= glyph[1]-23
+                            assert glyph[end+1] >= 0 && glyph[end+1] <= 720
+                            low = std.num.min(low,glyph[end+1])
+                            high = std.num.max(high,glyph[end+1])
+                            if glyph[end+2] != 3 { continue }
+                            let area = 0
+                            let a = start
+                            while a <= end {
+                                let b = if a == end { start } else { a+3 }
+                                area += glyph[a]*glyph[b+1]-glyph[b]*glyph[a+1]
+                                let c = a+6
+                                while c <= end {
+                                    let d = if c == end { start } else { c+3 }
+                                    if d != a {
+                                        let lhs = signed_turn(glyph,a,b,c).to_i64()*signed_turn(glyph,a,b,d).to_i64()
+                                        let rhs = signed_turn(glyph,c,d,a).to_i64()*signed_turn(glyph,c,d,b).to_i64()
+                                        assert lhs >= 0 || rhs >= 0
+                                    }
+                                    c += 3
+                                }
+                                a += 3
+                            }
+                            if rings == 0 { assert area < 0 } else { assert area > 0 }
+                            rings += 1
+                            start = end+3
+                        }
+                        assert low == 0 && high == 720
+                        assert rings == (if cp == 65 { 2 } else { 1 })
+                    }
+                }
+            }
+        }
+    }
+}
