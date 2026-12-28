@@ -155,11 +155,10 @@ priv fn figure_six(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     figure_counter(bowl,bar,bowl.top.y-bar,wall,control,gap,mut words)
 }
 
-priv fn waist_curve(a: Point, b: Point, gap: f64, mut words: Vec<i32>) {
-    // Both the bowl and the waist have vertical tangents.
-    let lead = xy(a.x,a.y+(b.y-a.y)*0.46)
-    let trail = xy(b.x,b.y+(a.y-b.y)*0.46)
-    draw_quarter(Quarter { start: a, lead: lead, trail: trail, end: b },gap,mut words)
+// Keep the vertical tangent at the widest point and a definite
+// notch between the two bowls. One quadratic per side of each notch.
+priv fn notch(side: Point, waist: Point) -> Point {
+    xy(side.x,waist.y+(side.y-waist.y)*0.27)
 }
 
 priv fn figure_eight(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
@@ -170,7 +169,7 @@ priv fn figure_eight(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let upper = figure_bowl(s,middle,cap,w*0.90)
     let lower = figure_bowl(s,0.0,middle,w)
     let wall = std.num.max(s.round_side*0.92,w*0.065)
-    let waist = w*0.375+wall*0.14
+    let waist = std.num.max(w*0.229,w*0.367-wall*0.66)
     let right = xy(upper.top.x+waist,middle)
     let left = xy(upper.top.x-waist,middle)
     let bar = std.num.min(s.horizontal,cap*0.155)
@@ -178,12 +177,16 @@ priv fn figure_eight(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
 
     round_point(upper.top,gap,1,mut words)
     quadrant(upper.top,xy(upper.right.x,cap),upper.right,control,gap,mut words)
-    waist_curve(upper.right,right,gap,mut words)
-    waist_curve(right,lower.right,gap,mut words)
+    round_point(notch(upper.right,right),gap,0,mut words)
+    round_point(right,gap,1,mut words)
+    round_point(notch(lower.right,right),gap,0,mut words)
+    round_point(lower.right,gap,1,mut words)
     quadrant(lower.right,xy(lower.right.x,0.0),lower.bottom,control,gap,mut words)
     quadrant(lower.bottom,xy(lower.left.x,0.0),lower.left,control,gap,mut words)
-    waist_curve(lower.left,left,gap,mut words)
-    waist_curve(left,upper.left,gap,mut words)
+    round_point(notch(lower.left,left),gap,0,mut words)
+    round_point(left,gap,1,mut words)
+    round_point(notch(upper.left,left),gap,0,mut words)
+    round_point(upper.left,gap,1,mut words)
     quarter_controls(quarter(upper.left,xy(upper.left.x,cap),upper.top,control),gap,mut words)
     close_round(mut words)
     // Rounder counter shoulders leave ink along the pinched waist.

@@ -65,3 +65,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 13 · Share the bowls of 6, 8 and 9
 
 **Keep** The three figures add 126 points per font. A half-turn makes 9 from 6. All 81 example settings keep the required number of counters. The 8 has two clear holes but its waist looks stiff and thick in Display and Relay. All five exported fonts pass an independent outline check, also run retrospectively on 01–12. [Five design measurements](13.json)
+
+### 14 · Shape the waist of 8 with four quadratic arcs
+
+**Keep** A sharper join reads more clearly in “18:00” and keeps both counters. The 8 gains 2.07–4.30 points in four faces and loses 0.94 in Mono. Each font loses four control points, eight TTF bytes and 65–71 SVG bytes. [Five design measurements](14.json)
