@@ -42,7 +42,7 @@ priv fn exclamation(w: f64, s: f64, d: f64, control: f64, gap: f64, mut words: V
 
 // Sweep from the open terminal over the crown and taper into the stem.
 // The transition between the two curves is an implied on-curve point.
-priv fn question(w: f64, style: CapitalStyle, d: f64, control: f64, gap: f64, mut words: Vec<i32>) {
+priv fn question(w: f64, style: CapitalStyle, d: f64, control: f64, dot_curve: f64, gap: f64, mut words: Vec<i32>) {
     let cx = w*0.49
     let stroke = std.num.clamp(style.round_side*0.90,31.0,w*0.34)
     let crown = std.num.clamp(style.horizontal*0.83,25.0,126.0)
@@ -68,7 +68,7 @@ priv fn question(w: f64, style: CapitalStyle, d: f64, control: f64, gap: f64, mu
     quadrant(inside,xy(inside.x,inner_top.y),inner_top,control,gap,mut words)
     quadrant(inner_top,xy(stroke,inner_top.y),xy(stroke*0.88,568.0-crown*0.48),control,gap,mut words)
     close_round(mut words)
-    dot(gap+cx,0.0,d,control,mut words)
+    dot(gap+cx,0.0,d,dot_curve,mut words)
 }
 
 // The outer spiral returns along its inside edge. Join the little a at
@@ -133,7 +133,8 @@ fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     // A broad T relative to O implies a more compact design. Enlarge
     // punctuation a little and square off its dots in these designs.
     let compact = std.num.max(1.0-style.extension,style.broad_bar)
-    let d = std.num.clamp(style.upright*0.64+49.0+style.broad_bar*17.0,64.0,168.0)
+    let boost = if cp == 33 || cp == 63 { 0.0 } else { style.broad_bar*17.0 }
+    let d = std.num.clamp(style.upright*0.64+49.0+boost,64.0,168.0)
     let width = match cp {
         64 => std.num.clamp(style.round_width*0.94+178.0,680.0,980.0)
         63 => std.num.max(style.width*0.70,d*2.38)
@@ -150,13 +151,14 @@ fn punctuation(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     words.push(0)
     words.push(1)
     if cp == 45 {
-        let thick = std.num.clamp(style.horizontal*0.83,32.0,126.0)
-        let bottom = 265.0-thick/2.0
+        let thick = std.num.clamp(style.horizontal*0.60+style.upright*0.35,36.0,144.0)
+        // Keep a stable lower edge as the stroke grows heavier.
+        let bottom = CAP_HEIGHT*(0.315+style.broad_bar*0.03)
         let top = bottom+thick
         let dash: [Point; 4] = [xy(0.0,top),xy(width,top),xy(width,bottom),xy(0.0,bottom)]
         polygon(dash,x,mut words)
-    } else if cp == 33 { exclamation(width,stroke,d,curve,x,mut words) }
-    else if cp == 63 { question(width,style,d,curve,x,mut words) }
+    } else if cp == 33 { exclamation(width,stroke,d,dot_curve,x,mut words) }
+    else if cp == 63 { question(width,style,d,curve,dot_curve,x,mut words) }
     else if cp == 64 { at_sign(width,style,curve,x,mut words) }
     else if cp == 44 { comma(d,dot_curve,x,mut words) }
     else {

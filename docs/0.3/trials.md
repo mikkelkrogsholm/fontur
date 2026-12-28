@@ -81,3 +81,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 17 · Raise the hyphen for serif faces
 
 **Reject** Moving in the other direction gives Heavy and Mono a better hyphen but costs Narrow and Serif 22.81 and 34.81 points. The mark is highly sensitive to vertical placement. Use the base of the stroke as the guide instead of offsetting its center for serifs. [Five design measurements](17.json)
+
+### 18 · Anchor the lower edge of the hyphen
+
+**Keep** All five hyphens improve, from +3.14 in Narrow up to +43.49 in Mono. Matching the dots of ! and ? helps both affected faces and saves Mono another 16 points and 40 TTF bytes. The mean for all seven signs reaches 68.05%. The 448 px export checks pass in every face. [Five design measurements](18.json)
