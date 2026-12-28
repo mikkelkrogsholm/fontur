@@ -26,9 +26,15 @@ def verify(file):
     glyphs = font.getGlyphSet()
     cmap = font.getBestCmap()
     assert len({cmap[cp] for cp in range(65, 91)}) == 26
-    for cp in range(65, 91):
-        letter = chr(cp)
-        assert cmap[cp] == cmap[cp + 32]
+    expected = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ0123456789.,:-!?@'
+    letters = [c for c in expected if ord(c) in cmap]
+    if '--complete' in argv:
+        assert len(letters) == len(expected), (file, letters)
+    assert len({cmap[ord(c)] for c in letters}) == len(letters)
+    for letter in letters:
+        cp = ord(letter)
+        if letter.isalpha():
+            assert cmap[cp] == cmap[ord(letter.lower())]
         name = cmap[cp]
         glyph = font['glyf'][name]
         areas = list(contours(glyphs, name))
@@ -37,13 +43,15 @@ def verify(file):
         assert glyph.yMin >= -180 and glyph.yMax <= 920, (file, letter, 'height')
         # Q can use a separate tail contour. R may be an open design.
         if letter not in 'QR':
-            holes = 2 if letter == 'B' else int(letter in 'ADOP')
+            holes = 2 if letter in 'BØÅ8' else int(letter in 'ADOPÆ069@')
+            if letter == '4':
+                holes = int(len(areas) > 1)
             assert sum(a > 0 for a in areas) == holes, (file, letter, areas)
     out = BytesIO()
     font.save(out)
     out.seek(0)
     assert TTFont(out).getBestCmap() == cmap
-    print(file.name, '26 upper/lower mappings, bounds, contours and round trip passed')
+    print(file.name, len(letters), 'mappings, bounds, contours and round trip passed')
 
 
 if __name__ == '__main__':
