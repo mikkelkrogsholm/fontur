@@ -49,3 +49,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 09 · Open the triangular counter of Æ
 
 **Keep** Separating the two crossbars leaves more air in “BLÅBÆR”, particularly in the heaviest example. Æ gains 5.01, 9.18 and 8.87 points in Heavy, Serif and Mono. It loses 0.92 and 1.79 in Narrow and Slab. The Danish mean rises from 68.21% to 69.56% at no point cost. [Five design measurements](09.json)
+
+### 10 · Make a shared tabular cell for 0, 1, 4 and 7
+
+**Keep** The aperture in 4 stays open in the 81 example settings, although small in the heaviest styles. The narrow 0 and flagged 1 remain distinct in “OØ0I14704”. Each font gains 56–62 points. The slab 7 and stroke contrast in 4 need another look. [Five design measurements](10.json)

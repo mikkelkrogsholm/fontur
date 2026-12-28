@@ -1,0 +1,122 @@
+namespace fontur
+
+test "tabular 0 1 4 7 retain their silhouettes at width and weight extremes" {
+    let weights: [CapitalStyle; 4] = [
+        CapitalStyle { upright: 16.0, horizontal: 16.0, round_side: 16.0, round_control: 0.23 },
+        CapitalStyle { upright: 90.0, horizontal: 82.0, round_side: 90.0, round_control: 0.60 },
+        CapitalStyle { upright: 166.0, horizontal: 65.0, round_side: 155.0, round_control: 0.40, serif: 91.0 },
+        CapitalStyle { upright: 248.0, horizontal: 225.0, round_side: 310.0, round_control: 0.68, serif: 223.0 }
+    ]
+    for weight in weights {
+        for width in [260.0f64,700.0,1260.0] {
+            for crossbar in [216.0f64,504.0] {
+                let caps = CapitalStyle {
+                    width: width, round_width: width, upright: weight.upright,
+                    horizontal: weight.horizontal, round_side: weight.round_side,
+                    round_control: weight.round_control, serif: weight.serif, crossbar: crossbar
+                }
+                let s = figure_style(caps)
+                let advance = 0
+                for cp in [48u32,49,52,55] {
+                    let glyph: Vec<i32> = []
+                    number(cp,s,25,mut glyph)
+                    if cp == 48 { advance = glyph[1] }
+                    assert glyph[1] == advance && glyph[3] == 1
+                    let p = glyph[4..glyph.len()]
+                    let rings: u32 = 0
+                    let outer: u64 = 0
+                    let start: u64 = 0
+                    let left = advance
+                    let right = 0
+                    let high = 0
+                    let low = 720
+                    let top_left = advance
+                    let flag_left = advance
+                    for i in 0..glyph[2].to_u64() {
+                        let j = 3*i
+                        assert p[j] >= 25 && p[j] <= advance-25
+                        assert p[j+1] >= 0 && p[j+1] <= 720
+                        left = std.num.min(left,p[j])
+                        right = std.num.max(right,p[j])
+                        high = std.num.max(high,p[j+1])
+                        low = std.num.min(low,p[j+1])
+                        if p[j+1] == 720 { top_left = std.num.min(top_left,p[j]) }
+                        else if p[j+1] > 460 { flag_left = std.num.min(flag_left,p[j]) }
+                        if (p[j+2] & 2) != 0 {
+                            assert has_counter(p[start..(j+3)]) == (rings == 1)
+                            if rings == 0 { outer = i+1 }
+                            rings += 1
+                            start = j+3
+                        }
+                    }
+                    assert start == p.len() && high == 720 && low == 0
+                    assert rings == (if cp == 48 || cp == 52 { 2u32 } else { 1u32 })
+                    if cp == 48 { assert (right-left).to_f64() < caps.round_width*0.90 }
+                    if cp == 49 { assert top_left-flag_left > 45 }
+                    if cp == 52 {
+                        let counter = p[(3*outer)..p.len()]
+                        assert counter.len() == 9
+                        assert counter[3]-counter[0] >= 29 && counter[7]-counter[1] >= 74
+                    }
+                    if cp == 48 { continue }
+                    let n = glyph[2].to_u64()
+                    for a in 0..n {
+                        let b = if a+1 == outer { 0 } else if a+1 == n { outer } else { a+1 }
+                        for c in (a+1)..n {
+                            let d = if c+1 == outer { 0 } else if c+1 == n { outer } else { c+1 }
+                            if c == b || d == a { continue }
+                            let lhs = signed_turn(p,3*a,3*b,3*c).to_i64()*signed_turn(p,3*a,3*b,3*d).to_i64()
+                            let rhs = signed_turn(p,3*c,3*d,3*a).to_i64()*signed_turn(p,3*c,3*d,3*b).to_i64()
+                            assert lhs >= 0 || rhs >= 0
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+test "figure mask appends missing digits and export preserves explicit ones" {
+    let stride: u64 = 80
+    let h: u64 = 40
+    let pixels = Vec.filled<u8>(stride*h,0)
+    for y in 0..h {
+        for x in 0..stride {
+            let t = x < 24 && (y < 6 || (x >= 9 && x < 15))
+            let o = x >= 26 && x < 52 && (y < 6 || y >= 34 || x < 32 || x >= 46)
+            let n = x >= 54 && (x < 61 || x >= 73 || x-54 == y/2)
+            if t || o || n { pixels[y*stride+x] = 255 }
+        }
+    }
+    let boxes: [u32; 16] = [0,0,24,40,26,0,52,40,54,0,80,40,0,0,24,40]
+    let codes: [u32; 4] = [84,79,78,49]
+    let opts: [u32; 6] = [128,26,90,80,44,63]
+    let base = Vec.filled<i32>(5000,0)
+    let extra = Vec.filled<i32>(5000,0)
+    let original = build(pixels,80,boxes,codes,opts,mut base).to_u64()
+    assert original > 0
+    opts[5] = 191
+    let n = build(pixels,80,boxes,codes,opts,mut extra).to_u64()
+    assert n > original
+    for i in 0..original { assert base[i] == extra[i] }
+    let at = original
+    let advance = extra[at+1]
+    for cp in [48i32,52,55] {
+        assert extra[at] == cp && extra[at+1] == advance && extra[at+3] == 1
+        at += 4+3*extra[at+2].to_u64()
+    }
+    assert at == n && extra[glyph_at(extra[0..n],49)+3] == 0
+
+    let ttf = Vec.filled<u8>(14000,0)
+    let size = font(extra[0..n],std.bytes.of_str("Test"),mut ttf).to_u64()
+    assert size > 600 && checksum(ttf[0..size]) == 0xb1b0afba
+    for cp in [48u64,49,52,55] { assert ttf_glyph(ttf,cp) > 0 }
+    assert ttf_glyph(ttf,48) != ttf_glyph(ttf,79) && ttf_glyph(ttf,49) != ttf_glyph(ttf,73)
+
+    opts[5] = 128
+    let disabled = build(pixels,80,boxes,codes,opts,mut extra).to_u64()
+    assert disabled > 0
+    assert glyph_at(extra[0..disabled],48) == disabled
+    assert glyph_at(extra[0..disabled],52) == disabled
+    assert glyph_at(extra[0..disabled],55) == disabled
+}

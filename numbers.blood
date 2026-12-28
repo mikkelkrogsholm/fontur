@@ -1,0 +1,117 @@
+namespace fontur
+
+struct FigureStyle {
+    width: f64 = 0.0
+    round_width: f64 = 0.0
+    upright: f64 = 0.0
+    horizontal: f64 = 0.0
+    diagonal: f64 = 0.0
+    round_side: f64 = 0.0
+    round_control: f64 = 0.0
+    serif: f64 = 0.0
+    crossbar: f64 = 0.0
+}
+
+fn figure_style(style: CapitalStyle) -> FigureStyle {
+    let width = std.num.max(CAP_HEIGHT*0.37,(style.width*0.35+style.round_width*0.65)*0.87)
+    let round_width = std.num.min(width*0.94,style.round_width*0.89)
+    FigureStyle {
+        width: width,
+        round_width: round_width,
+        upright: std.num.min(style.upright*0.93,width*0.32),
+        horizontal: std.num.min(style.horizontal*0.88,std.num.min(CAP_HEIGHT*0.225,width*0.30)),
+        diagonal: std.num.min(style.upright*0.70+style.horizontal*0.20,width*0.28),
+        round_side: std.num.min(style.round_side*0.94,round_width*0.35),
+        round_control: std.num.clamp(style.round_control+0.035,0.28,0.66),
+        serif: std.num.min(style.serif,width*0.15),
+        crossbar: CAP_HEIGHT*0.22+(style.crossbar-CAP_HEIGHT*0.54)*0.20
+    }
+}
+
+priv fn figure_zero(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let rx = s.round_width/2.0
+    let ry = CAP_HEIGHT/2.0
+    let cx = s.width/2.0+gap
+    ring(cx,ry,rx,ry,s.round_control,false,mut words)
+    ring(cx,ry,rx-s.round_side,ry-s.horizontal,s.round_control,true,mut words)
+}
+
+priv fn figure_one(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let left = s.width*0.54-s.upright/2.0
+    let right = left+s.upright
+    let flag = std.num.min(left-s.width*0.05,std.num.max(s.width*0.24,s.upright*0.85))
+    let rise = cap*0.11+s.horizontal*0.38
+    let foot = s.width*0.115+s.serif*0.58
+    let shelf = std.num.min(s.horizontal*0.73,cap*0.13)
+    let bevel = std.num.min(foot*0.36,s.serif*0.42)
+    let points: [Point; 11] = [
+        xy(left-foot,0.0),xy(left-foot,shelf-bevel*0.40),xy(left,shelf),
+        xy(left,cap-rise),xy(left-flag,cap-rise*1.32),xy(left-flag,cap-rise*0.69),
+        xy(left+s.upright*0.25,cap),xy(right,cap),xy(right,shelf),
+        xy(right+foot,shelf-bevel*0.40),xy(right+foot,0.0)
+    ]
+    polygon(points,gap,mut words)
+}
+
+priv fn figure_four(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let left = s.width*0.025
+    let right = s.width-left
+    let stem_right = right-s.width*0.12
+    let stem_left = stem_right-s.upright
+    let below = s.crossbar
+    let above = below+s.horizontal
+    let rise = below+s.horizontal*0.22
+    let outer = edge(left,rise,stem_left+s.upright*0.32,cap)
+    // Keep both a visible base and enough height in the closed counter.
+    let counter_edge = std.num.max(at(outer,above+cap*0.105).x,at(outer,above).x+s.width*0.115)
+    let projection = std.f64.sqrt(1.0+outer.slope*outer.slope)
+    let inner = inset(outer,std.num.min(s.diagonal,(stem_left-counter_edge)/projection))
+    let foot = s.serif*0.56
+    let shelf = std.num.min(s.horizontal*0.68,s.serif*0.66)
+    let outline: [Point; 15] = [
+        xy(left,below),xy(left,rise),at(outer,cap),xy(stem_right,cap),
+        xy(stem_right,above),xy(right,above),xy(right,below),xy(stem_right,below),
+        xy(stem_right,shelf),xy(stem_right+foot,shelf),xy(stem_right+foot,0.0),
+        xy(stem_left-foot,0.0),xy(stem_left-foot,shelf),xy(stem_left,shelf),
+        xy(stem_left,below)
+    ]
+    polygon(outline,gap,mut words)
+    let counter: [Point; 3] = [at(inner,above),xy(stem_left,above),on_x(inner,stem_left)]
+    polygon(counter,gap,mut words)
+}
+
+priv fn figure_seven(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let left = s.width*0.025
+    let right = s.width-left
+    let low = cap-s.horizontal
+    let nose = cap-s.horizontal*0.28
+    let outer = edge(s.width*0.29+s.diagonal*0.52,0.0,right,nose)
+    let inner = inset(outer,-s.diagonal)
+    let tip = std.num.min(s.serif*0.66,cap*0.09)
+    let points: [Point; 9] = [
+        xy(left,low-tip),xy(left,cap),xy(right,cap),xy(right,nose),
+        at(outer,0.0),at(inner,0.0),at(inner,low),
+        xy(left+tip,low),xy(left+tip*0.55,low-tip)
+    ]
+    polygon(points,gap,mut words)
+}
+
+fn number(cp: u32, style: FigureStyle, gap: i32, mut words: Vec<i32>) {
+    let base = words.len()
+    words.push(cp.to_i32())
+    words.push((style.width+0.5).to_i32()+2*gap)
+    words.push(0)
+    words.push(1)
+    let b = gap.to_f64()
+    match cp {
+        48 => figure_zero(style,b,mut words)
+        49 => figure_one(style,b,mut words)
+        52 => figure_four(style,b,mut words)
+        55 => figure_seven(style,b,mut words)
+        _ => {}
+    }
+    words[base+2] = ((words.len()-base-4)/3).to_i32()
+}
