@@ -2,7 +2,9 @@
 
 **There’s no F in KONTUR.**
 
-I built Fontur in [Blood](https://blood-lang.org/). I gave it six drawn capitals, and it built the F from the K’s upright and the cut at the end of the T. The same six shapes can give you a typeface for **København** or **Blåbærgrød – 29,95 €**.
+I wanted Fontur to draw its own logo. I gave it six capitals and asked it to spell its name. For the missing **F**, it borrowed the upright from **K** and the cut at the end of **T**.
+
+Fontur runs [Blood](https://blood-lang.org/) (blood-lang) in your browser via WebAssembly and can export a TrueType font with 350 characters.
 
 ![A KONTUR drawing is traced and gains an F. Fontur Display, Slab, Relay and Ink give way to three handwritten versions of the word “letter”, then the name Blood.](docs/fontur.gif)
 
@@ -10,19 +12,19 @@ I built Fontur in [Blood](https://blood-lang.org/). I gave it six drawn capitals
 
 ## From six drawings to 350 characters
 
-I rasterised the project’s own KONTUR Display drawing to a 2472 × 480 PNG, traced it in standalone [Kontur](https://github.com/mikkelkrogsholm/kontur) using **Logo** mode, and saved the SVG. I opened the SVG in Fontur, assigned **KONTUR**, enabled **Full Latin** and exported a 350-character TrueType font. Fontur rasterises SVGs and traces monochrome outlines itself, so you can also open the PNG directly.
+I turned the six letters in the KONTUR Display drawing into a 2472 × 480 PNG. In standalone [Kontur](https://github.com/mikkelkrogsholm/kontur) I chose **Logo** and saved the outlines as SVG. I opened that file in Fontur, labelled the six shapes **KONTUR**, switched on **Full Latin** and exported a TrueType font with 350 characters. You can also open the PNG directly. Fontur has its own monochrome tracer and converts SVGs to pixels before tracing.
 
 [Source PNG](https://mikkelkrogsholm.github.io/fontur/examples/letters.png) · [Traced SVG](https://mikkelkrogsholm.github.io/fontur/examples/letters.svg) · [Trace.fontur project](https://mikkelkrogsholm.github.io/fontur/examples/Trace.fontur)
 
-Download the project and load it with **Open project**. Type in **Preview text**, choose **Save SVG** for outlined lettering or use **Export TTF** for an installable font. For offline use, extract the workshop ZIP and open `Fontur.html`. The Blood engine traces outlines, constructs glyphs, chooses alternates and writes TrueType. It runs locally as WebAssembly inside that one file.
+Download the project and load it with **Open project**. Type in **Preview text**, choose **Save SVG** for outlined lettering or use **Export TTF** for an installable font. For offline use, extract the ZIP and open `Fontur.html`. The entire workshop runs from that single file.
 
 ## When the same letter needs another shape
 
 I made Fontur Ink as an independent lettering study inspired by MYRKUR’s logo. It combines five traced shapes and 41 stroke plans in Blood. A full X in the H looked too much like the M in **HIMMEL**, so I gave it a short upright through the crossbar. Lowering the shallow X in the T let the stem run continuously through it. The two Rs in the logo could share one shape.
 
-Then I tried my own handwriting. When I typed **letter letter letter**, I wanted the opening l to change. That private study appears only as rendered pixels in the film.
+Then I tried my own handwriting. I typed **letter** three times. When the first stroke of each lowercase L lands in exactly the same place, the illusion breaks. I’ve shared only the rendered result of that private type study in the film.
 
-The 0.6 workshop lets you save up to five extra drawings per letter. Propose a variation or use **Import alternate** to fit an isolated drawing to a glyph. **Contextual alternates** can vary repeated letters and words in the preview and in TrueType through OpenType `calt`. For a public example, open [Hello.fontur](https://mikkelkrogsholm.github.io/fontur/examples/Hello.fontur) to see alternate H and l drawings in **Hello Hello Hello**. [Workshop guide](docs/0.6/workshop.md) · [Engine rules](docs/0.6/engine.md) · [0.6.0 verification](docs/0.6/trials.md)
+The 0.6 workshop lets you save up to five extra drawings per letter. Propose a variation or use **Import alternate** to fit an isolated drawing to a glyph. **Contextual alternates** can vary repeated letters and words in the preview and in TrueType through OpenType `calt`. For a public example, open [Hello.fontur](https://mikkelkrogsholm.github.io/fontur/examples/Hello.fontur) to see alternate drawings for H and lowercase L in **Hello Hello Hello**. [Workshop guide](docs/0.6/workshop.md) · [Engine rules](docs/0.6/engine.md) · [0.6.0 verification](docs/0.6/trials.md)
 
 ## Review drawings and save projects
 
