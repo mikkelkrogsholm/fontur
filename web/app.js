@@ -270,7 +270,10 @@ function paint(){
 }
 function showEmpty(msg){$('empty').textContent=msg;$('empty').hidden=false}
 function wordmark(proof){
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -190 '+proof.width+' 930" role="img" aria-label="'+proof.str+'">'+paths(proof)+'</svg>';
+  // Include descenders when present. Keep the 0.2 canvas for capitals.
+  let height=930;
+  for(const {g} of proof.items)for(const p of g.points)height=Math.max(height,210+p.y);
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -190 '+proof.width+' '+height+'" role="img" aria-label="'+proof.str+'">'+paths(proof)+'</svg>';
 }
 $('save').onclick=()=>{
   if(preview)download(wordmark(preview),'image/svg+xml',preview.str.replaceAll(' ','-')+'.svg');

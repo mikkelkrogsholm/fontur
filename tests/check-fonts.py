@@ -41,6 +41,7 @@ def verify(file):
         assert any(a < 0 for a in areas) and sum(areas) < 0, (file, letter, areas)
         assert glyph.xMin >= -10 and glyph.xMax <= glyphs[name].width + 10, (file, letter, 'width')
         assert glyph.yMin >= -180 and glyph.yMax <= 920, (file, letter, 'height')
+        assert font['head'].yMin <= glyph.yMin and glyph.yMax <= font['head'].yMax, (file, letter, 'head bounds')
         # Q can use a separate tail contour. R may be an open design.
         if letter not in 'QR':
             holes = 2 if letter in 'BØÅ8' else int(letter in 'ADOPÆ069@')

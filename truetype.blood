@@ -235,7 +235,7 @@ priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
         if next > words.len() || words[next-1] < 2 { return [] }
         for k in 0..n.to_u64() {
             let j = index+4+3*k
-            if words[j] < 0 || words[j] > 6000 || words[j+1] < 0 || words[j+1] > 1200 ||
+            if words[j] < 0 || words[j] > 6000 || words[j+1] < -180 || words[j+1] > 1200 ||
                words[j+2] < 0 || words[j+2] > 3 { return [] }
         }
         let gid = metrics.len().to_i32()
@@ -257,6 +257,7 @@ priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
         sum += m.advance
         peak.x1 = std.num.max(peak.x1,m.x1)
         peak.y1 = std.num.max(peak.y1,m.y1)
+        peak.y0 = std.num.min(peak.y0,m.y0)
         peak.advance = std.num.max(peak.advance,m.advance)
         peak.count = std.num.max(peak.count,m.count)
         peak.rings = std.num.max(peak.rings,m.rings)
@@ -282,7 +283,7 @@ priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
         long(mut buf,0)
         long(mut buf,3849984000)
     }
-    let header: [i32; 9] = [peak.x0,0,peak.x1,peak.y1,0,8,2,1,0]
+    let header: [i32; 9] = [peak.x0,peak.y0,peak.x1,peak.y1,0,8,2,1,0]
     for v in header { short(mut buf,v) }
     record(mut buf,3,"head",head)
     at = buf.len()

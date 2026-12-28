@@ -29,3 +29,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 04 · Balance the Ø stroke against the horizontal weight
 
 **Keep** The stroke is better separated from the bowl in Slab and Serif. Four Ø scores improve, led by Slab at +7.23 points. Heavy gives back 0.58. The Danish mean rises from 67.34% to 68.21%, adding an average of 1.4 points and 4.8 TTF bytes. [Five design measurements](04.json)
+
+### 05 · Share the dot and support true descenders
+
+**Keep** Period, comma, colon, hyphen and exclamation mark add 72 points per font. The comma descends below the baseline in both exports. All 81 sample settings passed. At 112 px the Narrow export average fell to 94.31%. Shifting the origin to a whole pixel changed it to 95.41% with identical files. A separate 448 px comparison scored 99.86% and confirmed even the Narrow comma at 99.81%. From here on, keep the 112 px metric and flag low matches for review. Also require ≥99% mean and ≥98% per shape at 448 px. All original scores were reproduced before adding this check. Mono could use squarer, smaller dots. [Five design measurements](05.json)

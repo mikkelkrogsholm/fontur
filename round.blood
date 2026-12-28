@@ -183,3 +183,17 @@ fn round_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     else { single_bowl(cp,w.to_f64(),style,wall,gap.to_f64(),mut words) }
     words[base+2] = ((words.len()-base-4)/3).to_i32()
 }
+
+fn ring(cx: f64, cy: f64, rx: f64, ry: f64, control: f64, inner: bool, mut words: Vec<i32>) {
+    let side = if inner { -rx } else { rx }
+    let top = xy(cx,cy+ry)
+    let right = xy(cx+side,cy)
+    let bottom = xy(cx,cy-ry)
+    let left = xy(cx-side,cy)
+    round_point(top,0.0,1,mut words)
+    quadrant(top,xy(right.x,top.y),right,control,0.0,mut words)
+    quadrant(right,xy(right.x,bottom.y),bottom,control,0.0,mut words)
+    quadrant(bottom,xy(left.x,bottom.y),left,control,0.0,mut words)
+    quarter_controls(quarter(left,xy(left.x,top.y),top,control),0.0,mut words)
+    close_round(mut words)
+}

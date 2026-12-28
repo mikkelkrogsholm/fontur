@@ -60,7 +60,7 @@ priv fn diff(a: Point, b: Point) -> Point {
 // Bit 0 marks an on-curve point, bit 1 the last point of a contour.
 priv fn emit(mut words: Vec<i32>, p: Point, kind: i32) {
     words.push((p.x+0.5).to_i32())
-    words.push((p.y+0.5).to_i32())
+    words.push((if p.y < 0.0 { p.y-0.5 } else { p.y+0.5 }).to_i32())
     words.push(kind)
 }
 

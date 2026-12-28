@@ -91,7 +91,7 @@ async function evaluate({name,data,extended}){
   specimen.fillText(name+'    /    Reference above, Fontur below',14,17);
   const score={},matches=[],paths=new Set(),inkKeys=[],out=[];
   let points=0,advance=0;
-  const matchByChar={},core=[];
+  const matchByChar={},proofByChar={},core=[];
   for(const [i,c] of [...all].entries()){
     const extra=i>=26;
     const W=extra?320:270,H=extra?200:154,base=(extra?48:20)+cap;
@@ -113,6 +113,16 @@ async function evaluate({name,data,extended}){
       render.fillText(c,left,base);
       const value=compare(alpha(drawn),alpha(render));
       matches.push(value);matchByChar[c]=+value.toFixed(2);
+      // A one-pixel snap is a large fraction of a punctuation stroke.
+      // Independently check the same two outlines at four times the scale.
+      if(extended){
+        const zoom=4,zoomPath=canvas(W*zoom,H*zoom),zoomText=canvas(W*zoom,H*zoom);
+        zoomPath.translate(left*zoom,(base-cap)*zoom);zoomPath.scale(scale*zoom,scale*zoom);
+        zoomPath.fill(new Path2D(shape.d));
+        zoomText.font=(1000*scale*zoom)+'px Built';
+        zoomText.fillText(c,left*zoom,base*zoom);
+        proofByChar[c]=+compare(alpha(zoomPath),alpha(zoomText)).toFixed(2);
+      }
       if(!extra)core.push([c,shape.advance,shape.d]);
       paths.add(shape.d);
       if(!shape.made)inkKeys.push(shape.d);
@@ -131,7 +141,8 @@ async function evaluate({name,data,extended}){
   const avg=chs=>+([...chs].reduce((s,c)=>s+score[c],0)/chs.length).toFixed(2);
   const svg=wordmark({items:out,str:[...all].filter(c=>glyphs.has(c)).join(''),width:advance});
   document.fonts.delete(reference);document.fonts.delete(emitted);
-  const more=extended?{...Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,avg(v)])),extra:avg(extras),matchByChar,core,proof:proof.canvas.toDataURL()}:{};
+  const more=extended?{...Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,avg(v)])),extra:avg(extras),matchByChar,proofByChar,
+    proofMatch:+(Object.values(proofByChar).reduce((a,b)=>a+b)/matches.length).toFixed(2),core,proof:proof.canvas.toDataURL()}:{};
   return {name,...more,count:glyphs.size,distinct:paths.size,hidden:avg(hidden),traced:avg(given),first:avg('FELIH'),
     match:+(matches.reduce((a,b)=>a+b)/matches.length).toFixed(2),points,bytes:ttf.length,
     svgBytes:new TextEncoder().encode(svg).length,ms:+ms.toFixed(2),score,inkKeys,

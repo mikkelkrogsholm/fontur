@@ -383,6 +383,12 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
                 }
                 if seen[198] == 0 { join_ae(style,opts[3].to_f64()/100.0,gap,mut words) }
             }
+            if (opts[5] & 256) != 0 {
+                let signs: [u32; 5] = [46,44,58,45,33]
+                for code in signs {
+                    if seen[code.to_u64()] == 0 { punctuation(code,style,opts[1].to_i32(),mut words) }
+                }
+            }
             break
         }
     }
