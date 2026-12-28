@@ -16,6 +16,10 @@ document.querySelectorAll('[data-icon]').forEach(i=>{
   i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i.dataset.icon]+'"/></svg>';
 });
 let source, custom, face, preview, pending, toastTimer, revision=0, settingsFrame, view='type';
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ';
+const signs='0123456789.,:-!?@';
+const groups=[['danish',64,'ÆØÅ'],['digits',128,'0123456789'],['marks',256,'.,:-!?@']];
+let showSigns=false;
 const recipes='FELIH';
 const buttons=Array.from(recipes, (ch,i)=>{
   const btn=document.createElement('button');
@@ -31,9 +35,9 @@ const buttons=Array.from(recipes, (ch,i)=>{
   return btn;
 });
 const ranges=['width','arm','level','space','threshold'];
-const letters=()=>$('labels').value.replace(/\s/g,'').toUpperCase();
+const letters=()=>$('labels').value.normalize('NFC').replace(/\s/g,'').toUpperCase();
 const labelPattern=/^[A-ZÆØÅ0-9-]+$/;
-const allowed=/^[A-ZÆØÅ0-9 ]*$/;
+const allowed=/^[A-ZÆØÅ0-9 .,:!?@-]*$/;
 function notify(msg){
   clearTimeout(toastTimer);
   $('toast').textContent=msg;
@@ -58,6 +62,8 @@ function resetSettings(){
   for(const key of ranges) $(key).value=$(key).defaultValue;
   $('invert').checked=false;
   $('extend').checked=true;
+  for(const [id] of groups)$(id).checked=true;
+  showSigns=false;
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));
 }
 async function readImage(url){
@@ -89,7 +95,7 @@ async function load(url,index,name){
   catch(e){if(ticket===revision)notify(e.message);return}
   if(ticket!==revision)return;
   const user=index==='custom';
-  const keepPreview=!user&&source&&source.url!==custom?.url&&/^[A-Z ]+$/i.test($('text').value);
+  const keepPreview=!user&&source&&source.url!==custom?.url&&allowed.test($('text').value.normalize('NFC').toUpperCase());
   source=next;
   if(user){
     custom={url,name};
@@ -132,7 +138,12 @@ function collect(){
   $('toggle').hidden=!available;
   $('recipes').hidden=full;
   $('contributions').hidden=!full;
+  $('sets').hidden=!full;
   let mask=full?63:0;
+  let requested=alphabet.slice(0,26);
+  for(const [id,flag,set] of groups){
+    if(full&&$(id).checked){mask|=flag;requested+=set}
+  }
   buttons.forEach((b,i)=>{
     const original=code.includes(b.textContent);
     b.disabled=!canBuild||original;
@@ -143,11 +154,12 @@ function collect(){
     +$('arm').value,100-$('level').value,mask]);
   const made=[...result.glyphs.values()].filter(g=>g.made).length;
   const all=[...result.glyphs.keys()];
-  const missing=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>!result.glyphs.has(c));
+  const missing=[...requested].filter(c=>!result.glyphs.has(c));
   $('method').textContent=!canBuild?'Include a T and a straight K, H, E, L, N or R to construct new letters.':
     mask&&!made&&missing.length?'No clear stem or top bar. Try a straight, upright sample.':
-    full&&!missing.length?'Adjust the new letters below. Your source shapes stay intact.':
-    full?'Supply '+missing.join(', ')+' to complete the alphabet. Start with KONTUR for a full set.':
+    full&&!missing.length?'A–Z is included. Choose what else to build.':
+    full&&missing.length>3?'For the full set, draw KONTUR with a clear O and a straight upright.':
+    full?'Supply '+missing.join(', ')+'. Check the O, the T and the upright in your drawing.':
     'Choose letters to build from a straight stem and the top bar of T.';
   $('contributions').textContent=(all.length-made)+' supplied  ·  '+made+' constructed';
   $('width').disabled=!(mask&55)||!made;
@@ -158,14 +170,30 @@ function collect(){
 function showGlyphs(){
   $('glyphs').replaceChildren();
   $('glyphCount').textContent=face?.glyphs.size||0;
+  $('groups').hidden=$('examples').hidden=true;
   if(!face)return;
-  const ordered=[...face.glyphs.values()].sort((a,b)=>a.char.localeCompare(b.char,"da"));
+  const hasLetters=[...alphabet].some(c=>face.glyphs.has(c));
+  const hasSigns=[...signs].some(c=>face.glyphs.has(c));
+  $('groups').hidden=!hasLetters||!hasSigns;
+  if(!hasLetters||!hasSigns)showSigns=hasSigns;
+  $('lettersTab').setAttribute('aria-pressed',String(!showSigns));
+  $('signsTab').setAttribute('aria-pressed',String(showSigns));
+  $('glyphs').classList.toggle('signs',showSigns);
+  let usable=false;
+  for(const opt of $('examples').options){
+    if(!opt.value)continue;
+    opt.disabled=[...opt.value].some(c=>c!==' '&&!face.glyphs.has(c));
+    if(!opt.disabled)usable=true;
+  }
+  $('examples').hidden=!usable;
+  const ordered=[...alphabet+signs].map(c=>face.glyphs.get(c)).filter(Boolean);
   for(const g of ordered){
     const btn=document.createElement('button');
     if(g.made)btn.className='constructed';
+    btn.hidden=showSigns!==signs.includes(g.char);
     btn.setAttribute('aria-label','Append '+g.char);
     btn.title='Append '+g.char+' · '+g.count+' points';
-    btn.innerHTML='<svg viewBox="-35 -180 '+(g.advance+70)+' 990" aria-hidden="true"><path fill="currentColor" d="'+g.d+'"/></svg><span>'+g.char+'</span>';
+    btn.innerHTML='<svg viewBox="-35 -190 '+(g.advance+70)+' 1080" aria-hidden="true"><path fill="currentColor" d="'+g.d+'"/></svg><span>'+g.char+'</span>';
     btn.onclick=()=>{
       if($('text').value.length>=48)return;
       $('text').value+=g.char;
@@ -190,7 +218,7 @@ function refresh(){
   } catch(e) {
     face=null;
     report(e instanceof WebAssembly.RuntimeError?'Image too complex. Try a cleaner crop.':e.message);
-    $('toggle').hidden=$('contributions').hidden=true;
+    $('sets').hidden=$('toggle').hidden=$('contributions').hidden=true;
     $('recipes').hidden=false;
     buttons.forEach(b=>b.disabled=true);
     for(const k of ['width','arm','level'])$(k).disabled=true;
@@ -211,9 +239,9 @@ function changeView(next){
   paint();
 }
 function layout(){
-  const str=$('text').value.toUpperCase().trim();
+  const str=$('text').value.normalize('NFC').toUpperCase().trim();
   if(!str||!face)return;
-  if(!allowed.test(str))throw Error('Use A–Z, Æ, Ø, Å, digits and spaces.');
+  if(!allowed.test(str))throw Error('Use letters, digits, spaces or . , : - ! ? @');
   const missing=new Set();
   const items=[];
   let width=0,points=0;
@@ -224,7 +252,7 @@ function layout(){
     items.push({g,x:width});
     width+=g.advance;points+=g.count;
   }
-  if(missing.size)throw Error('Missing letters · '+[...missing].join('  '));
+  if(missing.size)throw Error('Missing characters · '+[...missing].join('  '));
   return {str,items,width,points};
 }
 function paths(proof,outline=false,radius=0){
@@ -262,7 +290,8 @@ function paint(){
   const grid=$('guides').checked?
     '<path d="M0 '+top+'H'+w+'M0 '+base+'H'+w+'" stroke="#bcbfb5" stroke-width=".8"/>'+
     '<path d="M0 '+h/2+'H'+w+'" stroke="#c3c6bc" stroke-dasharray="4 5"/>'+
-    label(top-12,'CAP HEIGHT')+label(base+21,'BASELINE'):'';
+    label(top-12-(preview.str.includes('Å')?180*scale:0),'CAP HEIGHT')+
+    label(base+21+(/[@,]/.test(preview.str)?161*scale:0),'BASELINE'):'';
   $('art').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+preview.str+'">'+grid+
     '<g transform="translate('+x+' '+top+') scale('+scale+')">'+paths(preview,view==='outline',2.45/scale)+'</g></svg>';
   $('art').hidden=false;
@@ -276,12 +305,12 @@ function wordmark(proof){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -190 '+proof.width+' '+height+'" role="img" aria-label="'+proof.str+'">'+paths(proof)+'</svg>';
 }
 $('save').onclick=()=>{
-  if(preview)download(wordmark(preview),'image/svg+xml',preview.str.replaceAll(' ','-')+'.svg');
+  if(preview)download(wordmark(preview),'image/svg+xml',(preview.str.replace(/[^A-ZÆØÅ0-9]+/g,'-').replace(/^-|-$/g,'')||'Fontur')+'.svg');
 };
 let currentFont;
 $('export').onclick=async()=>{
   if(!face)return;
-  const all=[...face.glyphs.keys()].sort((a,b)=>a.localeCompare(b,'da')).join(' ');
+  const all=[...alphabet+signs].filter(c=>face.glyphs.has(c)).join(' ');
   $('exportProof').textContent=all;
   $('coverage').textContent=face.glyphs.size+' glyphs plus space. Lowercase keys use the same shapes.';
   $('naming').showModal();
@@ -318,6 +347,15 @@ $('labels').oninput=()=>{
 };
 $('guides').onchange=paint;
 $('extend').onchange=refresh;
+for(const [id] of groups)$(id).onchange=refresh;
+$('lettersTab').onclick=()=>{showSigns=false;showGlyphs()};
+$('signsTab').onclick=()=>{showSigns=true;showGlyphs()};
+$('examples').onchange=()=>{
+  if(!$('examples').value)return;
+  $('text').value=$('examples').value;
+  $('examples').value='';
+  changeView('type');
+};
 $('invert').onchange=refresh;
 $('style').onchange=()=>{
   const id=$('style').value;

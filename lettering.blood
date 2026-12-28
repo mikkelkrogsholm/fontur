@@ -297,7 +297,7 @@ priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: 
 
 // Settings are threshold, side bearing, width %, arm %, crossbar position
 // from the cap in %, and a mask requesting F E L I H and additional capitals.
-// With bit 32, bit 64 requests Å, Æ and Ø and bit 128 requests figures.
+// With bit 32, use 64 for Danish letters, 128 for digits and 256 for marks.
 @export("ft_build")
 pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
              opts: [u32], mut out: [i32]) -> u32 {

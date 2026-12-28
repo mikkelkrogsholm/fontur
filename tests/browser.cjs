@@ -4,6 +4,7 @@ const {pathToFileURL} = require('node:url');
 const path = require('node:path');
 const engines = require('playwright-core');
 
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ',extra='ÆØÅ0123456789.,:-!?@';
 const saveAssets = process.argv.includes('--assets');
 const targets = process.argv.filter(a=>['chromium','firefox','webkit'].includes(a));
 const url = pathToFileURL(path.resolve('Fontur.html')).href;
@@ -48,20 +49,20 @@ async function overlap(page,font,svg,word){
     await f.load();
     document.fonts.add(f);
     try{
-      const dims=svg.match(/viewBox="0 -190 (\d+) 930"/);
+      const dims=svg.match(/viewBox="0 -190 (\d+) (\d+)"/);
       const canvas=document.createElement('canvas'),s=.3;
       canvas.width=Math.ceil(+dims[1]*s)+10;
-      canvas.height=300;
+      canvas.height=Math.ceil(+dims[2]*s)+4;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
       const img=new Image();
       img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)));
       await img.decode();
-      ctx.drawImage(img,2,0,+dims[1]*s,930*s);
+      ctx.drawImage(img,2,0,+dims[1]*s,+dims[2]*s);
       const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
       ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.font='300px ProofCheck';
       // Whole-pixel advances accumulate up to 3px of drift over a full alphabet.
-      if(word.length===26)ctx.textRendering='geometricPrecision';
+      if(word.length>=12)ctx.textRendering='geometricPrecision';
       ctx.fillText(word,2,910*s);
       const b=ctx.getImageData(0,0,canvas.width,canvas.height).data;
       let common=0,all=0;
@@ -87,16 +88,19 @@ async function test(target){
     page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
     await page.goto(url);
     await page.waitForSelector('#art svg');
-    const shapes=new Set(), marks=[], alphabets=[];
+    const shapes=new Set(), marks=[], alphabets=[],phrases=[];
     for(const [index,name] of ['Display','Slab','Relay'].entries()){
+      // Keep consecutive six-file batches below Chromium's download rate limit.
+      if(target==='chromium'&&index)await page.waitForTimeout(1100);
       if(index)await page.selectOption('#style',String(index));
       await page.waitForFunction(n=>document.querySelector('#family').value==='Fontur '+n,name);
       assert.equal(await page.inputValue('#labels'),'KONTUR');
       assert.equal(await page.inputValue('#text'),'FONTUR');
-      assert.equal(await page.textContent('#glyphCount'),'26');
-      assert.equal(await page.locator('#glyphs span').allTextContents().then(c=>c.join('')),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      assert.equal(await page.textContent('#glyphCount'),'46');
+      assert.equal(await page.locator('#glyphs span').allTextContents().then(c=>c.join('')),letters+extra);
       assert.equal(await page.textContent('#found'),'6 shapes');
-      assert.equal(await page.locator('.constructed').count(),20);
+      assert.match(await page.textContent('#contributions'),/6 supplied.*40 constructed/);
+      assert.equal(await page.locator('.constructed').count(),40);
       // E and F must keep open apertures even with long projecting tips.
       // Count all contours in the actual 3 x 3 x 3 slider combinations.
       if(target==='chromium'){
@@ -104,13 +108,17 @@ async function test(target){
           const boxes=segment(source.dark,source.w,128);
           const issues=[];
           for(const width of [65,90,125])for(const height of [31,49,66])for(const arm of [35,82,100]){
-            const options=[128,28,width,arm,100-height,63];
+            const options=[128,28,width,arm,100-height,511];
             const {glyphs}=buildGlyphs(source.dark,source.w,boxes,'KONTUR',options);
+            if(glyphs.size!==46)issues.push(['missing',width,height,arm]);
+            if(new Set([...'0123456789'].map(c=>glyphs.get(c)?.advance)).size!==1)issues.push(['cell',width,height,arm]);
             for(const g of glyphs.values()){
               if(!g.made)continue;
               const rings=g.d.match(/M/g).length;
-              const expected=g.char==='B'?3:'ADPQ'.includes(g.char)?2:1;
+              const expected=g.char==='Å'?4:'BØ8'.includes(g.char)?3:'ADPQÆ0469:!?@'.includes(g.char)?2:1;
               if(rings!==expected)issues.push([g.char,width,height,arm,rings]);
+              if(g.points.some(p=>p.x<0||p.x>g.advance||p.y<-190||p.y>900))
+                issues.push([g.char,width,height,arm,'bounds']);
             }
           }
           return issues;
@@ -140,17 +148,57 @@ async function test(target){
       if(saveAssets&&target==='chromium')fs.writeFileSync('docs/Fontur-'+name+'.ttf',font);
       await page.fill('#text','ABCDEFGHIJKLMNOPQRSTUVWXYZ');
       const abc=await download(page,'#save');
-      alphabets.push(abc.toString());
       assert.equal((abc.toString().match(/<path/g)||[]).length,26);
       const fullScore=await overlap(page,font,abc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
       console.log(target,name,'alphabet match',fullScore.toFixed(4));
       assert.ok(fullScore>.95);
+      await page.fill('#text',extra.toLowerCase());
+      const additions=await download(page,'#save');
+      assert.equal((additions.toString().match(/<path/g)||[]).length,20);
+      assert.match(additions.toString(),/viewBox="0 -190 \d+ 1091"/);
+      const scoreExtra=await overlap(page,font,additions,extra.toLowerCase());
+      console.log(target,name,'new characters',scoreExtra.toFixed(4));
+      assert.ok(scoreExtra>.95);
+      await page.fill('#text',letters+extra);
+      const full=await download(page,'#save');
+      assert.equal((full.toString().match(/<path/g)||[]).length,46);
+      alphabets.push(full.toString());
+      const phrase=['BLÅBÆR 29,95','SØNDAG 10:30','HEJ@FONTUR.DK'][index];
+      await page.selectOption('#examples',phrase);
+      const proof=await download(page,'#save');
+      assert.ok(await overlap(page,font,proof,phrase)>.95);
+      phrases.push(proof.toString());
       await page.fill('#text','FONTUR');
       if(target==='chromium')fs.writeFileSync('build/'+name+'.ttf',font);
     }
     assert.equal(shapes.size,3);
     if(saveAssets&&target==='chromium')require('./specimen.cjs')(marks);
-    if(saveAssets&&target==='chromium')require('./alphabet.cjs')(alphabets);
+    if(saveAssets&&target==='chromium')require('./alphabet.cjs')(alphabets,phrases);
+    await page.click('#signsTab');
+    assert.equal(await page.locator('#glyphs button:visible').count(),17);
+    await page.click('button[aria-label="Append @"]');
+    assert.equal(await page.inputValue('#text'),'FONTUR@');
+    await page.click('#lettersTab');
+    assert.equal(await page.locator('#glyphs button:visible').count(),29);
+    for(const text of ['HVAD SÅ?','HEJ@FONTUR.DK','SØNDAG 10:30','BLÅBÆR 29,95']){
+      await page.selectOption('#examples',text);
+      assert.equal(await page.inputValue('#text'),text);
+      assert.ok(await page.isEnabled('#save'));
+      assert.equal(await page.getAttribute('#art svg','aria-label'),text);
+    }
+    await page.uncheck('#marks');
+    assert.ok(await page.isDisabled('#save'));
+    assert.equal(await page.textContent('#glyphCount'),'39');
+    await page.uncheck('#digits');
+    assert.equal(await page.textContent('#glyphCount'),'29');
+    await page.fill('#text','bla\u030abær');
+    assert.equal(await page.getAttribute('#art svg','aria-label'),'BLÅBÆR');
+    await page.uncheck('#danish');
+    assert.ok(await page.isDisabled('#save'));
+    assert.equal(await page.textContent('#glyphCount'),'26');
+    assert.ok(await page.isHidden('#groups'));
+    await page.click('#reset');
+    assert.equal(await page.textContent('#glyphCount'),'46');
     await page.fill('#text','JAZZ CLUB');
     await page.selectOption('#style','1');
     await page.waitForFunction(()=>document.querySelector('#family').value==='Fontur Slab');
@@ -170,14 +218,14 @@ async function test(target){
     assert.equal(await page.textContent('#glyphCount'),'7');
     await page.click('#recipes button:first-child');
     assert.ok(await page.isDisabled('#save'));
-    assert.match(await page.textContent('#message'),/Missing letters/);
+    assert.match(await page.textContent('#message'),/Missing characters/);
     for(const button of await page.locator('#recipes button').all())await button.click();
     assert.equal(await page.textContent('#glyphCount'),'11');
     await page.fill('#text','HELLO');
     validate(await fontFile(page));
     // A held-out SVG. The H can supply the stem when no K is present.
-    const extra='<svg xmlns="http://www.w3.org/2000/svg" width="270" height="160"><path d="M10 10h21v55h62V10h21v140H93V86H31v64H10ZM140 10h120v29h-49v111h-22V39h-49Z"/></svg>';
-    await upload(page,'extra.svg','image/svg+xml',Buffer.from(extra),2,'HT');
+    const htSample='<svg xmlns="http://www.w3.org/2000/svg" width="270" height="160"><path d="M10 10h21v55h62V10h21v140H93V86H31v64H10ZM140 10h120v29h-49v111h-22V39h-49Z"/></svg>';
+    await upload(page,'extra.svg','image/svg+xml',Buffer.from(htSample),2,'HT');
     assert.equal(await page.textContent('#glyphCount'),'3');
     await page.fill('#text','FHT');
     const svg=await download(page,'#save');

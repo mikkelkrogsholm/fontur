@@ -28,18 +28,23 @@ async function run(){
       [...'KONTUR'].forEach((ch,i)=>ctx.fillText(ch,i*400+40,330));
       const row=canvas.toDataURL().split(',')[1];
       const extra=document.createElement('canvas');
-      extra.width=2800;extra.height=420;
+      extra.width=3600;extra.height=420;
       const right=extra.getContext('2d');
       right.drawImage(canvas,0,0);
       right.font=ctx.font;
       right.fillText('S',2440,330);
+      right.fillText('Æ',2804,330);
+      right.fillText('8',3240,330);
       document.fonts.delete(f);
       return {row,longer:extra.toDataURL().split(',')[1]};
     },{name,raw});
     await upload(page,name+'.png',data.row);
     assert.equal(await page.textContent('#found'),'6 shapes');
     await page.fill('#labels','KONTUR');
-    assert.equal(await page.textContent('#glyphCount'),'26',name);
+    assert.equal(await page.textContent('#glyphCount'),'46',name);
+    await page.fill('#text','ÆØÅ0123456789.,:-!?@');
+    assert.equal(await page.textContent('#message'),'');
+    assert.ok(await page.isEnabled('#save'));
     await page.fill('#text','PACK MY BOX WITH FIVE DOZEN LIQUOR JUGS');
     assert.equal(await page.textContent('#message'),'');
     assert.ok(await page.isEnabled('#save'));
@@ -67,15 +72,15 @@ async function run(){
       assert.deepEqual(await originals(),input);
     }
     await upload(page,name+'-override.png',data.longer);
-    await page.fill('#labels','KONTURS');
-    assert.equal(await page.textContent('#glyphCount'),'26');
+    await page.fill('#labels','KONTURSÆ8');
+    assert.equal(await page.textContent('#glyphCount'),'46');
     const custom=await originals();
-    assert.equal(custom.length,7);
+    assert.equal(custom.length,9);
     assert.deepEqual(custom.slice(0,6),input);
-    assert.equal(await page.locator('#glyphs .constructed').count(),19);
+    assert.equal(await page.locator('#glyphs .constructed').count(),37);
     await page.uncheck('#extend');
     assert.deepEqual(await originals(),custom);
-    console.log(name,'KONTUR PNG to A–Z, pangram, three control positions and supplied S passed');
+    console.log(name,'KONTUR PNG to 46 glyphs, pangram, three control positions and supplied S, Æ and 8 passed');
   }
   assert.deepEqual(faults,[]);
  }finally{await browser.close()}

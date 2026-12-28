@@ -1,6 +1,6 @@
 {
   "name": "fontur",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {"build":"./build.sh", "test":"./build.sh && node tests/browser.cjs"},
   "devDependencies": {"playwright-core":"1.62.0"}

@@ -14,6 +14,11 @@ for(const [i,r] of rows.entries()){
   assert.equal(r.originals,z.originals,r.name+' source changed');
   assert.equal(r.alphabet,z.alphabet,r.name+' alphabet changed');
   assert.equal(r.hidden,z.hidden);
+  assert.equal(r.traced,z.traced);
+  if(process.argv.includes('--reproduce')){
+    const {ms:time,...measured}=r, {ms:previousTime,...saved}=b;
+    assert.deepEqual(measured,saved,r.name+' reproduction');
+  }
   if(r.proofByChar){
     assert.equal(Object.keys(r.proofByChar).length,r.count);
     assert.ok(r.proofMatch>=99,r.name+' export at 448px');
@@ -28,6 +33,7 @@ for(const [i,r] of rows.entries()){
   console.log(r.name,r.count,'extra',r.extra,signed(r.extra-z.extra),signed(r.extra-b.extra),
       'D/N/P',r.danish,r.digits,r.marks,'match',r.match,'points,ttf,svg,ms',r.points,r.bytes,r.svgBytes,r.ms,changes.join(' '));
   if(process.argv.includes('--complete')){
+    assert.ok(r.proofByChar,r.name+' missing independent check');
     assert.equal(r.count,46);
     assert.ok(r.extra>z.extra);
     for(const c of all)assert.ok(r.matchByChar[c]>0,r.name+' '+c);

@@ -16,3 +16,5 @@ See docs/0.2 for the run, tests/designs/five.json for source fingerprints and te
 [Version 0.2](docs/0.2/trials.md) reached its goal after 20 trials. Trial 20 is the selected engine. The [first](tests/designs/holdout.json) and [second](tests/designs/final.json) validation sets are now known. Select fresh files for independent validation of a later release.
 
 For 0.3, [the goal and trial log](docs/0.3/trials.md) use the same five designs with the extended benchmark. Run ./build.sh and node tests/measure.cjs build/03/NN --extended for every candidate. Review both compare.png and extras.png and check the alphabet fingerprints. Use up to 20 trials.
+
+[Version 0.3](docs/0.3/validation.md) reached its goal on trial 19. The selected engine and UI reproduce [19.json](docs/0.3/19.json). The five files in tests/designs/validation-03.json are now known. Freeze a new validation set for subsequent versions. Leave Pages off.

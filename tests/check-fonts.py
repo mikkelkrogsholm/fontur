@@ -30,6 +30,9 @@ def verify(file):
     letters = [c for c in expected if ord(c) in cmap]
     if '--complete' in argv:
         assert len(letters) == len(expected), (file, letters)
+        assert font['maxp'].numGlyphs == len(letters) + 2
+        assert glyphs[cmap[32]].width == 290
+        assert len({glyphs[cmap[cp]].width for cp in range(48, 58)}) == 1
     assert len({cmap[ord(c)] for c in letters}) == len(letters)
     for letter in letters:
         cp = ord(letter)
@@ -44,9 +47,7 @@ def verify(file):
         assert font['head'].yMin <= glyph.yMin and glyph.yMax <= font['head'].yMax, (file, letter, 'head bounds')
         # Q can use a separate tail contour. R may be an open design.
         if letter not in 'QR':
-            holes = 2 if letter in 'BØÅ8' else int(letter in 'ADOPÆ069@')
-            if letter == '4':
-                holes = int(len(areas) > 1)
+            holes = 2 if letter in 'BØÅ8' else int(letter in 'ADOPÆ0469@')
             assert sum(a > 0 for a in areas) == holes, (file, letter, areas)
     out = BytesIO()
     font.save(out)

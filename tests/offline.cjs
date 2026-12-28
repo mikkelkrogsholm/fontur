@@ -21,15 +21,15 @@ async function run(){
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(pathToFileURL(path.resolve(file)).href);
     await page.waitForSelector('#glyphs button');
-    await page.fill('#text','JAZZ CLUB');
+    await page.fill('#text','BLÅBÆR 29,95');
     for(const [i,name] of ['Display','Slab','Relay'].entries()){
       if(i)await page.selectOption('#style',String(i));
       await page.waitForFunction(t=>document.querySelector('#family').value==='Fontur '+t,name);
-      assert.equal(await page.inputValue('#text'),'JAZZ CLUB');
-      assert.equal(await page.textContent('#glyphCount'),'26');
+      assert.equal(await page.inputValue('#text'),'BLÅBÆR 29,95');
+      assert.equal(await page.textContent('#glyphCount'),'46');
       const [svg]=await Promise.all([page.waitForEvent('download'),page.click('#save')]);
       const art=fs.readFileSync(await svg.path(),'utf8');
-      assert.equal((art.match(/<path/g)||[]).length,8);
+      assert.equal((art.match(/<path/g)||[]).length,11);
       await page.click('#export');
       const [download]=await Promise.all([page.waitForEvent('download'),page.click('#fontForm button[type=submit]')]);
       assert.deepEqual(fs.readFileSync(await download.path()),fs.readFileSync('docs/Fontur-'+name+'.ttf'));

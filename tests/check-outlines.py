@@ -55,6 +55,8 @@ def check(ttf):
 if __name__ == '__main__':
     files = sorted(Path(argv[1]).glob('*.ttf'))
     assert files
+    if Path(argv[1]).name == 'settings':
+        assert len(files) == 81
     for file in files:
         try:
             n = check(TTFont(file))

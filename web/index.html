@@ -12,7 +12,7 @@
 <body>
 <header>
   <div class="brand"><svg id="mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#ed4424"/><g fill="white" id="brandGlyph"></g></svg>Fontur</div>
-  <span class="version">0.2</span>
+  <span class="version">0.3</span>
   <div class="actions">
     <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
     <button id="open"><i data-icon="folder"></i>Open image</button>
@@ -46,11 +46,23 @@
   <div class="proof">
     <label for="text">Preview text</label>
     <input id="text" type="text" spellcheck="false" maxlength="48" autocomplete="off" placeholder="Type a word" value="FONTUR">
+    <select id="examples" aria-label="Try a phrase" hidden>
+      <option value="">Try a phrase</option>
+      <option>FONTUR</option><option>BLÅBÆR 29,95</option><option>SØNDAG 10:30</option>
+      <option>RØDGRØD MED FLØDE</option><option>HEJ@FONTUR.DK</option><option>HVAD SÅ?</option>
+    </select>
     <button id="clear" class="icon" aria-label="Clear preview text" title="Clear preview text"><i data-icon="close"></i></button>
   </div>
   <div id="message" role="status" hidden></div>
   <div class="collection">
-    <div class="row"><h2>Alphabet <span id="glyphCount"></span></h2><span class="sub">Click a glyph to type it</span></div>
+    <div class="row">
+      <h2>Glyphs <span id="glyphCount"></span></h2>
+      <div id="groups" class="tabs" role="group" aria-label="Show glyphs" hidden>
+        <button id="lettersTab" aria-pressed="true">Letters</button>
+        <button id="signsTab" aria-pressed="false">Numbers &amp; signs</button>
+      </div>
+      <span class="sub">Click a glyph to type it</span>
+    </div>
     <div id="glyphs"></div>
   </div>
 </section>
@@ -72,8 +84,13 @@
     </div>
   </section>
   <section class="build">
-    <div class="row"><h2>Construct letters</h2><label class="check" id="toggle"><input id="extend" type="checkbox" checked>Expand A–Z</label></div>
+    <div class="row"><h2>Build font</h2><label class="check" id="toggle"><input id="extend" type="checkbox" checked>Expand set</label></div>
     <p id="method"></p>
+    <div id="sets" hidden>
+      <label class="check"><input type="checkbox" checked id="danish">Æ Ø Å</label>
+      <label class="check"><input type="checkbox" checked id="digits">0–9</label>
+      <label class="check"><input type="checkbox" checked id="marks">Signs</label>
+    </div>
     <div id="contributions" hidden></div>
     <div id="recipes" role="group" aria-label="Add constructed letters"></div>
     <div class="ranges">
@@ -99,9 +116,9 @@
   <h2>From lettering to type</h2>
   <p>Start with a sample or open a PNG, JPEG, WebP or SVG. Use one horizontal row of dark, separate capitals on a light or transparent background.</p>
   <p>Label each shape from left to right. Fontur supports A–Z, Æ, Ø, Å and digits. A dash skips an unwanted shape. The first occurrence of each letter wins.</p>
-  <p>Draw KONTUR in your own style for 26 capitals. Fontur measures your letters and constructs the missing shapes shown in orange. Extra letters in the source always override suggestions.</p>
-  <p>For a smaller set, turn off <strong>Expand A–Z</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing affects every letter.</p>
-  <p>Save the preview as an SVG or export all enabled letters as a single-color TrueType font. Lowercase keys type capitals. Missing letters are left out.</p>
+  <p>Draw KONTUR in your own style for 29 capitals, ten digits and seven signs. The signs are . , : - ! ? @. Fontur draws the missing characters in orange. Extra letters and digits in the source always override suggestions.</p>
+  <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing affects every letter.</p>
+  <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Lowercase keys type capitals. Unavailable characters are left out.</p>
   <p>Images and fonts stay in your browser. The Blood engine runs offline as WebAssembly.</p>
   <form method="dialog"><button class="primary">Got it</button></form>
 </dialog>

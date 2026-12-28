@@ -44,7 +44,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 
 ### 08 · Lower the spiral and limit its expansion
 
-**Keep** The a now sits close to the middle of the colon. The five-sign comparison for @ improves in Heavy (+9.11), Narrow (+18.67) and Slab (+27.38), at a cost in Serif (−2.60) and Mono (−6.18). Mean overlap of the seven marks rises to 62.94% with the same point count. The new bottom of −161 fits both exports. [Five design measurements](08.json)
+**Keep** The a now sits close to the middle of the colon. The five-design comparison for @ improves in Heavy (+9.11), Narrow (+18.67) and Slab (+27.38), at a cost in Serif (−2.60) and Mono (−6.18). Mean overlap of the seven marks rises to 62.94% with the same point count. The new bottom of −161 fits both exports. [Five design measurements](08.json)
 
 ### 09 · Open the triangular counter of Æ
 
@@ -89,3 +89,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 19 · Complete the set with 2, 3 and 5
 
 **Keep** All five faces now have 46 distinct paths. The 20 additions average 66.43% overlap. Serif is the weakest at 58.48%, especially the wide 2. All ten digits share one advance. In the 81 example settings all new outlines have clear counters and no detected crossings. The original A–Z comparison image is identical to 0.2. [Five design measurements](19.json)
+
+## Selection
+
+[Trial 19](19.json) met the goal. The run covered 19 measured candidates on all five development designs, including three rejections. All new glyphs use measurements from the supplied image. No glyph outlines from the test files ship with Fontur. The [full trial table](measurements.md) records the costs. The [validation report](validation.md) covers the separate five inputs, browser exports and offline ZIP.
