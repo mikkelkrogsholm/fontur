@@ -438,8 +438,9 @@ async function load(url,index,name){
   try {next=await readImage(url)}
   catch(e){if(ticket===revision)notify(e.message);return}
   if(ticket!==revision)return;
-  source=next;
   const user=index==='custom';
+  const keepPreview=!user&&source&&source.url!==custom?.url&&/^[A-Z ]+$/i.test($('text').value);
+  source=next;
   if(user){
     custom={url,name};
     const option=$('style').lastElementChild;
@@ -448,7 +449,7 @@ async function load(url,index,name){
   $('style').value=index;
   $('raw').src=$('sample').src=url;
   $('labels').value=user?'':'KONTUR';
-  $('text').value=user?'':'FONTUR';
+  if(!keepPreview)$('text').value=user?'':'FONTUR';
   $('importOpts').hidden=!user;
   $('family').value=user?'Fontur Custom':['Fontur Display','Fontur Slab','Fontur Relay'][index];
   resetSettings();

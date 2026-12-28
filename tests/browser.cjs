@@ -131,6 +131,12 @@ async function test(target){
     assert.equal(shapes.size,3);
     if(saveAssets&&target==='chromium')require('./specimen.cjs')(marks);
     if(saveAssets&&target==='chromium')require('./alphabet.cjs')(alphabets);
+    await page.fill('#text','JAZZ CLUB');
+    await page.selectOption('#style','1');
+    await page.waitForFunction(()=>document.querySelector('#family').value==='Fontur Slab');
+    assert.equal(await page.inputValue('#text'),'JAZZ CLUB');
+    assert.ok(await page.isEnabled('#save'));
+    await page.fill('#text','FONTUR');
     await page.click('button[data-view=outline]');
     assert.ok(await page.locator('#art circle').count()>30);
     await page.click('button[data-view=type]');
