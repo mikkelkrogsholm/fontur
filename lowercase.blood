@@ -159,7 +159,14 @@ priv fn lower_arch(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
     let high = if cp == 104 { s.ascender } else { s.x_height }
     let left = s.serif
     let stem = left+s.stem
-    let w = std.num.max(s.arch_width*(if wide { 0.91 } else { 1.0 }),s.stem*2.0+79.0)
+    let span = if wide {
+        let half_cell = (s.cell-2.0*s.bearing+s.stem)/2.0
+        s.arch_width*0.91*(1.0-s.cell_weight)+half_cell*s.cell_weight
+    } else { s.arch_width }
+    // The second shoulder needs enough room to climb clear of the inner
+    // curve where the two arches meet at the middle stem.
+    let gap = if wide { std.num.max(79.0,s.stem*0.69) } else { 79.0 }
+    let w = std.num.max(span-s.serif*1.30,s.stem*2.0+gap)
     let right = left+w
     let foot = std.num.min(s.serif,(w-2.0*s.stem)*0.31)
     let arch = latin_arch(stem,right,s)
@@ -235,7 +242,7 @@ priv fn lower_i_l(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
 }
 
 priv fn lower_j(s: LatinStyle, mut words: Vec<i32>) {
-    let span = std.num.max(s.stem*0.71,51.0)
+    let span = std.num.max(s.stem*0.71,51.0)+(s.round_width-s.stem)*s.cell_weight*0.24
     let left = span+s.serif
     let right = left+s.stem
     let floor = -s.descent
@@ -275,5 +282,5 @@ fn latin_lowercase(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
     }
     let left = if cp == 100 || cp == 111 || cp == 113 { s.round_bearing } else { s.bearing }
     let right = if cp == 98 || cp == 111 || cp == 112 { s.round_bearing } else { s.bearing }
-    latin_finish(at,left,right,mut words)
+    latin_finish(at,left,right,s,mut words)
 }

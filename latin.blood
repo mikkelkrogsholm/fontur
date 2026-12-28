@@ -20,6 +20,8 @@ struct LatinStyle {
     control: f64 = 0.414
     bearing: f64 = 28.0
     round_bearing: f64 = 25.0
+    cell: f64 = 0.0
+    cell_weight: f64 = 0.0
     dot: f64 = 105.0
 }
 
@@ -184,6 +186,13 @@ fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
     } else { 0.0 }
     let bearing = std.num.clamp((h.left+upright[1].to_f64()-h.right)/2.0,8.0,140.0)
     let round_bearing = std.num.clamp((o.left+round[1].to_f64()-o.right)/2.0,bearing*0.50,bearing)
+    // Measure the upright before its feet are added to the lowercase arch.
+    let arch = if serif > 0.0 { up.right-up.left } else { hw }
+    // An I approaching the other capitals' advances suggests even spacing.
+    let narrow = latin_record(words,index,73)
+    let cell = (upright[1].to_f64()+round[1].to_f64())/2.0
+    let cell_weight = if narrow.len() == 0 { 0.0 }
+                      else { std.num.clamp((narrow[1].to_f64()/cell-0.58)/0.24,0.0,1.0) }
     let height = std.num.clamp(514.0+(655.0-ow)*0.072+stem*0.09-serif*0.24,475.0,555.0)
     let period = latin_record(words,index,46)
     let dot = if period.len() == 0 { stem }
@@ -195,8 +204,8 @@ fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
         x_height: height,
         ascender: std.num.clamp(h.top,696.0,730.0),
         descent: std.num.clamp(157.0+stem*0.105,160.0,180.0),
-        round_width: std.num.clamp(ow*0.76,230.0,935.0),
-        arch_width: std.num.clamp(hw*0.78,228.0,930.0),
+        round_width: std.num.clamp(ow*0.76*(1.0-cell_weight)+(cell-2.0*round_bearing)*cell_weight,230.0,935.0),
+        arch_width: std.num.clamp(arch*0.78*(1.0-cell_weight)+(cell-2.0*bearing)*cell_weight,228.0,930.0),
         stem: stem*0.96,
         wall: std.num.clamp(side*0.92,stem*0.65,stem*1.23),
         bar: std.num.min(bar*0.91,height*0.295),
@@ -207,6 +216,8 @@ fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
         control: std.num.clamp(0.414+((shoulder.right-shoulder.left)/std.num.max(ow,1.0)-0.714)*1.10,0.27,0.63),
         bearing: bearing,
         round_bearing: round_bearing,
+        cell: cell,
+        cell_weight: cell_weight,
         dot: std.num.clamp(dot*0.89,stem*0.75,stem*1.13)
     }
 }
@@ -222,7 +233,7 @@ fn latin_begin(cp: i32, mut words: Vec<i32>) -> u64 {
     at
 }
 
-fn latin_finish(at: u64, left: f64, right: f64, mut words: Vec<i32>) {
+fn latin_finish(at: u64, left: f64, right: f64, s: LatinStyle, mut words: Vec<i32>) {
     let count = (words.len()-at-4)/3
     let lo = words[at+4]
     let hi = lo
@@ -231,9 +242,10 @@ fn latin_finish(at: u64, left: f64, right: f64, mut words: Vec<i32>) {
         lo = std.num.min(lo,x)
         hi = std.num.max(hi,x)
     }
-    let offset = (left+0.5).to_i32()-lo
+    let inset = std.num.max(0.0,s.cell-(hi-lo).to_f64()-left-right)*s.cell_weight/2.0
+    let offset = (left+inset+0.5).to_i32()-lo
     for i in 0..count { words[at+4+3*i] += offset }
-    words[at+1] = hi+offset+(right+0.5).to_i32()
+    words[at+1] = hi+offset+(right+inset+0.5).to_i32()
     words[at+2] = count.to_i32()
 }
 

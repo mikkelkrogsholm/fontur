@@ -79,3 +79,23 @@ The [Latin benchmark](02-latin.json) maps 77 of 350 code points per face, up fro
 Genuine lowercase scored 0% in 00 and equals the visible scores in 01 and 02. The uncached build passed all 29 Blood tests with zero lint findings. Native tests cover winding, crossings, counter containment, ascenders, descenders and the reused `a` outline. Independent contour checks passed on all 16 new drawings in the five designs and Ink. The lowest individual export overlap declined from 99.60% in 01 to 99.53%.
 
 Keep 02. In the word specimens all five designs render `København` and `Blåbærgrød` in mixed case. The `v` and `w` need spacing review, the Slab `g` has a heavy right side, the Serif `h m n u` remain wide, and the Mono lowercase has tight spacing. Narrow `f` scores 29.76%, Serif `w` scores 22.69%, and Mono `v` scores 19.91%. The remaining 273 mappings, including accented letters beyond Danish and `ß`, stay open.
+
+## 03 · Infer arch widths and more even advances
+
+Measure the upright between its projecting feet and reserve space for those feet in the lowercase arches. The repeated shoulder in `m` has a weight-dependent minimum aperture. Use the advance of capital `I` relative to `H` and `O` to blend toward more even lowercase advances. In that blend, broaden round letters and the `j` hook, fit the two arches of `m` and bowls of `æ` within the available width, and increase sidebearings on narrow letters.
+
+The [Latin benchmark](03-latin.json) retains 75 distinct ink drawings across 77 mappings in every face. The 46 original packet records, their TrueType outlines and their advances match [00](00-latin.json) and [02](02-latin.json). The [existing benchmark](03.json) reproduces 00 and 02 apart from runtime. All five default SVGs, all five default TTFs and both specimen sheets match both trials byte for byte. The expanded Heavy, Narrow and Ink TTFs match 02 byte for byte. The uncached build passed all 30 Blood tests with zero lint findings. Independent contour checks passed on all 29 lowercase letters in the five designs and Ink, including the repeated serif shoulders, counters, dots and ring. The lowest individual export overlap remains 99.53%.
+
+| Design | Visible lowercase 00 → 02 → 03 | Visible ASCII 00 → 02 → 03 | Visible Danish 00 → 02 → 03 | TTF bytes 02 → 03 | Latin SVG bytes 02 → 03 | TTF/path overlap at 448 px |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Heavy | 7.83% → 16.44% → 16.44% | 33.45% → 71.36% → 71.36% | 39.02% → 72.07% → 72.07% | 7960 → 7960 | 20574 → 20574 | 99.91% |
+| Narrow | 5.47% → 14.42% → 14.42% | 23.65% → 63.45% → 63.45% | 24.71% → 55.82% → 55.82% | 8024 → 8024 | 20517 → 20517 | 99.84% |
+| Slab | 8.19% → 15.58% → 15.50% | 35.75% → 67.84% → 67.49% | 34.21% → 66.17% → 66.17% | 8716 → 8712 | 22819 → 22800 | 99.87% |
+| Serif | 4.52% → 9.65% → 10.78% | 19.60% → 41.69% → 47.16% | 20.03% → 44.19% → 44.19% | 8908 → 8904 | 23043 → 23022 | 99.81% |
+| Mono | 7.68% → 8.89% → 11.97% | 33.05% → 38.58% → 52.55% | 36.02% → 38.90% → 47.48% | 7884 → 7904 | 19923 → 20007 | 99.85% |
+
+Genuine lowercase scored 0% in 00 and equals the visible scores in 02 and 03. All point counts match 02. Serif `n` advances 499 units, down from 779 beside its 794-unit `H`. Its `h n u` each gain 37–41 percentage points and `w` gains 25.45. Serif `m` remains tight in words, and `v` and `k` lose 35.73 and 11.03 points. Slab `n` advances 593 units, down from 839 beside its 875-unit `H`. Slab `m` gains 14.48 points and `h n u` gain 5–8, while `v x k` lose 13–22 points. Slab `g` remains heavy on the right.
+
+Mono lowercase advances span 559–587 units. Its specimen words have more even spacing, with especially wide sidebearings around the thin `i` and `l`. Its `o`, `v`, `j` and `g` gain 36.92, 28.49, 14.26 and 9.85 points. Its `æ` loses 8.78, `k` loses 7.84, and `m w f` each lose about 5. The Ink specimen retains its thin strokes and reads consistently with 02.
+
+Keep 03. Serif and Mono gain 5.47 and 13.97 points respectively in mean ASCII lowercase overlap, and the specimen words show the intended narrower arches and more even advances. Slab and Serif diagonals need a separate width rule. The remaining 273 mappings stay open.

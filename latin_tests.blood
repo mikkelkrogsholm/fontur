@@ -1,5 +1,38 @@
 namespace fontur
 
+test "lowercase proportions read stem spans and a broad capital I" {
+    let packet: Vec<i32> = []
+    let at = latin_begin(72,mut packet)
+    for x in [0.0f64,360.0] {
+        for p in [xy(x,0.0),xy(x,50.0),xy(x+62.0,50.0),xy(x+62.0,720.0),
+                  xy(x+152.0,720.0),xy(x+152.0,50.0),xy(x+214.0,50.0),xy(x+214.0,0.0)] {
+            latin_line(p.x,p.y,mut packet)
+        }
+        close_round(mut packet)
+    }
+    latin_finish(at,25.0,25.0,LatinStyle {},mut packet)
+    let at = latin_begin(79,mut packet)
+    latin_oval(540.0,0.0,720.0,LatinStyle {},mut packet)
+    latin_finish(at,25.0,25.0,LatinStyle {},mut packet)
+    let index = latin_records(packet)
+    let proportional = latin_style(packet,index)
+    assert proportional.serif > 45.0
+    assert proportional.arch_width == 450.0*0.78
+    assert proportional.cell_weight == 0.0
+    let at = latin_begin(73,mut packet)
+    for p in [xy(0.0,0.0),xy(0.0,720.0),xy(525.0,720.0),xy(525.0,0.0)] {
+        latin_line(p.x,p.y,mut packet)
+    }
+    close_round(mut packet)
+    latin_finish(at,25.0,25.0,LatinStyle {},mut packet)
+    let index = latin_records(packet)
+    let even = latin_style(packet,index)
+    assert even.cell_weight > 0.9 && even.round_width > proportional.round_width
+    let letter: Vec<i32> = []
+    latin_lowercase(105,even,mut letter)
+    assert std.f64.abs(letter[1].to_f64()-even.cell) < 36.0
+}
+
 test "lowercase outlines close, wind correctly and keep counters and terminals separate" {
     let styles: [LatinStyle; 4] = [
         LatinStyle {},

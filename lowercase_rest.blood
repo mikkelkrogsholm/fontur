@@ -171,9 +171,13 @@ priv fn lower_a(s: LatinStyle, mut words: Vec<i32>) -> LowerA {
 }
 
 priv fn lower_ae(s: LatinStyle, mut words: Vec<i32>) {
-    let a = lower_a_shape(s)
+    // The two joined bowls share one cell when the advances are even.
+    let fitted = s
+    let cell_width = (s.cell-2.0*s.round_bearing+s.stem*0.92)/(0.925+0.70)
+    fitted.round_width = s.round_width*(1.0-s.cell_weight)+cell_width*s.cell_weight
+    let a = lower_a_shape(fitted)
     let h = s.x_height
-    let span = std.num.max(s.round_width*0.70,s.wall*1.52+82.0)
+    let span = std.num.max(fitted.round_width*0.70,s.wall*1.52+82.0)
     let w = a.stem+span
     let x = a.stem+span*0.50
     let y = h*0.50-s.bar*0.41
@@ -459,7 +463,10 @@ priv fn lower_y(s: LatinStyle, mut words: Vec<i32>) {
 priv fn lower_diagonal(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
     let pen = s.stem*0.74+s.bar*0.23
     let w = match cp {
-        119 => std.num.max(s.arch_width*1.43,pen*4.85+18.0)
+        119 => {
+            let span = s.arch_width*1.43*(1.0-s.cell_weight)+(s.cell-2.0*s.bearing)*s.cell_weight
+            std.num.max(span,pen*4.85+18.0)
+        }
         122 => std.num.max(s.arch_width*0.86,pen*2.35+40.0)
         _ => std.num.max(s.arch_width*0.92,pen*2.78+29.0)
     }
@@ -533,5 +540,5 @@ fn latin_rest(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
     }
     let round = cp == 97 || cp == 99 || cp == 101 || cp == 103 || cp == 115 || cp >= 229
     let gap = if round { s.round_bearing } else { s.bearing }
-    latin_finish(at,gap,gap,mut words)
+    latin_finish(at,gap,gap,s,mut words)
 }
