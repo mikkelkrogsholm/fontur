@@ -3,6 +3,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
 const {pathToFileURL}=require('node:url');
+async function upload(page,label,data){
+  await page.setInputFiles('#file',{name:label,mimeType:'image/png',buffer:Buffer.from(data,'base64')});
+  await page.waitForFunction(t=>document.querySelector('#style').selectedOptions[0].textContent===t,label);
+}
 async function run(){
  const browser=await chromium.launch();
  try{
@@ -11,7 +15,7 @@ async function run(){
   await page.waitForSelector('#glyphs button');
   const faults=[];
   page.on('pageerror',err=>faults.push(String(err)));
-  for(const [name,file] of require('./designs/holdout.json')){
+  for(const [name,file] of require('./designs/'+(process.argv[2]||'holdout')+'.json')){
     const root=process.env.FONTUR_FONTS||'/usr/share/fonts/truetype';
     const raw=fs.readFileSync(path.join(root,file)).toString('base64');
     const data=await page.evaluate(async({name,raw})=>{
@@ -22,12 +26,17 @@ async function run(){
       const ctx=canvas.getContext('2d');
       ctx.font='325px '+name;
       [...'KONTUR'].forEach((ch,i)=>ctx.fillText(ch,i*400+40,330));
+      const row=canvas.toDataURL().split(',')[1];
+      const extra=document.createElement('canvas');
+      extra.width=2800;extra.height=420;
+      const right=extra.getContext('2d');
+      right.drawImage(canvas,0,0);
+      right.font=ctx.font;
+      right.fillText('S',2440,330);
       document.fonts.delete(f);
-      return canvas.toDataURL().split(',')[1];
+      return {row,longer:extra.toDataURL().split(',')[1]};
     },{name,raw});
-    const label=name+'.png';
-    await page.setInputFiles('#file',{name:label,mimeType:'image/png',buffer:Buffer.from(data,'base64')});
-    await page.waitForFunction(t=>document.querySelector('#style').selectedOptions[0].textContent===t,label);
+    await upload(page,name+'.png',data.row);
     assert.equal(await page.textContent('#found'),'6 shapes');
     await page.fill('#labels','KONTUR');
     assert.equal(await page.textContent('#glyphCount'),'26',name);
@@ -35,6 +44,9 @@ async function run(){
     assert.equal(await page.textContent('#message'),'');
     assert.ok(await page.isEnabled('#save'));
     assert.ok(await page.isEnabled('#export'));
+    const originals=()=>page.evaluate(()=>[...face.glyphs.values()].filter(g=>!g.made).map(g=>g.d));
+    const input=await originals();
+    assert.equal(input.length,6);
     for (const [width,bar,arm] of [[65,31,35],[125,66,100],[90,49,82]]){
       const issues=await page.evaluate(async([w,b,a])=>{
         document.querySelector('#width').value=w;
@@ -52,8 +64,18 @@ async function run(){
         return errors;
       },[width,bar,arm]);
       assert.deepEqual(issues,[],name+' '+width);
+      assert.deepEqual(await originals(),input);
     }
-    console.log(name,'KONTUR PNG to A–Z, pangram and three control positions passed');
+    await upload(page,name+'-override.png',data.longer);
+    await page.fill('#labels','KONTURS');
+    assert.equal(await page.textContent('#glyphCount'),'26');
+    const custom=await originals();
+    assert.equal(custom.length,7);
+    assert.deepEqual(custom.slice(0,6),input);
+    assert.equal(await page.locator('#glyphs .constructed').count(),19);
+    await page.uncheck('#extend');
+    assert.deepEqual(await originals(),custom);
+    console.log(name,'KONTUR PNG to A–Z, pangram, three control positions and supplied S passed');
   }
   assert.deepEqual(faults,[]);
  }finally{await browser.close()}

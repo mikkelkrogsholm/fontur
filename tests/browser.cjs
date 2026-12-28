@@ -97,6 +97,26 @@ async function test(target){
       assert.equal(await page.locator('#glyphs span').allTextContents().then(c=>c.join('')),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
       assert.equal(await page.textContent('#found'),'6 shapes');
       assert.equal(await page.locator('.constructed').count(),20);
+      // E and F must keep open apertures even with long projecting tips.
+      // Count all contours in the actual 3 x 3 x 3 slider combinations.
+      if(target==='chromium'){
+        const failures=await page.evaluate(()=>{
+          const boxes=segment(source.dark,source.w,128);
+          const issues=[];
+          for(const width of [65,90,125])for(const height of [31,49,66])for(const arm of [35,82,100]){
+            const options=[128,28,width,arm,100-height,63];
+            const {glyphs}=buildGlyphs(source.dark,source.w,boxes,'KONTUR',options);
+            for(const g of glyphs.values()){
+              if(!g.made)continue;
+              const rings=g.d.match(/M/g).length;
+              const expected=g.char==='B'?3:'ADPQ'.includes(g.char)?2:1;
+              if(rings!==expected)issues.push([g.char,width,height,arm,rings]);
+            }
+          }
+          return issues;
+        });
+        assert.deepEqual(failures,[],name+' contour count '+failures.join(' / '));
+      }
       const svg=await download(page,'#save');
       marks.push(svg.toString());
       assert.equal((svg.toString().match(/<path/g)||[]).length,6);
@@ -117,7 +137,7 @@ async function test(target){
       const score=await overlap(page,font,svg,'fontur');
       console.log(target,name,font.length+' bytes, SVG/TTF overlap '+(100*score).toFixed(2)+'%');
       assert.ok(score>.96);
-      if(saveAssets&&target==='chromium'&&!index)fs.writeFileSync('docs/Fontur-Display.ttf',font);
+      if(saveAssets&&target==='chromium')fs.writeFileSync('docs/Fontur-'+name+'.ttf',font);
       await page.fill('#text','ABCDEFGHIJKLMNOPQRSTUVWXYZ');
       const abc=await download(page,'#save');
       alphabets.push(abc.toString());

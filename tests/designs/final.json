@@ -1,0 +1,27 @@
+[
+  [
+    "FreeSerif",
+    "freefont/FreeSerif.ttf",
+    "c57bf5de095af4e070c2acb5bce634316409ed4203b5098f4fdadb691dc7b3d2"
+  ],
+  [
+    "Humanist",
+    "ubuntu/Ubuntu-R.ttf",
+    "28c4c189a44803b1986fd16074187034dc6d94ad35f5e87de13dd0e786b70b73"
+  ],
+  [
+    "Fixed",
+    "noto/NotoMono-Regular.ttf",
+    "41fd7ccc82375e2a1e47f0cc2c941c14d7c99ba2f57cf69c9f738d07fb257686"
+  ],
+  [
+    "Bold",
+    "freefont/FreeSansBold.ttf",
+    "e0a07c1e9495262c430fde74e80daadd0b2a353eb444a47b265c62f5a5836af5"
+  ],
+  [
+    "Text",
+    "fonts-yrsa-rasa/Yrsa-Medium.ttf",
+    "73060a579f5e59cf1ec8713ed5f6dd7143984b51c5418f771148b471e65e81ac"
+  ]
+]

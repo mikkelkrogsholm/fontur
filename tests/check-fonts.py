@@ -48,6 +48,6 @@ def verify(file):
 
 if __name__ == '__main__':
     files = sorted(Path(argv[1]).glob('*.ttf'))
-    assert len(files) == 5
+    assert len(files) == (3 if Path(argv[1]).name == 'docs' else 5)
     for file in files:
         verify(file)
