@@ -1,0 +1,66 @@
+// The browser owns image decoding and file I/O. Blood owns the outlines,
+// donor selection, letter construction, metrics and TrueType serialization.
+const compiled = new WebAssembly.Module(Uint8Array.from(atob(binary), ch => ch.charCodeAt(0)));
+function runtime(){
+  const e = new WebAssembly.Instance(compiled).exports;
+  e.__wasm_call_ctors?.();
+  function buffer(data) {
+    const ptr = e.blood_alloc(data.byteLength,16) >>> 0;
+    if(!ptr) throw Error('This image is too large. Try a smaller crop.');
+    new data.constructor(e.memory.buffer,ptr,data.length).set(data);
+    return [ptr,data.length];
+  }
+  return {e,buffer};
+}
+function segment(ink,w,threshold){
+  const {e,buffer} = runtime();
+  const box = buffer(new Uint32Array(64*4));
+  const count = e.ft_split(...buffer(ink),w,threshold,...box);
+  if(!count) throw Error('No ink found. Try adjusting the threshold or inverting the image.');
+  if(count>64) throw Error('More than 64 shapes. Try one clean row with clear gaps.');
+  return new Uint32Array(e.memory.buffer,box[0],count*4).slice();
+}
+function buildGlyphs(ink,w,boxes,labels,options){
+  const {e,buffer} = runtime();
+  const words = buffer(new Int32Array(300000));
+  const codes = Uint32Array.from(labels, ch=>ch==='-' ? 0 : ch.codePointAt(0));
+  const len = e.ft_build(...buffer(ink),w,...buffer(boxes),...buffer(codes),
+                         ...buffer(new Uint32Array(options)),...words);
+  if(!len) throw Error('No usable letters. Check your labels and try a cleaner crop.');
+  const packet = new Int32Array(e.memory.buffer,words[0],len).slice();
+  return {packet, glyphs:unpack(packet)};
+}
+function trueType(packet,family){
+  const {e,buffer} = runtime();
+  const font = buffer(new Uint8Array(4096+2*packet.length));
+  const size = e.ft_font(...buffer(packet),...buffer(new TextEncoder().encode(family)),...font);
+  if(!size) throw Error('The font could not be saved. Check its family name.');
+  return new Uint8Array(e.memory.buffer,font[0],size).slice();
+}
+function unpack(packet){
+  const map=new Map();
+  let i=0;
+  while(i<packet.length){
+    const char=String.fromCodePoint(packet[i++]), advance=packet[i++];
+    const count=packet[i++], made=!!packet[i++];
+    const points=[];
+    let d='', first=null, control=null;
+    for(let n=0;n<count;n++){
+      const x=packet[i++],y=720-packet[i++],flags=packet[i++];
+      const xy=x+' '+y;
+      points.push({x,y,on:flags&1});
+      if(!first){d+='M'+xy;first=xy}
+      else if(!(flags&1)) control=xy;
+      else {
+        d+=control?'Q'+control+' '+xy:'L'+xy;
+        control=null;
+      }
+      if(flags&2){
+        if(control) d+='Q'+control+' '+first;
+        d+='Z'; first=control=null;
+      }
+    }
+    map.set(char,{char,advance,count,made,points,d});
+  }
+  return map;
+}

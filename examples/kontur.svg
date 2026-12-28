@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2472" height="480" viewBox="0 0 1236 240" fill-rule="evenodd">
+  <title>Kontur Display</title>
+  <g transform="translate(20 20)">
+    <path d="M0 0H55V79L116 0H183L105 94L187 200H118L65 128L55 141V200H0Z"/>
+    <path transform="translate(202)" d="M102 0C165 0 203 38 203 100S165 200 102 200C39 200 0 162 0 100S39 0 102 0ZM102 47C73 47 57 66 57 100S73 153 102 153C131 153 146 134 146 100S131 47 102 47Z"/>
+    <path transform="translate(429)" d="M0 200V0H52L128 109V0H181V200H129L53 91V200Z"/>
+    <path transform="translate(630)" d="M0 0H180L164 47H111V200H56V47H0Z"/>
+    <path transform="translate(825)" d="M0 0H55V117Q55 153 88 153Q121 153 121 117V0H176V119Q176 200 88 200Q0 200 0 119Z"/>
+    <path transform="translate(1026)" d="M0 200V0H91Q170 0 170 68Q170 111 134 128L177 200H115L80 139H55V200ZM55 45V95H87Q114 95 114 70Q114 45 87 45Z"/>
+  </g>
+</svg>

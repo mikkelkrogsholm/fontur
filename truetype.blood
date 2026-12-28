@@ -1,0 +1,312 @@
+namespace fontur
+
+// TrueType writer. Build tables in tag order and fill the directory last.
+// All shifts, padding and checksums are independent of host endianness.
+priv fn short(mut b: Vec<u8>, value: i32) {
+    let v = (value & 65535).to_u32()
+    b.push((v >> 8).to_u8())
+    b.push((v & 255).to_u8())
+}
+
+priv fn long(mut b: Vec<u8>, v: u32) {
+    short(mut b,(v >> 16).to_i32())
+    short(mut b,(v & 65535).to_i32())
+}
+
+priv fn put(mut b: Vec<u8>, i: u64, v: u32) {
+    for k in 0..4 {
+        b[i+k] = ((v >> (24-8*k.to_u32())) & 255).to_u8()
+    }
+}
+
+priv fn align(mut b: Vec<u8>) {
+    while b.len()%4 != 0 { b.push(0) }
+}
+
+priv fn checksum(buf: [u8]) -> u32 {
+    let sum: u64 = 0
+    for i in 0..(buf.len()/4) {
+        let j = 4*i
+        sum += (buf[j].to_u64() << 24)+(buf[j+1].to_u64() << 16)+
+               (buf[j+2].to_u64() << 8)+buf[j+3].to_u64()
+    }
+    (sum & 4294967295).to_u32()
+}
+
+priv fn record(mut b: Vec<u8>, index: u64, tag: str, offset: u64) {
+    let pos = 12+index*16
+    let size = b.len()-offset
+    align(mut b)
+    for i in 0..4 { b[pos+i] = tag.byte(i) }
+    let sum = checksum(b[offset..b.len()])
+    put(mut b,pos+4,sum)
+    put(mut b,pos+8,offset.to_u32())
+    put(mut b,pos+12,size.to_u32())
+}
+
+@derive(Copy)
+priv struct Metrics {
+    advance: i32 = 0
+    x0: i32 = 0
+    y0: i32 = 0
+    x1: i32 = 0
+    y1: i32 = 0
+    rings: i32 = 0
+    count: i32 = 0
+}
+
+priv fn encode_glyph(mut b: Vec<u8>, pts: [i32], width: i32) -> Metrics {
+    if pts.len() == 0 { return Metrics { advance: width } }
+    let count = pts.len()/3
+    let m = Metrics { advance: width, count: count.to_i32(), x0: pts[0], y0: pts[1] }
+    for k in 0..count {
+        let i = k*3
+        m.x0 = std.num.min(m.x0,pts[i])
+        m.y0 = std.num.min(m.y0,pts[i+1])
+        m.x1 = std.num.max(m.x1,pts[i])
+        m.y1 = std.num.max(m.y1,pts[i+1])
+        if pts[i+2] >= 2 { m.rings += 1 }
+    }
+    short(mut b,m.rings)
+    short(mut b,m.x0)
+    short(mut b,m.y0)
+    short(mut b,m.x1)
+    short(mut b,m.y1)
+    for k in 0..count {
+        if pts[k*3+2] >= 2 { short(mut b,k.to_i32()) }
+    }
+    short(mut b,0)
+    for k in 0..count { b.push((pts[k*3+2] & 1).to_u8()) }
+    for dim in 0..2 {
+        let previous: i32 = 0
+        for k in 0..count {
+            let value = pts[k*3+dim]
+            short(mut b,value-previous)
+            previous = value
+        }
+    }
+    align(mut b)
+    m
+}
+
+// One format 4 segment per scalar. The lowercase aliases point to the
+// same glyphs as the capitals. No outlines are duplicated.
+priv fn character_map(mut b: Vec<u8>, ids: [i32]) -> i32 {
+    let cps: Vec<i32> = []
+    for i in 0..ids.len() {
+        if ids[i] > 0 { cps.push(i.to_i32()) }
+    }
+    let last = cps[cps.len()-1]
+    cps.push(65535)
+    let n = cps.len().to_i32()
+    let power: i32 = 1
+    let selector: i32 = 0
+    while power*2 <= n {
+        power *= 2
+        selector += 1
+    }
+    short(mut b,0)
+    short(mut b,2)
+    short(mut b,0)
+    short(mut b,3)
+    long(mut b,20)
+    short(mut b,3)
+    short(mut b,1)
+    long(mut b,20)
+    short(mut b,4)
+    short(mut b,16+8*n)
+    short(mut b,0)
+    short(mut b,n*2)
+    short(mut b,power*2)
+    short(mut b,selector)
+    short(mut b,2*(n-power))
+    for cp in cps { short(mut b,cp) }
+    short(mut b,0)
+    for cp in cps { short(mut b,cp) }
+    for cp in cps {
+        let delta = if cp == 65535 { 1 } else { ids[cp.to_u64()]-cp }
+        short(mut b,delta)
+    }
+    for i in 0..cps.len() { short(mut b,0) }
+    last
+}
+
+priv fn naming(mut b: Vec<u8>, family: [u8]) {
+    let full = std.bytes.Bytes.new()
+    full.push_bytes(family)
+    full.push_str(" Regular")
+    let post = std.bytes.Bytes.new()
+    for c in family {
+        if c != 32 { post.push_byte(c) }
+    }
+    post.push_str("-Regular")
+    let style = std.bytes.of_str("Regular")
+    let version = std.bytes.of_str("Version 1.000")
+    let unique = std.bytes.Bytes.new()
+    unique.push_str("Fontur-")
+    unique.push_bytes(post)
+    short(mut b,0)
+    short(mut b,6)
+    short(mut b,78)
+    let values = Vec.new<u8>()
+    for id in 1..7 {
+        let offset = values.len()
+        let text: [u8] = match id {
+            1 => family
+            2 => style
+            3 => unique.view_of()
+            4 => full.view_of()
+            5 => version
+            _ => post.view_of()
+        }
+        for c in text { short(mut values,c.to_i32()) }
+        short(mut b,3)
+        short(mut b,1)
+        short(mut b,1033)
+        short(mut b,id.to_i32())
+        short(mut b,(values.len()-offset).to_i32())
+        short(mut b,offset.to_i32())
+    }
+    for c in values { b.push(c) }
+}
+
+priv fn os_table(mut b: Vec<u8>, last: i32, avg: i32) {
+    let fields: [i32; 15] = [4,avg,400,5,0,650,600,0,75,650,600,0,350,50,290]
+    for v in fields { short(mut b,v) }
+    short(mut b,0)
+    for i in 0..10 { b.push(0) }
+    long(mut b,if last > 127 { 3 } else { 1 })
+    for i in 0..3 { long(mut b,0) }
+    long(mut b,0x464e5452)
+    let info: [i32; 8] = [192,32,last,920,-180,0,920,180]
+    for v in info { short(mut b,v) }
+    long(mut b,0)
+    long(mut b,0)
+    let more: [i32; 5] = [720,720,0,32,1]
+    for v in more { short(mut b,v) }
+}
+
+// TrueType requires real glyph zero. A hollow box makes accidental use
+// of missing characters obvious in programs without font fallback.
+priv fn tables(words: [i32], family: [u8]) -> Vec<u8> {
+    let buf = Vec.filled<u8>(172,0)
+    put(mut buf,0,65536)
+    put(mut buf,4,0x000a0080)
+    put(mut buf,8,0x00030020)
+    let missing: [i32; 24] = [40,0,1,40,720,1,480,720,1,480,0,3,
+                               96,56,1,424,56,1,424,664,1,96,664,3]
+    let ids = Vec.filled<i32>(256,0)
+    ids[32] = 1
+    let start = buf.len()
+    let offsets: Vec<u32> = [0]
+    let metrics: Vec<Metrics> = []
+    metrics.push(encode_glyph(mut buf,missing,520))
+    offsets.push((buf.len()-start).to_u32())
+    metrics.push(Metrics { advance: 290 })
+    let index: u64 = 0
+    while index < words.len() {
+        if index+4 > words.len() || metrics.len() > 71 { return [] }
+        let cp = words[index]
+        let advance = words[index+1]
+        let n = words[index+2]
+        if cp <= 32 || cp >= 224 || n < 2 || n > 16000 || advance < 1 || advance > 5000 { return [] }
+        let next = index+4+3*n.to_u64()
+        if next > words.len() || words[next-1] < 2 { return [] }
+        for k in 0..n.to_u64() {
+            let j = index+4+3*k
+            if words[j] < 0 || words[j] > 6000 || words[j+1] < 0 || words[j+1] > 1200 ||
+               words[j+2] < 0 || words[j+2] > 3 { return [] }
+        }
+        let gid = metrics.len().to_i32()
+        ids[cp.to_u64()] = gid
+        if (cp >= 65 && cp <= 90) || cp == 197 || cp == 198 || cp == 216 {
+            ids[cp.to_u64()+32] = gid
+        }
+        offsets.push((buf.len()-start).to_u32())
+        metrics.push(encode_glyph(mut buf,words[(index+4)..next],advance))
+        index = next
+    }
+    offsets.push((buf.len()-start).to_u32())
+    record(mut buf,2,"glyf",start)
+    let peak = Metrics { x0: 40 }
+    let min_right: i32 = 40
+    let sum: i32 = 0
+    let total = metrics.len().to_i32()
+    for m in metrics {
+        sum += m.advance
+        peak.x1 = std.num.max(peak.x1,m.x1)
+        peak.y1 = std.num.max(peak.y1,m.y1)
+        peak.advance = std.num.max(peak.advance,m.advance)
+        peak.count = std.num.max(peak.count,m.count)
+        peak.rings = std.num.max(peak.rings,m.rings)
+        if m.count > 0 {
+            peak.x0 = std.num.min(peak.x0,m.x0)
+            min_right = std.num.min(min_right,m.advance-m.x1)
+        }
+    }
+    let at = buf.len()
+    let last_cp = character_map(mut buf,ids)
+    record(mut buf,1,"cmap",at)
+    at = buf.len()
+    os_table(mut buf,last_cp,sum/total)
+    record(mut buf,0,"OS/2",at)
+    let head = buf.len()
+    long(mut buf,65536)
+    long(mut buf,65536)
+    long(mut buf,0)
+    long(mut buf,0x5f0f3cf5)
+    short(mut buf,3)
+    short(mut buf,1000)
+    for i in 0..2 {
+        long(mut buf,0)
+        long(mut buf,3849984000)
+    }
+    let header: [i32; 9] = [peak.x0,0,peak.x1,peak.y1,0,8,2,1,0]
+    for v in header { short(mut buf,v) }
+    record(mut buf,3,"head",head)
+    at = buf.len()
+    long(mut buf,65536)
+    let hhea: [i32; 16] = [920,-180,0,peak.advance,peak.x0,min_right,peak.x1,1,0,0,0,0,0,0,0,total]
+    for v in hhea { short(mut buf,v) }
+    record(mut buf,4,"hhea",at)
+    at = buf.len()
+    for m in metrics {
+        short(mut buf,m.advance)
+        short(mut buf,m.x0)
+    }
+    record(mut buf,5,"hmtx",at)
+    at = buf.len()
+    for offset in offsets { long(mut buf,offset) }
+    record(mut buf,6,"loca",at)
+    at = buf.len()
+    long(mut buf,65536)
+    let maxp: [i32; 14] = [total,peak.count,peak.rings,0,0,1,0,0,0,0,0,0,0,0]
+    for v in maxp { short(mut buf,v) }
+    record(mut buf,7,"maxp",at)
+    at = buf.len()
+    naming(mut buf,family)
+    record(mut buf,8,"name",at)
+    at = buf.len()
+    long(mut buf,196608)
+    long(mut buf,0)
+    short(mut buf,-90)
+    short(mut buf,50)
+    for i in 0..5 { long(mut buf,0) }
+    record(mut buf,9,"post",at)
+    let adjust = (0x1b1b0afbau64-checksum(buf).to_u64()) & 4294967295
+    put(mut buf,head+8,adjust.to_u32())
+    move buf
+}
+
+@export("ft_font")
+pub fn font(words: [i32], family: [u8], mut out: [u8]) -> u32 {
+    if words.len() == 0 || family.len() == 0 || family.len() > 40 { return 0 }
+    for c in family {
+        if !(c == 32 || c == 45 || (c >= 48 && c <= 57) ||
+             (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) { return 0 }
+    }
+    let buf = tables(words,family)
+    if buf.len() > out.len() { return 0 }
+    for i in 0..buf.len() { out[i] = buf[i] }
+    buf.len().to_u32()
+}

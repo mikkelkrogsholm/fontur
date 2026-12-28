@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="480" viewBox="0 0 1200 240" fill-rule="evenodd">
+  <title>Kontur Relay</title>
+  <g transform="translate(20 20)">
+    <path d="M0 0H25V86H60L142 0H174L80 98L176 200H142L60 112H25V200H0Z"/>
+    <path transform="translate(198)" d="M0 39L39 0H137L176 39V161L137 200H39L0 161ZM25 49V151L50 176H126L151 151V49L126 24H50Z"/>
+    <path transform="translate(401)" d="M0 0H28L144 164V0H169V200H142L25 36V200H0Z"/>
+    <path transform="translate(593)" d="M0 0H171V24H98V200H73V24H0Z"/>
+    <path transform="translate(787)" d="M0 0H25V151L50 176H121L146 151V0H171V161L132 200H39L0 161Z"/>
+    <path transform="translate(986)" d="M0 0H136L170 34V87L135 122H113L174 200H143L82 122H25V200H0ZM25 24V98H125L145 78V44L125 24Z"/>
+  </g>
+</svg>

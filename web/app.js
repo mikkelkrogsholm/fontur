@@ -1,0 +1,322 @@
+const $ = id=>document.getElementById(id);
+const icons={
+  folder:'M3 19V5h7l2 3h9v4M3 19l3-8h16l-3 8Z',
+  vector:'M3 14C3 7 11 4 17 4M2 14h4v4H2ZM17 2h4v4h-4ZM10 10l10 4-5 2-2 5Z',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  type:'M4 8V4h16v4M12 4v16m-4 0h8',
+  nodes:'M4 4h5v5H4ZM15 15h5v5h-5ZM2 20v-3m18-15h-3M6 9v9m3-12h9M6 9c0 5 4 9 9 9',
+  photo:'M3 4h18v16H3ZM3 17l6-6 4 4 3-3 5 5M16 8h.1',
+  close:'M6 6l12 12M6 18 18 6',
+  reset:'M3 5v6h6M3 11a9 9 0 1 1 3 8',
+  help:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 9a3 3 0 1 1 4.5 2.6C12 12.5 12 13 12 14m0 3h.1',
+  chip:'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3'
+};
+document.querySelectorAll('[data-icon]').forEach(i=>{
+  i.setAttribute('aria-hidden','true');
+  i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i.dataset.icon]+'"/></svg>';
+});
+let source, custom, face, preview, pending, toastTimer, revision=0, settingsFrame, view='type';
+const recipes='FELIH';
+const buttons=Array.from(recipes, (ch,i)=>{
+  const btn=document.createElement('button');
+  btn.textContent=ch;
+  btn.setAttribute('aria-label','Construct '+ch);
+  btn.setAttribute('aria-pressed',String(i===0));
+  btn.onclick=()=>{
+    btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-pressed')!=='true'));
+    if(view==='source') changeView('type');
+    refresh();
+  };
+  $('recipes').append(btn);
+  return btn;
+});
+const ranges=['width','arm','level','space','threshold'];
+const letters=()=>$('labels').value.replace(/\s/g,'').toUpperCase();
+const labelPattern=/^[A-ZÆØÅ0-9-]+$/;
+const allowed=/^[A-ZÆØÅ0-9 ]*$/;
+function notify(msg){
+  clearTimeout(toastTimer);
+  $('toast').textContent=msg;
+  $('toast').hidden=false;
+  toastTimer=setTimeout(()=>$('toast').hidden=true,4200);
+}
+function report(text=''){
+  $('message').textContent=text;
+  $('message').hidden=!text;
+}
+function download(bytes,type,name){
+  const href=URL.createObjectURL(new Blob([bytes],{type}));
+  const link=document.createElement('a');
+  link.href=href;
+  link.download=name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+function resetSettings(){
+  for(const key of ranges) $(key).value=$(key).defaultValue;
+  $('invert').checked=false;
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));
+}
+async function readImage(url){
+  const img=new Image();
+  img.src=url;
+  try { await img.decode() } catch {throw Error('Could not decode this image. Try a PNG, JPEG, WebP or SVG.')}
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h||w*h>40000000) throw Error('Try an image below 40 megapixels.');
+  const ratio=Math.min(4096/w,1200/h,Math.max(1,400/h));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(w*ratio));
+  canvas.height=Math.max(1,Math.round(h*ratio));
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  const dark=new Uint8Array(rgba.length/4),light=new Uint8Array(dark.length);
+  for(let i=0;i<dark.length;i++){
+    const p=4*i;
+    const value=(54*rgba[p]+183*rgba[p+1]+19*rgba[p+2])/256;
+    light[i]=Math.round(value*rgba[p+3]/255);
+    dark[i]=rgba[p+3]-light[i];
+  }
+  return {url,w:canvas.width,dark,light};
+}
+async function load(url,index,name){
+  const ticket=++revision;
+  let next;
+  try {next=await readImage(url)}
+  catch(e){if(ticket===revision)notify(e.message);return}
+  if(ticket!==revision)return;
+  source=next;
+  const user=index==='custom';
+  if(user){
+    custom={url,name};
+    const option=$('style').lastElementChild;
+    option.textContent=name;option.hidden=false;
+  }
+  $('style').value=index;
+  $('raw').src=$('sample').src=url;
+  $('labels').value=user?'':'KONTUR';
+  $('text').value=user?'':'FONTUR';
+  $('importOpts').hidden=!user;
+  $('family').value=user?'Fontur Custom':['Fontur Display','Fontur Slab','Fontur Relay'][index];
+  resetSettings();
+  changeView(user?'source':'type');
+  refresh();
+  if(user)$('labels').focus();
+}
+function upload(file){
+  if(!file)return;
+  if(file.size>12*1024*1024)return notify('Try an image smaller than 12 MB.');
+  if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))return notify('Choose a PNG, JPEG, WebP or SVG image.');
+  const reader=new FileReader();
+  reader.onload=()=>load(reader.result,'custom',file.name);
+  reader.onerror=()=>notify('Could not read this file.');
+  reader.readAsDataURL(file);
+}
+function collect(){
+  const ink=$('invert').checked?source.light:source.dark;
+  const cut=+$('threshold').value;
+  const boxes=segment(ink,source.w,cut);
+  const n=boxes.length/4;
+  $('found').textContent=n+(n===1?' shape':' shapes');
+  const code=letters();
+  if(code.length!==n) throw Error('Label the '+n+' shapes from left to right. Enter one character per shape or a dash to skip it.');
+  if(!labelPattern.test(code)||!code.replaceAll('-','')) throw Error('Use A–Z, Æ, Ø, Å, digits or a dash to skip a shape.');
+  const donor=Array.from('KHELNR').find(c=>code.includes(c));
+  const canBuild=!!donor&&code.includes('T');
+  let mask=0;
+  buttons.forEach((b,i)=>{
+    const original=code.includes(b.textContent);
+    b.disabled=!canBuild||original;
+    b.title=original?'Already in the source':!canBuild?'A stem and a T are needed':'Construct '+b.textContent;
+    if(!b.disabled&&b.getAttribute('aria-pressed')==='true') mask|=1<<i;
+  });
+  const result=buildGlyphs(ink,source.w,boxes,code,[cut,+$('space').value,+$('width').value,
+    +$('arm').value,100-$('level').value,mask]);
+  const made=[...result.glyphs.values()].filter(g=>g.made).length;
+  $('method').textContent=!canBuild?'Include a T and a straight K, H, E, L, N or R to construct new letters.':
+    mask&&!made?'No clear stem or top bar. Try a straight, upright sample.':
+    'Borrow the stem of '+donor+' and the top bar of T. Choose which letters to add.';
+  $('width').disabled=!(mask&23)||!made;
+  $('arm').disabled=!(mask&3)||!made;
+  $('level').disabled=!(mask&19)||!made;
+  return result;
+}
+function showGlyphs(){
+  $('glyphs').replaceChildren();
+  $('glyphCount').textContent=face?.glyphs.size||0;
+  if(!face)return;
+  for(const g of face.glyphs.values()){
+    const btn=document.createElement('button');
+    if(g.made)btn.className='constructed';
+    btn.setAttribute('aria-label','Append '+g.char);
+    btn.title='Append '+g.char+' · '+g.count+' points';
+    btn.innerHTML='<svg viewBox="-35 -180 '+(g.advance+70)+' 990" aria-hidden="true"><path fill="currentColor" d="'+g.d+'"/></svg><span>'+g.char+'</span>';
+    btn.onclick=()=>{
+      if($('text').value.length>=48)return;
+      $('text').value+=g.char;
+      changeView('type');
+    };
+    $('glyphs').append(btn);
+  }
+  if(!$('brandGlyph').hasChildNodes()&&face.glyphs.has('F')){
+    const f=face.glyphs.get('F');
+    $('brandGlyph').innerHTML='<path transform="translate(8 7) scale(.031)" d="'+f.d+'"/>';
+  }
+}
+function refresh(){
+  if(!source)return;
+  for(const key of ranges){
+    const value=+$(key).value;
+    document.querySelector('output[for="'+key+'"]').textContent=key==='space'?2*value+' / 1000 em':value+(key==='threshold'?'':'%');
+  }
+  report();$('found').textContent='';
+  try {
+    face=collect();
+  } catch(e) {
+    face=null;
+    report(e instanceof WebAssembly.RuntimeError?'Image too complex. Try a cleaner crop.':e.message);
+    buttons.forEach(b=>b.disabled=true);
+    for(const k of ['width','arm','level'])$(k).disabled=true;
+    $('method').textContent='Label the source to begin.';
+  }
+  $('export').disabled=!face;
+  showGlyphs();
+  paint();
+}
+function schedule(){
+  cancelAnimationFrame(settingsFrame);
+  settingsFrame=requestAnimationFrame(refresh);
+}
+function changeView(next){
+  view=next;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  $('guides').disabled=view==='source';
+  paint();
+}
+function layout(){
+  const str=$('text').value.toUpperCase().trim();
+  if(!str||!face)return;
+  if(!allowed.test(str))throw Error('Use A–Z, Æ, Ø, Å, digits and spaces.');
+  const missing=new Set();
+  const items=[];
+  let width=0,points=0;
+  for(const ch of str){
+    if(ch===' '){width+=290;continue}
+    const g=face.glyphs.get(ch);
+    if(!g){missing.add(ch);continue}
+    items.push({g,x:width});
+    width+=g.advance;points+=g.count;
+  }
+  if(missing.size)throw Error('Missing letters · '+[...missing].join('  '));
+  return {str,items,width,points};
+}
+function paths(proof,outline=false,radius=0){
+  return proof.items.map(({g,x})=>{
+    const color=g.made?'#ec4524':'#1d211f';
+    const pen=outline?'fill="none" stroke="'+color+'" stroke-width="'+(radius*.62)+'"':'fill="'+color+'"';
+    let body='<path '+pen+' d="'+g.d+'"/>';
+    if(outline){
+      body+=g.points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(p.on?radius:radius*.72)+'" fill="'+(p.on?color:'#fff')+'" stroke="'+color+'" stroke-width="'+(radius*.4)+'"/>').join('');
+    }
+    return '<g transform="translate('+x+' 0)">'+body+'</g>';
+  }).join('');
+}
+function paint(){
+  $('raw').hidden=view!=='source';
+  $('art').hidden=$('empty').hidden=true;
+  $('stats').textContent='';
+  $('save').disabled=true;
+  preview=null;
+  if(!face){
+    if(view!=='source')showEmpty('Check the source lettering.');
+    return;
+  }
+  report();
+  try{preview=layout()}catch(e){report(e.message)}
+  $('save').disabled=!preview;
+  if(view==='source')return;
+  if(!preview)return showEmpty($('text').value.trim()?'Choose letters from the glyphs below.':'Type a word or select a glyph below.');
+  const w=$('canvas').clientWidth,h=$('canvas').clientHeight;
+  if(!w||!h)return;
+  const scale=Math.min(w*.887/preview.width,h*.51/720);
+  const x=(w-preview.width*scale)/2,top=(h-720*scale)/2;
+  const base=h-top;
+  const label=(yy,txt)=>'<text x="'+Math.max(14,x)+'" y="'+yy+'" font-family="monospace" font-size="10" letter-spacing="1.3" fill="#6a6d65">'+txt+'</text>';
+  const grid=$('guides').checked?
+    '<path d="M0 '+top+'H'+w+'M0 '+base+'H'+w+'" stroke="#bcbfb5" stroke-width=".8"/>'+
+    '<path d="M0 '+h/2+'H'+w+'" stroke="#c3c6bc" stroke-dasharray="4 5"/>'+
+    label(top-12,'CAP HEIGHT')+label(base+21,'BASELINE'):'';
+  $('art').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+preview.str+'">'+grid+
+    '<g transform="translate('+x+' '+top+') scale('+scale+')">'+paths(preview,view==='outline',2.45/scale)+'</g></svg>';
+  $('art').hidden=false;
+  $('stats').textContent=preview.items.length+' glyph'+(preview.items.length===1?'':'s')+' · '+preview.points+' points';
+}
+function showEmpty(msg){$('empty').textContent=msg;$('empty').hidden=false}
+function wordmark(proof){
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -190 '+proof.width+' 930" role="img" aria-label="'+proof.str+'">'+paths(proof)+'</svg>';
+}
+$('save').onclick=()=>{
+  if(preview)download(wordmark(preview),'image/svg+xml',preview.str.replaceAll(' ','-')+'.svg');
+};
+let currentFont;
+$('export').onclick=async()=>{
+  if(!face)return;
+  const all=[...face.glyphs.keys()].join(' ');
+  $('exportProof').textContent=all;
+  $('coverage').textContent=face.glyphs.size+' capitals plus space. Lowercase keys use the same shapes.';
+  $('naming').showModal();
+  try{
+    const font=new FontFace('CurrentProof',trueType(face.packet,'Fontur Preview'));
+    await font.load();
+    if(currentFont)document.fonts.delete(currentFont);
+    document.fonts.add(font);
+    currentFont=font;
+    $('exportProof').style.fontFamily='CurrentProof';
+  }catch{ $('exportProof').style.fontFamily='inherit' }
+};
+$('fontForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('family').value.trim();
+  try{
+    const bytes=trueType(face.packet,name);
+    download(bytes,'font/ttf',name.replaceAll(' ','-')+'.ttf');
+    $('naming').close();
+  }catch(err){$('naming').close();notify(err.message)}
+};
+$('cancel').onclick=()=>$('naming').close();
+$('help').onclick=()=>$('instructions').showModal();
+$('text').oninput=()=>view==='source'?changeView('type'):paint();
+$('clear').onclick=()=>{$('text').value='';$('text').focus();changeView('type')};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=()=>{upload($('file').files[0]);$('file').value=''};
+$('labels').oninput=()=>{
+  refresh();
+  if(face){
+    $('text').value=[...face.glyphs.values()].filter(g=>!g.made).map(g=>g.char).join('');
+    changeView('type');
+  }
+};
+$('guides').onchange=paint;
+$('invert').onchange=refresh;
+$('style').onchange=()=>{
+  const id=$('style').value;
+  if(id==='custom')load(custom.url,id,custom.name);
+  else load(samples[+id],id);
+};
+$('reset').onclick=()=>{
+  resetSettings();
+  if($('style').value!=='custom'){
+    $('labels').value='KONTUR';$('text').value='FONTUR';
+  }
+  refresh();changeView(face?'type':'source');
+};
+ranges.forEach(id=>$(id).oninput=schedule);
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>changeView(b.dataset.view));
+window.addEventListener('dragover',e=>{e.preventDefault();$('drop').hidden=false});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
+window.addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;upload(e.dataTransfer.files[0])});
+window.addEventListener('paste',e=>{if(e.clipboardData.files[0])upload(e.clipboardData.files[0])});
+new ResizeObserver(()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(paint)}).observe($('canvas'));
+load(samples[0],'0');

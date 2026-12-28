@@ -1,0 +1,267 @@
+namespace fontur
+
+// Ink is dense at 255. A clear column separates two characters.
+// Positions are exclusive on the right and at the bottom.
+@export("ft_split")
+pub fn split(ink: [u8], width: u32, cut: u32, mut boxes: [u32]) -> u32 {
+    let w = width.to_u64()
+    if w == 0 || cut == 0 || cut > 255 || ink.len()%w != 0 { return 0 }
+    let h = ink.len()/w
+    let x0 = w
+    let top = h
+    let bottom: u64 = 0
+    let n: u64 = 0
+    for x in 0..(w+1) {
+        let present = false
+        if x < w {
+            for y in 0..h {
+                if ink[y*w+x].to_u32() < cut { continue }
+                present = true
+                top = std.num.min(top,y)
+                bottom = std.num.max(bottom,y+1)
+            }
+        }
+        if present {
+            x0 = std.num.min(x0,x)
+        } else if x0 < w {
+            if n*4+4 > boxes.len() { return (n+1).to_u32() }
+            boxes[4*n] = x0.to_u32()
+            boxes[4*n+1] = top.to_u32()
+            boxes[4*n+2] = x.to_u32()
+            boxes[4*n+3] = bottom.to_u32()
+            n += 1
+            x0 = w
+            top = h
+            bottom = 0
+        }
+    }
+    n.to_u32()
+}
+
+@derive(Copy)
+priv struct Point {
+    x: f64 = 0.0
+    y: f64 = 0.0
+}
+
+priv fn length(v: Point) -> f64 {
+    std.f64.sqrt(v.x*v.x+v.y*v.y)
+}
+
+priv fn diff(a: Point, b: Point) -> Point {
+    Point { x: a.x-b.x, y: a.y-b.y }
+}
+
+// Each TrueType point has two coordinate words and a flag word.
+// Bit 0 marks an on-curve point, bit 1 the last point of a contour.
+priv fn emit(mut words: Vec<i32>, p: Point, kind: i32) {
+    words.push((p.x+0.5).to_i32())
+    words.push((p.y+0.5).to_i32())
+    words.push(kind)
+}
+
+// Try a line and then fit the quadratic control point by least squares.
+// Parameterize by chord length so shallow curves survive diagonal pixels.
+priv fn fit(p: [Point], dist: [f64], a: u64, b: u64, tol: f64, depth: u32, mut out: Vec<i32>) {
+    let start = p[a]
+    let end = p[b]
+    let chord = diff(end,start)
+    let span = dist[b]-dist[a]
+    if b == a+1 || span < tol || depth >= 18 {
+        emit(mut out,end,1)
+        return
+    }
+    let worst = 0.0
+    let cx = 0.0
+    let cy = 0.0
+    let mass = 0.0
+    let split_at = (a+b)/2
+    for i in (a+1)..b {
+        let t = (dist[i]-dist[a])/span
+        let u = 1.0-t
+        let weight = 2.0*t*u
+        cx += weight*(p[i].x-u*u*start.x-t*t*end.x)
+        cy += weight*(p[i].y-u*u*start.y-t*t*end.y)
+        mass += weight*weight
+        let d = diff(p[i],start)
+        let err = std.f64.abs(d.x*chord.y-d.y*chord.x)
+        if err > worst {
+            worst = err
+            split_at = i
+        }
+    }
+    let chord_len = length(chord)
+    if worst <= tol*chord_len && span <= chord_len*1.12+tol {
+        emit(mut out,end,1)
+        return
+    }
+    if mass > 0.00001 && chord_len > span*0.68 {
+        let c = Point { x: cx/mass, y: cy/mass }
+        let good = c.x >= 0.0 && c.y >= 0.0 && c.y <= 1024.0
+        for i in (a+1)..b {
+            let t = (dist[i]-dist[a])/span
+            let u = 1.0-t
+            let dx = p[i].x-u*u*start.x-2.0*t*u*c.x-t*t*end.x
+            let dy = p[i].y-u*u*start.y-2.0*t*u*c.y-t*t*end.y
+            if dx*dx+dy*dy > tol*tol {
+                good = false
+                break
+            }
+        }
+        if good {
+            emit(mut out,c,0)
+            emit(mut out,end,1)
+            return
+        }
+    }
+    fit(p,dist,a,split_at,tol,depth+1,mut out)
+    fit(p,dist,split_at,b,tol,depth+1,mut out)
+}
+
+// Sampling the centre of a boundary pixel can tilt a long straight edge
+// by one font unit. Snap nearly axial line segments without moving handles.
+priv fn straighten(mut out: Vec<i32>, begin: u64) {
+    let n = (out.len()-begin)/3
+    for i in 0..n {
+        let a = begin+3*i
+        let b = begin+3*((i+1)%n)
+        if out[a+2] != 1 || out[b+2] != 1 { continue }
+        for axis in 0..2 {
+            let from = out[a+axis]
+            let to = out[b+axis]
+            let span = out[a+1-axis]-out[b+1-axis]
+            if (span >= 24 || span <= -24) && from-to >= -2 && from-to <= 2 {
+                let v = (from+to+1)/2
+                if axis == 1 && v <= 2 { v = 0 }
+                if axis == 1 && v >= 718 && v <= 720 { v = 720 }
+                out[a+axis] = v
+                out[b+axis] = v
+            }
+        }
+    }
+}
+
+priv fn contour(mut points: Vec<Point>, tol: f64, mut out: Vec<i32>) {
+    let n = points.len()
+    if n < 4 { return }
+    let first = points[0]
+    points.push(first)
+    let cumulative = Vec.filled<f64>(n+1,0.0)
+    let far: u64 = 1
+    let radius = 0.0
+    for i in 1..(n+1) {
+        cumulative[i] = cumulative[i-1]+length(diff(points[i],points[i-1]))
+        let d = length(diff(points[i],first))
+        if d > radius {
+            radius = d
+            far = i
+        }
+    }
+    if radius < 0.8 { return }
+    let before = out.len()
+    emit(mut out,first,1)
+    let epsilon = std.num.min(tol,radius/8.0)
+    fit(points,cumulative,0,far,epsilon,0,mut out)
+    fit(points,cumulative,far,n,epsilon,0,mut out)
+    // TrueType closes to the first point, even when the last is off curve.
+    for i in 0..3 { let _ = out.pop() ?? 0 }
+    if out.len() > before {
+        straighten(mut out,before)
+        let last = out.len()-1
+        out[last] += 2
+    }
+}
+
+// One bit per directed edge. Paper stays to the left of the pen in image
+// space. At a diagonal contact the rightmost turn keeps the islands apart.
+priv fn edges(ink: [u8], w: u64, cut: u8) -> Vec<u8> {
+    let h = ink.len()/w
+    let stride = w+1
+    let map = Vec.filled<u8>(stride*(h+1),0)
+    for y in 0..h {
+        for x in 0..w {
+            let i = y*w+x
+            if ink[i] < cut { continue }
+            let at = y*stride+x
+            if y == 0 || ink[i-w] < cut { map[at] |= 1 }
+            if x+1 == w || ink[i+1] < cut { map[at+1] |= 2 }
+            if y+1 == h || ink[i+w] < cut { map[at+stride+1] |= 4 }
+            if x == 0 || ink[i-1] < cut { map[at+stride] |= 8 }
+        }
+    }
+    move map
+}
+
+priv fn direction(bits: u8, previous: u32) -> u32 {
+    for i in 0..4 {
+        let k = (previous+5-i.to_u32())%4
+        if (bits & (1 << k.to_u8())) != 0 { return k }
+    }
+    4
+}
+
+// Subpixel interpolation between adjacent pixel centres, including the
+// implicit paper beyond the crop. Straight strokes stay on a shared grid.
+priv fn crossing(ink: [u8], w: u64, x: u64, y: u64, d: u32, cut: u8) -> Point {
+    let cx = if d == 1 || d == 2 { x-1 } else { x }
+    let cy = if d >= 2 { y-1 } else { y }
+    let k = cy*w+cx
+    let v = ink[k].to_f64()
+    let h = ink.len()/w
+    let other: u8 = match d {
+        0 => if cy > 0 { ink[k-w] } else { 0 }
+        1 => if cx+1 < w { ink[k+1] } else { 0 }
+        2 => if cy+1 < h { ink[k+w] } else { 0 }
+        _ => if cx > 0 { ink[k-1] } else { 0 }
+    }
+    let step = (v-cut.to_f64()+0.5)/(v-other.to_f64())
+    let dx = if d == 1 { step } else if d == 3 { -step } else { 0.0 }
+    let dy = if d == 2 { step } else if d == 0 { -step } else { 0.0 }
+    Point { x: cx.to_f64()+0.5+dx, y: cy.to_f64()+0.5+dy }
+}
+
+// Append one glyph to the shared layout stream used by SVG and TrueType.
+// The header is codepoint, advance, number of points, source (0 or 1).
+fn draw(ink: [u8], w: u64, cut: u8, cp: u32, made: i32, gap: i32, height: f64,
+        mut words: Vec<i32>) -> bool {
+    if w == 0 || ink.len()%w != 0 || ink.len() == 0 { return false }
+    let h = ink.len()/w
+    let scale = height/h.to_f64()
+    if scale*w.to_f64() > 4000.0 { return false }
+    let stride = w+1
+    let map = edges(ink,w,cut)
+    let base = words.len()
+    words.push(cp.to_i32())
+    words.push((scale*w.to_f64()+0.5).to_i32()+gap*2)
+    words.push(0)
+    words.push(made)
+    let points: Vec<Point> = []
+    let rings: u32 = 0
+    for start in 0..map.len() {
+        while map[start] != 0 {
+            rings += 1
+            if rings > 512 { return false }
+            let at = start
+            let d: u32 = 3
+            points.clear()
+            while true {
+                d = direction(map[at],d)
+                if d == 4 || points.len() >= 65536 { return false }
+                let p = crossing(ink,w,at%stride,at/stride,d,cut)
+                points.push(Point { x: gap.to_f64()+p.x*scale, y: height-p.y*scale })
+                map[at] ^= 1 << d.to_u8()
+                at = match d {
+                    0 => at+1
+                    1 => at+stride
+                    2 => at-1
+                    _ => at-stride
+                }
+                if at == start { break }
+            }
+            contour(mut points,std.num.clamp(scale*0.68,1.2,6.0),mut words)
+            if words.len()-base > 48004 { return false }
+        }
+    }
+    words[base+2] = ((words.len()-base-4)/3).to_i32()
+    words[base+2] > 0
+}

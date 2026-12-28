@@ -1,0 +1,93 @@
+namespace fontur
+
+test "ink columns include their full height and the right edge" {
+    let a: [u8; 12] = [255,200,0,0, 0,160,1,255, 0,0,0,255]
+    let boxes = Vec.filled<u32>(8,0)
+    assert split(a,4,128,mut boxes) == 2
+    assert boxes[0] == 0 && boxes[1] == 0 && boxes[2] == 2 && boxes[3] == 2
+    assert boxes[4] == 3 && boxes[5] == 1 && boxes[6] == 4 && boxes[7] == 3
+    assert split(a,0,128,mut boxes) == 0
+}
+
+test "separate counters and diagonal contacts" {
+    let o: [u8; 9] = [255,255,255,255,0,255,255,255,255]
+    let words: Vec<i32> = []
+    assert draw(o,3,128,79,0,25,720.0,mut words)
+    let count: u32 = 0
+    for i in 0..words[2].to_u64() {
+        if words[6+i*3] >= 2 { count += 1 }
+    }
+    assert count == 2
+    let a: [u8; 4] = [255,0,0,255]
+    words.clear()
+    assert draw(a,2,128,88,0,25,720.0,mut words)
+    assert words[2] == 8
+}
+
+test "assembly, original priority and export" {
+    let a = Vec.filled<u8>(24*12,0)
+    for y in 0..12 {
+        for x in 0..24 {
+            if x < 3 || (x >= 13 && (y < 2 || (x >= 17 && x < 20))) {
+                a[y*24+x] = 255
+            }
+        }
+    }
+    let boxes: [u32; 8] = [0,0,10,12,13,0,24,12]
+    let codes: [u32; 2] = [75,84]
+    let opts: [u32; 6] = [128,32,90,75,44,31]
+    let words = Vec.filled<i32>(2048,0)
+    let n = build(a,24,boxes,codes,opts,mut words).to_u64()
+    assert n > 0
+    let at: u64 = 0
+    let ids: [i32; 7] = [75,84,70,69,76,73,72]
+    for cp in ids {
+        assert words[at] == cp
+        at += 4+words[at+2].to_u64()*3
+    }
+    assert at == n
+    let ttf = Vec.filled<u8>(8192,0)
+    let name = std.bytes.of_str("Test")
+    let len = font(words[0..n],name,mut ttf).to_u64()
+    assert len > 600 && len%4 == 0
+    assert checksum(ttf[0..len]) == 0xb1b0afba
+    let tiny = Vec.filled<u8>(8,0)
+    assert font(words[0..n],name,mut tiny) == 0
+    assert font(words[0..(n-1)],name,mut ttf) == 0
+}
+
+test "no T means no invented bars, and an existing F is preserved" {
+    let a = Vec.filled<u8>(30*20,0)
+    for y in 0..20 {
+        for x in 0..30 {
+            if x < 3 || (x >= 10 && x < 19 && (y < 3 || x == 15)) ||
+               (x >= 20 && (x < 24 || y < 2)) { a[y*30+x] = 255 }
+        }
+    }
+    let boxes: [u32; 12] = [0,0,9,20,10,0,19,20,20,0,30,20]
+    let codes: [u32; 3] = [75,84,70]
+    let opts: [u32; 6] = [128,20,90,80,51,1]
+    let words = Vec.filled<i32>(2048,0)
+    let n = build(a,30,boxes,codes,opts,mut words).to_u64()
+    assert n > 0
+    let at: u64 = 0
+    for cp in codes {
+        assert words[at] == cp.to_i32() && words[at+3] == 0
+        at += 4+words[at+2].to_u64()*3
+    }
+    assert at == n
+    let one = build(a,30,boxes[0..4],codes[0..1],opts,mut words)
+    assert one.to_i32() == 4+words[2]*3
+}
+
+test "bad settings, reversed crops and small output buffers are rejected" {
+    let pixels = Vec.filled<u8>(25,255)
+    let codes: [u32; 1] = [75]
+    let opts: [u32; 6] = [127,30,85,80,40,1]
+    let boxes: [u32; 4] = [0,0,5,5]
+    let words = Vec.filled<i32>(8,0)
+    assert build(pixels,5,boxes,codes,opts,mut words) == 0
+    assert build(pixels,5,boxes,codes,opts[0..3],mut words) == 0
+    boxes[0] = 6
+    assert build(pixels,5,boxes,codes,opts,mut words) == 0
+}

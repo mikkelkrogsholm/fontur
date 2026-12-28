@@ -1,0 +1,5 @@
+*.blood text eol=lf
+*.ttf binary
+Fontur.html linguist-generated=true
+docs/specimen.svg linguist-generated=true
+docs/fontur.svg linguist-generated=true

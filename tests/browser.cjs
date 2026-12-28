@@ -1,0 +1,184 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {pathToFileURL} = require('node:url');
+const path = require('node:path');
+const engines = require('playwright-core');
+
+const saveAssets = process.argv.includes('--assets');
+const targets = process.argv.filter(a=>['chromium','firefox','webkit'].includes(a));
+const url = pathToFileURL(path.resolve('Fontur.html')).href;
+fs.mkdirSync('build',{recursive:true});
+
+async function download(page,selector){
+  const [file]=await Promise.all([page.waitForEvent('download'),page.click(selector)]);
+  return fs.readFileSync(await file.path());
+}
+async function fontFile(page){
+  await page.click('#export');
+  await page.waitForFunction(()=>document.querySelector('#exportProof').style.fontFamily==='CurrentProof');
+  return download(page,'#fontForm button[type=submit]');
+}
+function validate(bytes){
+  assert.equal(bytes.readUInt32BE(0),0x10000);
+  assert.equal(bytes.length%4,0);
+  let sum=0;
+  for(let i=0;i<bytes.length;i+=4)sum=(sum+bytes.readUInt32BE(i))>>>0;
+  assert.equal(sum,0xb1b0afba);
+  const tags=[];
+  for(let n=0;n<bytes.readUInt16BE(4);n++){
+    const i=12+16*n,offset=bytes.readUInt32BE(i+8),size=bytes.readUInt32BE(i+12);
+    const tag=bytes.toString('ascii',i,i+4);
+    tags.push(tag);
+    assert.ok(offset+size<=bytes.length);
+    assert.equal(offset%4,0);
+    let s=0;
+    for(let k=0;k<size;k+=4){
+      if(tag==='head'&&k===8)continue;
+      s=(s+bytes.readUInt32BE(offset+k))>>>0;
+    }
+    assert.equal(s,bytes.readUInt32BE(i+4),tag);
+  }
+  assert.deepEqual(tags,['OS/2','cmap','glyf','head','hhea','hmtx','loca','maxp','name','post']);
+}
+// The browser's own font rasterizer must agree with the downloaded SVG.
+// Compare alpha masks, not RGB, since the logo uses two colors.
+async function overlap(page,font,svg,word){
+  return page.evaluate(async({data,svg,word})=>{
+    const f=new FontFace('ProofCheck',Uint8Array.from(atob(data), c=>c.charCodeAt(0)));
+    await f.load();
+    document.fonts.add(f);
+    try{
+      const dims=svg.match(/viewBox="0 -190 (\d+) 930"/);
+      const canvas=document.createElement('canvas'),s=.3;
+      canvas.width=Math.ceil(+dims[1]*s)+10;
+      canvas.height=300;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      const img=new Image();
+      img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)));
+      await img.decode();
+      ctx.drawImage(img,2,0,+dims[1]*s,930*s);
+      const a=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.font='300px ProofCheck';
+      ctx.fillText(word,2,910*s);
+      const b=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let common=0,all=0;
+      for(let i=3;i<a.length;i+=4){common+=Math.min(a[i],b[i]);all+=Math.max(a[i],b[i])}
+      return common/all;
+    }finally{document.fonts.delete(f)}
+  },{data:font.toString('base64'),svg:svg.toString(),word});
+}
+async function upload(page,name,mimeType,buffer,count,labels){
+  await page.locator('#file').setInputFiles({name,mimeType,buffer});
+  await page.waitForFunction(([filename,n])=>document.querySelector('#style').selectedOptions[0].textContent===filename&&document.querySelector('#found').textContent===n+' shapes',[name,count]);
+  assert.ok(await page.isDisabled('#export'));
+  await page.fill('#labels',labels);
+  await page.waitForSelector('#glyphs button');
+}
+async function test(target){
+  const browser=await engines[target].launch({headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1360,height:840}});
+    page.setDefaultTimeout(7500);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(String(e)));
+    page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
+    await page.goto(url);
+    await page.waitForSelector('#art svg');
+    const shapes=new Set(), marks=[];
+    for(const [index,name] of ['Display','Slab','Relay'].entries()){
+      if(index)await page.selectOption('#style',String(index));
+      await page.waitForFunction(n=>document.querySelector('#family').value==='Fontur '+n,name);
+      assert.equal(await page.inputValue('#labels'),'KONTUR');
+      assert.equal(await page.inputValue('#text'),'FONTUR');
+      assert.equal(await page.textContent('#glyphCount'),'7');
+      assert.equal(await page.textContent('#found'),'6 shapes');
+      assert.equal(await page.locator('.constructed').count(),1);
+      const svg=await download(page,'#save');
+      marks.push(svg.toString());
+      assert.equal((svg.toString().match(/<path/g)||[]).length,6);
+      assert.doesNotMatch(svg.toString(),/<image|<text/);
+      const f=await page.getAttribute('.constructed path','d');
+      shapes.add(f);
+      assert.ok(svg.includes(f));
+      if(!index){
+        assert.equal(await page.getAttribute('#brandGlyph path','d'),f);
+        if(saveAssets&&target==='chromium'){
+          await page.mouse.move(2,2);
+          await page.screenshot({path:'docs/fontur.png',fullPage:true});
+          fs.writeFileSync('docs/fontur.svg',svg);
+        }
+      }
+      const font=await fontFile(page);
+      validate(font);
+      const score=await overlap(page,font,svg,'fontur');
+      console.log(target,name,font.length+' bytes, SVG/TTF overlap '+(100*score).toFixed(2)+'%');
+      assert.ok(score>.96);
+      if(saveAssets&&target==='chromium'&&!index)fs.writeFileSync('docs/Fontur-Display.ttf',font);
+      if(target==='chromium')fs.writeFileSync('build/'+name+'.ttf',font);
+    }
+    assert.equal(shapes.size,3);
+    if(saveAssets&&target==='chromium')require('./specimen.cjs')(marks);
+    await page.click('button[data-view=outline]');
+    assert.ok(await page.locator('#art circle').count()>30);
+    await page.click('button[data-view=type]');
+    const before=await page.getAttribute('.constructed path','d');
+    await page.focus('#arm');
+    await page.keyboard.press('Home');
+    await page.waitForFunction(old=>document.querySelector('.constructed path').getAttribute('d')!==old,before);
+    await page.click('#reset');
+    assert.equal(await page.getAttribute('.constructed path','d'),before);
+    await page.click('#recipes button:first-child');
+    assert.ok(await page.isDisabled('#save'));
+    assert.match(await page.textContent('#message'),/Missing letters/);
+    for(const button of await page.locator('#recipes button').all())await button.click();
+    assert.equal(await page.textContent('#glyphCount'),'11');
+    await page.fill('#text','HELLO');
+    validate(await fontFile(page));
+    // A held-out SVG. The H can supply the stem when no K is present.
+    const extra='<svg xmlns="http://www.w3.org/2000/svg" width="270" height="160"><path d="M10 10h21v55h62V10h21v140H93V86H31v64H10ZM140 10h120v29h-49v111h-22V39h-49Z"/></svg>';
+    await upload(page,'extra.svg','image/svg+xml',Buffer.from(extra),2,'HT');
+    assert.equal(await page.textContent('#glyphCount'),'3');
+    await page.fill('#text','FHT');
+    const svg=await download(page,'#save');
+    const ttf=await fontFile(page);
+    validate(ttf);
+    const score=await overlap(page,ttf,svg,'FHT');
+    assert.ok(score>.96);
+    console.log(target,'HT',ttf.length+' bytes, SVG/TTF overlap '+(100*score).toFixed(2)+'%');
+    // A second independent input, raster only, with counters and a detached ring.
+    const png=await page.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=650;c.height=210;
+      const ctx=c.getContext('2d');
+      ctx.font='bold 144px sans-serif';
+      ctx.textBaseline='alphabetic';
+      [...'ÆØÅ'].forEach((ch,i)=>ctx.fillText(ch,15+200*i,180));
+      return c.toDataURL().split(',')[1];
+    });
+    await upload(page,'dansk.png','image/png',Buffer.from(png,'base64'),3,'ÆØÅ');
+    assert.equal(await page.textContent('#glyphCount'),'3');
+    assert.ok(await page.isDisabled('#recipes button:first-child'));
+    const danish=await fontFile(page);
+    validate(danish);
+    const danishScore=await overlap(page,danish,await download(page,'#save'),'æøå');
+    console.log(target,'ÆØÅ',danish.length+' bytes, SVG/TTF overlap '+(100*danishScore).toFixed(2)+'%');
+    assert.ok(danishScore>.96);
+    if(target==='chromium')fs.writeFileSync('build/Danish.ttf',danish);
+    await page.fill('#labels','Æ--');
+    assert.equal(await page.textContent('#glyphCount'),'1');
+    await page.fill('#labels','AAÅ');
+    assert.equal(await page.textContent('#glyphCount'),'2');
+    await page.fill('#labels','A*B');
+    assert.ok(await page.isDisabled('#export'));
+    await page.selectOption('#style','0');
+    await page.waitForSelector('.constructed');
+    for(const width of [320,390,768,900,1440]){
+      await page.setViewportSize({width,height:800});
+      await page.waitForTimeout(80);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'layout '+width);
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+}
+(async()=>{for(const t of targets.length?targets:['chromium','firefox','webkit'])await test(t)})()
+  .catch(e=>{console.error(e);process.exitCode=1});
