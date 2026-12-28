@@ -276,6 +276,7 @@ test "open hooks and sweeps keep one simple contour at narrow and wide settings"
     let scales: [f64; 2] = [60.0/90.0,140.0/90.0]
     let ids: [u32; 2] = [74,83]
     for style in styles {
+        let narrow_j = 0
         for scale in scales {
             let adjusted = CapitalStyle {
                 upright: style.upright, horizontal: style.horizontal, round_width: style.round_width*scale,
@@ -287,6 +288,12 @@ test "open hooks and sweeps keep one simple contour at narrow and wide settings"
                 let start = glyphs.len()
                 open_capital(cp,adjusted,23,mut glyphs)
                 let outline = glyphs[(start+4)..glyphs.len()]
+                if cp == 74 {
+                    let end = outline.len()-3
+                    assert outline[end] == 23 && outline[end+1] < outline[1] && outline[end+1] < 160
+                    if scale < 1.0 { narrow_j = glyphs[start+1] }
+                    else { assert glyphs[start+1] > narrow_j }
+                }
                 assert (outline[2] & 1) != 0 && !has_counter(outline)
                 let path = sample_open_outline(outline)
                 let n = path.len()

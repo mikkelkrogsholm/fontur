@@ -1,25 +1,30 @@
 namespace fontur
 
-priv fn hook_turn(start: Point, bottom: Point, end: Point, control: f64, gap: f64, mut words: Vec<i32>) {
-    quadrant(start,xy(start.x,bottom.y),bottom,control,gap,mut words)
-    quadrant(bottom,xy(end.x,bottom.y),end,control,gap,mut words)
-}
-
-priv fn letter_j(w: f64, style: CapitalStyle, hook: f64, gap: f64, mut words: Vec<i32>) {
+priv fn letter_j(w: f64, style: CapitalStyle, hook: f64, sweep_bias: f64, gap: f64, mut words: Vec<i32>) {
     let serif = style.serif
     let stem_right = w-serif
     let stem_left = stem_right-style.upright
-    let bar = std.num.min(style.horizontal,CAP_HEIGHT*0.28)
-    let turn = std.num.max(CAP_HEIGHT*0.30,bar+CAP_HEIGHT*0.14)
+    let bar = std.num.min(style.horizontal*0.70+style.upright*0.10,CAP_HEIGHT*0.245)
+    let turn = std.num.max(CAP_HEIGHT*0.235,bar+CAP_HEIGHT*0.11)
     let control = style.round_control
-    let outer_left = xy(0.0,turn)
-    let outer_right = xy(stem_right,turn)
-    let inner_left = xy(hook,turn)
-    let inner_right = xy(stem_left,turn)
+    let tip = 0.63+0.14*sweep_bias
 
-    round_point(outer_left,gap,1,mut words)
-    round_point(inner_left,gap,1,mut words)
-    hook_turn(inner_left,xy((hook+stem_left)/2.0,bar),inner_right,control,gap,mut words)
+    // Cut both sides before the left vertical tangent. Place the visible
+    // cut at x=0 so the unused part of the curve adds no side bearing.
+    let center = stem_left*0.80
+    let unit = quarter(xy(1.0,0.0),xy(0.0,0.0),xy(0.0,1.0),control)
+    let remain = quarter_at(unit,tip).x
+    let left = -center*remain/(1.0-remain)
+    let bottom = xy(center,0.0)
+    let floor = xy(center,bar)
+    let outer = quarter(bottom,xy(left,0.0),xy(left,turn),control)
+    let inner = quarter(floor,xy(left+hook,bar),xy(left+hook,turn),control)
+    let inner_right = xy(stem_left,turn)
+    let outer_right = xy(stem_right,turn)
+
+    round_point(quarter_at(inner,tip),gap,1,mut words)
+    quarter_slice(inner,tip,0.0,gap,mut words)
+    quadrant(floor,xy(stem_left,bar),inner_right,control,gap,mut words)
     if serif > 0.0 {
         let thick = std.num.min(style.horizontal*0.92,serif*0.66)
         round_point(xy(stem_left,CAP_HEIGHT-thick),gap,1,mut words)
@@ -33,10 +38,8 @@ priv fn letter_j(w: f64, style: CapitalStyle, hook: f64, gap: f64, mut words: Ve
         round_point(xy(stem_right,CAP_HEIGHT),gap,1,mut words)
     }
     round_point(outer_right,gap,1,mut words)
-    let curl = quarter(xy(stem_right/2.0,0.0),xy(0.0,0.0),outer_left,control)
-    quadrant(outer_right,xy(stem_right,0.0),curl.start,control,gap,mut words)
-    // The final controls join back to the hook opening.
-    quarter_controls(curl,gap,mut words)
+    quadrant(outer_right,xy(stem_right,0.0),bottom,control,gap,mut words)
+    quarter_slice(outer,0.0,tip,gap,mut words)
     close_round(mut words)
 }
 
@@ -90,13 +93,21 @@ priv fn letter_s(w: f64, style: CapitalStyle, wall: f64, gap: f64, mut words: Ve
     close_round(mut words)
 }
 
+priv fn j_sweep_bias(style: CapitalStyle) -> f64 {
+    let lightness = std.num.clamp((CAP_HEIGHT*0.16-style.upright)/(CAP_HEIGHT*0.085),0.0,1.0)
+    let balance = std.num.clamp(style.horizontal/(style.upright*0.74),0.30,1.0)
+    lightness*balance*(1.0-0.7*style.serif/(style.upright+style.serif))
+}
+
 fn open_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let wall = style.round_side*0.70+style.upright*0.30
-    let hook = wall*0.88
     let j = cp == 74
+    let sweep_bias = if j { j_sweep_bias(style) } else { 0.0 }
+    let hook = wall*(0.49+0.19*sweep_bias)
     let width = if j {
-        std.num.max(style.round_width*(0.66+style.extension*0.07),
-                    hook+style.upright+CAP_HEIGHT*0.13)+style.serif
+        let natural = style.round_width*(0.35+style.extension*0.04+sweep_bias*0.30)
+        let opening = std.num.max(style.serif,hook+CAP_HEIGHT*0.085)
+        std.num.max(natural,style.upright+opening)+style.serif
     } else {
         std.num.max(style.round_width*(0.88+style.extension*0.07),wall*2.0+CAP_HEIGHT*0.125)
     }
@@ -106,7 +117,7 @@ fn open_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     words.push(w+2*gap)
     words.push(0)
     words.push(1)
-    if j { letter_j(w.to_f64(),style,hook,gap.to_f64(),mut words) }
+    if j { letter_j(w.to_f64(),style,hook,sweep_bias,gap.to_f64(),mut words) }
     else { letter_s(w.to_f64(),style,wall,gap.to_f64(),mut words) }
     words[base+2] = ((words.len()-base-4)/3).to_i32()
 }

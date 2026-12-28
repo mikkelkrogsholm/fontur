@@ -62,3 +62,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 11 · Complete the set with J and S
 
 **Keep** All five now export 26 distinct letters, with mean hidden overlap at 69.46%. The new J has a readable hook but is much too wide on Narrow (7.37%) and Serif (13.08%). The S curves remain smooth on the three example drawings. Independent parsing and round trips pass on all five. [Five design measurements](11.json)
+
+### 12 · Shorten the J sweep and cut before the upright tangent
+
+**Keep** Four designs improve, including Serif J from 13.08% to 76.07%. Mono J loses 38.40 points and is visibly too narrow. The overall gain is 1.25 points for two more points per glyph. The mismatch in Mono warrants a separate test of how wide the T is relative to the O. [Five design measurements](12.json)
