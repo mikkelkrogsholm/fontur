@@ -205,7 +205,10 @@ fn number(cp: u32, style: FigureStyle, gap: i32, mut words: Vec<i32>) {
     match cp {
         48 => figure_zero(style,b,mut words)
         49 => figure_one(style,b,mut words)
+        50 => figure_two(style,b,mut words)
+        51 => figure_three(style,b,mut words)
         52 => figure_four(style,b,mut words)
+        53 => figure_five(style,b,mut words)
         54 => figure_six(style,b,mut words)
         55 => figure_seven(style,b,mut words)
         56 => figure_eight(style,b,mut words)

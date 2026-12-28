@@ -85,3 +85,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 18 · Anchor the lower edge of the hyphen
 
 **Keep** All five hyphens improve, from +3.14 in Narrow up to +43.49 in Mono. Matching the dots of ! and ? helps both affected faces and saves Mono another 16 points and 40 TTF bytes. The mean for all seven signs reaches 68.05%. The 448 px export checks pass in every face. [Five design measurements](18.json)
+
+### 19 · Complete the set with 2, 3 and 5
+
+**Keep** All five faces now have 46 distinct paths. The 20 additions average 66.43% overlap. Serif is the weakest at 58.48%, especially the wide 2. All ten digits share one advance. In the 81 example settings all new outlines have clear counters and no detected crossings. The original A–Z comparison image is identical to 0.2. [Five design measurements](19.json)

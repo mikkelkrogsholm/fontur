@@ -101,7 +101,7 @@ test "figure mask appends missing digits and export preserves explicit ones" {
     for i in 0..original { assert base[i] == extra[i] }
     let at = original
     let advance = extra[at+1]
-    for cp in [48i32,52,55,54,56,57] {
+    for cp in [48i32,52,55,54,56,57,50,51,53] {
         assert extra[at] == cp && extra[at+1] == advance && extra[at+3] == 1
         at += 4+3*extra[at+2].to_u64()
     }
@@ -110,16 +110,18 @@ test "figure mask appends missing digits and export preserves explicit ones" {
     let ttf = Vec.filled<u8>(14000,0)
     let size = font(extra[0..n],std.bytes.of_str("Test"),mut ttf).to_u64()
     assert size > 600 && checksum(ttf[0..size]) == 0xb1b0afba
-    for cp in [48u64,49,52,55,54,56,57] { assert ttf_glyph(ttf,cp) > 0 }
+    for cp in 48..58 { assert ttf_glyph(ttf,cp) > 0 }
     assert ttf_glyph(ttf,48) != ttf_glyph(ttf,79) && ttf_glyph(ttf,49) != ttf_glyph(ttf,73)
 
-    codes[3] = 56
-    let supplied = build(pixels,80,boxes,codes,opts,mut extra).to_u64()
-    assert supplied > 0
-    let eight = glyph_at(extra[0..supplied],56)
-    assert extra[eight+3] == 0
-    let after_eight = eight+4+3*extra[eight+2].to_u64()
-    assert glyph_at(extra[after_eight..supplied],56) == supplied-after_eight
+    for cp in [56u32,53] {
+        codes[3] = cp
+        let supplied = build(pixels,80,boxes,codes,opts,mut extra).to_u64()
+        assert supplied > 0
+        let at = glyph_at(extra[0..supplied],cp.to_i32())
+        assert at < supplied && extra[at+3] == 0
+        let end = at+4+3*extra[at+2].to_u64()
+        assert glyph_at(extra[end..supplied],cp.to_i32()) == supplied-end
+    }
 
     opts[5] = 128
     let disabled = build(pixels,80,boxes,codes,opts,mut extra).to_u64()
@@ -226,6 +228,74 @@ test "6 8 and 9 have separated bowls and legible counters at slider extremes" {
                                 assert !figure_edges_cross(a[k],a[next],b[l],b[end])
                                 assert !near_figure_edge(a[k],b[l],b[end]) && !near_figure_edge(b[l],a[k],a[next])
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn figure_edge_contains(a: Point, b: Point, p: Point) -> bool {
+    turn_at(a,b,p) == 0.0 &&
+    p.x >= std.num.min(a.x,b.x) && p.x <= std.num.max(a.x,b.x) &&
+    p.y >= std.num.min(a.y,b.y) && p.y <= std.num.max(a.y,b.y)
+}
+
+test "2 3 and 5 keep a simple open silhouette across width and contrast extremes" {
+    let weights: [CapitalStyle; 7] = [
+        CapitalStyle { upright: 16.0, horizontal: 16.0, round_side: 16.0, round_control: 0.23 },
+        CapitalStyle { upright: 90.0, horizontal: 82.0, round_side: 90.0, round_control: 0.60 },
+        CapitalStyle { upright: 166.0, horizontal: 65.0, round_side: 155.0, round_control: 0.40, serif: 91.0 },
+        CapitalStyle { upright: 248.0, horizontal: 225.0, round_side: 310.0, round_control: 0.68, serif: 223.0 },
+        CapitalStyle { upright: 16.0, horizontal: 16.0, round_side: 16.0, round_control: 0.68 },
+        CapitalStyle { upright: 248.0, horizontal: 16.0, round_side: 310.0, round_control: 0.68 },
+        CapitalStyle { upright: 16.0, horizontal: 225.0, round_side: 16.0, round_control: 0.23 }
+    ]
+    for weight in weights {
+        for width in [260.0f64,700.0,1260.0] {
+            for round_width in [260.0f64,700.0,1260.0] {
+                let style = CapitalStyle {
+                    width: width, round_width: round_width, upright: weight.upright,
+                    horizontal: weight.horizontal, round_side: weight.round_side,
+                    round_control: weight.round_control, serif: weight.serif
+                }
+                let s = figure_style(style)
+                let zero: Vec<i32> = []
+                number(48,s,25,mut zero)
+                for cp in [50u32,51,53] {
+                    let glyph: Vec<i32> = []
+                    number(cp,s,25,mut glyph)
+                    assert glyph[1] == zero[1]
+                    let p = glyph[4..glyph.len()]
+                    let low = 720
+                    let high = 0
+                    let left = glyph[1]
+                    let right = 0
+                    for i in 0..glyph[2].to_u64() {
+                        let j = 3*i
+                        assert p[j] >= 25 && p[j] <= glyph[1]-25
+                        assert p[j+1] >= 0 && p[j+1] <= 720
+                        assert ((p[j+2] & 2) != 0) == (j+3 == p.len())
+                        low = std.num.min(low,p[j+1])
+                        high = std.num.max(high,p[j+1])
+                        left = std.num.min(left,p[j])
+                        right = std.num.max(right,p[j])
+                    }
+                    assert low == 0 && high == 720 && !has_counter(p)
+                    assert (right-left).to_f64() >= s.round_width*0.81
+                    let outline = sample_open_outline(p)
+                    for i in 0..outline.len() {
+                        let a = outline[i]
+                        let b = outline[(i+1)%outline.len()]
+                        for j in (i+2)..outline.len() {
+                            let end = (j+1)%outline.len()
+                            if end == i { continue }
+                            let c = outline[j]
+                            let d = outline[end]
+                            assert !figure_edges_cross(a,b,c,d)
+                            assert !figure_edge_contains(a,b,c) && !figure_edge_contains(a,b,d)
+                            assert !figure_edge_contains(c,d,a) && !figure_edge_contains(c,d,b)
                         }
                     }
                 }

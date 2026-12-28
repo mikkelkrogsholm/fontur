@@ -1,0 +1,128 @@
+namespace fontur
+
+fn figure_two(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let w = s.round_width
+    let left = (s.width-w)/2.0
+    let right = left+w
+    let control = s.round_control
+    let shoulder = cap*0.66
+    let wall = std.num.min(s.round_side,w*0.29)
+    let bar = s.horizontal
+    let top = xy(left+w*0.52,cap)
+    let inside_top = xy(top.x,cap-bar)
+    let outer_left = xy(left,shoulder)
+    let inner_left = xy(left+wall,shoulder)
+    let outer_head = quarter(top,xy(outer_left.x,cap),outer_left,control)
+    let inner_head = quarter(inside_top,xy(inner_left.x,inside_top.y),inner_left,control)
+    let outer_right = xy(right-w*0.022,shoulder)
+    let inner_right = xy(outer_right.x-wall,shoulder)
+    let toe = xy(left,bar)
+    let heel = xy(left+std.num.min(w*0.43,w*0.14+s.diagonal*0.85),bar)
+    let lead_y = bar+(shoulder-bar)*0.32
+    let trail_y = bar+(shoulder-bar)*0.66
+    let tip = std.num.min(s.serif*0.52,cap*0.065)
+
+    round_point(quarter_at(outer_head,0.90),gap,1,mut words)
+    quarter_slice(outer_head,0.90,0.0,gap,mut words)
+    quadrant(top,xy(outer_right.x,cap),outer_right,control,gap,mut words)
+    sweep(outer_right,xy(outer_right.x,trail_y),xy(heel.x+(outer_right.x-heel.x)*0.36,lead_y),
+          heel,gap,mut words)
+    if tip > 0.0 { round_point(xy(right-tip,bar),gap,1,mut words) }
+    round_point(xy(right,bar+tip),gap,1,mut words)
+    round_point(xy(right,0.0),gap,1,mut words)
+    round_point(xy(left,0.0),gap,1,mut words)
+    round_point(toe,gap,1,mut words)
+    // Matching heights in the diagonal's two curves preserve its stroke.
+    sweep(toe,xy(toe.x+(inner_right.x-toe.x)*0.36,lead_y),xy(inner_right.x,trail_y),
+          inner_right,gap,mut words)
+    quadrant(inner_right,xy(inner_right.x,inside_top.y),inside_top,control,gap,mut words)
+    quarter_slice(inner_head,0.0,0.90,gap,mut words)
+    close_round(mut words)
+}
+
+fn figure_three(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let w = s.round_width
+    let control = s.round_control
+    let middle = cap*0.53
+    let lower = figure_bowl(s,0.0,middle,w)
+    let upper = figure_bowl(s,middle,cap,w*0.90)
+    let wall = std.num.min(s.round_side,w*0.30)
+    let bar = s.horizontal
+    let bridge = std.num.min(bar*0.48+wall*0.07,cap*0.11)
+    let waist = xy(lower.top.x+w*0.31+wall*0.10,middle)
+    let mouth = lower.left.x+w*0.32
+    let upper_join = xy(mouth,middle+bridge)
+    let lower_join = xy(mouth,middle-bridge)
+    let upper_inside = oval(upper.left.x+wall,upper.right.x-wall,middle+bridge,cap-bar,control)
+    let lower_inside = oval(lower.left.x+wall,lower.right.x-wall,bar,middle-bridge,control)
+    // Match the inside and outside terminal heights for clean end cuts.
+    let upper_left = xy(upper_inside.left.x,upper.left.y)
+    let lower_left = xy(lower_inside.left.x,lower.left.y)
+    let out_crown = quarter(upper.top,xy(upper.left.x,cap),upper.left,control)
+    let in_crown = quarter(upper_inside.top,xy(upper_left.x,upper_inside.top.y),upper_left,control)
+    let out_bowl = quarter(lower.bottom,xy(lower.left.x,0.0),lower.left,control)
+    let in_bowl = quarter(lower_inside.bottom,xy(lower_left.x,bar),lower_left,control)
+    let join_control = std.num.min(control,0.42)
+
+    round_point(quarter_at(out_crown,0.81),gap,1,mut words)
+    quarter_slice(out_crown,0.81,0.0,gap,mut words)
+    quadrant(upper.top,xy(upper.right.x,cap),upper.right,control,gap,mut words)
+    // Keep the outside notch crisp while each bowl enters it smoothly.
+    round_point(xy(upper.right.x,middle+(upper.right.y-middle)*0.34),gap,0,mut words)
+    round_point(waist,gap,1,mut words)
+    round_point(xy(lower.right.x,middle+(lower.right.y-middle)*0.34),gap,0,mut words)
+    round_point(lower.right,gap,1,mut words)
+    quadrant(lower.right,xy(lower.right.x,0.0),lower.bottom,control,gap,mut words)
+    quarter_slice(out_bowl,0.0,0.86,gap,mut words)
+    round_point(quarter_at(in_bowl,0.86),gap,1,mut words)
+    quarter_slice(in_bowl,0.86,0.0,gap,mut words)
+    quadrant(lower_inside.bottom,xy(lower_inside.right.x,bar),lower_inside.right,control,gap,mut words)
+    quadrant(lower_inside.right,xy(lower_inside.right.x,lower_join.y),lower_join,join_control,gap,mut words)
+    round_point(upper_join,gap,1,mut words)
+    quadrant(upper_join,xy(upper_inside.right.x,upper_join.y),upper_inside.right,join_control,gap,mut words)
+    quadrant(upper_inside.right,xy(upper_inside.right.x,upper_inside.top.y),upper_inside.top,control,gap,mut words)
+    quarter_slice(in_crown,0.0,0.81,gap,mut words)
+    close_round(mut words)
+}
+
+fn figure_five(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
+    let cap = CAP_HEIGHT
+    let w = s.round_width
+    let control = s.round_control
+    let bowl = figure_bowl(s,0.0,cap*0.606,w)
+    let wall = std.num.min(s.round_side,w*0.32)
+    let bar = s.horizontal
+    let stem = std.num.min(s.upright,w*0.27)
+    let cap_left = bowl.left.x+w*0.072
+    let cap_right = bowl.right.x-w*0.038
+    let cap_bottom = cap-bar
+    let tip = std.num.min(s.serif*0.52,cap*0.06)
+    let inside = oval(bowl.left.x+wall,bowl.right.x-wall,bar,bowl.top.y-bar*0.89,control)
+    let neck_left = xy(bowl.left.x+w*0.015,std.num.min(cap*0.443,inside.top.y-cap*0.078))
+    let neck = quarter(bowl.top,xy(neck_left.x,bowl.top.y),neck_left,control)
+    let cut = bowl_join(neck,neck_left.x+stem*0.88+w*0.038)
+    let neck_run = inside.top.x-neck_left.x
+    let neck_rise = inside.top.y-neck_left.y
+    let outer_tip = quarter(bowl.bottom,xy(bowl.left.x,0.0),bowl.left,control)
+    let inner_tip = quarter(inside.bottom,xy(inside.left.x,bar),xy(inside.left.x,bowl.left.y),control)
+
+    round_point(xy(cap_left,cap),gap,1,mut words)
+    round_point(xy(cap_right,cap),gap,1,mut words)
+    if tip > 0.0 { round_point(xy(cap_right,cap_bottom-tip),gap,1,mut words) }
+    round_point(xy(cap_right-tip,cap_bottom),gap,1,mut words)
+    round_point(xy(cap_left+stem,cap_bottom),gap,1,mut words)
+    round_point(quarter_at(neck,cut),gap,1,mut words)
+    quarter_slice(neck,cut,0.0,gap,mut words)
+    quadrant(bowl.top,xy(bowl.right.x,bowl.top.y),bowl.right,control,gap,mut words)
+    quadrant(bowl.right,xy(bowl.right.x,0.0),bowl.bottom,control,gap,mut words)
+    quarter_slice(outer_tip,0.0,0.86,gap,mut words)
+    round_point(quarter_at(inner_tip,0.86),gap,1,mut words)
+    quarter_slice(inner_tip,0.86,0.0,gap,mut words)
+    quadrant(inside.bottom,xy(inside.right.x,bar),inside.right,control,gap,mut words)
+    quadrant(inside.right,xy(inside.right.x,inside.top.y),inside.top,control,gap,mut words)
+    sweep(inside.top,xy(inside.top.x-neck_run*0.42,inside.top.y),
+          xy(neck_left.x+neck_run*0.40,neck_left.y+neck_rise*0.17),neck_left,gap,mut words)
+    close_round(mut words)
+}
