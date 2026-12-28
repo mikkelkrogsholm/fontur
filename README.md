@@ -4,7 +4,20 @@
 
 Export an SVG wordmark or an installable TrueType display font with **46 characters plus space**. The engine is written in [Blood](https://blood-lang.org/) (blood-lang) and runs offline as WebAssembly.
 
-[Open the font library](https://mikkelkrogsholm.github.io/fontur/) · [Open the workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip)
+## Review letters in the 0.4 workshop
+
+From this checkout, open **Fontur.html** or extract **docs/Fontur.zip** and open the HTML inside. Both run offline. The public site still serves 0.3.
+
+1. Choose **Kontur Display** and open **Review letters**. Select **T** in the glyph grid and click **Lock drawing**. Its outline and advance stay fixed as you adjust settings. Fontur protects supplied drawings such as T from proposals. To change one, supply a new source drawing.
+2. Select **H** and click **HIMMEL**. Choose **Pen**, then try **Pen pressure**, **Mirror strokes** and **Cross strokes**. The word preview uses the proposal at every H. Click **NORDHAVET** to check it alongside the locked T. Pen is available only for generated A, H and V. **Narrow** and **Wide** also work on other generated glyphs.
+3. Click **Discard** to return to the current drawing, or **Accept** to use the proposal throughout the workshop and in exports. Try another proposal and discard it to see the last accepted drawing again. **Revert to original** restores the drawing generated at the current settings. Unlock a revised drawing before reverting it.
+4. Click **Save project** after accepting or discarding the draft. The local **.fontur** file keeps the active source, tracing sample, settings, preview and review decisions, including locks. Click **Open project** to resume. Save again after making changes. There is no automatic save.
+
+Unedited exports match 0.3. Accepted revisions to Ink export under the name **Fontur Ink Workshop**. The library keeps the original **Fontur Ink**. Generated figures share one advance by default. **Wide** can extend the advance of a revised letter or digit and break tabular spacing. Lowercase input reuses the uppercase drawings, including æ, ø and å. Version 2 projects have a 24 MiB limit that includes the embedded upload and tracing sample.
+
+[0.4 trials](docs/0.4/trials.md) · [0.4 validation](docs/0.4/validation.md)
+
+[Open the font library](https://mikkelkrogsholm.github.io/fontur/) · [Open the public 0.3 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the public 0.3 workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip)
 
 ![BLÅBÆR 29,95, SØNDAG 10:30 and HEJ@FONTUR.DK. The dark letters come from the six drawings. Fontur made the orange ones.](docs/phrases.svg)
 
@@ -49,7 +62,7 @@ Type one label per shape, left to right. Fontur accepts **A–Z, Æ, Ø, Å and 
 
 ![The actual 46 exported characters from each of the three drawings.](docs/alphabet.svg)
 
-**Scope of 0.3.0** · One upright display cut per drawing. The ten generated digits use a common advance. Fontur generates seven signs, `.` `,` `:` `-` `!` `?` `@`. Lowercase keys share the uppercase drawings, including æ, ø and å. Separate lowercase forms, additional Latin accents, weight and italic families, pair kerning and hinting are still open. Touching letters, connected scripts and multiline photos need preparation.
+Fontur makes one upright display cut per drawing and generates seven signs, `.` `,` `:` `-` `!` `?` `@`. Separate lowercase forms, additional Latin accents, weight and italic families, pair kerning and hinting are still open. Touching letters, connected scripts and multiline photos need preparation.
 
 ## What changed in 0.3?
 
@@ -107,7 +120,7 @@ npm test
 
 The browser tests load the offline app in Chromium, Firefox and WebKit. They check all four example fonts, all character groups, example phrases, manual controls, an independent **HT** drawing and a raster **ÆØÅ** sample. Each exported font is loaded into the browser and rendered against the matching SVG. The test compares the two alpha masks and checks the font checksums.
 
-Run `node tests/browser.cjs chromium --assets` to regenerate the README specimens, screenshot and example downloads from the app. For the five-design benchmark and independent checks, see [Reproducing the tests](docs/0.3/validation.md#reproducing-the-tests).
+Run `node tests/browser.cjs chromium --assets` to regenerate the README specimens, screenshot and example downloads from the app. For the five-design benchmark and independent checks, see [Reproducing the tests](docs/0.4/validation.md#reproducing-the-tests).
 
 ## Maintain the library
 

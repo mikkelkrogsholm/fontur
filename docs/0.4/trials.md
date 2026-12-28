@@ -143,3 +143,11 @@ done
 ```
 
 Local evidence is in `build/04/04`, including `build.log`, `measure.log`, `reproduce.log`, `reproduce-00.log`, `artifacts.log`, `presets.log`, `project.log` and `portable.log`.
+
+## 0.4.0 workshop package
+
+Trial 04 remains the selected design. The package adds the visible version, local workshop instructions and verification records. The contour check now applies the same 46-glyph, winding and nested-dot rules to Fontur Ink and Fontur Ink Workshop. All nine local UI exports passed it with `--complete`.
+
+The [package measurements](release.json) reproduce 00 and 04 for every field apart from elapsed time. The ten default SVG and TTF files and the two sheets match both trials byte for byte. The uncached build passed all 24 Blood tests with zero lint findings. Chromium opened the extracted ZIP offline and exported all four bundled faces. Those TTFs, all four library TTFs on disk and the library ZIP retained their original bytes.
+
+The [independent validation](validation.md) records the five new inputs and portability checks. The workshop package stays local to the 0.4 checkout. The public catalogue and workshop remain at 0.3.

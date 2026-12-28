@@ -8,6 +8,9 @@ from shapely.geometry import Polygon
 from shapely.validation import explain_validity
 
 
+INK_FAMILIES = {'Fontur Ink', 'Fontur Ink Workshop'}
+
+
 class Curves(BasePen):
     def __init__(self):
         super().__init__(None)
@@ -33,7 +36,7 @@ class Curves(BasePen):
 def check(ttf):
     cmap = ttf.getBestCmap()
     glyphs = ttf.getGlyphSet()
-    ink = ttf['name'].getDebugName(1) == 'Fontur Ink'
+    ink = ttf['name'].getDebugName(1) in INK_FAMILIES
     characters = 'ÆØÅ0123456789.,:-!?@'
     if ink:
         characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' + characters
@@ -76,7 +79,7 @@ if __name__ == '__main__':
             font = TTFont(file)
             n = check(font)
             if '--complete' in argv:
-                assert n == (46 if font['name'].getDebugName(1) == 'Fontur Ink' else 20)
+                assert n == (46 if font['name'].getDebugName(1) in INK_FAMILIES else 20)
         except AssertionError as e:
             raise AssertionError((file.name, *e.args)) from e
     print(len(files), 'fonts passed contour checks')
