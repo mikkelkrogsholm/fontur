@@ -362,7 +362,8 @@ priv fn pen(record: [i32], b: ProposalBounds, pressure: u32, symmetry: u32,
 @export("ft_propose")
 pub fn propose(record: [i32], kind: u32, pressure: u32, symmetry: u32,
                 crossing: u32, mut out: [i32]) -> u32 {
-    if record.len() < 13 || record[0] <= 32 || record[0] >= 224 ||
+    if record.len() < 13 || record[0] <= 32 || record[0] == 160 || record[0] >= LATIN_CODE_LIMIT.to_i32() ||
+       (record[0] >= 0xd800 && record[0] <= 0xdfff) ||
        record[1] < 1 || record[1] > 5000 || record[2] < 3 || record[2] > 16000 ||
        record.len() != 4+3*record[2].to_u64() || record[3] != 1 ||
        kind > 2 || pressure > 100 || symmetry > 1 || crossing > 1 { return 0 }

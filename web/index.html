@@ -48,11 +48,13 @@
   </div>
   <div class="proof">
     <label for="text">Preview text</label>
-    <input id="text" type="text" spellcheck="false" maxlength="48" autocomplete="off" placeholder="Type a word" value="FONTUR">
+    <input id="text" type="text" spellcheck="false" maxlength="48" autocomplete="off" placeholder="Type a word" value="København">
     <select id="examples" aria-label="Try a phrase" hidden>
       <option value="">Try a phrase</option>
       <option>FONTUR</option><option>BLÅBÆR 29,95</option><option>SØNDAG 10:30</option>
       <option>RØDGRØD MED FLØDE</option><option>HEJ@FONTUR.DK</option><option>HVAD SÅ?</option>
+      <option data-latin>København</option><option data-latin>Blåbærgrød – 29,95 €</option>
+      <option data-latin>«École &amp; café»</option><option data-latin>Łódź · Straße · Țară</option>
     </select>
     <button id="clear" class="icon" aria-label="Clear preview text" title="Clear preview text"><i data-icon="close"></i></button>
   </div>
@@ -92,6 +94,7 @@
     <div class="review-proof row">
       <div class="review-phrases" role="group" aria-label="Proof phrases">
         <button data-proof="HIMMEL">HIMMEL</button><button data-proof="NORDHAVET">NORDHAVET</button>
+        <button data-proof="Blåbærgrød" data-latin hidden>Blåbærgrød</button>
       </div>
       <p class="sub" id="reviewWord"></p>
       <button class="plain" id="reviewShow">Show letter</button>
@@ -100,6 +103,7 @@
   <div class="collection">
     <div class="row">
       <h2>Glyphs <span id="glyphCount"></span></h2>
+      <label class="check" id="latinToggle"><input id="fullLatin" type="checkbox" checked aria-describedby="latinCoverage">Full Latin</label>
       <div id="groups" class="tabs" role="group" aria-label="Show glyphs" hidden>
         <button id="lettersTab" aria-pressed="true">Letters</button>
         <button id="signsTab" aria-pressed="false">Numbers &amp; signs</button>
@@ -107,6 +111,16 @@
       <span class="sub" id="glyphHint">Click a glyph to type it</span>
       <button id="reviewToggle" aria-controls="reviewPanel" aria-pressed="false" disabled>Review letters</button>
     </div>
+    <p id="latinCoverage" class="sub" role="status"></p>
+    <div id="latinBrowse" hidden>
+      <select id="glyphCategory" aria-label="Glyph category">
+        <option>Uppercase</option><option>Lowercase</option>
+        <option>Accented capitals</option><option>Accented lowercase</option>
+        <option>Numbers</option><option>Punctuation &amp; symbols</option>
+      </select>
+      <input id="glyphSearch" type="text" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Find glyph by character or Unicode code" placeholder="Find a glyph (e.g. å)">
+    </div>
+    <p id="glyphSearchStatus" class="sub" role="status" hidden></p>
     <div id="glyphs"></div>
   </div>
 </section>
@@ -164,11 +178,11 @@
   <h2>From lettering to type</h2>
   <p>Start with a sample or open a PNG, JPEG, WebP or SVG. Use one horizontal row of dark, separate capitals on a light or transparent background.</p>
   <p>Label each shape from left to right. Fontur supports A–Z, Æ, Ø, Å and digits. A dash skips an unwanted shape. The first occurrence of each letter wins.</p>
-  <p>Draw KONTUR in your own style for 29 capitals, ten digits and seven signs. The signs are . , : - ! ? @. Fontur draws the missing characters in orange. Extra letters and digits in the source always override suggestions.</p>
+  <p>Draw KONTUR in your own style. Full Latin adds lowercase, accented letters and symbols when all 46 base glyphs are available. Browse by category or find a glyph by typing its character or Unicode code, such as U+00E5.</p>
   <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Accept or discard any open proposal first. Open the saved file in Fontur to continue offline.</p>
-  <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Lowercase keys type capitals. Unavailable characters are left out.</p>
+  <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Turn off Full Latin for the original capitals with lowercase aliases.</p>
   <p>Images and fonts stay in your browser. The Blood engine runs offline as WebAssembly.</p>
   <form method="dialog"><button class="primary">Got it</button></form>
 </dialog>

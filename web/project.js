@@ -104,8 +104,8 @@ function checkDecision(options,ch){
   requireProject(['Narrow','Wide','Pen'].includes(options.kind)&&
     (options.kind!=='Pen'||'AHV'.includes(ch)),'The project contains an invalid proposal decision.');
 }
-function projectGlyph(ch){
-  return typeof ch==='string'&&ch.length===1&&(alphabet+signs).includes(ch);
+function projectGlyph(ch,expanded){
+  return typeof ch==='string'&&ch.length===1&&(expanded?latinDrawings.has(ch):originalGlyphs.includes(ch));
 }
 function checkRecord(record,ch,made){
   requireProject(Array.isArray(record)&&record[0]===ch.codePointAt(0)&&bounded(record[1],1,5000)&&
@@ -124,26 +124,13 @@ function checkRecord(record,ch,made){
   }
   requireProject(!contour,'The project contains an open drawing contour.');
 }
-function checkWorkshop(project){
-  requireProject(isObject(project)&&project.format==='Fontur','This file is not a Fontur project.');
-  requireProject(project.version===1||project.version===2,'This Fontur project version is not supported.');
-  requireProject(projectSourceId(project.source)!==undefined,'The project refers to an unknown source.');
-  const ink=project.source==='ink', uploaded=project.source==='custom';
-  if(uploaded)checkProjectImage(project.image);
-  else requireProject(project.image===null,'The project cannot replace a built-in source image.');
-  if(project.version===2)requireProject(ink?project.sample===null:isObject(project.sample),sampleError);
-  checkProjectSettings(project.settings,ink);
-  requireProject(isBool(project.guides)&&singleLine(project.family,$('family').maxLength));
-  const review=project.review;
-  requireProject(isObject(review)&&isBool(review.active)&&projectGlyph(review.selected)&&isObject(review.edits));
-  checkPen(review.pen);
+function checkReviewWorkspace(review,supplied,ink,expanded){
+  requireProject(isObject(review)&&projectGlyph(review.selected,expanded)&&isObject(review.edits));
   const edits=Object.entries(review.edits);
-  requireProject(edits.length<=alphabet.length+signs.length);
-  const labels=normalizedLabels(project.settings.values[0]);
-  const supplied=ink?'KMRUY':labels.replaceAll('-','');
+  requireProject(edits.length<=(expanded?latinDrawings.size:originalGlyphs.length));
   let words=0;
   for(const [ch,edit] of edits){
-    requireProject(projectGlyph(ch)&&isObject(edit)&&
+    requireProject(projectGlyph(ch,expanded)&&isObject(edit)&&
       Object.keys(edit).every(key=>['accepted','locked','options','discarded','trace'].includes(key))&&
       (edit.accepted!==undefined||edit.locked!==undefined||edit.discarded!==undefined));
     const made=!supplied.includes(ch);
@@ -171,14 +158,47 @@ function checkWorkshop(project){
       checkDecision(edit.discarded,ch);
     }
   }
+  return words;
+}
+function checkWorkshop(project){
+  requireProject(isObject(project)&&project.format==='Fontur','This file is not a Fontur project.');
+  requireProject([1,2,3].includes(project.version),'This Fontur project version is not supported.');
+  const expanded=project.version===3;
+  requireProject(projectSourceId(project.source)!==undefined,'The project refers to an unknown source.');
+  const ink=project.source==='ink', uploaded=project.source==='custom';
+  if(uploaded)checkProjectImage(project.image);
+  else requireProject(project.image===null,'The project cannot replace a built-in source image.');
+  if(project.version>=2)requireProject(ink?project.sample===null:isObject(project.sample),sampleError);
+  checkProjectSettings(project.settings,ink);
+  requireProject(isBool(project.guides)&&singleLine(project.family,$('family').maxLength));
+  const review=project.review;
+  requireProject(isObject(review)&&isBool(review.active));
+  checkPen(review.pen);
+  const labels=normalizedLabels(project.settings.values[0]);
+  let words=checkReviewWorkspace(review,ink?'KMRUY':labels,ink,expanded);
+  if(expanded){
+    requireProject(isBool(project.latin));
+    if(review.workspaces!==undefined){
+      requireProject(!ink&&isObject(review.workspaces));
+      for(const [other,workspace] of Object.entries(review.workspaces)){
+        requireProject(other!==labels&&other.length<=64&&labelPattern.test(other)&&other.replaceAll('-','').length>0);
+        words+=checkReviewWorkspace(workspace,other,false,true);
+      }
+    }
+  }
   requireProject(words<=600000,'The project contains too much drawing data.');
-  if(ink)requireProject(project.family===(edits.some(([,edit])=>edit.accepted)?'Fontur Ink Workshop':'Fontur Ink'));
+  if(ink){
+    const latin=expanded&&project.latin;
+    const revised=Object.entries(review.edits).some(([ch,edit])=>edit.accepted&&(latin||originalGlyphs.includes(ch)));
+    requireProject(project.family===inkFamily(latin,revised));
+  }
 }
 function checkSourceLocks(project,image){
   const boxesByCut=new Map();
-  const labels=normalizedLabels(project.settings.values[0]);
-  const lockedSource=Object.entries(project.review.edits).filter(([,edit])=>edit.locked?.[3]===0);
-  for(const [ch,{locked,trace}] of lockedSource){
+  const workspaces=[[normalizedLabels(project.settings.values[0]),project.review]];
+  if(project.version===3&&project.review.workspaces)workspaces.push(...Object.entries(project.review.workspaces));
+  for(const [labels,{edits}] of workspaces)for(const [ch,{locked,trace}] of Object.entries(edits)){
+    if(locked?.[3]!==0)continue;
     if(image){
       const {invert,threshold,space}=trace;
       const ink=invert?image.light:image.dark;
@@ -206,6 +226,7 @@ function captureProject(){
   const sourceKey=reviewState.source==='custom'?'custom':[...presets].find(([,id])=>id===reviewState.source)[0];
   const {selected,edits}=reviewState.workspaces[reviewKey()]??{selected:'H',edits:{}};
   const settings=captureSettings();
+  const latin=$('fullLatin').checked;
   const image=sourceKey==='custom'?{url:custom.image.url,name:custom.name}:null;
   if(sourceKey==='ink'){
     // Ink cannot edit the other sources' labels, recipes or geometry settings.
@@ -213,21 +234,36 @@ function captureProject(){
     settings.checks=[false,true,true,true,true];
     settings.recipes=buttons.map((_,i)=>String(i===0));
   }
+  const workspacePrefix=reviewState.source+'/';
+  const otherWorkspaces=Object.fromEntries(Object.entries(reviewState.workspaces)
+    .filter(([key,workspace])=>key.startsWith(workspacePrefix)&&key!==reviewKey()&&
+      (workspace.selected!=='H'||Object.keys(workspace.edits).length))
+    .map(([key,workspace])=>[key.slice(workspacePrefix.length),workspace]));
+  const hasOther=Object.keys(otherWorkspaces).length>0;
+  const expanded=latin||hasOther||[selected,...Object.keys(edits)].some(ch=>!originalGlyphs.includes(ch));
   return {
-    format:'Fontur',version:2,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
+    format:'Fontur',version:expanded?3:2,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
+    ...(expanded?{latin}:{}),
     review:{
       active:reviewState.active,selected,edits,
-      pen:{pressure:+$('pressure').value,symmetric:$('symmetric').checked,crossing:$('crossing').checked}
+      pen:{pressure:+$('pressure').value,symmetric:$('symmetric').checked,crossing:$('crossing').checked},
+      ...(hasOther?{workspaces:otherWorkspaces}:{})
     }
   };
 }
 function applyWorkshop(project){
   applySettings(project.settings);
+  $('fullLatin').checked=project.version===3&&project.latin;
   $('guides').checked=project.guides;
   $('family').value=project.family;
   const {active,selected,edits,pen}=project.review;
   reviewState.active=active;
   reviewState.workspaces={[reviewKey()]:{selected,edits}};
+  if(project.version===3&&project.review.workspaces){
+    for(const [labels,workspace] of Object.entries(project.review.workspaces)){
+      reviewState.workspaces[reviewState.source+'/'+labels]=workspace;
+    }
+  }
   $('pressure').value=pen.pressure;
   $('symmetric').checked=pen.symmetric;
   $('crossing').checked=pen.crossing;
@@ -262,7 +298,7 @@ async function openProject(file){
     const index=projectSourceId(project.source);
     let image=index==='ink'?null:await readImage(project.image?.url??samples[+index]);
     if(ticket!==revision)return;
-    if(image&&project.version===2)image=await restoreProjectSample(project.sample,image,index==='custom');
+    if(image&&project.version>=2)image=await restoreProjectSample(project.sample,image,index==='custom');
     if(ticket!==revision)return;
     checkSourceLocks(project,image);
 

@@ -13,6 +13,7 @@ async function run(){
   const page=await browser.newPage({viewport:{width:1300,height:840}});
   await page.goto(pathToFileURL(path.resolve('Fontur.html')).href);
   await page.waitForSelector('#glyphs button');
+  await page.uncheck('#fullLatin');
   const faults=[];
   page.on('pageerror',err=>faults.push(String(err)));
   for(const [name,file] of require('./designs/'+(process.argv[2]||'holdout')+'.json')){

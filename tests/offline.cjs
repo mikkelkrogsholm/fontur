@@ -21,6 +21,7 @@ async function run(){
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(pathToFileURL(path.resolve(file)).href);
     await page.waitForSelector('#glyphs button');
+    await page.uncheck('#fullLatin');
     await page.fill('#text','BLÅBÆR 29,95');
     for(const [i,name] of ['Display','Slab','Relay','Ink'].entries()){
       if(i)await page.selectOption('#style',name==='Ink'?'ink':String(i));

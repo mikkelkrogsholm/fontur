@@ -18,6 +18,7 @@ async function create(browser,fixture){
   const session=await offline(browser,900,fixture.start);
   const {page}=session;
   try{
+    await page.uncheck('#fullLatin');
     if(fixture.raster)await upload(page,heavy,true);
     else if(fixture.source==='custom'){
       await page.setInputFiles('#file',{

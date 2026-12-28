@@ -180,6 +180,8 @@ async function test(target){
     }
     await page.goto(url);
     await page.waitForSelector('#art svg');
+    await page.uncheck('#fullLatin');
+    await page.fill('#text','FONTUR');
     const shapes=new Set(), marks=[], alphabets=[],phrases=[];
     for(const [index,name] of ['Display','Slab','Relay'].entries()){
       // Keep consecutive six-file batches below Chromium's download rate limit.

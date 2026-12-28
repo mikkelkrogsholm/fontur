@@ -117,6 +117,7 @@ async function exercise(browser,width,{design,start='',source,family,invert=fals
   let png,file,lockedT,lockedM,revisedH;
   try{
     const {page}=session;
+    await page.uncheck('#fullLatin');
     if(design)png=await upload(page,design,invert);
     if(!ink){
       await naming(page,family);
@@ -220,6 +221,7 @@ async function activeSourceOnly(browser){
   const session=await offline(browser,752);
   const {page}=session;
   try{
+    await page.uncheck('#fullLatin');
     await page.setInputFiles('#file',{name:'other-workspace.svg',mimeType:'image/svg+xml',buffer:fs.readFileSync('examples/kontur.svg')});
     await page.waitForFunction(()=>document.querySelector('#style').value==='custom');
     await page.fill('#labels','KONTUR');

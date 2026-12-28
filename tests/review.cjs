@@ -87,6 +87,7 @@ async function openOffline(browser,width,start=''){
 async function exercise(browser,name,file,width){
   const {context,page,faults}=await openOffline(browser,width);
   try{
+    await page.uncheck('#fullLatin');
     await upload(page,name,file);
     const versions=await Promise.all(['T','H','K','8'].map(ch=>record(page,ch)));
     const [originalT,originalH,originalK,original8]=versions;

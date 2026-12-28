@@ -30,6 +30,23 @@ test "proposal rejects supplied, malformed and unsupported records" {
     assert propose(source,0,50,1,0,mut out) == 0
 }
 
+test "Latin glyph proportions preserve lowercase and symbol code points" {
+    let source: [i32; 16] = [248,500,4,1, 0,0,1, 0,520,1, 500,520,1, 500,0,3]
+    let out = Vec.filled<i32>(32,0)
+    for cp in [248i32,539,8364,8594,8805] {
+        source[0] = cp
+        assert propose(source,0,50,1,0,mut out) == 16
+        assert out[0] == cp && out[1] == 500 && out[4] == 50
+        assert propose(source,1,50,1,0,mut out) == 16
+        assert out[0] == cp && out[1] == 590
+        assert propose(source,2,50,1,0,mut out) == 0
+    }
+    for cp in [32i32,160,0xd800,65535] {
+        source[0] = cp
+        assert propose(source,0,50,1,0,mut out) == 0
+    }
+}
+
 test "pen crossing creates a pair of A counters and preserves its advance" {
     let source: [i32; 28] = [65,556,8,1,
         28,0,1, 236,720,1, 320,720,1, 528,0,1,

@@ -65,15 +65,24 @@ function reviewSelection(){
 function glyphForPreview(ch,live){
   return (live&&reviewState.active&&reviewDraft?.glyph.char===ch?reviewDraft.glyph:face.glyphs.get(ch));
 }
+function resetGlyphBrowser(){
+  $('glyphSearch').value='';
+  const selected=reviewState.active?reviewSelection():null;
+  $('glyphCategory').selectedIndex=selected?latinCategory(selected):0;
+}
+function inkFamily(latin,revised){
+  return 'Fontur Ink'+(latin?' Latin':'')+(revised?' Workshop':'');
+}
 function updateInkName(){
   if(!fixed)return;
-  const revised=Object.values(reviewWorkspace().edits).some(edit=>edit.accepted);
-  $('family').value=revised?'Fontur Ink Workshop':'Fontur Ink';
+  const revised=Object.entries(reviewWorkspace().edits).some(([ch,edit])=>edit.accepted&&face?.glyphs.has(ch));
+  $('family').value=inkFamily(fullLatin,revised);
   $('inkAbout').textContent=revised?'Workshop copy with your accepted revisions.':
+    fullLatin?'Latin edition with 5 source drawings and 343 designed glyphs.':
     'A finished typeface with 5 source drawings and 41 individually designed glyphs.';
 }
-function drawReviewGlyph(g,width,left){
-  return '<svg viewBox="-25 -190 '+(width+50)+' 1080" aria-hidden="true">'+
+function drawReviewGlyph(g,width,left,[top,bottom]){
+  return '<svg viewBox="-25 '+top+' '+(width+50)+' '+(bottom-top)+'" aria-hidden="true">'+
     '<path d="M-25 0H'+(width+25)+'M-25 720H'+(width+25)+'" class="review-guides"/>'+
     '<path fill="currentColor" d="'+g.d+'" transform="translate('+left+' 0)"/></svg>';
 }
@@ -81,23 +90,24 @@ function renderReview(){
   const open=reviewState.active&&!!face;
   $('reviewToggle').disabled=!face;
   $('reviewToggle').setAttribute('aria-pressed',String(open));
-  $('reviewToggle').textContent=open?'Finish review':'Review letters';
+  $('reviewToggle').textContent=open?'Finish review':fullLatin?'Review glyphs':'Review letters';
   $('glyphHint').textContent=open?'Select a glyph to review it':'Click a glyph to type it';
   $('reviewPanel').hidden=!open;
   if(!open)return;
   const ch=reviewSelection(), g=face.glyphs.get(ch), edit=reviewWorkspace().edits[ch];
   const proposed=reviewDraft?.glyph;
   const locked=!!edit?.locked, revised=!!edit?.accepted;
-  $('reviewHeading').textContent='Review '+ch;
+  $('reviewHeading').textContent='Review '+(ch===softHyphen?'soft hyphen':ch);
   $('reviewStatus').textContent=[g.made?(fixed?'Designed glyph':'Constructed'):'Protected source',
     revised?'Revised':'',locked?'Locked':''].filter(Boolean).join(' · ');
   $('reviewLock').setAttribute('aria-pressed',String(locked));
   $('reviewLock').textContent=locked?'Unlock drawing':'Lock drawing';
   const width=Math.max(g.advance,proposed?.advance??0);
-  $('reviewCurrent').innerHTML=drawReviewGlyph(g,width,(width-g.advance)/2);
+  const range=fullLatin?drawingRange(proposed?[g,proposed]:[g],-210,920):[-190,890];
+  $('reviewCurrent').innerHTML=drawReviewGlyph(g,width,(width-g.advance)/2,range);
   $('reviewCurrentCaption').textContent='Current · '+g.advance+' units';
   $('reviewProposedFigure').hidden=!proposed;
-  $('reviewProposed').innerHTML=proposed?drawReviewGlyph(proposed,width,(width-proposed.advance)/2):'';
+  $('reviewProposed').innerHTML=proposed?drawReviewGlyph(proposed,width,(width-proposed.advance)/2,range):'';
   if(proposed)$('reviewProposedCaption').textContent='Proposed · '+proposed.advance+' units';
   $('reviewKinds').hidden=!g.made||locked;
   for(const button of proposalButtons()){
@@ -114,6 +124,7 @@ function renderReview(){
       'Exports use the current drawing until you accept.'):
     'Wide may increase the advance and change spacing.';
   for(const button of document.querySelectorAll('[data-proof]')){
+    button.hidden=button.hasAttribute('data-latin')&&!fullLatin;
     button.disabled=[...button.dataset.proof].some(c=>!face.glyphs.has(c));
   }
   updateReviewWord();
@@ -122,11 +133,11 @@ function updateReviewWord(){
   if($('reviewPanel').hidden)return;
   const ch=reviewSelection();
   if(!ch)return;
-  const contains=$('text').value.normalize('NFC').toUpperCase().includes(ch);
+  const contains=ch===softHyphen?previewText()===ch:previewText().includes(ch);
   $('reviewShow').hidden=contains;
-  $('reviewShow').textContent='Show '+ch;
+  $('reviewShow').textContent='Show '+(ch===softHyphen?'soft hyphen':ch);
   $('reviewWord').textContent=contains?(reviewDraft?'Preview shows the proposal.':''):
-    ch+' is absent from the preview.';
+    (ch===softHyphen?'The soft hyphen':ch)+' is absent from the preview.';
 }
 function updateReviewDraft(kind){
   reviewDraft=null;
@@ -141,8 +152,7 @@ function updateReviewDraft(kind){
 function reconcileReview(sourceChanged){
   if(!reviewState.active||!face)return;
   const workspace=reviewWorkspace(), ch=reviewSelection();
-  if(sourceChanged||ch!==workspace.selected)showSigns=signs.includes(ch);
-  workspace.selected=ch;
+  if(!fullLatin&&(sourceChanged||ch!==workspace.selected))showSigns=signs.includes(ch);
   if(reviewDraft){
     if(reviewDraft.key===reviewKey()&&reviewDraft.glyph.char===ch)updateReviewDraft(reviewDraft.options.kind);
     else reviewDraft=null;
@@ -158,7 +168,8 @@ function setReview(active){
   reviewState.active=active;
   reviewDraft=null;
   if(active){
-    showSigns=signs.includes(reviewSelection());
+    if(fullLatin)resetGlyphBrowser();
+    else showSigns=signs.includes(reviewSelection());
     if(view==='source')changeView('type');
   }
   showGlyphs();
