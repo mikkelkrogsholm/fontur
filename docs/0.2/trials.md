@@ -90,3 +90,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 18 · Carry a broad crossbar into I and J
 
 **Keep** When the T extends well beyond the O with a bare stem, fit shorter bars to I and J and allow the hook to spread. Mono I gains 38.56 points and J gains 45.03, improving on both previous attempts. This costs ten points and 52 font bytes on Mono. The remaining four sets stay the same. [Five design measurements](18.json)
+
+### 19 · Pack short coordinate differences in TrueType
+
+**Keep** Use [OpenType simple glyph flags](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf#simple-glyph-description) for zero and small deltas. Mean size falls from 4,688 to 3,414 bytes (27.2%). FontTools decoded the same coordinates, contour ends, flags, mappings and metrics in all five pairs. All five SVGs are byte-identical to 18. [Five design measurements](19.json)

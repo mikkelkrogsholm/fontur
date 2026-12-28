@@ -55,6 +55,15 @@ priv struct Metrics {
     count: i32 = 0
 }
 
+// Pack each axis independently using the simple glyph flags in OpenType.
+// An unchanged coordinate needs no storage. Short deltas keep the sign in
+// the flag byte and the magnitude in the coordinate stream.
+priv fn coordinate_flag(delta: i32, small: i32, positive: i32) -> i32 {
+    if delta == 0 { return positive }
+    if delta > 255 || delta < -255 { return 0 }
+    if delta > 0 { small | positive } else { small }
+}
+
 priv fn encode_glyph(mut b: Vec<u8>, pts: [i32], width: i32) -> Metrics {
     if pts.len() == 0 { return Metrics { advance: width } }
     let count = pts.len()/3
@@ -76,13 +85,25 @@ priv fn encode_glyph(mut b: Vec<u8>, pts: [i32], width: i32) -> Metrics {
         if pts[k*3+2] >= 2 { short(mut b,k.to_i32()) }
     }
     short(mut b,0)
-    for k in 0..count { b.push((pts[k*3+2] & 1).to_u8()) }
+    let x = 0
+    let y = 0
+    for k in 0..count {
+        let i = k*3
+        let flags = (pts[i+2] & 1) | coordinate_flag(pts[i]-x,2,16) | coordinate_flag(pts[i+1]-y,4,32)
+        b.push(flags.to_u8())
+        x = pts[i]
+        y = pts[i+1]
+    }
     for dim in 0..2 {
         let previous: i32 = 0
         for k in 0..count {
             let value = pts[k*3+dim]
-            short(mut b,value-previous)
+            let delta = value-previous
             previous = value
+            if delta == 0 { continue }
+            if delta > 255 || delta < -255 { short(mut b,delta) }
+            else if delta < 0 { b.push((-delta).to_u8()) }
+            else { b.push(delta.to_u8()) }
         }
     }
     align(mut b)

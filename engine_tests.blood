@@ -459,3 +459,17 @@ test "broad top bars can support a barred I and the top arm of J" {
     }
     assert bars == 2
 }
+
+test "TrueType short vectors distinguish zero, both signs and long deltas" {
+    assert coordinate_flag(0,2,16) == 16 && coordinate_flag(0,4,32) == 32
+    assert coordinate_flag(255,2,16) == 18 && coordinate_flag(-255,2,16) == 2
+    assert coordinate_flag(1,4,32) == 36 && coordinate_flag(-1,4,32) == 4
+    assert coordinate_flag(-256,2,16) == 0 && coordinate_flag(256,4,32) == 0
+    let points: [i32; 12] = [0,0,1, 0,256,1, 255,256,1, 255,0,3]
+    let data: Vec<u8> = []
+    let m = encode_glyph(mut data,points,300)
+    assert m.count == 4 && m.rings == 1
+    let bytes: [u8; 9] = [49,17,51,17,255,1,0,255,0]
+    for i in 0..9 { assert data[14+i] == bytes[i] }
+    assert data.len() == 24
+}
