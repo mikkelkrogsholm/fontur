@@ -1,0 +1,27 @@
+[
+  [
+    "Medium",
+    "lato/Lato-Medium.ttf",
+    "be8bbf7105500e8fc1f9429307fb396905a0e6cff63fe1eb751bb319d0f1b0db"
+  ],
+  [
+    "Fixed",
+    "dejavu/DejaVuSansMono.ttf",
+    "c805f9436dbc268644c1d9584f01a601a653e028e08fd74b9b949f6cf8304d88"
+  ],
+  [
+    "Display",
+    "noto/NotoSerifDisplay-Bold.ttf",
+    "8666c2488e681a31670f9fc0b5d59fa4f21f2a0664a76876fe49ebd832f673c7"
+  ],
+  [
+    "Bold",
+    "liberation/LiberationSans-Bold.ttf",
+    "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582"
+  ],
+  [
+    "Light",
+    "fonts-yrsa-rasa/Yrsa-Light.ttf",
+    "84fda08c571ce68198c47391a51645571678d9caf0a9e7c4a5b738b3a769f552"
+  ]
+]
