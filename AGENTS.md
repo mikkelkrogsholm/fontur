@@ -9,7 +9,7 @@ Follow the Kontur workflow. The lead owns the goal, baseline, integration and qu
 * Freeze the reference set before the first change. Never pass the names or hidden reference glyphs to the generator. Support new input by generalizing the design rules.
 * Count one iteration for a changed candidate measured on all five type designs. Reruns, infrastructure, unchanged measurements and commentary do not count. Keep the agreed limit, up to 20 for 0.2.
 * Run `./build.sh` (Blood check, test, lint, WebAssembly and bundling) and `node tests/measure.cjs build/rounds/NN` for every candidate. Review each row, each specimen and any large letter-level changes. Compare against both the fixed baseline and the best accepted candidate. Keep a recoverable copy of the best. Log the reason and any trade-offs, including rejected tests, in the English trial log. Change strategy after three unproductive attempts.
-* Continue autonomously until the goal, agreed limit or a real blocker. Test the final selection in the supported browsers, including held-out sources, and verify offline packaging. Keep GitHub Pages disabled until the owner decides to enable it.
+* Continue autonomously until the goal, agreed limit or a real blocker. Test the final selection in the supported browsers, including held-out sources, and verify offline packaging.
 
 See docs/0.2 for the run, tests/designs/five.json for source fingerprints and tests/measure.cjs for scoring.
 
@@ -17,4 +17,4 @@ See docs/0.2 for the run, tests/designs/five.json for source fingerprints and te
 
 For 0.3, [the goal and trial log](docs/0.3/trials.md) use the same five designs with the extended benchmark. Run ./build.sh and node tests/measure.cjs build/03/NN --extended for every candidate. Review both compare.png and extras.png and check the alphabet fingerprints. Use up to 20 trials.
 
-[Version 0.3](docs/0.3/validation.md) reached its goal on trial 19. The selected engine and UI reproduce [19.json](docs/0.3/19.json). The five files in tests/designs/validation-03.json are now known. Freeze a new validation set for subsequent versions. Leave Pages off.
+[Version 0.3](docs/0.3/validation.md) reached its goal on trial 19. The selected engine and UI reproduce [19.json](docs/0.3/19.json). The five files in tests/designs/validation-03.json are now known. Freeze a new validation set for subsequent versions. The owner has authorized the public library on GitHub Pages.

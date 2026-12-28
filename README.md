@@ -4,19 +4,28 @@
 
 Export an SVG wordmark or an installable TrueType display font with **46 characters plus space**. The engine is written in [Blood](https://blood-lang.org/) (blood-lang) and runs offline as WebAssembly.
 
-[Download Fontur 0.3 (ZIP)](https://raw.githubusercontent.com/mikkelkrogsholm/fontur/refs/heads/develop/0.3/docs/Fontur.zip) · [Inspect the SVG alphabet](docs/alphabet.svg)
+[Open the font library](https://mikkelkrogsholm.github.io/fontur/) · [Open the workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip)
 
 ![BLÅBÆR 29,95, SØNDAG 10:30 and HEJ@FONTUR.DK. The dark letters come from the six drawings. Fontur made the orange ones.](docs/phrases.svg)
 
-The three example fonts are available as TrueType downloads. Try [Display](https://raw.githubusercontent.com/mikkelkrogsholm/fontur/refs/heads/develop/0.3/docs/Fontur-Display.ttf), [Slab](https://raw.githubusercontent.com/mikkelkrogsholm/fontur/refs/heads/develop/0.3/docs/Fontur-Slab.ttf) or [Relay](https://raw.githubusercontent.com/mikkelkrogsholm/fontur/refs/heads/develop/0.3/docs/Fontur-Relay.ttf).
+## Font library
+
+Type once to proof all four faces. The specimens accept up to 48 characters from A–Z, Æ Ø Å, 0–9, `. , : - ! ? @` and space. Lowercase keys select capitals. The workshop links carry the selected face and proof text in the URL fragment.
+
+[Download all four fonts (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur-Fonts.zip) · [Ink TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Ink.ttf) · [Display TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Display.ttf) · [Slab TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Slab.ttf) · [Relay TTF](https://mikkelkrogsholm.github.io/fontur/Fontur-Relay.ttf)
+
+Ink combines five traced source shapes with 41 glyphs made from hand-authored Blood stroke plans. It uses a fixed drawing for each letter. The construction study shows the H and T that emerged from proofing words and follows the symmetry beneath the uneven ink edges. Display, Slab and Relay are editable examples based on three drawings of **KONTUR**.
+
+![Fontur Ink construction study showing symmetry guides on A, H, T, V and W above NORDHAVET.](docs/Symmetry.svg)
 
 ## Try it
 
-Unzip the download and open **Fontur.html** in a browser. The app fits in one file. Your images stay on your device.
+Open the workshop online or unzip the offline download and open **Fontur.html**. The app fits in one file. Your images stay on your device.
 
-1. Open **Try a phrase** and choose **BLÅBÆR 29,95**. Try **SØNDAG 10:30** to see Ø and the tabular figures.
+1. Choose a **Font example**. Use **Try a phrase** to load **BLÅBÆR 29,95**, or type directly in **Preview text**. Try **SØNDAG 10:30** to see Ø and the tabular figures.
 2. Switch from **Kontur Display** to **Kontur Slab**. Compare the base of the 1 and the shape of the 0. Open **Outlines** to inspect the curves and points.
-3. Adjust the width, middle arm, crossbar height and spacing. **Save SVG** exports your preview as colored paths. **Export TTF** saves the entire active alphabet as a single-color font, including letters outside the preview.
+3. For an editable example, adjust **Letter width**, **Middle arm**, **Crossbar height** and **Letter spacing**. To override the suggested S with your own drawing, include it after KONTUR, use **Open image** and enter **KONTURS** in **Source letters**.
+4. Proof whole words. **Save SVG** exports the preview as paths. **Export TTF** saves the entire active alphabet, including characters outside the preview.
 
 ![Fontur showing the FONTUR wordmark and the Danish alphabet in its offline editor.](docs/fontur.png)
 
@@ -88,7 +97,7 @@ Use Blood 0.0.25, a WebAssembly linker and Node.js. The build looks for `wasm-ld
 ./build.sh
 ```
 
-This checks, tests and lints the Blood package and builds **Fontur.html**. Run `./package-offline.sh` with the `zip` command installed to refresh the offline download. The browser tests and measurements use Playwright.
+This checks, tests and lints the Blood package and builds **Fontur.html**. Run `./package-offline.sh` with the `zip` command installed to refresh both the offline workshop and the four-font ZIP. The browser tests and measurements use Playwright.
 
 ```sh
 npm ci
@@ -96,6 +105,21 @@ npx playwright-core install chromium firefox webkit
 npm test
 ```
 
-The browser tests load the offline app in Chromium, Firefox and WebKit. They check the three example fonts, all character groups, example phrases, manual controls, an independent **HT** drawing and a raster **ÆØÅ** sample. Each exported font is loaded into the browser and rendered against the matching SVG. The test compares the two alpha masks and checks the font checksums.
+The browser tests load the offline app in Chromium, Firefox and WebKit. They check all four example fonts, all character groups, example phrases, manual controls, an independent **HT** drawing and a raster **ÆØÅ** sample. Each exported font is loaded into the browser and rendered against the matching SVG. The test compares the two alpha masks and checks the font checksums.
 
 Run `node tests/browser.cjs chromium --assets` to regenerate the README specimens, screenshot and example downloads from the app. For the five-design benchmark and independent checks, see [Reproducing the tests](docs/0.3/validation.md#reproducing-the-tests).
+
+## Maintain the library
+
+The static catalogue lives in `docs/index.html`, `docs/library.css` and `docs/library.js`. It loads the same four `docs/Fontur-*.ttf` files that visitors download. Refresh the ZIPs after updating the standalone workshop or a font. The GitHub Pages workflow on `main` uses `stage-site.sh` to publish the public assets and the root workshop file.
+
+```sh
+./stage-site.sh
+python3 -m http.server 8000 --directory build/site
+```
+
+Open [the local library](http://localhost:8000/fontur/). From another terminal, run the focused Playwright test against the staged files. It starts and stops its own local HTTP server under `/fontur/`.
+
+```sh
+node tests/library.cjs chromium firefox webkit
+```

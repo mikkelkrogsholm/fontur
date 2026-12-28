@@ -1,0 +1,11 @@
+#!/bin/sh
+# Stage just the public site, without the design records in docs/.
+set -eu
+cd -- "$(dirname -- "$0")"
+output=${1:-build/site/fontur}
+mkdir -p "$output"
+cp Fontur.html "$output/"
+for file in index.html library.css library.js mark.svg Symmetry.svg fontur.png \
+    Fontur-Ink.ttf Fontur-Display.ttf Fontur-Slab.ttf Fontur-Relay.ttf Fontur-Fonts.zip Fontur.zip; do
+    cp "docs/$file" "$output/"
+done
