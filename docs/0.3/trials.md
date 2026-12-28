@@ -25,3 +25,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 03 · Give the ring on Å optical weight
 
 **Keep** The ring reads more clearly above the A in each sample including the square Relay. All five Å scores rise by 0.38–1.78 percentage points. The TTF costs no more bytes or points and the counter remains open. [Five design measurements](03.json)
+
+### 04 · Balance the Ø stroke against the horizontal weight
+
+**Keep** The stroke is better separated from the bowl in Slab and Serif. Four Ø scores improve, led by Slab at +7.23 points. Heavy gives back 0.58. The Danish mean rises from 67.34% to 68.21%, adding an average of 1.4 points and 4.8 TTF bytes. [Five design measurements](04.json)

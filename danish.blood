@@ -71,7 +71,7 @@ fn slash_o(source: [u8], w: u64, cut: u8, style: CapitalStyle, gap: i32, mut wor
     let h = source.len()/w
     let cx = w.to_f64()/2.0
     let cy = h.to_f64()/2.0
-    let weight = (style.round_side*0.48+style.horizontal*0.40)*h.to_f64()/CAP_HEIGHT
+    let weight = (style.round_side*0.12+style.horizontal*0.61)*h.to_f64()/CAP_HEIGHT
     for fraction in [1.0f64,0.72,0.50] {
         let half = std.num.clamp(weight*fraction/2.0,0.72,std.num.min(cx,cy)*0.45)
         let dx = std.num.min(cx*0.92,cx-half*0.83)
