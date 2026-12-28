@@ -53,3 +53,7 @@ Run ./build.sh and node tests/measure.cjs build/03/NN --extended. The generator 
 ### 10 · Make a shared tabular cell for 0, 1, 4 and 7
 
 **Keep** The aperture in 4 stays open in the 81 example settings, although small in the heaviest styles. The narrow 0 and flagged 1 remain distinct in “OØ0I14704”. Each font gains 56–62 points. The slab 7 and stroke contrast in 4 need another look. [Five design measurements](10.json)
+
+### 11 · Rebalance the strokes of the straight digits
+
+**Reject** Every design improves overall and the counter in 4 looks much clearer. But the new 7 is too thin in the high-contrast faces. Serif loses 19.59 points on that digit alone. Keep 10 as the comparison and isolate the changes to 1 and 4. [Five design measurements](11.json)
