@@ -105,7 +105,7 @@ fn open_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let sweep_bias = if j { j_sweep_bias(style) } else { 0.0 }
     let hook = wall*(0.49+0.19*sweep_bias)
     let width = if j {
-        let natural = style.round_width*(0.35+style.extension*0.04+sweep_bias*0.30)
+        let natural = style.round_width*(0.35+style.extension*0.04+sweep_bias*0.30+style.broad_bar*0.14)
         let opening = std.num.max(style.serif,hook+CAP_HEIGHT*0.085)
         std.num.max(natural,style.upright+opening)+style.serif
     } else {

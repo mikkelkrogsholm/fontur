@@ -12,6 +12,7 @@ struct CapitalStyle {
     round_control: f64 = 0.414
     serif: f64 = 0.0
     extension: f64 = 1.0
+    broad_bar: f64 = 0.0
 }
 
 @derive(Copy)
@@ -73,7 +74,7 @@ priv fn measure(src: [u8], stride: u64, upright: Sample, bar: Sample, cut: u8) -
 // Reuse the donor's cap and foot rather than stamping rectangles. The
 // terminal is sampled at its original width. Only the flat centre stretches.
 priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, n: Sample, s: Stroke, cut: u8,
-             cp: u32, opts: [u32], mut words: Vec<i32>) -> bool {
+             cp: u32, broad_bar: f64, opts: [u32], mut words: Vec<i32>) -> bool {
     let h = up.h
     let stem = s.right-s.left
     let bar = std.num.max<u64>(1,s.depth*h/top.h)
@@ -82,6 +83,9 @@ priv fn make(src: [u8], stride: u64, up: Sample, top: Sample, n: Sample, s: Stro
     // normal body width from N when the upright has no projecting foot.
     let body = if n.h > 0 && s.left*60 <= h { std.num.min(top_width,n.w*h/n.h) }
                else { top_width }
+    if cp == 69 || cp == 70 {
+        body += (broad_bar*(top_width-body).to_f64()).to_u64()
+    }
     let width = std.num.max(s.right+2*bar,body*opts[2].to_u64()/100)
     // H uses the two straight stems of N as a width reference. Mirrored feet must leave
     // an open gap even at the narrowest setting or H acquires two holes.
@@ -198,8 +202,16 @@ priv fn wall_width(row: [u8], cut: u8, reverse: bool) -> u64 {
     0
 }
 
+// A T spanning more than the O suggests a roomy cell for otherwise
+// narrow shapes. Ease into the extra width.
+priv fn bar_span(round: Sample, cap: Sample, stem: Sample, s: Stroke) -> f64 {
+    if round.w == 0 || s.left*60 > stem.h { return 0.0 }
+    let ratio = (cap.w*round.h).to_f64()/(cap.h*round.w).to_f64()
+    std.num.clamp((ratio-1.0)*12.0,0.0,1.0)
+}
+
 priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: Sample, s: Stroke,
-                      cut: u8, opts: [u32]) -> CapitalStyle {
+                      cut: u8, broad_bar: f64, opts: [u32]) -> CapitalStyle {
     let width_scale = opts[2].to_f64()/90.0
     let cap_width = cap.w.to_f64()*CAP_HEIGHT/cap.h.to_f64()
     let round_width = round.w.to_f64()*CAP_HEIGHT/round.h.to_f64()
@@ -231,6 +243,7 @@ priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: 
                    else { std.num.clamp((round_width/cap_width-0.94)/0.22,0.0,1.0) },
         serif: if s.left*60 > stem.h { std.num.min(upright*0.9,s.left.to_f64()*CAP_HEIGHT/stem.h.to_f64()) }
                else { 0.0 },
+        broad_bar: broad_bar,
         round_side: round_side,
         round_control: std.num.clamp(0.414+1.15*(shoulder-0.714),0.23,0.68)
     }
@@ -279,18 +292,19 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
         }
         if rank > 0 { uprights[rank.to_u64()] = box }
         if cp == 84 { cap = box }
-        if extended && cp == 79 && box.w >= 5 && box.h >= 8 &&
+        if cp == 79 && box.w >= 5 && box.h >= 8 &&
            has_counter(words[(start+4)..words.len()]) { round = box }
     }
     // Do not guess if the donor pair does not contain usable strokes.
     if cap.w >= 5 && cap.h >= 8 && stem.w >= 4 && stem.h >= 8 && opts[5] > 0 {
         let s = measure(ink,w,stem,cap,cut)
         if s.right > s.left && s.depth > 0 && s.depth < cap.h/3 {
+            let broad_bar = bar_span(round,cap,stem,s)
             let recipes: [u32; 5] = [70,69,76,73,72]
             for i in 0..5 {
                 let code = recipes[i]
                 if (opts[5] & (1 << i.to_u32())) != 0 && seen[code.to_u64()] == 0 {
-                    if !make(ink,w,stem,cap,uprights[2],s,cut,code,opts,mut words) { return 0 }
+                    if !make(ink,w,stem,cap,uprights[2],s,cut,code,broad_bar,opts,mut words) { return 0 }
                 }
             }
         }
@@ -301,7 +315,8 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             if donor.w < 4 || donor.h < 8 { continue }
             let s = measure(ink,w,donor,cap,cut)
             if s.right == s.left || s.depth == 0 || s.depth >= cap.h/3 { continue }
-            let style = capital_style(ink,w,donor,cap,round,s,cut,opts)
+            let broad_bar = bar_span(round,cap,donor,s)
+            let style = capital_style(ink,w,donor,cap,round,s,cut,broad_bar,opts)
             let recipes: [u32; 7] = [65,77,86,87,88,89,90]
             for code in recipes {
                 if seen[code.to_u64()] == 0 { angular(code,style,opts[1].to_i32(),mut words) }

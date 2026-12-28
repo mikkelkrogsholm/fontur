@@ -70,3 +70,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 13 · Use N as a width limit for bare E, F and L
 
 **Keep** Narrow gains 15.90, 16.18 and 24.92 points on E, F and L. Mono L also gains 12.95, while E loses 23.60 and F loses 3.04. Mean overlap for the five original suggestions rises from 80.08% to 81.81%. Three designs are unchanged. [Five design measurements](13.json)
+
+### 14 · Make room for narrow shapes when T spans more than O
+
+**Keep** A gradual width adjustment restores both E and F on Mono and recovers 16.39 points on J. Four designs are unchanged. Mono J remains 22.01 points below its trial 11 score, in part because it lacks the long top bar. [Five design measurements](14.json)
