@@ -46,3 +46,7 @@ Use `./build.sh` and `node tests/measure.cjs build/measure`. Set `FONTUR_FONTS` 
 ### 07 · Open the oval for C and G and splice a tail into Q
 
 **Keep** All five now reach 24 capitals. Clipped quadratic arcs keep the G counter open and Q distinct from the O sample. The 91 extra points per design increase hidden overlap by 9.48 points. Q is less convincing in Serif and Mono. [Five design measurements](07.json)
+
+### 08 · Adjust broad capitals to the proportions of T and O
+
+**Keep** T as wide as O and a bare stem suggest limited room for M and W. M gains 36.54 and 47.37 points in Narrow and Mono respectively. The change costs Narrow W 14.73 points and makes Mono W look squeezed, so W needs its own response. [Five design measurements](08.json)

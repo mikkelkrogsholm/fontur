@@ -11,6 +11,7 @@ struct CapitalStyle {
     round_width: f64 = 0.0
     round_side: f64 = 0.0
     round_control: f64 = 0.414
+    extension: f64 = 1.0
 }
 
 @derive(Copy)
@@ -220,6 +221,10 @@ priv fn capital_style(ink: [u8], stride: u64, stem: Sample, cap: Sample, round: 
         horizontal: std.num.clamp(s.depth.to_f64()*CAP_HEIGHT/cap.h.to_f64(),16.0,225.0),
         crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0),
         round_width: std.num.clamp(round_width*width_scale,260.0,1260.0),
+        // T normally occupies less space than O. Similar widths and a bare
+        // upright suggest a design with limited expansion for broad forms.
+        extension: if s.left*32 > stem.h { 1.0 }
+                   else { std.num.clamp((round_width/cap_width-0.94)/0.22,0.0,1.0) },
         round_side: round_side,
         round_control: std.num.clamp(0.414+1.15*(shoulder-0.714),0.23,0.68)
     }
