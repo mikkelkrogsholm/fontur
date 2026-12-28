@@ -1,0 +1,14 @@
+# Fontur
+
+Fontur's public interface, source, tests and documentation are in English. Blood implements type geometry, tracing and TrueType export. JavaScript hosts WebAssembly and handles browser I/O. Use `blood guide` and `blood guide std` for language details.
+
+## Design experiments
+
+Follow the Kontur workflow. The lead owns the goal, baseline, integration and quality decision. Delegate a single bounded change to one developer at a time in a separate checkout of the latest accepted version. Use GPT-6.2 Sol Medium by default, escalating to High for a concrete alternative that needs it.
+
+* Freeze the reference set before the first change. Never pass the names or hidden reference glyphs to the generator. Support new input by generalizing the design rules.
+* Count one iteration for a changed candidate measured on all five type designs. Reruns, infrastructure, unchanged measurements and commentary do not count. Keep the agreed limit, up to 20 for 0.2.
+* Run `./build.sh` (Blood check, test, lint, WebAssembly and bundling) and `node tests/measure.cjs build/rounds/NN` for every candidate. Review each row, each specimen and any large letter-level changes. Compare against both the fixed baseline and the best accepted candidate. Keep a recoverable copy of the best. Log the reason and any trade-offs, including rejected tests, in the English trial log. Change strategy after three unproductive attempts.
+* Continue autonomously until the goal, agreed limit or a real blocker. Test the final selection in the supported browsers, including held-out sources, and verify offline packaging. Keep GitHub Pages disabled until the owner decides to enable it.
+
+See docs/0.2 for the run, tests/designs/five.json for source fingerprints and tests/measure.cjs for scoring.

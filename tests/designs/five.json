@@ -1,0 +1,27 @@
+[
+  [
+    "Heavy",
+    "lato/Lato-Black.ttf",
+    "4ed66fa3928ae769205635c916b4f9e6a63f6a77f5d9693ac31a83d0d96ae1ef"
+  ],
+  [
+    "Narrow",
+    "dejavu/DejaVuSansCondensed.ttf",
+    "8b4d7f13947aa922594024f078cc9e89e8aa1ae6172150cbfe83f234be4f8985"
+  ],
+  [
+    "Slab",
+    "dejavu/DejaVuSerif-Bold.ttf",
+    "847b33e13925f19ff87e4d934d6b3cf7cac35ce16424f6f670e40c2f377cf2df"
+  ],
+  [
+    "Serif",
+    "liberation/LiberationSerif-Regular.ttf",
+    "705903ae1382f0150f115d6f10a30f5b2f3d6ade649c474afe6366c39174fb65"
+  ],
+  [
+    "Mono",
+    "liberation/LiberationMono-Regular.ttf",
+    "395fa5ab8d40c8eba390ced528744ea75a7f69aabf3e68b6f925ca0e39a27370"
+  ]
+]
