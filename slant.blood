@@ -7,6 +7,7 @@ fn shear_records(mut packet: [i32], slope: f64) -> bool {
     while at < packet.len() {
         let end = latin_record_end(packet,at)
         if end == 0 { return false }
+        if slope > 0.0 { separate_tangents(mut packet[at+4..end]) }
         let lo = 6000i32
         let hi = 0i32
         let low = 12000i32
@@ -33,19 +34,55 @@ fn shear_records(mut packet: [i32], slope: f64) -> bool {
 // for tracing and derive a tight box at the same threshold.
 fn neutral_sample(ink: [u8], w: u64, box: Sample, slope: f64, cut: u8,
                   mut strip: [u8], stride: u64, row: u64) -> Sample {
+    if box.w == 0 { return Sample {} }
     let left = stride
     let right = 0u64
     for y in 0..box.h {
-        let shift = (slope*y.to_f64()+0.5).to_u64()
-        for x in 0..box.w {
-            let value = ink[(box.y+y)*w+box.x+x]
-            strip[(row+y)*stride+shift+x] = value
+        let offset = slope*y.to_f64()
+        let shift = offset.to_u64()
+        let frac = offset-shift.to_f64()
+        let extra = if frac > 0.0 { 1u64 } else { 0u64 }
+        let src = (box.y+y)*w+box.x
+        let dst = (row+y)*stride
+        for x in 0..(box.w+extra) {
+            // Treat samples beyond either edge as zero.
+            let current = if x < box.w { ink[src+x].to_f64() } else { 0.0 }
+            let previous = if x > 0 { ink[src+x-1].to_f64() } else { 0.0 }
+            let value = (current*(1.0-frac)+previous*frac+0.5).to_u8()
+            let col = shift+x
+            strip[dst+col] = value
             if value >= cut {
-                left = std.num.min(left,shift+x)
-                right = std.num.max(right,shift+x+1)
+                left = std.num.min(left,col)
+                right = std.num.max(right,col+1)
             }
         }
     }
     if right <= left { return Sample {} }
     Sample { x: left, y: row, w: right-left, h: box.h }
+}
+
+// A stem can reverse into a quadratic at a cusp. Independent integer
+// rounding may move the handle through the stem. Bias it one unit toward
+// the bowl before applying the shear, preserving the stem and endpoint.
+priv fn separate_tangents(mut points: [i32]) {
+    let n = points.len()/3
+    if n < 4 { return }
+    for i in 0..n {
+        let c = 3*i
+        if points[c+2] != 0 { continue }
+        for side in 0..2u64 {
+            if c < 6 || c+6 >= points.len() { continue }
+            if points[c-4] >= 2 || points[c-1] >= 2 || points[c+5] >= 2 { continue }
+            let v = if side == 0 { c+3 } else { c-3 }
+            let a = if side == 0 { c+6 } else { c-6 }
+            let b = if side == 0 { c-3 } else { c+3 }
+            if points[v+2] != 1 || (points[a+2]&1) == 0 { continue }
+            if points[c] != points[v] || points[c] != points[a] { continue }
+            if (points[c+1]-points[v+1])*(points[a+1]-points[v+1]) <= 0 { continue }
+            if points[b] != points[c] {
+                points[c] += if points[b] > points[c] { 1 } else { -1 }
+                break
+            }
+        }
+    }
 }

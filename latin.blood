@@ -290,9 +290,9 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
     if out.len() < words.len() { return 0 }
     let index = latin_records(words)
     if index.len() == 0 { return 0 }
-    // A constructed H provides two clean parallel edges in the packet.
+    // A supplied or constructed H provides two clean parallel edges in the packet.
     let h = latin_record(words,index,72)
-    if h.len() > 0 && h[3] == 1 {
+    if h.len() > 0 {
         let lower = latin_scan(h,165.0,false)
         let upper = latin_scan(h,555.0,false)
         let slope = (upper.left-lower.left+upper.right-lower.right)/780.0
