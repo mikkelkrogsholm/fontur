@@ -1,0 +1,26 @@
+namespace fontur
+
+// One simple outline at 1000 units per em. The host keeps glyph order,
+// substitutions and positioning tables. Coordinates stay in the source frame.
+@export("ft_pen")
+pub fn pen_outline(src: [i32], weight: i32, mut out: [i32]) -> u32 {
+    if src.len() < 13 || src.len() > 772 || out.len() < src.len() ||
+       drawing_end(src,0,true) != src.len() { return 0 }
+    for i in 0..src.len() { out[i] = src[i] }
+    if weight == 400 { return src.len().to_u32() }
+    let delta = match weight {
+        300 => -5.0f64
+        500 => 4.0
+        700 => 9.0
+        900 => 16.0
+        _ => 0.0
+    }
+    if delta == 0.0 { return 0 }
+    let field = normal_field(src,34.0)
+    for step in [16i32,14,12,10,8,6,4,2,1] {
+        let scale = step.to_f64()/16.0
+        if !weight_candidate(src,field,delta*scale,true,mut out[0..src.len()]) { continue }
+        return src.len().to_u32()
+    }
+    0
+}

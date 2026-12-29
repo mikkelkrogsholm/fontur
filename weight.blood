@@ -46,7 +46,7 @@ priv fn signed_area(p: [i32]) -> f64 {
 
 // Reject a change that flips a contour, closes a counter or reverses
 // the requested change in total ink. Keep placement relative to the baseline.
-priv fn weight_candidate(src: [i32], field: [Point], delta: f64, mut dst: [i32]) -> bool {
+priv fn weight_candidate(src: [i32], field: [Point], delta: f64, pen: bool, mut dst: [i32]) -> bool {
     let first = 4u64
     let low = 6000i32
     let high = 0i32
@@ -61,7 +61,7 @@ priv fn weight_candidate(src: [i32], field: [Point], delta: f64, mut dst: [i32])
             let v = field[(at-4)/3]
             let p = xy(src[at].to_f64()+v.x*delta,src[at+1].to_f64()+v.y*delta)
             let x = (if p.x < 0.0 { p.x-0.5 } else { p.x+0.5 }).to_i32()
-            let y = std.num.clamp(p.y,-180.0,1200.0)
+            let y = if pen { p.y } else { std.num.clamp(p.y,-180.0,1200.0) }
             dst[at] = x
             dst[at+1] = (if y < 0.0 { y-0.5 } else { y+0.5 }).to_i32()
             dst[at+2] = src[at+2]
@@ -88,7 +88,7 @@ priv fn weight_candidate(src: [i32], field: [Point], delta: f64, mut dst: [i32])
 }
 
 // Blend normals at nearby handles to keep short segments moving together.
-priv fn normal_field(src: [i32]) -> Vec<Point> {
+priv fn normal_field(src: [i32], radius: f64) -> Vec<Point> {
     let normals: Vec<Point> = []
     let first = 4u64
     while first < src.len() {
@@ -109,7 +109,7 @@ priv fn normal_field(src: [i32]) -> Vec<Point> {
         let total = 0.0
         for j in 0..normals.len() {
             let v = diff(weight_point(src,4+3*i),weight_point(src,4+3*j))
-            let factor = 1.0-(v.x*v.x+v.y*v.y)/6400.0
+            let factor = 1.0-(v.x*v.x+v.y*v.y)/(radius*radius)
             if factor <= 0.0 { continue }
             let w = factor*factor*factor
             sum = xy(sum.x+w*normals[j].x,sum.y+w*normals[j].y)
@@ -144,20 +144,20 @@ priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i
         for i in at..end { result[i] = words[i] }
         let changed = false
         if words[at+2] <= 256 {
-            let field = normal_field(words[at..end])
+            let field = normal_field(words[at..end],80.0)
             for step in [29i32,23,17,12,9,7,5,3,2,1] {
                 if delta < 0.0 && step > 12 { continue }
                 let distance = if delta < 0.0 { -step.to_f64() } else { step.to_f64() }
                 let valid = true
                 for target in [29.0f64,17.0,7.0] {
-                    if !weight_candidate(words[at..end],field,distance*target/29.0,mut result[at..end]) {
+                    if !weight_candidate(words[at..end],field,distance*target/29.0,false,mut result[at..end]) {
                         valid = false
                         break
                     }
                     if delta < 0.0 { break }
                 }
                 if !valid { continue }
-                if delta > 7.0 && !weight_candidate(words[at..end],field,distance*delta/29.0,mut result[at..end]) { continue }
+                if delta > 7.0 && !weight_candidate(words[at..end],field,distance*delta/29.0,false,mut result[at..end]) { continue }
                 changed = true
                 break
             }
@@ -175,7 +175,7 @@ priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i
                         field[i] = if close > 3 { xy(0.0,0.0) } else { xy(field[i].x,0.0) }
                     }
                     for step in [9i32,5,3,1] {
-                        if weight_candidate(words[at..end],field,-step.to_f64(),mut result[at..end]) {
+                        if weight_candidate(words[at..end],field,-step.to_f64(),false,mut result[at..end]) {
                             changed = true
                             break
                         }
