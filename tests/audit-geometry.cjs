@@ -26,6 +26,7 @@ const dir=process.argv[2];
     }
     return {ch,stats,direct};
    }),paths);
+   assert.equal(rows.filter(r=>r.direct>0).length,29);
    assert.ok(rows.every(r=>r.stats[0]<=100&&r.stats[1]>0));
    console.log(name,rows.length,'analysed, rejected on reimport',rows.filter(r=>r.direct===false).map(r=>r.ch).join(''));
    report[name]=rows;

@@ -818,13 +818,14 @@ function sameOutline(left,right){
 function contextRecords(ch,workspace=reviewWorkspace()){
   return workspace.context?.forms[ch]??[];
 }
-function contextFormError(ch,record){
+function contextFormError(ch,record,primary=false){
   if(!contextLetter(ch))return 'Alternates are available for A–Z, Æ, Ø, Å and their lowercase letters.';
   const saved=contextRecords(ch);
   if(sameOutline(face.records.get(ch),record))return 'This outline matches the current drawing.';
   if(saved.some(form=>sameOutline(form,record)))return 'This alternate is already saved.';
-  if(saved.length>=contextFormLimit)return 'Remove an alternate before keeping another for '+ch+'.';
-  if(record.length>remainingProjectDrawingWords())return 'The project has too much drawing data. Remove a saved alternate before adding another.';
+  if(!primary&&saved.length>=contextFormLimit)return 'Remove an alternate before keeping another for '+ch+'.';
+  const credit=primary?(reviewWorkspace().edits[ch]?.accepted?.length??0):0;
+  if(record.length>remainingProjectDrawingWords()+credit)return 'The project has too much drawing data. Remove a saved alternate before adding another.';
   return '';
 }
 function keepContextForm(ch,record){
@@ -848,13 +849,14 @@ async function importAlternate(file,direct=false){
     const image=direct?await file.text():await readImage(url);
     if(!current())return;
     const record=direct?fitOutline(image,base):traceAlternate(image.dark,image.w,fixed?128:+$('threshold').value,base);
-    const error=contextFormError(ch,record);
+    const primary=direct&&base[3]&&!reviewWorkspace().edits[ch]?.locked;
+    const error=contextFormError(ch,record,primary);
     if(error)throw Error(error);
     reviewDraft={key,record,base,glyph:unpack(record).get(ch),imported:true,direct};
     renderReview();
     if(view==='source')changeView('type');
     else paint();
-    $('reviewKeepAlternate').focus();
+    $(primary?'reviewAccept':'reviewKeepAlternate').focus();
   }catch(error){if(current())notify(error.message)}
   finally{if(url)URL.revokeObjectURL(url)}
 }
@@ -942,7 +944,8 @@ function contextExample(ch){
 }
 function renderContextReview(ch,proposed){
   const saved=contextRecords(ch);
-  $('reviewKeepAlternate').hidden=!proposed||!contextLetter(ch);
+  $('reviewKeepAlternate').hidden=!proposed||!contextLetter(ch)||
+    (canAcceptOutline(ch)&&saved.length>=contextFormLimit);
   $('reviewAlternates').hidden=!saved.length;
   if(!saved.length)return;
   const current=face.records.get(ch);
@@ -1021,7 +1024,9 @@ function renderReview(){
   $('reviewDiscard').hidden=!proposed;
   $('reviewKeepAlternate').classList.toggle('primary',imported);
   $('reviewRevert').hidden=!revised||locked||!!proposed;
-  $('reviewNote').textContent=acceptOutline?'Check the fit, then accept the imported drawing or keep it as an alternate.':
+  $('reviewNote').textContent=acceptOutline&&contextRecords(ch).length>=contextFormLimit?
+    'Accept to replace the current drawing and keep all saved alternates.':
+    acceptOutline?'Check the fit, then accept the imported drawing or keep it as an alternate.':
     imported?'Check the fit, then keep the imported drawing as an alternate.':
     locked?'The outline and advance stay fixed as family settings change.':
     !g.made?(contextLetter(ch)?'The source drawing is protected. Import artwork to add an alternate.':

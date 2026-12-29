@@ -24,12 +24,22 @@ async function check(name){
   assert.ok(await page.isHidden('#reviewAccept'));
   await press('#reviewDiscard');
   await press('#reviewLock');
+  for(let n=0;n<5;n++){
+    await page.setInputFiles('#outlineFile',{name:'box.svg',mimeType:'image/svg+xml',
+      buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h'+(40+n*4)+'v100H0Z"/></svg>')});
+    await page.waitForSelector('#reviewProposedFigure');
+    await press('#reviewKeepAlternate');
+  }
+  const before=await page.evaluate(()=>contextRecords('D'));
+  assert.equal(before.length,5);
   await load();
+  assert.ok(await page.isHidden('#reviewKeepAlternate'));
   const d=await page.evaluate(()=>reviewDraft.glyph.d);
   await press('#reviewAccept');
   const saved=await download(page,'#saveProject');
   assert.equal(JSON.parse(saved.bytes).version,5);
   await open(page,saved);
+  assert.deepEqual(await page.evaluate(()=>contextRecords('D')),before);
   assert.ok((await download(page,'#save')).bytes.toString().includes(d));
   await press('#export');
   await page.waitForFunction(()=>document.querySelector('#exportProof').style.fontFamily==='CurrentProof');
