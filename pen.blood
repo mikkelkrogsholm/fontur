@@ -10,13 +10,12 @@ pub fn pen_outline(src: [i32], mut out: [i32]) -> u32 {
     if n < 13 || n > 772 || out.len() < 4*n || drawing_end(src,0,true) != n { return 0 }
     for i in 0..(4*n) { out[i] = src[i%n] }
     let field = normal_field(src,34.0)
-    let light = false
-    for step in [5i32,4,3,2,1] {
+    let light = for step in [5i32,4,3,2,1] {
         if weight_candidate(src,field,-step.to_f64(),true,mut out[0..n]) {
-            light = true
-            break
+            break true
         }
     }
+    else { false }
     if !light { return 0 }
     // A broader blend near crowded strokes can leave room to expand.
     // Prefer a narrow kernel wherever the full progression is already safe.

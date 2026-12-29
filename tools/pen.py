@@ -1,6 +1,7 @@
 """Generate static pen weights for an unhinted simple TrueType font locally."""
 from pathlib import Path
-import json,subprocess,sys,shutil
+import json,subprocess,sys,shutil,tempfile
+from fontTools.pens.areaPen import AreaPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
@@ -40,14 +41,44 @@ def metadata(f,w):
     os.usWinAscent=max(os.usWinAscent,max(g.yMax for g in glyphs))
     os.usWinDescent=max(os.usWinDescent,-min(g.yMin for g in glyphs))
 
+def audit(font,paths,names):
+    previous={}
+    for weight,path in paths.items():
+        face=TTFont(path)
+        if face.getGlyphOrder()!=font.getGlyphOrder() or face['OS/2'].usWeightClass!=weight:
+            raise ValueError('Unexpected glyph order or weight')
+        for tag in ('cmap','GSUB','GPOS','GDEF'):
+            if tag in font and font.getTableData(tag)!=face.getTableData(tag):
+                raise ValueError('Unexpected change in '+tag)
+        gs=face.getGlyphSet()
+        for name in names:
+            pen=AreaPen(gs)
+            gs[name].draw(pen)
+            ink=-pen.value
+            if ink<=previous.get(name,0):
+                raise ValueError('No safe weight progression for '+name)
+            previous[name]=ink
+
 def build(src,dest):
+    if dest.exists():raise FileExistsError(dest)
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        stage=Path(tmp)/'family'
+        generate(src,stage)
+        stage.rename(dest)
+
+def generate(src,dest):
     font=TTFont(src)
+    if font['OS/2'].usWeightClass!=400 or font['OS/2'].fsSelection & 33:
+        raise ValueError('Expected an upright Regular source')
     names,packets=zip(*records(font))
+    paths={}
     output=json.loads(subprocess.check_output(['node',Path(__file__).with_suffix('.cjs')],
                           input=json.dumps(packets).encode()))
     dest.mkdir(mode=0o700,parents=True,exist_ok=False)
     for w,style in styles.items():
         path=dest/(src.stem+'-'+style+'.ttf')
+        paths[w]=path
         if w==400:
             shutil.copyfile(src,path)
             continue
@@ -64,7 +95,8 @@ def build(src,dest):
         if len(held)==len(names):raise ValueError('No safe outlines')
         metadata(f,w)
         f.save(path)
-        print(style,'unchanged',len(held),held[:10])
+    audit(font,paths,names)
+    print(len(paths),'styles checked,',len(names),'drawings each')
 
 if __name__=='__main__':
     build(Path(sys.argv[1]),Path(sys.argv[2]))
