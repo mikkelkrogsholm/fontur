@@ -75,3 +75,7 @@ fn italic_f(s: LatinStyle, mut words: Vec<i32>) {
     close_round(mut words)
 }
 
+// Retain the upper arch if two counters have ample vertical space.
+priv fn single_storey(s: LatinStyle) -> bool {
+    s.slanted && s.stem*4.0 >= s.x_height
+}
