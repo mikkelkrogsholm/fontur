@@ -133,4 +133,3 @@ pub fn structure(mut mask: [u8], width: u32, mut out: [u32]) -> u32 {
     out[4] = dots
     return 1
 }
-

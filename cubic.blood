@@ -73,4 +73,3 @@ pub fn reduce_cubics(src: [f64], mut dst: [f64]) -> u64 {
     }
     w
 }
-
