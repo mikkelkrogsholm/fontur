@@ -5,6 +5,7 @@ const LATIN_MAX_WORDS: u64 = 1200000
 const LATIN_CODE_LIMIT: u64 = 65535
 
 struct LatinStyle {
+    slanted: bool = false
     x_height: f64 = 510.0
     ascender: f64 = 720.0
     descent: f64 = 172.0
@@ -295,16 +296,17 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
         let neutral = Vec.filled<i32>(words.len(),0)
         for i in 0..words.len() { neutral[i] = words[i] }
         if !shear_records(mut neutral,-slope) { return 0 }
-        let n = latin_construct(neutral,index,mut out).to_u64()
+        let n = latin_construct(neutral,index,true,mut out).to_u64()
         if n < words.len() || !shear_records(mut out[words.len()..n],slope) { return 0 }
         for i in 0..words.len() { out[i] = words[i] }
         return n.to_u32()
     }
-    latin_construct(words,index,mut out)
+    latin_construct(words,index,false,mut out)
 }
 
-priv fn latin_construct(words: [i32], index: [u64], mut out: [i32]) -> u32 {
+priv fn latin_construct(words: [i32], index: [u64], slanted: bool, mut out: [i32]) -> u32 {
     let style = latin_style(words,index)
+    style.slanted = slanted
     let result: Vec<i32> = []
     for value in words { result.push(value) }
     for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {

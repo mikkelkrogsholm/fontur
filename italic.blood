@@ -1,0 +1,77 @@
+namespace fontur
+
+fn italic_a(s: LatinStyle, mut words: Vec<i32>) {
+    let h = s.x_height
+    let w = std.num.max(s.round_width,s.stem+s.wall+85.0)
+    let stem = w-s.stem*0.90
+    let top = h+s.overshoot
+    let floor = -s.overshoot
+    let center = stem*0.47
+    let crown = xy(center,top)
+    let bottom = xy(center,floor)
+    let left = xy(0.0,h*0.50)
+    let join = xy(stem,h*0.115)
+
+    lower_at(crown,mut words)
+    lower_turn(crown,xy(stem,top),xy(stem,h*0.865),s,mut words)
+    if s.serif > 0.0 {
+        lower_at(xy(stem,h*0.97),mut words)
+        lower_at(xy(w+s.serif*0.46,h*0.995),mut words)
+        lower_at(xy(w+s.serif*0.46,h-s.serif_depth*0.64),mut words)
+        lower_at(xy(w,h-s.serif_depth*0.64),mut words)
+    } else {
+        lower_at(xy(stem,h),mut words)
+        lower_at(xy(w,h),mut words)
+    }
+    stem_right_foot(w,0.0,s.serif*0.47,s,mut words)
+    lower_at(xy(stem,0.0),mut words)
+    lower_at(join,mut words)
+    lower_turn(join,xy(stem,floor),bottom,s,mut words)
+    lower_turn(bottom,xy(0.0,floor),left,s,mut words)
+    quarter_controls(quarter(left,xy(0.0,top),crown,s.control),0.0,mut words)
+    close_round(mut words)
+
+    let cx = std.num.clamp(center,s.wall*0.77+24.0,stem-22.0)
+    let rx = std.num.min(cx-s.wall*0.72,stem+s.stem*0.08-cx)
+    ring(cx,(top+floor)*0.5,rx,(top-floor)*0.5-s.bar*0.94,s.control,true,mut words)
+}
+
+fn italic_f(s: LatinStyle, mut words: Vec<i32>) {
+    let x = std.num.max(s.serif,s.stem*0.43)
+    let stem = x+s.stem
+    let roof = s.ascender+s.overshoot*0.45
+    let width = std.num.max(s.round_width*0.72,stem+s.wall*0.68+58.0)
+    let reach = width-stem
+    let y = s.x_height
+    let bar = s.bar*0.74
+    let xbar = stem+reach*0.66
+    let bend = xy(x,y+(roof-y)*0.46)
+    let crown = xy(stem+reach*0.21,roof)
+    let inner = xy(crown.x+reach*0.04,roof-std.num.min(s.bar*0.73,(roof-y)*0.42))
+    let floor = -s.descent
+    let turn = floor*0.26
+    let toe = x-s.stem*0.80
+    let inside = floor+std.num.min(bar,s.descent*0.42)
+
+    lower_at(xy(x,turn),mut words)
+    lower_at(xy(x,y-bar),mut words)
+    lower_at(xy(0.0,y-bar),mut words)
+    lower_at(xy(0.0,y),mut words)
+    lower_at(xy(x,y),mut words)
+    lower_at(bend,mut words)
+    lower_turn(bend,xy(x,roof),crown,s,mut words)
+    latin_quad(xy(width-reach*0.15,roof),xy(width,roof-reach*0.12),mut words)
+    lower_at(xy(width-reach*0.15,inner.y-reach*0.08),mut words)
+    latin_quad(xy(inner.x+reach*0.28,inner.y),inner,mut words)
+    lower_turn(inner,xy(stem,inner.y),xy(stem,y+(inner.y-y)*0.53),s,mut words)
+    lower_at(xy(stem,y),mut words)
+    lower_at(xy(xbar,y),mut words)
+    lower_at(xy(xbar,y-bar),mut words)
+    lower_at(xy(stem,y-bar),mut words)
+    lower_at(xy(stem,turn),mut words)
+    lower_turn(xy(stem,turn),xy(stem,floor),xy(toe,floor),s,mut words)
+    lower_at(xy(toe,inside),mut words)
+    quarter_controls(quarter(xy(toe,inside),xy(x,inside),xy(x,turn),s.control),0.0,mut words)
+    close_round(mut words)
+}
+

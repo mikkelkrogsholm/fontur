@@ -206,7 +206,12 @@ priv fn lower_ae(s: LatinStyle, mut words: Vec<i32>) {
 }
 
 priv fn lower_aring(s: LatinStyle, mut words: Vec<i32>) {
-    let a = lower_a(s,mut words)
+    let a = LowerA {}
+    if s.slanted {
+        italic_a(s,mut words)
+        a.width = std.num.max(s.round_width,s.stem+s.wall+85.0)
+        a.crown = xy(a.width*0.43,s.x_height+s.overshoot)
+    } else { a = lower_a(s,mut words) }
     let bottom = a.crown.y+std.num.clamp(s.wall*0.15,19.0,32.0)
     let ry = std.num.clamp((s.ascender-bottom)*0.42,43.0,70.0)
     let rx = ry*1.06
@@ -303,7 +308,7 @@ priv fn lower_g(s: LatinStyle, mut words: Vec<i32>) {
     let crown = xy(center,top)
     let bottom = xy(center,floor)
     let join = xy(stem,h*0.115)
-    let deep = xy(stem*0.47,low)
+    let deep = xy(stem*(if s.slanted { 0.60 } else { 0.47 }),low)
     let inner_deep = xy(deep.x,low+std.num.min(s.bar*0.89,s.descent*0.57))
     let outer_bend = xy(w,-h*0.042)
     let inside_bend = xy(stem,-h*0.038)
@@ -323,7 +328,7 @@ priv fn lower_g(s: LatinStyle, mut words: Vec<i32>) {
     }
     lower_at(outer_bend,mut words)
     lower_turn(outer_bend,xy(w,low),deep,s,mut words)
-    quarter_slice(outer_hook,0.0,0.83,0.0,mut words)
+    quarter_slice(outer_hook,0.0,if s.slanted { 0.72 } else { 0.83 },0.0,mut words)
     lower_at(quarter_at(inner_hook,0.80),mut words)
     quarter_slice(inner_hook,0.80,0.0,0.0,mut words)
     lower_turn(inner_deep,xy(stem,inner_deep.y),inside_bend,s,mut words)
@@ -544,10 +549,10 @@ priv fn lower_s(s: LatinStyle, mut words: Vec<i32>) {
 fn latin_rest(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
     let at = latin_begin(cp,mut words)
     match cp {
-        97 => { lower_a(s,mut words) }
+        97 => { if s.slanted { italic_a(s,mut words) } else { lower_a(s,mut words) } }
         99 => lower_c(s,mut words)
         101 => lower_e(s,mut words)
-        102 => lower_f(s,mut words)
+        102 => { if s.slanted { italic_f(s,mut words) } else { lower_f(s,mut words) } }
         103 => lower_g(s,mut words)
         107 => lower_k(s,mut words)
         115 => lower_s(s,mut words)
