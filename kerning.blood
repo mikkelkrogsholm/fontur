@@ -55,7 +55,12 @@ fn optical_pairs(words: [i32], index: [u64]) -> Vec<i32> {
     let pairs: Vec<i32> = []
     let h = latin_record(words,index,72)
     if h.len() == 0 { return [] }
+    // A user-set crossbar can cover the first scan. Probe both halves.
     let stem = latin_scan(h,200.0,false)
+    for y in [520.0f64,155.0,565.0,320.0,415.0] {
+        if stem.count >= 4 { break }
+        stem = latin_scan(h,y,false)
+    }
     if stem.count < 4 { return [] }
     let target = std.num.clamp(h[1].to_f64()+stem.left-stem.right,55.0,210.0)
     let lefts: Vec<i32> = []
