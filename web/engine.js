@@ -132,3 +132,17 @@ function unpack(packet){
   }
   return map;
 }
+
+// One Blood computation per immutable face packet. Alternate glyph IDs
+// are outside the base pair table in both preview and exported fonts.
+const pairCache=new WeakMap();
+function opticalPairs(packet){
+  if(pairCache.has(packet))return pairCache.get(packet);
+  const {e,buffer}=runtime(),out=buffer(new Int32Array(3*9*14));
+  const n=e.ft_pairs(...buffer(packet),...out);
+  const words=new Int32Array(e.memory.buffer,out[0],n);
+  const pairs=new Map();
+  for(let i=0;i<n;i+=3)pairs.set(String.fromCodePoint(words[i],words[i+1]),words[i+2]);
+  pairCache.set(packet,pairs);
+  return pairs;
+}

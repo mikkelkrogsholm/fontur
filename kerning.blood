@@ -1,0 +1,118 @@
+namespace fontur
+
+fn pair_shift(left: [i32], right: [i32], target: f64) -> i32 {
+    let l = latin_bounds(left)
+    let r = latin_bounds(right)
+    let bottom = std.num.max(l.bottom,r.bottom)
+    let top = std.num.min(l.top,r.top)
+    if top <= bottom { return 0 }
+
+    let advance = left[1].to_f64()
+    let gaps = Vec.filled<f64>(25,0.0)
+    let count: u64 = 0
+    let previous_left = 0.0
+    let previous_right = 0.0
+    let edge_motion = 0.0
+    for i in 0..25 {
+        let y = bottom+(top-bottom)*(i.to_f64()+0.5)/25.0
+        let a = latin_scan(left,y,false)
+        let b = latin_scan(right,y,false)
+        if a.count < 2 || b.count < 2 { continue }
+        if count != 0 {
+            let da = a.right-previous_left
+            let db = b.left-previous_right
+            edge_motion = std.num.max(edge_motion,std.num.max(da,-db))
+            edge_motion = std.num.max(edge_motion,std.num.max(-da,db))
+        }
+        previous_left = a.right
+        previous_right = b.left
+
+        let gap = advance+b.left-a.right
+        let j = count
+        while j > 0 {
+            if gaps[j-1] <= gap { break }
+            gaps[j] = gaps[j-1]
+            j -= 1
+        }
+        gaps[j] = gap
+        count += 1
+    }
+    if count < 18 { return 0 }
+
+    let half = count/2
+    let sum = 0.0
+    for i in 0..half { sum += gaps[i] }
+    let excess = sum/half.to_f64()-target
+    // Reserve extra clearance for corners between sample heights.
+    let clearance = gaps[0]-28.0-10.0-edge_motion
+    let cap = std.num.min(95.0,advance/5.0)
+    if !(excess >= 6.0) { return 0 }
+    let shift = std.num.min(excess,std.num.min(cap,clearance))
+    if shift < 6.0 { return 0 }
+    -shift.to_i32()
+}
+
+// Latin pairs with overhangs or opposing diagonals. Records are walked in
+// packet order, which is also the TrueType writer's ascending glyph order.
+fn optical_pairs(words: [i32], index: [u64]) -> Vec<i32> {
+    let pairs: Vec<i32> = []
+    let h = latin_record(words,index,72)
+    if h.len() == 0 { return [] }
+    let stem = latin_scan(h,200.0,false)
+    if stem.count < 4 { return [] }
+    let target = std.num.clamp(h[1].to_f64()+stem.left-stem.right,55.0,210.0)
+    let lefts: Vec<i32> = []
+    let rights: Vec<i32> = []
+    let p = 0u64
+    while p < words.len() {
+        let c = words[p]
+        if words[p+2] <= 256 {
+            if c == 65 || c == 70 || c == 76 || c == 80 || c == 84 || c == 86 ||
+               c == 87 || c == 89 || c == 197 { lefts.push(c) }
+            if c == 65 || c == 79 || c == 84 || c == 86 || c == 87 || c == 89 ||
+               c == 97 || c == 101 || c == 111 || c == 117 || c == 121 || c == 197 ||
+               c == 230 || c == 248 { rights.push(c) }
+        }
+        p += 4+3*words[p+2].to_u64()
+    }
+    for a in lefts {
+        let left = latin_record(words,index,a.to_u64())
+        for b in rights {
+            let right = latin_record(words,index,b.to_u64())
+            let shift = pair_shift(left,right,target)
+            if shift == 0 { continue }
+            pairs.push(a)
+            pairs.push(b)
+            pairs.push(shift)
+        }
+    }
+    move pairs
+}
+
+@export("ft_pairs")
+pub fn preview_pairs(words: [i32], mut out: [i32]) -> u32 {
+    let index = latin_records(words)
+    if index.len() == 0 { return 0 }
+    let pairs = optical_pairs(words,index)
+    if pairs.len() > out.len() { return 0 }
+    for i in 0..pairs.len() { out[i] = pairs[i] }
+    pairs.len().to_u32()
+}
+
+fn write_pairs(mut b: Vec<u8>, pairs: [i32], ids: [i32]) {
+    let count = (pairs.len()/3).to_i32()
+    let power = 1i32
+    let exponent = 0i32
+    while power*2 <= count {
+        power *= 2
+        exponent += 1
+    }
+    for field in [0i32,1,0,14+6*count,1,count,6*power,exponent,6*(count-power)] {
+        short(mut b,field)
+    }
+    for i in 0..(pairs.len()/3) {
+        short(mut b,ids[pairs[3*i].to_u64()])
+        short(mut b,ids[pairs[3*i+1].to_u64()])
+        short(mut b,pairs[3*i+2])
+    }
+}

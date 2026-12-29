@@ -275,15 +275,18 @@ priv fn font_character(mut ids: Vec<i32>, expanded: bool, cp: i32, gid: i32) {
 priv fn tables(words: [i32], family: [u8], alternates: [i32]) -> Vec<u8> {
     let contextual = alternates.len() != 0
     let extra: u64 = if contextual { 1 } else { 0 }
-    let buf = Vec.filled<u8>(172+16*extra,0)
-    put(mut buf,0,65536)
-    put(mut buf,4,if contextual { 0x000b0080 } else { 0x000a0080 })
-    put(mut buf,8,if contextual { 0x00030030 } else { 0x00030020 })
     let missing: [i32; 24] = [40,0,1,40,720,1,480,720,1,480,0,3,
                                96,56,1,424,56,1,424,664,1,96,664,3]
     let expanded = expanded_font(words)
     let latin_index: Vec<u64> = if expanded || contextual { latin_records(words) } else { [] }
     if (expanded || contextual) && latin_index.len() == 0 { return [] }
+    let pairs: Vec<i32> = if expanded { optical_pairs(words,latin_index) } else { [] }
+    let kern = if pairs.len() > 0 { 1u64 } else { 0u64 }
+    let additions = extra+kern
+    let buf = Vec.filled<u8>(172+16*additions,0)
+    put(mut buf,0,65536)
+    put(mut buf,4,0x000a0080+65536*additions.to_u32())
+    put(mut buf,8,0x00030020+16*additions.to_u32())
     let ids = Vec.filled<i32>(if expanded { LATIN_CODE_LIMIT } else { 256 },0)
     ids[32] = 1
     if expanded { ids[160] = 1 }
@@ -381,23 +384,28 @@ priv fn tables(words: [i32], family: [u8], alternates: [i32]) -> Vec<u8> {
     }
     record(mut buf,5+extra,"hmtx",at)
     at = buf.len()
+    if kern != 0 {
+        write_pairs(mut buf,pairs,ids)
+        record(mut buf,6+extra,"kern",at)
+        at = buf.len()
+    }
     for offset in offsets { long(mut buf,offset) }
-    record(mut buf,6+extra,"loca",at)
+    record(mut buf,6+additions,"loca",at)
     at = buf.len()
     long(mut buf,65536)
     let maxp: [i32; 14] = [total,peak.count,peak.rings,0,0,1,0,0,0,0,0,0,0,0]
     for v in maxp { short(mut buf,v) }
-    record(mut buf,7+extra,"maxp",at)
+    record(mut buf,7+additions,"maxp",at)
     at = buf.len()
     naming(mut buf,family)
-    record(mut buf,8+extra,"name",at)
+    record(mut buf,8+additions,"name",at)
     at = buf.len()
     long(mut buf,196608)
     long(mut buf,0)
     short(mut buf,-90)
     short(mut buf,50)
     for i in 0..5 { long(mut buf,0) }
-    record(mut buf,9+extra,"post",at)
+    record(mut buf,9+additions,"post",at)
     if contextual {
         at = buf.len()
         write_context(mut buf,forms,metrics.len())

@@ -408,11 +408,16 @@ function layout(live=false,str=previewText()){
   let width=0,points=0;
   const chars=[...str];
   const forms=contextFormsFor(str);
+  const pairs=fullLatin?opticalPairs(face.packet):null;
+  let previous="";
   for(const [i,ch] of chars.entries()){
-    if(ch===' '||(fullLatin&&blankSpace(ch))){width+=290;continue}
+    if(ch===' '||(fullLatin&&blankSpace(ch))){width+=290;previous='';continue}
     if(fullLatin&&ch===softHyphen&&chars.length>1)continue;
     const g=glyphForPreview(ch,live,forms?.[i]);
     if(!g){missing.add(ch);continue}
+    const current=g===face.glyphs.get(ch)?ch:'';
+    if(previous&&current)width+=pairs?.get(previous+current)??0;
+    previous=current;
     items.push({g,x:width});
     width+=g.advance;points+=g.count;
   }
