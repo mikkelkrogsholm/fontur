@@ -1,0 +1,48 @@
+namespace fontur
+
+priv fn proof_point(p: Point, mut path: Vec<f64>) {
+    let n = path.len()
+    if n > 0 && path[n-1] != 3.0 && path[n-3] == p.x && path[n-2] == p.y { return }
+    path.push(p.x)
+    path.push(p.y)
+    path.push(1.0)
+}
+
+// Compare actual contours, including implied midpoints and closing curves.
+// An off-curve last control also carries the end-of-contour flag.
+priv fn safe_weight(record: [i32]) -> bool {
+    let path: Vec<f64> = []
+    let first = 4u64
+    while first < record.len() {
+        let end = first
+        while (record[end+2]&2) == 0 { end += 3 }
+        let start = weight_point(record,first)
+        let last = start
+        let base = path.len()
+        proof_point(start,mut path)
+        let i = first+3
+        while i <= end {
+            let p = weight_point(record,i)
+            if (record[i+2]&1) != 0 {
+                proof_point(p,mut path)
+                last = p
+                i += 3
+                continue
+            }
+            let next = if i == end { first } else { i+3 }
+            let q = weight_point(record,next)
+            let on = (record[next+2]&1) != 0
+            let target = if on { q } else { interpolate(p,q,0.5) }
+            for step in 1..7 {
+                proof_point(bezier(last,p,target,step.to_f64()/6.0),mut path)
+            }
+            last = target
+            i += if on { 6 } else { 3 }
+        }
+        if path.len()-base < 9 { return false }
+        let stop = path.len()-1
+        path[stop] = 3.0
+        first = end+3
+    }
+    simple_edges(path)
+}

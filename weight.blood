@@ -81,13 +81,11 @@ priv fn weight_candidate(src: [i32], delta: f64, mut dst: [i32]) -> bool {
     let advance = src[1]+high+shift-bounds.right.to_i32()
     if advance < 1 || advance > 5000 || high+shift > 6000 { return false }
     dst[1] = advance
-    let p = Vec.filled<f64>(src.len()-4,0.0)
     for i in 0..src[2].to_u64() {
         let at = 4+3*i
         dst[at] += shift
-        for axis in 0..3 { p[3*i+axis] = dst[at+axis].to_f64() }
     }
-    clean_polygon(p)
+    safe_weight(dst)
 }
 
 priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
@@ -99,13 +97,14 @@ priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
         for i in at..end { result[i] = words[i] }
         let changed = false
         if words[at+2] <= 256 {
-            let distance = delta
-            for trial in 0..5 {
+            // The same smaller offsets are available to each heavier master.
+            for step in [29i32,23,17,12,9,7,5,3,2,1] {
+                if step.to_f64() > std.num.max(delta,-delta) { continue }
+                let distance = if delta < 0.0 { -step.to_f64() } else { step.to_f64() }
                 if weight_candidate(words[at..end],distance,mut result[at..end]) {
                     changed = true
                     break
                 }
-                distance *= 0.55
             }
         }
         if !changed {
