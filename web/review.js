@@ -211,6 +211,7 @@ function renderReview(){
   if(!open)return;
   const ch=reviewSelection(), g=face.glyphs.get(ch), edit=reviewWorkspace().edits[ch];
   const proposed=reviewDraft?.glyph;
+  showStructure();
   const imported=!!reviewDraft?.imported;
   const locked=!!edit?.locked, revised=!!edit?.accepted;
   $('reviewHeading').textContent='Review '+(ch===softHyphen?'soft hyphen':ch);
