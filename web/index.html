@@ -211,10 +211,18 @@
     <label for="family">Font family</label>
     <input id="family" type="text" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9 \-]{0,39}" title="Start with a letter or digit. Use English letters, digits, spaces or hyphens.">
     <p class="sub" id="familyHint">Use English letters, digits, spaces or hyphens.</p>
+    <label for="weight">Preview and single export</label>
+    <select id="weight">
+      <option value="300">Light · 300</option><option value="400" selected>Regular · 400</option>
+      <option value="500">Medium · 500</option><option value="700">Bold · 700</option>
+      <option value="900">Black · 900</option>
+    </select>
+    <div id="weightSample"></div>
     <div id="exportContextProof" hidden></div>
     <div id="exportProof"></div>
     <p id="coverage"></p>
-    <div class="buttons"><button id="cancel" type="button">Cancel</button><button type="submit" class="primary"><i data-icon="download"></i>Save TTF</button></div>
+    <p class="sub">The family ZIP includes five static fonts. Tight shapes may change less to keep counters open.</p>
+    <div class="buttons"><button id="saveFamily" type="button">Save family ZIP</button><button id="cancel" type="button">Cancel</button><button type="submit" class="primary"><i data-icon="download"></i>Save TTF</button></div>
   </form>
 </dialog>
 <div id="toast" role="alert" hidden></div>

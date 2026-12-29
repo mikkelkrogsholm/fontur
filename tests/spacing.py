@@ -26,6 +26,16 @@ def audit(path):
         minGap=round(min(v[0] for v in data.values()),2),
         words={w:font.getlength(w,features=['-liga','-calt']) for w in words},
         gaps=data,target=target)
+def family_spacing(root):
+    paths=sorted((root/"families").glob("*/*.ttf"))
+    assert len(paths)==50
+    data={str(p.relative_to(root/"families")):audit(p) for p in paths}
+    (root/"family-spacing.json").write_text(json.dumps(data,indent=2))
+
+if "--families" in sys.argv:
+    family_spacing(Path(sys.argv[1]))
+    sys.exit(0)
+
 root=Path(sys.argv[1])
 rows={}
 for group in ('upright','slanted'):

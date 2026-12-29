@@ -53,6 +53,25 @@ priv fn simple_edges(p: [f64]) -> bool {
         }
     }
     if start != p.len() { return false }
+    // Reject whole runs of 16 disjoint edges before testing individual pairs.
+    // Include each endpoint even if it wraps to the start of a contour.
+    let boxes = Vec.filled<f64>(((p.len()+47)/48)*4,0.0)
+    for i in 0..(p.len()/3) {
+        let a = 3*i
+        let b = next[a]
+        let k = (i/16)*4
+        if i%16 == 0 {
+            boxes[k] = p[a]
+            boxes[k+1] = p[a]
+            boxes[k+2] = p[a+1]
+            boxes[k+3] = p[a+1]
+        }
+        if b == p.len() { continue }
+        boxes[k] = std.num.min(boxes[k],std.num.min(p[a],p[b]))
+        boxes[k+1] = std.num.max(boxes[k+1],std.num.max(p[a],p[b]))
+        boxes[k+2] = std.num.min(boxes[k+2],std.num.min(p[a+1],p[b+1]))
+        boxes[k+3] = std.num.max(boxes[k+3],std.num.max(p[a+1],p[b+1]))
+    }
     for i in 0..(p.len()/3) {
         let a = 3*i
         let b = next[a]
@@ -60,8 +79,17 @@ priv fn simple_edges(p: [f64]) -> bool {
         if p[a] == p[b] && p[a+1] == p[b+1] { return false }
         let end = next[b]
         if turn(p,a,b,end) == 0.0 && (p[a]-p[b])*(p[end]-p[b])+(p[a+1]-p[b+1])*(p[end+1]-p[b+1]) > 0.0 { return false }
-        for j in 0..i {
+        let j = 0u64
+        while j < i {
+            if j%16 == 0 {
+                let k = (j/16)*4
+                if separate(p[a],p[b],boxes[k],boxes[k+1]) || separate(p[a+1],p[b+1],boxes[k+2],boxes[k+3]) {
+                    j += 16
+                    continue
+                }
+            }
             let c = 3*j
+            j += 1
             let d = next[c]
             if d == p.len() || b == c || d == a { continue }
             if separate(p[a],p[b],p[c],p[d]) || separate(p[a+1],p[b+1],p[c+1],p[d+1]) { continue }

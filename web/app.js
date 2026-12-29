@@ -493,7 +493,7 @@ $('save').onclick=()=>{
   const proof=reviewDraft?layout():preview;
   download(wordmark(proof),'image/svg+xml',(proof.str.replace(fullLatin?/[^\p{L}\p{N}]+/gu:/[^A-ZÆØÅ0-9]+/g,'-').replace(/^-|-$/g,'')||'Fontur')+'.svg');
 };
-let currentFont;
+let currentFont,proofVersion=0;
 $('export').onclick=async()=>{
   if(!face)return;
   const all=(fullLatin?latinOrder:[...originalGlyphs]).filter(c=>c!==softHyphen&&face.glyphs.has(c)).join(' ');
@@ -508,25 +508,47 @@ $('export').onclick=async()=>{
   }
   $('coverage').textContent=fullLatin?'350 characters, including distinct lowercase, space and nonbreaking space.':
     face.glyphs.size+' glyphs plus space. Lowercase keys use the same shapes.';
+  $('weight').value='400';
+  $('weightSample').textContent=fullLatin?'Håndværk 82':all.split(' ').slice(0,7).join('');
   $('naming').showModal();
+  await previewWeight();
+};
+async function previewWeight(){
+  const version=++proofVersion;
+  const weight=Number($('weight').value);
+  const proof=$('exportProof'), example=$('exportContextProof'), sample=$('weightSample');
+  sample.dataset.loaded='';
   try{
-    const font=new FontFace('CurrentProof',trueType(face.packet,'Fontur Preview',face.context?.packet));
+    const font=new FontFace('CurrentProof',familyFont(face.packet,'Fontur Preview',weight,face.context?.packet));
     await font.load();
+    if(version!==proofVersion)return;
     if(currentFont)document.fonts.delete(currentFont);
     document.fonts.add(font);
     currentFont=font;
-    proof.style.fontFamily=example.style.fontFamily='CurrentProof';
-  }catch(error){notify(error.message)}
-};
-$('fontForm').onsubmit=e=>{
-  e.preventDefault();
-  const name=$('family').value.trim();
+    sample.style.fontFamily=proof.style.fontFamily=example.style.fontFamily='CurrentProof';
+    sample.dataset.loaded=String(weight);
+  }catch(error){
+    if(version===proofVersion)sample.textContent=error.message;
+  }
+}
+$('weight').onchange=previewWeight;
+function saveFonts(all){
+  if(!$('fontForm').reportValidity())return;
+  const name=$('family').value.trim(), base=name.replaceAll(' ','-');
+  const get=w=>familyFont(face.packet,name,w,face.context?.packet);
   try{
-    const bytes=trueType(face.packet,name,face.context?.packet);
-    download(bytes,'font/ttf',name.replaceAll(' ','-')+'.ttf');
+    if(all){
+      const files=Array.from(weights,([w,style])=>({name:base+'-'+style+'.ttf',bytes:get(w)}));
+      download(familyZip(files),'application/zip',base+'-Family.zip');
+    }else{
+      const w=Number($('weight').value);
+      download(get(w),'font/ttf',base+(w===400?'':'-'+weights.get(w))+'.ttf');
+    }
     $('naming').close();
   }catch(err){$('naming').close();notify(err.message)}
-};
+}
+$('fontForm').onsubmit=e=>{e.preventDefault();saveFonts(false)};
+$('saveFamily').onclick=()=>saveFonts(true);
 $('cancel').onclick=()=>$('naming').close();
 $('help').onclick=()=>$('instructions').showModal();
 $('text').oninput=()=>view==='source'?changeView('type'):paint();

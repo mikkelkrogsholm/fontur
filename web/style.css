@@ -240,3 +240,8 @@ dialog p.sub{margin:7px 0}
   #reviewToggle{margin-left:0}
   #glyphCategory,#glyphSearch{width:100%;max-width:none}
 }
+#naming{width:min(490px,95vw)}
+#naming .buttons{flex-wrap:wrap}
+#saveFamily{margin-right:auto}
+#weightSample{font-size:clamp(23px,7vw,40px);margin-top:16px;overflow-wrap:anywhere}
+#weight{margin-top:5px}

@@ -156,11 +156,19 @@ priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
                     if delta < 0.0 { break }
                 }
                 if !valid { continue }
-                if delta > 7.0 { let selected = weight_candidate(words[at..end],field,distance*delta/29.0,mut result[at..end])
-                    if !selected { continue }
-                }
+                if delta > 7.0 && !weight_candidate(words[at..end],field,distance*delta/29.0,mut result[at..end]) { continue }
                 changed = true
                 break
+            }
+            // Fine serifs may leave no room for vertical thinning.
+            if !changed && delta < 0.0 {
+                for i in 0..field.len() { field[i] = xy(field[i].x,0.0) }
+                for step in [9i32,5,3,1] {
+                    if weight_candidate(words[at..end],field,-step.to_f64(),mut result[at..end]) {
+                        changed = true
+                        break
+                    }
+                }
             }
         }
         if !changed {
