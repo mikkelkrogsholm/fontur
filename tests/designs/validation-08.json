@@ -1,0 +1,27 @@
+[
+  [
+    "Light",
+    "lato/Lato-LightItalic.ttf",
+    "8926c41622b7400d7f6f7dbf31cea50495f31230cf40904b8b83e634bf3cf6c6"
+  ],
+  [
+    "Bold",
+    "dejavu/DejaVuSans-BoldOblique.ttf",
+    "58d78a24ddff9ab30427550d68f0b9b7dd28d6690f9f4b3e4ebac7105252e9b2"
+  ],
+  [
+    "Mono",
+    "liberation/LiberationMono-Italic.ttf",
+    "a71b2c25c89da05cf0e7c4dbba8d473fdead0b181ae56165217747d2c1f39215"
+  ],
+  [
+    "Serif",
+    "noto/NotoSerif-Italic.ttf",
+    "bc25600aa27cd409e1e5b3d86340df3a329bb860fcfbe57a03a95070b229e1b0"
+  ],
+  [
+    "Condensed",
+    "dejavu/DejaVuSerifCondensed-Italic.ttf",
+    "d938442b1c5ca73fef154c73bee02a8cd276a1a98dad837c038947d84eb31d99"
+  ]
+]

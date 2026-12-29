@@ -1,0 +1,90 @@
+namespace fontur
+
+priv fn packet_stem_slant(record: [i32]) -> f64 {
+    // Negative means unmeasurable; zero is a reliable non-oblique vote.
+    let bounds = latin_bounds(record)
+    let height = bounds.top-bounds.bottom
+    if height < 300.0 { return -1.0 }
+    let step = height*0.08
+    let edges: [f64; 9] = [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+    let widths: [f64; 9] = [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+    for i in 0..9 {
+        let span = latin_scan(record,bounds.bottom+height*0.18+step*i.to_f64(),false)
+        // Only the first ink interval belongs to the left stem.
+        if span.count >= 2 && span.next-span.left >= height*0.025 {
+            edges[i] = span.left
+            widths[i] = span.next-span.left
+        }
+    }
+    let slopes: [f64; 5] = [0.0,0.0,0.0,0.0,0.0]
+    let count: u64 = 0
+    for i in 0..5 {
+        if widths[i] == 0.0 || widths[i+4] == 0.0 { continue }
+        let slope = (edges[i+4]-edges[i])/(4.0*step)
+        let j = count
+        while j > 0 && slopes[j-1] > slope {
+            slopes[j] = slopes[j-1]
+            j -= 1
+        }
+        slopes[j] = slope
+        count += 1
+    }
+    if count < 3 { return -1.0 }
+    let slope = (slopes[(count-1)/2]+slopes[count/2])*0.5
+    let tolerance = std.num.max(2.5,height*0.008)
+    // Require a straight edge of consistent thickness across most of the stem.
+    for i in 0..9 {
+        if widths[i] == 0.0 { continue }
+        let offset = edges[i]-slope*step*i.to_f64()
+        let thickness = std.num.max(4.0,widths[i]*0.25)
+        let first: u64 = 9
+        let hits: u64 = 0
+        for j in 0..9 {
+            if widths[j] == 0.0 || widths[j] < widths[i]-thickness || widths[j] > widths[i]+thickness { continue }
+            let edge = edges[j]-slope*step*j.to_f64()
+            if edge < offset-tolerance || edge > offset+tolerance { continue }
+            if hits == 0 { first = j }
+            hits += 1
+            if hits >= 6 && j-first >= 6 {
+                return if slope >= 0.05 && slope <= 0.405 { slope } else { 0.0 }
+            }
+        }
+    }
+    -1.0
+}
+
+fn packet_slant(words: [i32], index: [u64]) -> f64 {
+    let slopes: [f64; 6] = [0.0,0.0,0.0,0.0,0.0,0.0]
+    let count: u64 = 0
+    let reliable: u64 = 0
+    let generated_h = 0.0
+    for cp in [72u64,75,78,82,69,76] {
+        let record = latin_record(words,index,cp)
+        if record.len() == 0 { continue }
+        let slope = packet_stem_slant(record)
+        if slope < 0.0 { continue }
+        reliable += 1
+        if slope == 0.0 { continue }
+        if cp == 72 && record[3] == 1 { generated_h = slope }
+        let j = count
+        while j > 0 && slopes[j-1] > slope {
+            slopes[j] = slopes[j-1]
+            j -= 1
+        }
+        slopes[j] = slope
+        count += 1
+    }
+    let first: u64 = 0
+    let size: u64 = 0
+    for i in 0..count {
+        let end = i+1
+        while end < count && slopes[end]-slopes[i] <= 0.045 { end += 1 }
+        if end-i > size {
+            first = i
+            size = end-i
+        }
+    }
+    if size < 2 || size*2 <= reliable { return 0.0 }
+    if generated_h >= slopes[first] && generated_h <= slopes[first+size-1] { return generated_h }
+    (slopes[first+(size-1)/2]+slopes[first+size/2])*0.5
+}
