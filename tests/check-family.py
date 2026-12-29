@@ -49,4 +49,31 @@ assert len(dirs)==10
 with ThreadPoolExecutor(5) as pool:
     results=dict(pool.map(audit,dirs))
 (dest/'family.json').write_text(json.dumps(results,indent=2))
-assert all(x['strict'] and not any(x['reversals']) for x in results.values())
+assert all(x['strict'] and not any(x['reversals']) and not any(x['unchanged']) for x in results.values())
+
+# Check the actual HarfBuzz substitution and the ink of both glyphs.
+import runpy
+hb=runpy.run_path('tests/check-context.py')
+previous=[0,0]
+for style in styles:
+    path=dest/'context-weights'/(style+'.ttf')
+    data=path.read_bytes()
+    blob=hb['blob_create'](data,len(data),0,None,None)
+    face=hb['face_create'](blob,0)
+    font=hb['font_create'](face)
+    hb['font_funcs'](font)
+    try:
+        ids=[gid for gid,_ in hb['shape_text'](font,'AAA',b'latn')]
+        assert ids[0]==ids[2]!=ids[1]
+        f=TTFont(path)
+        gs=f.getGlyphSet()
+        for i,gid in enumerate(ids[:2]):
+            pen=AreaPen(gs)
+            gs[f.getGlyphName(gid)].draw(pen)
+            assert -pen.value>previous[i]
+            previous[i]=-pen.value
+    finally:
+        hb['font_destroy'](font)
+        hb['face_destroy'](face)
+        hb['blob_destroy'](blob)
+print('Contextual weights checked')

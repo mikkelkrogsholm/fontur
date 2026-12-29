@@ -29,3 +29,11 @@ for(const w of [300,500,700,900]){
   assert.throws(()=>familyFont(Int32Array.from(dense),'Dense',w),/Could not generate/);
   assert.throws(()=>familyFont(Int32Array.of(65,400,3,1),'Broken',w),/Could not generate/);
 }
+// Alternate outlines travel through the same weight transform as base glyphs.
+const record=x=>[65,650,4,1,50,0,1,50,650,1,x,650,1,x,0,3];
+const context=path.join(dest,'context-weights');
+fs.mkdirSync(context,{recursive:true});
+for(const [w,style] of weights){
+  const bytes=familyFont(Int32Array.from(record(420)),'Context Proof',w,Int32Array.from(record(490)));
+  fs.writeFileSync(path.join(context,style+'.ttf'),bytes);
+}

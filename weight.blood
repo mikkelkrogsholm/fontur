@@ -164,20 +164,23 @@ priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i
             // Fine serifs may leave no room for vertical thinning.
             if !changed && delta < 0.0 {
                 // Keep crowded joins fixed. Thin the isolated edges instead.
-                for i in 0..field.len() {
-                    let p = weight_point(words,at+4+3*i)
-                    let close = 0i32
-                    for j in 0..field.len() {
-                        let v = diff(weight_point(words,at+4+3*j),p)
-                        if v.x*v.x+v.y*v.y < 10000.0 { close += 1 }
+                for radius in [100.0f64,120.0] {
+                    for i in 0..field.len() {
+                        let p = weight_point(words,at+4+3*i)
+                        let close = 0i32
+                        for j in 0..field.len() {
+                            let v = diff(weight_point(words,at+4+3*j),p)
+                            if v.x*v.x+v.y*v.y < radius*radius { close += 1 }
+                        }
+                        field[i] = if close > 3 { xy(0.0,0.0) } else { xy(field[i].x,0.0) }
                     }
-                    field[i] = if close > 3 { xy(0.0,0.0) } else { xy(field[i].x,0.0) }
-                }
-                for step in [9i32,5,3,1] {
-                    if weight_candidate(words[at..end],field,-step.to_f64(),mut result[at..end]) {
-                        changed = true
-                        break
+                    for step in [9i32,5,3,1] {
+                        if weight_candidate(words[at..end],field,-step.to_f64(),mut result[at..end]) {
+                            changed = true
+                            break
+                        }
                     }
+                    if changed { break }
                 }
             }
         }
