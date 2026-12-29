@@ -49,7 +49,7 @@ priv fn xy(x: f64, y: f64) -> Point {
 }
 
 priv fn length(v: Point) -> f64 {
-    std.f64.sqrt(v.x*v.x+v.y*v.y)
+    curve_geometry.length(v.x,v.y)
 }
 
 priv fn diff(a: Point, b: Point) -> Point {
@@ -76,17 +76,14 @@ priv fn fit(p: [Point], dist: [f64], a: u64, b: u64, tol: f64, depth: u32, mut o
         return
     }
     let worst = 0.0
-    let cx = 0.0
-    let cy = 0.0
-    let mass = 0.0
+    let quadratic = curve_geometry.QuadraticFit {}
     let split_at = (a+b)/2
     for i in (a+1)..b {
         let t = (dist[i]-dist[a])/span
         let u = 1.0-t
-        let weight = 2.0*t*u
-        cx += weight*(p[i].x-u*u*start.x-t*t*end.x)
-        cy += weight*(p[i].y-u*u*start.y-t*t*end.y)
-        mass += weight*weight
+        let weight = curve_geometry.quadratic_weight(t)
+        quadratic.add(weight,p[i].x-u*u*start.x-t*t*end.x,
+                             p[i].y-u*u*start.y-t*t*end.y)
         let d = diff(p[i],start)
         let err = std.f64.abs(d.x*chord.y-d.y*chord.x)
         if err > worst {
@@ -99,15 +96,17 @@ priv fn fit(p: [Point], dist: [f64], a: u64, b: u64, tol: f64, depth: u32, mut o
         emit(mut out,end,1)
         return
     }
-    if mass > 0.00001 && chord_len > span*0.68 {
-        let c = Point { x: cx/mass, y: cy/mass }
+    if quadratic.mass > 0.00001 && chord_len > span*0.68 {
+        let control = quadratic.control()
+        let c = Point { x: control[0], y: control[1] }
         let good = c.x >= 0.0 && c.y >= 0.0 && c.y <= 1024.0
         for i in (a+1)..b {
             let t = (dist[i]-dist[a])/span
             let u = 1.0-t
-            let dx = p[i].x-u*u*start.x-2.0*t*u*c.x-t*t*end.x
-            let dy = p[i].y-u*u*start.y-2.0*t*u*c.y-t*t*end.y
-            if dx*dx+dy*dy > tol*tol {
+            let weight = curve_geometry.quadratic_weight(t)
+            let dx = p[i].x-u*u*start.x-weight*c.x-t*t*end.x
+            let dy = p[i].y-u*u*start.y-weight*c.y-t*t*end.y
+            if curve_geometry.squared_length(dx,dy) > tol*tol {
                 good = false
                 break
             }
