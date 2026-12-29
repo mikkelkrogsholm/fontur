@@ -63,16 +63,18 @@ fn optical_pairs(words: [i32], index: [u64]) -> Vec<i32> {
         let c = words[p]
         if words[p+2] <= 256 {
             if c == 65 || c == 70 || c == 76 || c == 80 || c == 84 || c == 86 ||
-               c == 87 || c == 89 || c == 197 { lefts.push(c) }
+               c == 87 || c == 89 || c == 102 || c == 197 { lefts.push(c) }
             if c == 65 || c == 79 || c == 84 || c == 86 || c == 87 || c == 89 ||
                c == 97 || c == 101 || c == 111 || c == 117 || c == 121 || c == 197 ||
-               c == 230 || c == 248 { rights.push(c) }
+               c == 230 || c == 248 || c == 102 || c == 105 || c == 108 { rights.push(c) }
         }
         p += 4+3*words[p+2].to_u64()
     }
     for a in lefts {
         let left = latin_record(words,index,a.to_u64())
         for b in rights {
+            if a == 102 && (b < 97 || b == 197) { continue }
+            if a != 102 && (b == 102 || b == 105 || b == 108) { continue }
             let right = latin_record(words,index,b.to_u64())
             let shift = pair_shift(left,right,target)
             if shift == 0 { continue }

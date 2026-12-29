@@ -138,7 +138,7 @@ function unpack(packet){
 const pairCache=new WeakMap();
 function opticalPairs(packet){
   if(pairCache.has(packet))return pairCache.get(packet);
-  const {e,buffer}=runtime(),out=buffer(new Int32Array(3*9*14));
+  const {e,buffer}=runtime(),out=buffer(new Int32Array(3*10*17));
   const n=e.ft_pairs(...buffer(packet),...out);
   const words=new Int32Array(e.memory.buffer,out[0],n);
   const pairs=new Map();
