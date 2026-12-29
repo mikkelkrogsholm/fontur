@@ -98,4 +98,3 @@ priv fn donor_slant(src: [u8], stride: u64, uprights: [Sample], cut: u8) -> f64 
     let shear = (slopes[first+(size-1)/2]+slopes[first+size/2])*0.5
     std.num.clamp(shear,0.06,0.40)
 }
-
