@@ -146,7 +146,7 @@ async function generate({data, repertoire, core, options}) {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
     [left, top, widthSvg, bottom - top].join(' ') + '" role="img" aria-label="Fontur Latin outlines">' +
     paths.join('') + '</svg>';
-  return {ttf: [...ttf], svg, expanded, records: [...all.keys()],
+  return {packetWords: [...packet],ttf: [...ttf], svg, expanded, records: [...all.keys()],
     drawings: [...decoded].filter(([, g]) => g.d).map(([c]) => c),
     points: [...decoded.values()].reduce((sum, g) => sum + g.count, 0),
     coreWords: Array.from(core, c => [...original.get(c)])};
@@ -414,6 +414,7 @@ async function main() {
       const coreHash = fingerprint(coreWords);
       const original = frozen?.designs.find(row => row.sourceHash === digest);
       if (original) assert.equal(coreHash, original.coreHash, 'Original 46 records changed versus 00: ' + name);
+      if (process.argv.includes("--packets")) fs.writeFileSync(path.join(dest,name+".packet"),Buffer.from(Int32Array.from(candidate.packetWords).buffer));
       const outputFile = path.join(outDir, name + '.ttf');
       fs.writeFileSync(outputFile, Buffer.from(ttf));
       fs.writeFileSync(path.join(outDir, name + '.svg'), svg);

@@ -151,39 +151,59 @@ priv fn character_map(mut b: Vec<u8>, ids: [i32]) -> i32 {
     last
 }
 
-priv fn naming(mut b: Vec<u8>, family: [u8]) {
+priv fn naming(mut b: Vec<u8>, family: [u8], weight: i32) {
+    let style = match weight {
+        300 => std.bytes.of_str("Light")
+        500 => std.bytes.of_str("Medium")
+        700 => std.bytes.of_str("Bold")
+        900 => std.bytes.of_str("Black")
+        _ => std.bytes.of_str("Regular")
+    }
+    let regular = std.bytes.of_str("Regular")
+    let legacy_subfamily = if weight == 700 { style } else { regular }
+    let legacy_family = std.bytes.Bytes.new()
+    legacy_family.push_bytes(family)
+    if weight == 300 || weight == 500 || weight == 900 {
+        legacy_family.push_str(" ")
+        legacy_family.push_bytes(style)
+    }
     let full = std.bytes.Bytes.new()
     full.push_bytes(family)
-    full.push_str(" Regular")
+    full.push_str(" ")
+    full.push_bytes(style)
     let post = std.bytes.Bytes.new()
     for c in family {
         if c != 32 { post.push_byte(c) }
     }
-    post.push_str("-Regular")
-    let style = std.bytes.of_str("Regular")
+    post.push_str("-")
+    post.push_bytes(style)
     let version = std.bytes.of_str("Version 1.000")
     let unique = std.bytes.Bytes.new()
     unique.push_str("Fontur-")
     unique.push_bytes(post)
+    let count: i32 = if weight == 400 { 6 } else { 8 }
     short(mut b,0)
-    short(mut b,6)
-    short(mut b,78)
+    short(mut b,count)
+    short(mut b,6+12*count)
     let values = Vec.new<u8>()
-    for id in 1..7 {
+    for id in 1..(count+1).to_u64() {
         let offset = values.len()
         let text: [u8] = match id {
-            1 => family
-            2 => style
+            1 => legacy_family.view_of()
+            2 => legacy_subfamily
             3 => unique.view_of()
             4 => full.view_of()
             5 => version
-            _ => post.view_of()
+            6 => post.view_of()
+            7 => family
+            _ => style
         }
+        let name_id = if id > 6 { id+9 } else { id }
         for c in text { short(mut values,c.to_i32()) }
         short(mut b,3)
         short(mut b,1)
         short(mut b,1033)
-        short(mut b,id.to_i32())
+        short(mut b,name_id.to_i32())
         short(mut b,(values.len()-offset).to_i32())
         short(mut b,offset.to_i32())
     }
@@ -199,8 +219,8 @@ priv struct FontLayout {
     unicode_second: u32 = 0
 }
 
-priv fn os_table(mut b: Vec<u8>, last: i32, avg: i32, layout: FontLayout) {
-    let fields: [i32; 15] = [4,avg,400,5,0,650,600,0,75,650,600,0,350,50,290]
+priv fn os_table(mut b: Vec<u8>, last: i32, avg: i32, layout: FontLayout, weight: i32) {
+    let fields: [i32; 15] = [4,avg,weight,5,0,650,600,0,75,650,600,0,350,50,290]
     for v in fields { short(mut b,v) }
     short(mut b,0)
     for i in 0..10 { b.push(0) }
@@ -208,7 +228,8 @@ priv fn os_table(mut b: Vec<u8>, last: i32, avg: i32, layout: FontLayout) {
     long(mut b,layout.unicode_second)
     for i in 0..2 { long(mut b,0) }
     long(mut b,0x464e5452)
-    let info: [i32; 8] = [192,32,last,layout.ascender,layout.descender,0,layout.ascender,-layout.descender]
+    let selection = if weight == 700 { 160i32 } else if weight == 400 { 192i32 } else { 128i32 }
+    let info: [i32; 8] = [selection,32,last,layout.ascender,layout.descender,0,layout.ascender,-layout.descender]
     for v in info { short(mut b,v) }
     long(mut b,0)
     long(mut b,0)
@@ -272,7 +293,7 @@ priv fn font_character(mut ids: Vec<i32>, expanded: bool, cp: i32, gid: i32) {
 
 // TrueType requires real glyph zero. A hollow box makes accidental use
 // of missing characters obvious in programs without font fallback.
-priv fn tables(words: [i32], family: [u8], alternates: [i32]) -> Vec<u8> {
+priv fn tables(words: [i32], family: [u8], alternates: [i32], weight: i32) -> Vec<u8> {
     let contextual = alternates.len() != 0
     let extra: u64 = if contextual { 1 } else { 0 }
     let missing: [i32; 24] = [40,0,1,40,720,1,480,720,1,480,0,3,
@@ -356,7 +377,7 @@ priv fn tables(words: [i32], family: [u8], alternates: [i32]) -> Vec<u8> {
                  else { FontLayout { unicode_first: if last_cp > 127 { 3 } else { 1 } } }
     if contextual { layout.ascender = std.num.max(layout.ascender,peak.y1) }
     let average = if contextual { (sum+total/2)/total } else { sum/total }
-    os_table(mut buf,last_cp,average,layout)
+    os_table(mut buf,last_cp,average,layout,weight)
     record(mut buf,extra,"OS/2",at)
     let head = buf.len()
     long(mut buf,65536)
@@ -369,7 +390,7 @@ priv fn tables(words: [i32], family: [u8], alternates: [i32]) -> Vec<u8> {
         long(mut buf,0)
         long(mut buf,3849984000)
     }
-    let header: [i32; 9] = [peak.x0,peak.y0,peak.x1,peak.y1,0,8,2,1,0]
+    let header: [i32; 9] = [peak.x0,peak.y0,peak.x1,peak.y1,if weight == 700 { 1 } else { 0 },8,2,1,0]
     for v in header { short(mut buf,v) }
     record(mut buf,3+extra,"head",head)
     at = buf.len()
@@ -397,7 +418,7 @@ priv fn tables(words: [i32], family: [u8], alternates: [i32]) -> Vec<u8> {
     for v in maxp { short(mut buf,v) }
     record(mut buf,7+additions,"maxp",at)
     at = buf.len()
-    naming(mut buf,family)
+    naming(mut buf,family,weight)
     record(mut buf,8+additions,"name",at)
     at = buf.len()
     long(mut buf,196608)
@@ -416,13 +437,13 @@ priv fn tables(words: [i32], family: [u8], alternates: [i32]) -> Vec<u8> {
     move buf
 }
 
-priv fn write_font(words: [i32], family: [u8], alternates: [i32], mut out: [u8]) -> u32 {
+priv fn write_font(words: [i32], family: [u8], alternates: [i32], weight: i32, mut out: [u8]) -> u32 {
     if words.len() == 0 || family.len() == 0 || family.len() > 40 { return 0 }
     for c in family {
         if !(c == 32 || c == 45 || (c >= 48 && c <= 57) ||
              (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) { return 0 }
     }
-    let buf = tables(words,family,alternates)
+    let buf = tables(words,family,alternates,weight)
     if buf.len() > out.len() { return 0 }
     for i in 0..buf.len() { out[i] = buf[i] }
     buf.len().to_u32()
@@ -430,13 +451,13 @@ priv fn write_font(words: [i32], family: [u8], alternates: [i32], mut out: [u8])
 
 @export("ft_font")
 pub fn font(words: [i32], family: [u8], mut out: [u8]) -> u32 {
-    write_font(words,family,[],mut out)
+    write_font(words,family,[],400,mut out)
 }
 
 @export("ft_font_context")
 pub fn font_context(words: [i32], family: [u8], alternates: [i32], mut out: [u8]) -> u32 {
     if alternates.len() == 0 || alternates.len() > CONTEXT_MAX_WORDS { return 0 }
-    write_font(words,family,alternates,mut out)
+    write_font(words,family,alternates,400,mut out)
 }
 
 @export("ft_context")

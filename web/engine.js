@@ -146,3 +146,16 @@ function opticalPairs(packet){
   pairCache.set(packet,pairs);
   return pairs;
 }
+
+const weights=new Map([[300,'Light'],[400,'Regular'],[500,'Medium'],[700,'Bold'],[900,'Black']]);
+function familyFont(packet,family,weight,alternates=new Int32Array()){
+  if(!weights.has(weight))throw Error('Unknown font weight.');
+  if(weight===400)return trueType(packet,family,alternates);
+  checkContextPackets(packet,alternates);
+  const {e,buffer}=runtime();
+  const out=buffer(new Uint8Array(65536+2*(packet.length+alternates.length)));
+  const size=e.ft_weight(...buffer(packet),...buffer(new TextEncoder().encode(family)),
+                         buffer(alternates.length?alternates:new Int32Array(1))[0],alternates.length,weight,...out);
+  if(!size)throw Error('Could not generate '+weights.get(weight)+' for this design.');
+  return new Uint8Array(e.memory.buffer,out[0],size).slice();
+}

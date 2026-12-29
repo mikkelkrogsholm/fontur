@@ -1,0 +1,134 @@
+namespace fontur
+
+fn offset_join(a: Point, b: Point, c: Point, distance: f64) -> Point {
+    let incoming = diff(b,a)
+    let outgoing = diff(c,b)
+    let li = length(incoming)
+    let lo = length(outgoing)
+    if li == 0.0 && lo == 0.0 {
+        return b
+    }
+    let left_in = if li == 0.0 {
+        xy(-outgoing.y/lo,outgoing.x/lo)
+    } else {
+        xy(-incoming.y/li,incoming.x/li)
+    }
+    let left_out = if lo == 0.0 {
+        left_in
+    } else {
+        xy(-outgoing.y/lo,outgoing.x/lo)
+    }
+    let sum = xy(left_in.x+left_out.x,left_in.y+left_out.y)
+    let span = length(sum)
+    // At a reversal, use the incoming left normal.
+    if span < 0.000000000001 {
+        return xy(b.x+distance*left_in.x,b.y+distance*left_in.y)
+    }
+    let miter = if span < 2.0/1.65 { 1.65 } else { 2.0/span }
+    let step = distance*miter
+    xy(b.x+step*(sum.x/span),b.y+step*(sum.y/span))
+}
+
+priv fn weight_point(p: [i32], i: u64) -> Point {
+    xy(p[i].to_f64(),p[i+1].to_f64())
+}
+
+priv fn signed_area(p: [i32]) -> f64 {
+    let area = 0.0
+    let j = p.len()-3
+    for i in 0..(p.len()/3) {
+        let k = 3*i
+        area += p[j].to_f64()*p[k+1].to_f64()-p[k].to_f64()*p[j+1].to_f64()
+        j = k
+    }
+    area
+}
+
+// Reject a change that flips a contour, closes a counter or reverses
+// the requested change in total ink. Keep placement relative to the baseline.
+priv fn weight_candidate(src: [i32], delta: f64, mut dst: [i32]) -> bool {
+    let first = 4u64
+    let low = 6000i32
+    let high = 0i32
+    let before = 0.0
+    let after = 0.0
+    let bounds = latin_bounds(src)
+    while first < src.len() {
+        let end = first
+        while (src[end+2]&2) == 0 { end += 3 }
+        for i in 0..((end-first)/3+1) {
+            let at = first+i*3
+            let a = if at == first { end } else { at-3 }
+            let c = if at == end { first } else { at+3 }
+            let p = offset_join(weight_point(src,a),weight_point(src,at),weight_point(src,c),delta)
+            let x = (if p.x < 0.0 { p.x-0.5 } else { p.x+0.5 }).to_i32()
+            let y = std.num.clamp(p.y,-180.0,1200.0)
+            dst[at] = x
+            dst[at+1] = (if y < 0.0 { y-0.5 } else { y+0.5 }).to_i32()
+            dst[at+2] = src[at+2]
+            low = std.num.min(low,x)
+            high = std.num.max(high,x)
+        }
+        let old = signed_area(src[first..end+3])
+        let fresh = signed_area(dst[first..end+3])
+        if old*fresh <= 0.0 || fresh/old < 0.28 { return false }
+        before += old
+        after += fresh
+        first = end+3
+    }
+    if (before-after)*delta <= 0.0 { return false }
+    let shift = bounds.left.to_i32()-low
+    let advance = src[1]+high+shift-bounds.right.to_i32()
+    if advance < 1 || advance > 5000 || high+shift > 6000 { return false }
+    dst[1] = advance
+    let p = Vec.filled<f64>(src.len()-4,0.0)
+    for i in 0..src[2].to_u64() {
+        let at = 4+3*i
+        dst[at] += shift
+        for axis in 0..3 { p[3*i+axis] = dst[at+axis].to_f64() }
+    }
+    clean_polygon(p)
+}
+
+priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
+    let result = Vec.filled<i32>(words.len(),0)
+    let at = 0u64
+    while at < words.len() {
+        let end = latin_record_end(words,at)
+        if end == 0 { return [] }
+        for i in at..end { result[i] = words[i] }
+        let changed = false
+        if words[at+2] <= 256 {
+            let distance = delta
+            for trial in 0..5 {
+                if weight_candidate(words[at..end],distance,mut result[at..end]) {
+                    changed = true
+                    break
+                }
+                distance *= 0.55
+            }
+        }
+        if !changed {
+            for i in at..end { result[i] = words[i] }
+        }
+        at = end
+    }
+    move result
+}
+
+@export("ft_weight")
+pub fn family_weight(words: [i32], family: [u8], alternates: [i32], weight: i32, mut out: [u8]) -> u32 {
+    if words.len() > LATIN_MAX_WORDS || alternates.len() > CONTEXT_MAX_WORDS { return 0 }
+    let delta = match weight {
+        300 => -12.0f64
+        500 => 7.0
+        700 => 17.0
+        900 => 29.0
+        _ => 0.0
+    }
+    if delta == 0.0 { return 0 }
+    let base = weighted_packet(words,delta)
+    let forms = weighted_packet(alternates,delta)
+    if base.len() != words.len() || forms.len() != alternates.len() { return 0 }
+    write_font(base,family,forms,weight,mut out)
+}
