@@ -140,6 +140,16 @@ def verify(dir_name, run):
                     nominal.append((gid, adv))
                     actual = alt_gids[gid][selected - 1] if selected else gid
                     expected.append((actual, font['hmtx'][order[actual]][0]))
+                # HarfBuzz splits a legacy kern adjustment across the two advances.
+                if 'kern' in font:
+                    pairs = font['kern'].kernTables[0].kernTable
+                    for sequence in [nominal, expected]:
+                        for j in range(1,len(sequence)):
+                            a, left = sequence[j-1]
+                            b, right = sequence[j]
+                            k = pairs.get((order[a],order[b]),0)
+                            sequence[j-1] = (a, left + k//2)
+                            sequence[j] = (b, right + k-k//2)
                 for script in [b'Latn', b'Cyrl']:
                     assert shape_text(hb_font, text, script) == expected, (name, script, text, expected, shape_text(hb_font, text, script))
                     assert shape_text(hb_font, text, script, False) == nominal, (name, script, text, nominal)

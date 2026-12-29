@@ -27,6 +27,22 @@ async function check(name){
   const ttf=await download(page,'#fontForm button[type=submit]');
   const file=dest+'/'+name+'.ttf';
   fs.writeFileSync(file,ttf.bytes);
+  const widths=await page.evaluate(async ({data,text})=>{
+    const f=await new FontFace('PairProof',Uint8Array.from(atob(data),c=>c.charCodeAt(0))).load();
+    document.fonts.add(f);
+    const span=document.createElement('span');
+    span.style.cssText='font:100px PairProof;white-space:pre;position:absolute;letter-spacing:normal';
+    document.body.append(span);
+    span.textContent=text;
+    const values=['normal','none'].map(mode=>{
+      span.style.fontKerning=mode;
+      return span.getBoundingClientRect().width;
+    });
+    span.remove();
+    return values;
+  },{data:ttf.bytes.toString('base64'),text:phrase});
+  console.log(name,widths,proof.width/10);
+  assert.ok(widths[0]<widths[1] && Math.abs(widths[0]-proof.width/10)<1);
   execFileSync('python3',['-c',`
 import sys,json
 from fontTools.ttLib import TTFont

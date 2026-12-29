@@ -33,6 +33,8 @@ async function download(page,id){
   return {bytes:fs.readFileSync(await file.path()),name:file.suggestedFilename()};
 }
 async function open(page,file,expected='Project opened.'){
+  // A toast from the previous load must not satisfy this wait.
+  await page.evaluate(()=>document.querySelector('#toast').hidden=true);
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.locator('#openProject').press('Enter')]);
   await chooser.setFiles({name:file.name,mimeType:'application/json',buffer:file.bytes});
   await page.waitForFunction(msg=>!document.querySelector('#toast').hidden&&
