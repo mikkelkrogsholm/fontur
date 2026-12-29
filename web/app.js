@@ -509,7 +509,7 @@ $('export').onclick=async()=>{
   $('coverage').textContent=fullLatin?'350 characters, including distinct lowercase, space and nonbreaking space.':
     face.glyphs.size+' glyphs plus space. Lowercase keys use the same shapes.';
   $('weight').value='400';
-  $('weightSample').textContent=fullLatin?'Håndværk 82':all.split(' ').slice(0,7).join('');
+  $('weightSample').dataset.text=fullLatin?'Håndværk 82':all.split(' ').slice(0,7).join('');
   $('naming').showModal();
   await previewWeight();
 };
@@ -517,6 +517,7 @@ async function previewWeight(){
   const version=++proofVersion;
   const weight=Number($('weight').value);
   const proof=$('exportProof'), example=$('exportContextProof'), sample=$('weightSample');
+  sample.textContent=sample.dataset.text;
   sample.dataset.loaded='';
   try{
     const font=new FontFace('CurrentProof',familyFont(face.packet,'Fontur Preview',weight,face.context?.packet));

@@ -134,9 +134,10 @@ priv fn normal_field(src: [i32]) -> Vec<Point> {
     move field
 }
 
-priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
+priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i32> {
     let result = Vec.filled<i32>(words.len(),0)
     let at = 0u64
+    let modified = false
     while at < words.len() {
         let end = latin_record_end(words,at)
         if end == 0 { return [] }
@@ -162,7 +163,16 @@ priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
             }
             // Fine serifs may leave no room for vertical thinning.
             if !changed && delta < 0.0 {
-                for i in 0..field.len() { field[i] = xy(field[i].x,0.0) }
+                // Keep crowded joins fixed. Thin the isolated edges instead.
+                for i in 0..field.len() {
+                    let p = weight_point(words,at+4+3*i)
+                    let close = 0i32
+                    for j in 0..field.len() {
+                        let v = diff(weight_point(words,at+4+3*j),p)
+                        if v.x*v.x+v.y*v.y < 10000.0 { close += 1 }
+                    }
+                    field[i] = if close > 3 { xy(0.0,0.0) } else { xy(field[i].x,0.0) }
+                }
                 for step in [9i32,5,3,1] {
                     if weight_candidate(words[at..end],field,-step.to_f64(),mut result[at..end]) {
                         changed = true
@@ -171,11 +181,14 @@ priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
                 }
             }
         }
-        if !changed {
+        if changed { modified = true } else {
             for i in at..end { result[i] = words[i] }
         }
         at = end
     }
+    // A dense or unsafe individual drawing can keep its source outline.
+    // Never label a completely unchanged base packet as a different style.
+    if !modified && require_change { return [] }
     move result
 }
 
@@ -190,8 +203,8 @@ pub fn family_weight(words: [i32], family: [u8], alternates: [i32], weight: i32,
         _ => 0.0
     }
     if delta == 0.0 { return 0 }
-    let base = weighted_packet(words,delta)
-    let forms = weighted_packet(alternates,delta)
+    let base = weighted_packet(words,delta,true)
+    let forms = weighted_packet(alternates,delta,false)
     if base.len() != words.len() || forms.len() != alternates.len() { return 0 }
     write_font(base,family,forms,weight,mut out)
 }

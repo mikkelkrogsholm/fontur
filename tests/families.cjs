@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const wasm=fs.readFileSync('build/fontur.wasm').toString('base64');
-const {weights,familyFont}=new Function('binary',fs.readFileSync('web/engine.js','utf8')+
-  '\nreturn {weights,familyFont};')(wasm);
+const {weights,familyFont,trueType}=new Function('binary',fs.readFileSync('web/engine.js','utf8')+
+  '\nreturn {weights,familyFont,trueType};')(wasm);
 const dest=process.argv[2];
 for(const group of ['upright','slanted']){
   const dir=path.join(dest,group);
@@ -11,8 +11,21 @@ for(const group of ['upright','slanted']){
     fs.mkdirSync(target,{recursive:true});
     for(const [w,style] of weights){
       const bytes=familyFont(packet,'Proof Family',w);
+      if(w===400)require('node:assert/strict').deepEqual(bytes,trueType(packet,'Proof Family'));
       fs.writeFileSync(path.join(target,style+'.ttf'),bytes);
     }
     console.log(target);
   }
+}
+const assert=require('node:assert/strict');
+// A valid but over-budget outline must never produce five identical styles.
+const dense=[65,800,260,1];
+for(let i=0;i<260;i++){
+  const t=-2*Math.PI*i/260;
+  dense.push(Math.round(400+350*Math.cos(t)),Math.round(400+350*Math.sin(t)),i===259?3:1);
+}
+assert(trueType(Int32Array.from(dense),'Dense').length);
+for(const w of [300,500,700,900]){
+  assert.throws(()=>familyFont(Int32Array.from(dense),'Dense',w),/Could not generate/);
+  assert.throws(()=>familyFont(Int32Array.of(65,400,3,1),'Broken',w),/Could not generate/);
 }
