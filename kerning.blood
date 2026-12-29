@@ -40,7 +40,9 @@ fn pair_shift(left: [i32], right: [i32], target: f64) -> i32 {
     for i in 0..174 {
         clearance = std.num.min(clearance,advance-east[i]-west[i]-30.0)
     }
-    let cap = std.num.min(95.0,advance/5.0)
+    // The descending f can have two opposed overhangs inside its advance.
+    let cap = if left[0] == 102 { std.num.min(210.0,advance*0.40) }
+              else { std.num.min(95.0,advance/5.0) }
     if !(excess >= 6.0) { return 0 }
     let shift = std.num.min(excess,std.num.min(cap,clearance))
     if shift < 6.0 { return 0 }
