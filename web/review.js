@@ -56,7 +56,7 @@ function keepContextForm(ch,record){
   const context=reviewWorkspace().context??={enabled:true,forms:{}};
   (context.forms[ch]??=[]).push(Array.from(record));
 }
-async function importAlternate(file){
+async function importAlternate(file,direct=false){
   if(!file||!reviewState.active||!face)return;
   const ch=reviewSelection(), key=reviewKey(), base=face.records.get(ch);
   if(!contextLetter(ch))return;
@@ -65,11 +65,12 @@ async function importAlternate(file){
     reviewSelection()===ch&&face?.records.get(ch)===base&&reviewDraft===previous;
   if(!file.size||file.size>imageLimit)return notify('Choose an alternate image smaller than 12 MB.');
   if(!letteringImageType.test(file.type))return notify('Choose a PNG, JPEG, WebP or SVG image.');
-  const url=URL.createObjectURL(file);
+  if(direct&&file.size>240000)return notify("Choose a plain SVG up to 240 KB.");
+  const url=direct?null:URL.createObjectURL(file);
   try{
-    const image=await readImage(url);
+    const image=direct?await file.text():await readImage(url);
     if(!current())return;
-    const record=traceAlternate(image.dark,image.w,fixed?128:+$('threshold').value,base);
+    const record=direct?fitOutline(image,base):traceAlternate(image.dark,image.w,fixed?128:+$('threshold').value,base);
     const error=contextFormError(ch,record);
     if(error)throw Error(error);
     reviewDraft={key,record,base,glyph:unpack(record).get(ch),imported:true};
@@ -78,7 +79,7 @@ async function importAlternate(file){
     else paint();
     $('reviewKeepAlternate').focus();
   }catch(error){if(current())notify(error.message)}
-  finally{URL.revokeObjectURL(url)}
+  finally{if(url)URL.revokeObjectURL(url)}
 }
 function clearEmptyContext(workspace){
   if(!workspace.context.enabled&&!Object.keys(workspace.context.forms).length)delete workspace.context;
@@ -227,7 +228,7 @@ function renderReview(){
   $('reviewProposed').innerHTML=proposed?drawReviewGlyph(proposed,width,(width-proposed.advance)/2,range):'';
   if(proposed)$('reviewProposedCaption').textContent=(imported?'Imported':'Proposed')+' · '+proposed.advance+' units';
   $('reviewKinds').hidden=!g.made||locked;
-  $('reviewImportAlternate').hidden=!contextLetter(ch);
+  $('reviewOutline').hidden=$('reviewImportAlternate').hidden=!contextLetter(ch);
   for(const button of proposalButtons()){
     button.hidden=button.dataset.proposal==='Pen'&&!['A','H','V'].includes(ch);
     button.setAttribute('aria-pressed',String(button.dataset.proposal===reviewDraft?.options?.kind));
@@ -317,6 +318,12 @@ function selectReviewGlyph(ch){
   paint();
 }
 function beginReview(){
+  $('reviewOutline').onclick=()=>$('outlineFile').click();
+  $('outlineFile').onchange=()=>{
+    const file=$('outlineFile').files[0];
+    $('outlineFile').value='';
+    importAlternate(file,true);
+  };
   $('reviewImportAlternate').onclick=()=>{
     const ch=reviewSelection();
     if(contextRecords(ch).length>=contextFormLimit)return notify('Remove an alternate before keeping another for '+ch+'.');

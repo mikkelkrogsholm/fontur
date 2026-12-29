@@ -12,7 +12,7 @@
 <body>
 <header>
   <div class="brand"><svg id="mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#ed4424"/><g fill="white" id="brandGlyph"><path transform="translate(8 7) scale(.031)" d="M29 0L611 0L553 169L227 169L227 283L541 283L483 452L226 452L226 720L29 720Z"/></g></svg>Fontur</div>
-  <span class="version">0.6</span>
+  <span class="version">0.7 dev</span>
   <div class="actions">
     <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
     <input id="projectFile" type="file" accept=".fontur" hidden>
@@ -78,6 +78,8 @@
           </div>
           <button id="reviewImportAlternate" hidden>Import alternate</button>
           <input id="alternateFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          <button id="reviewOutline" hidden>Import SVG outline</button>
+          <input id="outlineFile" type="file" accept="image/svg+xml" hidden>
         </div>
         <div id="reviewPen" hidden>
           <div class="row"><label for="pressure">Pen pressure</label><output for="pressure">50%</output></div>
@@ -196,6 +198,7 @@
   <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Choose <strong>Keep as alternate</strong> to save a proposal alongside the current drawing. With <strong>Contextual alternates</strong> on, Fontur varies repeated letters, letters that follow vowels, and the first varied letter of nearby words in the preview and exports. Turn it off to use the base drawings while keeping your alternates.</p>
+  <p>Use <strong>Import SVG outline</strong> for an alternate without tracing. Supply one filled path with closed M, L, H, V and Q contours ending in Z. Use opposite winding for holes. No transforms, strokes or styles. Inspect the result with <strong>Stroke analysis</strong>.</p>
   <p>Use <strong>Import alternate</strong> in review to fit one dark letter from a PNG, JPEG, WebP or SVG to the selected glyph. Check the preview and choose <strong>Keep as alternate</strong>.</p>
   <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Resolve any open proposal first. Open the saved file in Fontur to continue offline.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Turn off Full Latin for the original capitals with lowercase aliases.</p>
