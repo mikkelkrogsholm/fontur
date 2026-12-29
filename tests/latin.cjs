@@ -400,7 +400,16 @@ async function main() {
       const source = path.join(fontRoot, file);
       const data = fs.readFileSync(source);
       assert.equal(hash(data), digest, 'Unexpected source for ' + name);
-      const candidate = await page.evaluate(generate, {data: data.toString('base64'), repertoire, core, options});
+      let candidate;
+      try {
+        candidate = await page.evaluate(generate, {data: data.toString('base64'), repertoire, core, options});
+      } catch (error) {
+        if (!process.argv.includes('--report-incomplete') ||
+            !error.message.includes('Expected all 46 original records')) throw error;
+        results.push({name, sourceHash: digest, incomplete: true});
+        console.log(name, 'incomplete core, no Full Latin export');
+        continue;
+      }
       const {expanded, ttf, svg, coreWords, records, drawings, points} = candidate;
       const coreHash = fingerprint(coreWords);
       const original = frozen?.designs.find(row => row.sourceHash === digest);

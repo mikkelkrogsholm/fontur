@@ -310,7 +310,6 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
     let words: Vec<i32> = []
     let cap = Sample {}
     let round = Sample {}
-    let extended = (opts[5] & 32) != 0
     let a: u64 = 0
     let uprights = Vec.filled<Sample>(7, Sample {})
     let seen = Vec.filled<u8>(256,0)
@@ -338,6 +337,40 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
         if cp == 79 && box.w >= 5 && box.h >= 8 &&
            has_counter(words[(start+4)..words.len()]) { round = box }
     }
+    let slope = donor_slant(ink,w,uprights,cut)
+    let before = words.len()
+    let stride = 0u64
+    let height = 0u64
+    let samples = Vec.filled<Sample>(9,Sample {})
+    for i in 0..7 { samples[i] = uprights[i] }
+    samples[7] = cap
+    samples[8] = round
+    for box in samples {
+        stride = std.num.max(stride,box.w+box.h/2+1)
+        height += box.h
+    }
+    if slope > 0.0 && height*stride <= 6000000 && opts[5] > 0 && cap.h >= 8 && round.w > 0 && seen[65] == 0 {
+        let strip = Vec.filled<u8>(height*stride,0)
+        let row = 0u64
+        for i in 0..9 {
+            let box = samples[i]
+            samples[i] = neutral_sample(ink,w,box,slope,cut,mut strip,stride,row)
+            row += box.h
+        }
+        if construct(strip,stride,samples,samples[7],samples[8],cut,seen,opts,a,mut words) == 0 { return 0 }
+        if !shear_records(mut words[before..words.len()],slope) { return 0 }
+    } else {
+        if construct(ink,w,uprights,cap,round,cut,seen,opts,a,mut words) == 0 { return 0 }
+    }
+    if words.len() > out.len() { return 0 }
+    for i in 0..words.len() { out[i] = words[i] }
+    words.len().to_u32()
+}
+
+priv fn construct(ink: [u8], w: u64, uprights: [Sample], cap: Sample, round: Sample,
+                  cut: u8, seen: [u8], opts: [u32], source_a: u64, mut words: Vec<i32>) -> u32 {
+    let a = source_a
+    let extended = (opts[5] & 32) != 0
     // Use the first measurable upright for the whole alphabet. A diagonal K
     // may leave no full column of ink even when N has a clean straight stem.
     if cap.w >= 5 && cap.h >= 8 && opts[5] > 0 {
@@ -398,7 +431,5 @@ pub fn build(ink: [u8], width: u32, boxes: [u32], codes: [u32],
             break
         }
     }
-    if words.len() > out.len() { return 0 }
-    for i in 0..words.len() { out[i] = words[i] }
-    words.len().to_u32()
+    1
 }

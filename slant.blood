@@ -1,0 +1,51 @@
+namespace fontur
+
+// Translate each record back to its original left bearing after shearing.
+// For inverse transforms this restores the neutral construction frame.
+fn shear_records(mut packet: [i32], slope: f64) -> bool {
+    let at = 0u64
+    while at < packet.len() {
+        let end = latin_record_end(packet,at)
+        if end == 0 { return false }
+        let lo = 6000i32
+        let hi = 0i32
+        let low = 12000i32
+        let high = -12000i32
+        for i in 0..packet[at+2].to_u64() {
+            let p = at+4+i*3
+            lo = std.num.min(lo,packet[p])
+            hi = std.num.max(hi,packet[p])
+            let dx = slope*packet[p+1].to_f64()
+            packet[p] += (if dx < 0.0 { dx-0.5 } else { dx+0.5 }).to_i32()
+            low = std.num.min(low,packet[p])
+            high = std.num.max(high,packet[p])
+        }
+        let pad = lo-low
+        for i in 0..packet[at+2].to_u64() { packet[at+4+i*3] += pad }
+        packet[at+1] += (high-low)-(hi-lo)
+        if latin_record_end(packet,at) != end { return false }
+        at = end
+    }
+    true
+}
+
+// Pack one neutral sample into its own strip. Keep the original grayscale
+// for tracing and derive a tight box at the same threshold.
+fn neutral_sample(ink: [u8], w: u64, box: Sample, slope: f64, cut: u8,
+                  mut strip: [u8], stride: u64, row: u64) -> Sample {
+    let left = stride
+    let right = 0u64
+    for y in 0..box.h {
+        let shift = (slope*y.to_f64()+0.5).to_u64()
+        for x in 0..box.w {
+            let value = ink[(box.y+y)*w+box.x+x]
+            strip[(row+y)*stride+shift+x] = value
+            if value >= cut {
+                left = std.num.min(left,shift+x)
+                right = std.num.max(right,shift+x+1)
+            }
+        }
+    }
+    if right <= left { return Sample {} }
+    Sample { x: left, y: row, w: right-left, h: box.h }
+}
