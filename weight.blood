@@ -46,7 +46,7 @@ priv fn signed_area(p: [i32]) -> f64 {
 
 // Reject a change that flips a contour, closes a counter or reverses
 // the requested change in total ink. Keep placement relative to the baseline.
-priv fn weight_candidate(src: [i32], delta: f64, mut dst: [i32]) -> bool {
+priv fn weight_candidate(src: [i32], field: [Point], delta: f64, mut dst: [i32]) -> bool {
     let first = 4u64
     let low = 6000i32
     let high = 0i32
@@ -58,9 +58,8 @@ priv fn weight_candidate(src: [i32], delta: f64, mut dst: [i32]) -> bool {
         while (src[end+2]&2) == 0 { end += 3 }
         for i in 0..((end-first)/3+1) {
             let at = first+i*3
-            let a = if at == first { end } else { at-3 }
-            let c = if at == end { first } else { at+3 }
-            let p = offset_join(weight_point(src,a),weight_point(src,at),weight_point(src,c),delta)
+            let v = field[(at-4)/3]
+            let p = xy(src[at].to_f64()+v.x*delta,src[at+1].to_f64()+v.y*delta)
             let x = (if p.x < 0.0 { p.x-0.5 } else { p.x+0.5 }).to_i32()
             let y = std.num.clamp(p.y,-180.0,1200.0)
             dst[at] = x
@@ -88,6 +87,39 @@ priv fn weight_candidate(src: [i32], delta: f64, mut dst: [i32]) -> bool {
     safe_weight(dst)
 }
 
+// Blend normals at nearby handles to keep short segments moving together.
+priv fn normal_field(src: [i32]) -> Vec<Point> {
+    let normals: Vec<Point> = []
+    let first = 4u64
+    while first < src.len() {
+        let end = first
+        while (src[end+2]&2) == 0 { end += 3 }
+        for i in 0..((end-first)/3+1) {
+            let at = first+i*3
+            let a = if at == first { end } else { at-3 }
+            let c = if at == end { first } else { at+3 }
+            let b = weight_point(src,at)
+            normals.push(diff(offset_join(weight_point(src,a),b,weight_point(src,c),1.0),b))
+        }
+        first = end+3
+    }
+    let field: Vec<Point> = []
+    for i in 0..normals.len() {
+        let sum = xy(0.0,0.0)
+        let total = 0.0
+        for j in 0..normals.len() {
+            let v = diff(weight_point(src,4+3*i),weight_point(src,4+3*j))
+            let factor = 1.0-(v.x*v.x+v.y*v.y)/6400.0
+            if factor <= 0.0 { continue }
+            let w = factor*factor*factor
+            sum = xy(sum.x+w*normals[j].x,sum.y+w*normals[j].y)
+            total += w
+        }
+        field.push(xy(sum.x/total,sum.y/total))
+    }
+    move field
+}
+
 priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
     let result = Vec.filled<i32>(words.len(),0)
     let at = 0u64
@@ -97,14 +129,14 @@ priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
         for i in at..end { result[i] = words[i] }
         let changed = false
         if words[at+2] <= 256 {
-            // The same smaller offsets are available to each heavier master.
+            let field = normal_field(words[at..end])
             for step in [29i32,23,17,12,9,7,5,3,2,1] {
-                if step.to_f64() > std.num.max(delta,-delta) { continue }
+                if delta < 0.0 && step > 12 { continue }
                 let distance = if delta < 0.0 { -step.to_f64() } else { step.to_f64() }
-                if weight_candidate(words[at..end],distance,mut result[at..end]) {
-                    changed = true
-                    break
-                }
+                if !weight_candidate(words[at..end],field,distance,mut result[at..end]) { continue }
+                if delta > 0.0 && delta < 29.0 && !weight_candidate(words[at..end],field,distance*delta/29.0,mut result[at..end]) { continue }
+                changed = true
+                break
             }
         }
         if !changed {
