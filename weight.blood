@@ -117,6 +117,20 @@ priv fn normal_field(src: [i32]) -> Vec<Point> {
         }
         field.push(xy(sum.x/total,sum.y/total))
     }
+    // At a cusp, move the reversing tangent and its two handles together.
+    // Independent offsets there would fold the shoulder back into the stem.
+    for i in 1..(normals.len()-1) {
+        let k = 4+3*i
+        if (src[k-1]&2) != 0 || src[k+2] != 1 { continue }
+        let b = weight_point(src,k)
+        let a = diff(weight_point(src,k-3),b)
+        let c = diff(weight_point(src,k+3),b)
+        if a.x*c.x+a.y*c.y < 0.96*length(a)*length(c) { continue }
+        let v = if (src[k-1]&1) != 0 { field[i-1] } else { field[i+1] }
+        field[i-1] = v
+        field[i] = v
+        field[i+1] = v
+    }
     move field
 }
 
@@ -133,8 +147,18 @@ priv fn weighted_packet(words: [i32], delta: f64) -> Vec<i32> {
             for step in [29i32,23,17,12,9,7,5,3,2,1] {
                 if delta < 0.0 && step > 12 { continue }
                 let distance = if delta < 0.0 { -step.to_f64() } else { step.to_f64() }
-                if !weight_candidate(words[at..end],field,distance,mut result[at..end]) { continue }
-                if delta > 0.0 && delta < 29.0 && !weight_candidate(words[at..end],field,distance*delta/29.0,mut result[at..end]) { continue }
+                let valid = true
+                for target in [29.0f64,17.0,7.0] {
+                    if !weight_candidate(words[at..end],field,distance*target/29.0,mut result[at..end]) {
+                        valid = false
+                        break
+                    }
+                    if delta < 0.0 { break }
+                }
+                if !valid { continue }
+                if delta > 7.0 { let selected = weight_candidate(words[at..end],field,distance*delta/29.0,mut result[at..end])
+                    if !selected { continue }
+                }
                 changed = true
                 break
             }
