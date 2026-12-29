@@ -11,9 +11,9 @@ function fitOutline(text,base){
   if(path.hasAttribute('fill-rule')&&path.getAttribute('fill-rule')!=='nonzero')invalid();
   if(path.hasAttribute('fill')&&!/^(?:#[\da-f]{3}|#[\da-f]{6}|black)$/i.test(path.getAttribute('fill')))invalid();
   const src=new Float64Array(readOutlinePath(path.getAttribute('d')||''));
-  const {e,buffer}=runtime(),out=buffer(new Int32Array(src.length+4));
+  const {e,buffer}=runtime(),out=buffer(new Int32Array(6148));
   const len=e.ft_outline(...buffer(src),...buffer(new Int32Array(base)),...out);
-  if(!len)throw Error('The path is too wide, empty or has a collapsed contour. Check the drawing at font scale.');
+  if(!len)throw Error('Check for touching or collapsed contours, excessive width or more than 2,048 fitted points.');
   return new Int32Array(e.memory.buffer,out[0],len).slice();
 }
 function readOutlinePath(d) {
@@ -24,7 +24,7 @@ function readOutlinePath(d) {
   const number = /[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y;
   const space = /[ \t\r\n]*/y;
   let i = 0, command = '', start = -1;
-  let x = 0, y = 0, sx = 0, sy = 0;
+  let x = 0, y = 0, sx = 0, sy = 0, cubic = false;
 
   function skipSpace() {
     space.lastIndex = i;
@@ -63,9 +63,11 @@ function readOutlinePath(d) {
     if (explicit) command = d[i++];
     if (!command) throw new Error('Expected a path command at offset ' + i);
     const kind = command.toUpperCase();
-    if (!'MLHVQZ'.includes(kind)) throw new Error('Unsupported path command: ' + command);
+    if (!'MLHVQCSZ'.includes(kind)) throw new Error('Unsupported path command: ' + command);
     if (!out.length && kind !== 'M') throw new Error('Path must start with a move command');
 
+    const reflect = cubic;
+    cubic = kind === 'C' || kind === 'S';
     if (kind === 'Z') {
       if (start < 0 || out.length - start < 9) {
         throw new Error('A closed contour needs at least three points');
@@ -105,6 +107,17 @@ function readOutlinePath(d) {
       x = a + ox;
     } else if (kind === 'V') {
       y = a + oy;
+    } else if (cubic) {
+      if (kind === 'C') {
+        addPoint(a + ox, readNumber(true) + oy, 4);
+        addPoint(readNumber(true) + ox, readNumber(true) + oy, 4);
+      } else {
+        const last = out.length - 6;
+        addPoint(reflect ? 2*x-out[last] : x, reflect ? 2*y-out[last+1] : y, 4);
+        addPoint(a + ox, readNumber(true) + oy, 4);
+      }
+      x = readNumber(true) + ox;
+      y = readNumber(true) + oy;
     } else if (kind === 'Q') {
       addPoint(a + ox, readNumber(true) + oy, 0);
       x = readNumber(true) + ox;

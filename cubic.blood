@@ -1,0 +1,76 @@
+namespace fontur
+
+// Sample one coordinate; i indexes the first cubic control.
+fn cubic_sample(src: [f64], i: u64, t: f64) -> f64 {
+    let s = 1.0-t
+    s*s*s*src[i-3]+3.0*s*s*t*src[i]+3.0*s*t*t*src[i+3]+t*t*t*src[i+6]
+}
+
+pub fn reduce_cubics(src: [f64], mut dst: [f64]) -> u64 {
+    let n = src.len()
+    if n < 3 || n%3 != 0 || src[n-1] != 3.0 { return 0 }
+    let top = src[1]
+    let bottom = top
+    for k in 0..(n/3) {
+        let i = 3*k
+        let x = src[i]
+        let y = src[i+1]
+        let f = src[i+2]
+        if !(x >= -1000000.0 && x <= 1000000.0 && y >= -1000000.0 && y <= 1000000.0) ||
+           !(f == 0.0 || f == 1.0 || f == 3.0 || f == 4.0) { return 0 }
+        top = std.num.min(top,y)
+        bottom = std.num.max(bottom,y)
+    }
+    let tolerance = 0.00025*(bottom-top)
+    let limit = if dst.len() < 48000 { dst.len() } else { 48000 }
+    let i = 0u64
+    let w = 0u64
+    while i < n {
+        if src[i+2] != 4.0 {
+            if limit-w < 3 { return 0 }
+            dst[w] = src[i]
+            dst[w+1] = src[i+1]
+            dst[w+2] = src[i+2]
+            i += 3
+            w += 3
+        } else {
+            if i == 0 || src[i-1] != 1.0 || n-i < 9 || src[i+5] != 4.0 { return 0 }
+            let end_flag = src[i+8]
+            if end_flag != 1.0 && end_flag != 3.0 { return 0 }
+
+            // After degree elevation, the endpoint errors are zero and the
+            // two interior errors are opposite third differences divided by six.
+            let dx = (src[i+6]-src[i+3])-2.0*(src[i+3]-src[i])+(src[i]-src[i-3])
+            let dy = (src[i+7]-src[i+4])-2.0*(src[i+4]-src[i+1])+(src[i+1]-src[i-2])
+            let error2 = (dx*dx+dy*dy)/36.0
+            let pieces = 1u64
+            let room = (limit-w)/6
+            while error2 > tolerance*tolerance && pieces <= room {
+                pieces *= 2
+                error2 /= 64.0
+            }
+            if pieces > room { return 0 }
+
+            // Match each dyadic subcurve at its endpoints and midpoint.
+            let step = 1.0/pieces.to_f64()
+            for k in 0..pieces {
+                let m = (k.to_f64()+0.5)*step
+                let t = (k+1).to_f64()*step
+                let last = k+1 == pieces
+                for axis in 0..2 {
+                    let a = dst[w-3+axis]
+                    let b = if last { src[i+6+axis] } else { cubic_sample(src,i+axis,t) }
+                    let mid = cubic_sample(src,i+axis,m)
+                    dst[w+axis] = mid+0.5*(mid-a)+0.5*(mid-b)
+                    dst[w+3+axis] = b
+                }
+                dst[w+2] = 0.0
+                dst[w+5] = if last { end_flag } else { 1.0 }
+                w += 6
+            }
+            i += 9
+        }
+    }
+    w
+}
+

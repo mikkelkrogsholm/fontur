@@ -18,13 +18,23 @@ async function check(name){
   await page.fill('#glyphSearch','K');
   await selectGlyph(page,'K');
   assert.match(await page.textContent('#structureLabel'),/Current · K/);
-  const bad=['','M0 0 L1 0 1 1','M0 0C0 1 2 3 4 5Z','M0 0,,2 2 0 3Z','M0 0L1 1 2 2Z',
+  const bad=['','M0 0 L1 0 1 1','M0 0A0 1 2 3 4 5Z','M0 0L10 10L0 10L6 0Z','M0 0H100V100H0ZM.001 20v5h5v-5z','M0 0,,2 2 0 3Z','M0 0L1 1 2 2Z',
     'M0 0h1e999v1Z','M0 0h20v20zM1 1h.00001v.00001z'].map(svg);
   bad.push(artwork.replace('<path','<path transform="scale(2)"'),artwork.replace('<path','<script/> <path'));
   const accepted=await page.evaluate(list=>list.filter(s=>{
    try{fitOutline(s,face.records.get('K'));return true}catch{return false}
   }),bad);
   assert.deepEqual(accepted,[]);
+  const paths=Array.from(fs.readFileSync('examples/kontur.svg','utf8').matchAll(/ d="([^"]+)"/g),m=>svg(m[1]));
+  const counts=await page.evaluate(samples=>samples.map((sample,i)=>{
+    const ch='KONTUR'[i];
+    const record=fitOutline(sample,face.records.get(ch));
+    const g=unpack(record).get(ch);
+    if(!inspectStructure(g))throw Error('Missing skeleton for '+ch);
+    return g.count;
+  }),paths);
+  assert.equal(counts.length,6);
+  console.log(name,'KONTUR path counts',counts);
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),press('#reviewOutline')]);
   await chooser.setFiles({name:'outline.svg',mimeType:'image/svg+xml',buffer:Buffer.from(artwork)});
   await page.waitForSelector('#reviewProposedFigure');

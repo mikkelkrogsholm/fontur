@@ -3,7 +3,13 @@ namespace fontur
 // Fit source control bounds to the selected drawing. No bitmap conversion.
 // SVG coordinates grow downwards. TrueType coordinates grow upwards.
 @export("ft_outline")
-pub fn outline(src: [f64], base: [i32], mut out: [i32]) -> u32 {
+pub fn outline(input: [f64], base: [i32], mut out: [i32]) -> u32 {
+    if input.len() > 48000 { return 0 }
+    let points = Vec.filled<f64>(6144,0.0)
+    let size = reduce_cubics(input,mut points)
+    if size == 0 { return 0 }
+    let src = points[0..size]
+    if !clean_polygon(src) { return 0 }
     let n = src.len()
     if n < 9 || n > 48000 || n%3 != 0 || out.len() < n+4 ||
        base.len() < 13 || latin_record_end(base,0) != base.len() || !context_letter(base[0]) { return 0 }
@@ -33,6 +39,7 @@ pub fn outline(src: [f64], base: [i32], mut out: [i32]) -> u32 {
     out[2] = (n/3).to_i32()
     out[3] = 0
     let start = 4u64
+    let rounded = Vec.filled<f64>(n,0.0)
     let area = 0i64
     for i in 0..(n/3) {
         let p = 4+3*i
@@ -40,6 +47,9 @@ pub fn outline(src: [f64], base: [i32], mut out: [i32]) -> u32 {
         out[p] = (refbox.left+(src[3*i]-left)*scale+0.5).to_i32()
         out[p+1] = (if y < 0.0 { y-0.5 } else { y+0.5 }).to_i32()
         out[p+2] = src[3*i+2].to_i32()
+        for axis in 0..3 {
+            rounded[p-4+axis] = out[p+axis].to_f64()
+        }
         // Reject collapsed islands and holes instead of silently dropping them.
         if p > start {
             area += out[p-3].to_i64()*out[p+1].to_i64()-out[p-2].to_i64()*out[p].to_i64()
@@ -51,6 +61,7 @@ pub fn outline(src: [f64], base: [i32], mut out: [i32]) -> u32 {
             area = 0
         }
     }
+    if !clean_polygon(rounded) { return 0 }
     if latin_record_end(out[0..n+4],0) != n+4 { return 0 }
     (n+4).to_u32()
 }

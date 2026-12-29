@@ -1,0 +1,49 @@
+namespace fontur
+
+priv fn turn(p: [f64], a: u64, b: u64, c: u64) -> f64 {
+    (p[b]-p[a])*(p[c+1]-p[a+1])-(p[b+1]-p[a+1])*(p[c]-p[a])
+}
+
+priv fn separate(a: f64, b: f64, c: f64, d: f64) -> bool {
+    std.num.max(a,b) < std.num.min(c,d) || std.num.min(a,b) > std.num.max(c,d)
+}
+
+// Conservative control polygon check, bounded to 2048 points. A repeated
+// endpoint immediately before Z is the same vertex as the initial move.
+priv fn clean_polygon(p: [f64]) -> bool {
+    if p.len() < 9 || p.len() > 6144 || p.len()%3 != 0 { return false }
+    let next = Vec.filled<u64>(p.len(),p.len())
+    let start = 0u64
+    for i in 0..(p.len()/3) {
+        let a = 3*i
+        if p[a+2] == 3.0 {
+            if a < start+6 { return false }
+            if p[start] == p[a] && p[start+1] == p[a+1] {
+                if a < start+9 { return false }
+                next[a-3] = start
+            } else {
+                next[a] = start
+            }
+            start = a+3
+        } else {
+            next[a] = a+3
+        }
+    }
+    if start != p.len() { return false }
+    for i in 0..(p.len()/3) {
+        let a = 3*i
+        let b = next[a]
+        if b == p.len() { continue }
+        if p[a] == p[b] && p[a+1] == p[b+1] { return false }
+        let end = next[b]
+        if turn(p,a,b,end) == 0.0 && (p[a]-p[b])*(p[end]-p[b])+(p[a+1]-p[b+1])*(p[end+1]-p[b+1]) > 0.0 { return false }
+        for j in 0..i {
+            let c = 3*j
+            let d = next[c]
+            if d == p.len() || b == c || d == a { continue }
+            if separate(p[a],p[b],p[c],p[d]) || separate(p[a+1],p[b+1],p[c+1],p[d+1]) { continue }
+            if turn(p,a,b,c)*turn(p,a,b,d) <= 0.0 && turn(p,c,d,a)*turn(p,c,d,b) <= 0.0 { return false }
+        }
+    }
+    true
+}
