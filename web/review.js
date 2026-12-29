@@ -73,7 +73,7 @@ async function importAlternate(file,direct=false){
     const record=direct?fitOutline(image,base):traceAlternate(image.dark,image.w,fixed?128:+$('threshold').value,base);
     const error=contextFormError(ch,record);
     if(error)throw Error(error);
-    reviewDraft={key,record,base,glyph:unpack(record).get(ch),imported:true};
+    reviewDraft={key,record,base,glyph:unpack(record).get(ch),imported:true,direct};
     renderReview();
     if(view==='source')changeView('type');
     else paint();
@@ -200,6 +200,10 @@ function renderContextReview(ch,proposed){
     return item;
   }));
 }
+function canAcceptOutline(ch){
+  return reviewDraft?.direct&&reviewDraft.key===reviewKey()&&reviewDraft.glyph.char===ch&&
+    face?.glyphs.get(ch)?.made&&!reviewWorkspace().edits[ch]?.locked;
+}
 function renderReview(){
   const open=reviewState.active&&!!face;
   $('contextEnabled').checked=!!reviewWorkspace().context?.enabled;
@@ -235,11 +239,13 @@ function renderReview(){
   }
   $('reviewPen').hidden=reviewDraft?.options?.kind!=='Pen';
   document.querySelector('output[for=pressure]').textContent=$('pressure').value+'%';
-  $('reviewAccept').hidden=!proposed||imported;
+  const acceptOutline=canAcceptOutline(ch);
+  $('reviewAccept').hidden=!proposed||(imported&&!acceptOutline);
   $('reviewDiscard').hidden=!proposed;
   $('reviewKeepAlternate').classList.toggle('primary',imported);
   $('reviewRevert').hidden=!revised||locked||!!proposed;
-  $('reviewNote').textContent=imported?'Check the fit, then keep the imported drawing as an alternate.':
+  $('reviewNote').textContent=acceptOutline?'Check the fit, then accept the imported drawing or keep it as an alternate.':
+    imported?'Check the fit, then keep the imported drawing as an alternate.':
     locked?'The outline and advance stay fixed as family settings change.':
     !g.made?(contextLetter(ch)?'The source drawing is protected. Import artwork to add an alternate.':
       'This drawing comes from the source and is protected from proposals.'):
@@ -396,15 +402,18 @@ function beginReview(){
     refreshReview();
   };
   $('reviewAccept').onclick=()=>{
-    if(!reviewDraft?.options)return;
+    if(!reviewDraft)return;
     const ch=reviewDraft.glyph.char;
+    const outline=canAcceptOutline(reviewSelection());
+    if(!outline&&!reviewDraft.options)return;
     if(contextRecords(ch).some(form=>sameOutline(form,reviewDraft.record))){
       notify('Remove the matching alternate before accepting this drawing.');
       return;
     }
     const edit=reviewWorkspace().edits[ch]??={};
     edit.accepted=Array.from(reviewDraft.record);
-    edit.options=reviewDraft.options;
+    if(outline)edit.accepted[3]=1;
+    edit.options=outline?{kind:'Outline'}:reviewDraft.options;
     reviewDraft=null;
     refreshReview();
     $('reviewLock').focus();

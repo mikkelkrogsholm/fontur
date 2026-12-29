@@ -57,6 +57,8 @@ pub fn outline(input: [f64], base: [i32], mut out: [i32]) -> u32 {
         if out[p+2] == 3 {
             area += out[p].to_i64()*out[start+1].to_i64()-out[p+1].to_i64()*out[start].to_i64()
             if area == 0 { return 0 }
+            if out[p] == out[start] && out[p+1] == out[start+1] &&
+               (src[p-4] != src[start-4] || src[p-3] != src[start-3]) { return 0 }
             start = p+3
             area = 0
         }

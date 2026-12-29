@@ -173,7 +173,10 @@ function checkReviewWorkspace(review,supplied,ink,version){
     if(edit.accepted!==undefined){
       requireProject(made,'The project tries to revise a protected source drawing.');
       checkRecord(edit.accepted,ch,true,minContour);
-      checkDecision(edit.options,ch);
+      if(isObject(edit.options)&&edit.options.kind==='Outline'){
+        requireProject(version>=5&&Object.keys(edit.options).length===1,
+          'The project contains an invalid outline decision.');
+      }else checkDecision(edit.options,ch);
       words+=edit.accepted.length;
     }else requireProject(edit.options===undefined);
     if(edit.locked!==undefined){
@@ -202,7 +205,7 @@ function checkReviewWorkspace(review,supplied,ink,version){
 }
 function checkWorkshop(project){
   requireProject(isObject(project)&&project.format==='Fontur','This file is not a Fontur project.');
-  requireProject([1,2,3,4].includes(project.version),'This Fontur project version is not supported.');
+  requireProject([1,2,3,4,5].includes(project.version),'This Fontur project version is not supported.');
   const expanded=project.version>=3;
   requireProject(projectSourceId(project.source)!==undefined,'The project refers to an unknown source.');
   const ink=project.source==='ink', uploaded=project.source==='custom';
@@ -282,7 +285,9 @@ function captureProject(){
   const hasOther=Object.keys(otherWorkspaces).length>0;
   const hasContext=context||Object.values(otherWorkspaces).some(workspace=>workspace.context);
   const expanded=latin||hasOther||[selected,...Object.keys(edits)].some(ch=>!originalGlyphs.includes(ch));
-  const version=hasContext?4:expanded?3:2;
+  const hasOutline=[edits,...Object.values(otherWorkspaces).map(workspace=>workspace.edits)]
+    .some(edits=>Object.values(edits).some(edit=>edit.accepted&&edit.options?.kind==='Outline'));
+  const version=hasOutline?5:hasContext?4:expanded?3:2;
   return {
     format:'Fontur',version,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
     ...(version>=3?{latin}:{}),

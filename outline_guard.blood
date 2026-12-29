@@ -10,7 +10,30 @@ priv fn separate(a: f64, b: f64, c: f64, d: f64) -> bool {
 
 // Conservative control polygon check, bounded to 2048 points. A repeated
 // endpoint immediately before Z is the same vertex as the initial move.
-priv fn clean_polygon(p: [f64]) -> bool {
+priv fn clean_polygon(raw: [f64]) -> bool {
+    if raw.len() < 9 || raw.len() > 6144 || raw.len()%3 != 0 { return false }
+    let poly = Vec.filled<f64>(raw.len(),0.0)
+    for i in 0..raw.len() { poly[i] = raw[i] }
+    // A cusp between two quadratic lobes can reverse along the tangent.
+    // In that case test the actual half-curve points instead of the two
+    // overlapping handles. Preserve the cusp itself.
+    if raw.len() >= 15 {
+        for i in 2..(raw.len()/3-2) {
+            let v = 3*i
+            if raw[v+2] != 1.0 || raw[v-1] != 0.0 || raw[v+5] != 0.0 { continue }
+            if turn(raw,v-3,v,v+3) != 0.0 { continue }
+            if (raw[v-3]-raw[v])*(raw[v+3]-raw[v])+(raw[v-2]-raw[v+1])*(raw[v+4]-raw[v+1]) <= 0.0 { continue }
+            for axis in 0..2 {
+                let k = v+axis
+                poly[k-3] = (raw[k-6]+2.0*raw[k-3]+raw[k])/4.0
+                poly[k+3] = (raw[k+6]+2.0*raw[k+3]+raw[k])/4.0
+            }
+        }
+    }
+    simple_edges(poly)
+}
+
+priv fn simple_edges(p: [f64]) -> bool {
     if p.len() < 9 || p.len() > 6144 || p.len()%3 != 0 { return false }
     let next = Vec.filled<u64>(p.len(),p.len())
     let start = 0u64
