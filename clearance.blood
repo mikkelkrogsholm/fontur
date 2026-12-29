@@ -1,0 +1,59 @@
+namespace fontur
+
+// Cover the full legal glyph range [-180,1200] with eight-unit bands.
+// Record the furthest x reached within each band. For a curve, clipping
+// all three edges of the control triangle bounds the entire Bezier.
+priv fn band_edge(a: Point, b: Point, sign: f64, mut envelope: [f64]) {
+    let low = std.num.min(a.y,b.y)
+    let high = std.num.max(a.y,b.y)
+    let first = ((low+184.0)/8.0).to_u64()
+    let last = ((high+184.0)/8.0).to_u64()
+    for i in first..(last+1) {
+        let x = std.num.max(sign*a.x,sign*b.x)
+        if high > low {
+            let start = i.to_f64()*8.0-184.0
+            let slope = sign*(b.x-a.x)/(b.y-a.y)
+            let y = if slope > 0.0 { std.num.min(start+8.0,high) } else { std.num.max(start,low) }
+            x = sign*a.x+slope*(y-a.y)
+        }
+        envelope[i] = std.num.max(envelope[i],x)
+    }
+}
+
+fn edge_profile(record: [i32], sign: f64, mut envelope: [f64]) {
+    let first = 4u64
+    while first < record.len() {
+        let end = first
+        while (record[end+2]&2) == 0 { end += 3 }
+        let start = xy(record[first].to_f64(),record[first+1].to_f64())
+        let last = start
+        let i = first+3
+        while i <= end {
+            let p = xy(record[i].to_f64(),record[i+1].to_f64())
+            band_edge(last,p,sign,mut envelope)
+            if (record[i+2]&1) != 0 {
+                last = p
+                i += 3
+                continue
+            }
+            let next = if i == end { first } else { i+3 }
+            let q = xy(record[next].to_f64(),record[next+1].to_f64())
+            let on = (record[next+2]&1) != 0
+            let target = if on { q } else { interpolate(p,q,0.5) }
+            band_edge(p,target,sign,mut envelope)
+            band_edge(last,target,sign,mut envelope)
+            last = target
+            i += if on { 6 } else { 3 }
+        }
+        band_edge(last,start,sign,mut envelope)
+        first = end+3
+    }
+}
+
+test "a two unit terminal between sample rows limits pair motion" {
+    let left: [i32; 28] = [86,500,8,1,
+        20,0,1, 20,720,1, 200,720,1, 200,690,1,
+        493,690,1, 493,688,1, 200,688,1, 200,0,3]
+    let right: [i32; 16] = [65,500,4,1, 25,0,1,25,720,1,410,720,1,410,0,3]
+    assert pair_shift(left,right,60.0) == 0
+}

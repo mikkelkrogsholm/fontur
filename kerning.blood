@@ -10,23 +10,11 @@ fn pair_shift(left: [i32], right: [i32], target: f64) -> i32 {
     let advance = left[1].to_f64()
     let gaps = Vec.filled<f64>(25,0.0)
     let count: u64 = 0
-    let previous_left = 0.0
-    let previous_right = 0.0
-    let edge_motion = 0.0
     for i in 0..25 {
         let y = bottom+(top-bottom)*(i.to_f64()+0.5)/25.0
         let a = latin_scan(left,y,false)
         let b = latin_scan(right,y,false)
         if a.count < 2 || b.count < 2 { continue }
-        if count != 0 {
-            let da = a.right-previous_left
-            let db = b.left-previous_right
-            edge_motion = std.num.max(edge_motion,std.num.max(da,-db))
-            edge_motion = std.num.max(edge_motion,std.num.max(-da,db))
-        }
-        previous_left = a.right
-        previous_right = b.left
-
         let gap = advance+b.left-a.right
         let j = count
         while j > 0 {
@@ -43,8 +31,15 @@ fn pair_shift(left: [i32], right: [i32], target: f64) -> i32 {
     let sum = 0.0
     for i in 0..half { sum += gaps[i] }
     let excess = sum/half.to_f64()-target
-    // Reserve extra clearance for corners between sample heights.
-    let clearance = gaps[0]-28.0-10.0-edge_motion
+    // Bound the available space independently of optical sampling.
+    let east = Vec.filled<f64>(174,-10000.0)
+    let west = Vec.filled<f64>(174,-10000.0)
+    edge_profile(left,1.0,mut east)
+    edge_profile(right,-1.0,mut west)
+    let clearance = advance
+    for i in 0..174 {
+        clearance = std.num.min(clearance,advance-east[i]-west[i]-30.0)
+    }
     let cap = std.num.min(95.0,advance/5.0)
     if !(excess >= 6.0) { return 0 }
     let shift = std.num.min(excess,std.num.min(cap,clearance))
@@ -91,6 +86,7 @@ fn optical_pairs(words: [i32], index: [u64]) -> Vec<i32> {
 
 @export("ft_pairs")
 pub fn preview_pairs(words: [i32], mut out: [i32]) -> u32 {
+    if !expanded_font(words) { return 0 }
     let index = latin_records(words)
     if index.len() == 0 { return 0 }
     let pairs = optical_pairs(words,index)
