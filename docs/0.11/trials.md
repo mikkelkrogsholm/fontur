@@ -58,3 +58,5 @@ python3 tests/check-family.py build/011/06 --imports
 python3 tests/spacing.py build/011/06 --families --imports
 node tests/studio.cjs build/011/06
 ```
+
+The 0.11.0 release build repeated the ten-design checks in run 07. The final offline ZIP is 300,352 bytes.

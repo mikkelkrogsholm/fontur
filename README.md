@@ -8,9 +8,9 @@ Fontur runs [Blood](https://blood-lang.org/) (blood-lang) in your browser via We
 
 ![A KONTUR drawing is traced and gains an F. Fontur Display, Slab, Relay and Ink give way to three handwritten versions of the word “letter”, then the name Blood.](docs/fontur.gif)
 
-[Open the 0.6 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
+[Open the 0.11 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
 
-## Local 0.11 development build
+## Adapt a TrueType font in 0.11
 
 Choose **Open TTF** in the [offline workshop](docs/Fontur.zip) to adapt a static TrueType design. Edit individual letters, extend compatible designs to 350 Latin characters and export five static weights. The new family uses rebuilt spacing and omits the original layout features and other scripts. [Read the trial report and limits](docs/0.11/trials.md).
 
@@ -28,7 +28,7 @@ I made Fontur Ink as an independent lettering study inspired by MYRKUR’s logo.
 
 Then I tried my own handwriting. I typed **letter** three times. When the first stroke of each lowercase L lands in exactly the same place, the illusion breaks. I’ve shared only the rendered result of that private type study in the film.
 
-The 0.6 workshop lets you save up to five extra drawings per letter. Propose a variation or use **Import alternate** to fit an isolated drawing to a glyph. **Contextual alternates** can vary repeated letters and words in the preview and in TrueType through OpenType `calt`. For a public example, open [Hello.fontur](https://mikkelkrogsholm.github.io/fontur/examples/Hello.fontur) to see alternate drawings for H and lowercase L in **Hello Hello Hello**. [Workshop guide](docs/0.6/workshop.md) · [Engine rules](docs/0.6/engine.md) · [0.6.0 verification](docs/0.6/trials.md)
+The workshop lets you save up to five extra drawings per letter. Propose a variation or use **Import alternate** to fit an isolated drawing to a glyph. **Contextual alternates** can vary repeated letters and words in the preview and in TrueType through OpenType `calt`. For a public example, open [Hello.fontur](https://mikkelkrogsholm.github.io/fontur/examples/Hello.fontur) to see alternate drawings for H and lowercase L in **Hello Hello Hello**. [Workshop guide](docs/0.6/workshop.md) · [Engine rules](docs/0.6/engine.md) · [0.6.0 verification](docs/0.6/trials.md)
 
 ## Review drawings and save projects
 
