@@ -1,0 +1,233 @@
+namespace fontur
+// OutlineSink has no explicit/implied bit. For simple contours starting
+// on-curve, consult just the compressed flags. Blood decodes coordinates,
+// composites, transforms and mappings. Other contours use the geometric test.
+priv fn be16(b: [u8], i: u64) -> u64 {
+    b[i].to_u64()*256+b[i+1].to_u64()
+}
+priv fn be32(b: [u8], i: u64) -> u64 {
+    be16(b,i)*65536+be16(b,i+2)
+}
+priv fn sfnt_slice(b: [u8], tag: u64) -> [u8] from { b } {
+    if b.len() < 12 { return b[0..0] }
+    for i in 0..be16(b,4) {
+        let p = 12+i*16
+        if p+16 > b.len() { break }
+        if be32(b,p) == tag {
+            let at = be32(b,p+8)
+            let end = at+be32(b,p+12)
+            if end <= b.len() { return b[at..end] }
+        }
+    }
+    b[0..0]
+}
+priv fn outline_flags(loca: [u8], glyf: [u8], wide: bool, id: u64) -> Vec<u8> {
+    let size = if wide { 4u64 } else { 2u64 }
+    if (id+2)*size > loca.len() { return [] }
+    let at = if wide { be32(loca,id*4) } else { be16(loca,id*2)*2 }
+    let end = if wide { be32(loca,id*4+4) } else { be16(loca,id*2+2)*2 }
+    if at+10 > end || end > glyf.len() { return [] }
+    let contours = be16(glyf,at)
+    if contours == 0 || contours > 5333 { return [] }
+    let p = at+10+2*contours
+    if p+2 > end { return [] }
+    let n = 1+be16(glyf,p-2)
+    if n > 16000 { return [] }
+    p += 2+be16(glyf,p)
+    let flags: Vec<u8> = []
+    while flags.len() < n {
+        if p >= end { return [] }
+        let flag = glyf[p]
+        p += 1
+        let repeat = 1u64
+        if (flag&8) != 0 {
+            if p >= end { return [] }
+            repeat += glyf[p].to_u64()
+            p += 1
+        }
+        if flags.len()+repeat > n { return [] }
+        for j in 0..repeat { flags.push(flag&1) }
+    }
+    let first = 0u64
+    for i in 0..contours {
+        if first >= n || flags[first] == 0 { return [] }
+        first = 1+be16(glyf,at+10+2*i)
+        if first > n { return [] }
+        flags[first-1] = flags[first-1]|2
+    }
+    move flags
+}
+
+struct ImportSink {
+    flags: Vec<u8>
+    points: Vec<i32>
+    contour_start: u64 = 0
+    mid_x: f32 = 0.0
+    mid_y: f32 = 0.0
+    open: bool = false
+    failed: bool = false
+}
+
+fn import_add_point(mut sink: ImportSink, x: f32, y: f32, flag: i32) {
+    if sink.failed { return }
+    // Positive range checks also reject NaN and infinity.
+    if !sink.open || !(x >= -32768.0 && x <= 32767.0 && y >= -32768.0 && y <= 32767.0) {
+        sink.failed = true
+        return
+    }
+    if sink.points.len() >= 48000 {
+        sink.failed = true
+        return
+    }
+    // Widen before rounding so values just short of a tie stay on their side.
+    let rx = if x < 0.0 { x.to_f64() - 0.5 } else { x.to_f64() + 0.5 }
+    let ry = if y < 0.0 { y.to_f64() - 0.5 } else { y.to_f64() + 0.5 }
+    sink.points.push(rx.to_i32())
+    sink.points.push(ry.to_i32())
+    sink.points.push(flag)
+}
+
+impl text.font.OutlineSink for ImportSink {
+    fn move_to(mut sink: ImportSink, x: f32, y: f32) {
+        if sink.failed { return }
+        if sink.open {
+            sink.failed = true
+            return
+        }
+        sink.contour_start = sink.points.len()
+        sink.open = true
+        import_add_point(mut sink, x, y, 1)
+    }
+
+    fn line_to(mut sink: ImportSink, x: f32, y: f32) {
+        import_add_point(mut sink, x, y, 1)
+    }
+
+    fn quad_to(mut sink: ImportSink, cx: f32, cy: f32, x: f32, y: f32) {
+        // text.font emits implied midpoints. Test in source precision
+        // before rounding, otherwise a half-unit midpoint bends the curve.
+        let n = sink.points.len()
+        if n >= sink.contour_start+9 && sink.points[n-4] == 0 &&
+           sink.mid_x == cx && sink.mid_y == cy &&
+           (n/3 > sink.flags.len() || (sink.flags[n/3-1]&1) == 0) {
+            for i in 0..3 { let _ = sink.points.pop() ?? 0 }
+        }
+        sink.mid_x = 2.0*x-cx
+        sink.mid_y = 2.0*y-cy
+        import_add_point(mut sink, cx, cy, 0)
+        import_add_point(mut sink, x, y, 1)
+    }
+
+    fn cubic_to(mut sink: ImportSink, c1x: f32, c1y: f32, c2x: f32, c2y: f32, x: f32, y: f32) {
+        sink.failed = true
+    }
+
+    fn close(mut sink: ImportSink) {
+        if sink.failed { return }
+        if !sink.open {
+            sink.failed = true
+            return
+        }
+        let first = sink.contour_start
+        let end = sink.points.len()
+        if end - first >= 6 && (end/3 > sink.flags.len() || sink.flags[end/3-1] != 3 || (sink.flags[end/3-2]&2) != 0) {
+            let last = end - 3
+            if sink.points[last + 2] == 1 && sink.points[last] == sink.points[first] && sink.points[last + 1] == sink.points[first + 1] {
+                let _ = sink.points.pop() ?? 0
+                let _ = sink.points.pop() ?? 0
+                let _ = sink.points.pop() ?? 0
+            }
+        }
+        let kept = sink.points.len()
+        if kept - first < 9 {
+            sink.failed = true
+            return
+        }
+        sink.points[kept - 1] = sink.points[kept - 1] | 2
+        sink.open = false
+    }
+}
+
+// Map a static face onto the workshop grid. Keep the original em size in the header.
+@export("ft_import")
+pub fn import_font(data: [u8], codes: [u32], mut out: [i32]) -> u32 {
+    if data.len() > 16777216 || codes.len() > 348 || out.len() < 1 { return 0 }
+    let .Ok(face) = (try text.font.Face.from_bytes(data)) else { return 0 }
+    let head = sfnt_slice(data,0x68656164)
+    if head.len() < 54 { return 0 }
+    let wide = be16(head,50) == 1
+    let loca = sfnt_slice(data,0x6c6f6361)
+    let glyf = sfnt_slice(data,0x676c7966)
+    let scratch = text.font.Scratch.new()
+    let em = face.metrics().units_per_em.to_i64()
+    if em == 0 { return 0 }
+    let pos = 1u64
+    out[0] = em.to_i32()
+    for cp in codes {
+        let .Some(id) = face.glyph_id(cp) else { continue }
+        if id.to_u32() == 0 { continue }
+        if (cp >= 97 && cp <= 122) || cp == 230 || cp == 248 || cp == 229 {
+            if face.glyph_id(cp-32) is .Some(upper) {
+                if upper.to_u32() == id.to_u32() { continue }
+            }
+        }
+        let sink = ImportSink { points: [], flags: outline_flags(loca,glyf,wide,id.to_u32().to_u64()) }
+        let .Ok(_) = (try face.outline_into(id,mut scratch,mut sink)) else { return 0 }
+        if sink.failed || sink.open { return 0 }
+        let count = sink.points.len()/3
+        if count == 0 { continue }
+        if pos+4+3*count > out.len() { return 0 }
+        for i in 0..count {
+            let at = pos+4+3*i
+            for k in 0..2 {
+                let v = sink.points[3*i+k].to_i64()*1000
+                out[at+k] = ((v + (if v < 0 { -em/2 } else { em/2 }))/em).to_i32()
+            }
+            out[at+2] = sink.points[3*i+2]
+        }
+        out[pos] = cp.to_i32()
+        out[pos+1] = ((face.advance_width(id).to_i64()*1000+em/2)/em).to_i32()
+        out[pos+2] = count.to_i32()
+        out[pos+3] = 0
+        pos = drawing_end(out,pos,true)
+        if pos == 0 { return 0 }
+    }
+    pos.to_u32()
+}
+
+@export("ft_adjust")
+pub fn adjust_glyph(mut record: [i32], width: i32, shift: i32, spacing: i32) -> u32 {
+    if record.len() < 13 || drawing_end(record,0,true) != record.len() ||
+       width < 50 || width > 150 || shift < -150 || shift > 150 ||
+       spacing < -200 || spacing > 200 { return 0 }
+    record[1] = (record[1]*width+50)/100+spacing
+    for i in 0..record[2].to_u64() {
+        let at = 4+3*i
+        record[at] = (record[at]*width+(if record[at] < 0 { -50 } else { 50 }))/100
+        record[at+1] += shift
+    }
+    drawing_end(record,0,true).to_u32()
+}
+
+// Fit only a temporary donor copy to the construction grid. Imported
+// drawings replace the donors after expansion, including signed bearings.
+@export("ft_donors")
+pub fn import_donors(mut words: [i32]) -> u32 {
+    let at = 0u64
+    while at < words.len() {
+        let end = drawing_end(words,at,true)
+        if end == 0 { return 0 }
+        let left = 0i32
+        let n = words[at+2].to_u64()
+        for i in 0..n { left = std.num.min(left,words[at+4+3*i]) }
+        for i in 0..n {
+            let p = at+4+3*i
+            words[p] -= left
+            words[p+1] = std.num.clamp(words[p+1],-180,1200)
+        }
+        words[at+1] -= left
+        if latin_record_end(words,at) != end { return 0 }
+        at = end
+    }
+    at.to_u32()
+}

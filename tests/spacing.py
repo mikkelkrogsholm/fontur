@@ -27,10 +27,11 @@ def audit(path):
         words={w:font.getlength(w,features=['-liga','-calt']) for w in words},
         gaps=data,target=target)
 def family_spacing(root):
-    paths=sorted((root/"families").glob("*/*.ttf"))
+    group="imports" if "--imports" in sys.argv else "families"
+    paths=sorted((root/group).glob("*/*.ttf"))
     assert len(paths)==50
-    data={str(p.relative_to(root/"families")):audit(p) for p in paths}
-    (root/"family-spacing.json").write_text(json.dumps(data,indent=2))
+    data={str(p.relative_to(root/group)):audit(p) for p in paths}
+    (root/("import-spacing.json" if group=="imports" else "family-spacing.json")).write_text(json.dumps(data,indent=2))
 
 if "--families" in sys.argv:
     family_spacing(Path(sys.argv[1]))

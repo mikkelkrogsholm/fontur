@@ -12,11 +12,13 @@
 <body>
 <header>
   <div class="brand"><svg id="mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#ed4424"/><g fill="white" id="brandGlyph"><path transform="translate(8 7) scale(.031)" d="M29 0L611 0L553 169L227 169L227 283L541 283L483 452L226 452L226 720L29 720Z"/></g></svg>Fontur</div>
-  <span class="version">0.10 dev</span>
+  <span class="version">0.11 dev</span>
   <div class="actions">
     <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
     <input id="projectFile" type="file" accept=".fontur" hidden>
     <button id="open"><i data-icon="folder"></i>Open image</button>
+    <input id="typeFile" type="file" accept=".ttf" hidden>
+    <button id="openType">Open TTF</button>
     <button id="openProject">Open project</button>
     <button id="saveProject" disabled>Save project</button>
     <button id="save" disabled><i data-icon="vector"></i>Save SVG</button>
@@ -224,6 +226,34 @@
     <p class="sub">The family ZIP includes five static fonts. Tight shapes may change less to keep counters open.</p>
     <div class="buttons"><button id="saveFamily" type="button">Save family ZIP</button><button id="cancel" type="button">Cancel</button><button type="submit" class="primary"><i data-icon="download"></i>Save TTF</button></div>
   </form>
+</dialog>
+<dialog id="studio" aria-labelledby="studioTitle">
+  <div class="row"><h2 id="studioTitle">TrueType workshop</h2><button id="leaveStudio">Close</button></div>
+  <p id="inventory"></p>
+  <label class="check"><input type="checkbox" id="extendType"> Extend to 350 characters</label>
+  <div class="typeGrid">
+    <svg id="typeGlyph" viewBox="-80 -420 1100 1500" aria-label="Regular outline">
+      <path d="M-80 0H1200M-80 720H1200" fill="none" stroke="#deded7" stroke-width="5"/>
+      <path id="typeShape" fill="currentColor"/>
+    </svg>
+    <div>
+      <label>Drawing<select id="typeChar"></select></label>
+      <label>Width <output id="widthValue"></output><input type="range" id="typeWidth" min="60" max="140" value="100"></label>
+      <label>Baseline <output id="shiftValue"></output><input type="range" id="typeShift" min="-150" max="150" value="0"></label>
+      <label>Extra advance <output id="spacingValue"></output><input type="range" id="typeSpacing" min="-150" max="150" value="0"></label>
+      <button id="resetType">Reset letter</button>
+    </div>
+  </div>
+  <label>Type to preview<input id="typeProof" type="text" value="Aarhus · Æblegrød på Østerbro" maxlength="160"></label>
+  <div class="typeGrid">
+    <label>New family name<input type="text" id="typeName" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9 \-]{0,39}" value="Studio Draft"></label>
+    <label>Preview &amp; export<select id="typeWeight"></select></label>
+  </div>
+  <label class="check"><input type="checkbox" id="latinCopy"> Save a Latin-only copy without other scripts or original layout features</label>
+  <p id="typeStatus" role="status"></p>
+  <div class="row"><button id="typeSave">Save TTF</button><button class="primary" id="typeZip">Save five weights</button></div>
+  <p>Only adapt fonts you have permission to use. Spacing and names are rebuilt. Hinting is removed. Save before replacing this draft.</p>
+  <button id="replaceType">Open another TTF</button>
 </dialog>
 <div id="toast" role="alert" hidden></div>
 <div id="drop" hidden>Drop a lettering image</div>

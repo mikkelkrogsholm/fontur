@@ -10,6 +10,10 @@ Fontur runs [Blood](https://blood-lang.org/) (blood-lang) in your browser via We
 
 [Open the 0.6 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
 
+## Local 0.11 development build
+
+Choose **Open TTF** in the [offline workshop](docs/Fontur.zip) to adapt a static TrueType design. Edit individual letters, extend compatible designs to 350 Latin characters and export five static weights. The new family uses rebuilt spacing and omits the original layout features and other scripts. [Read the trial report and limits](docs/0.11/trials.md).
+
 ## From six drawings to 350 characters
 
 I turned the six letters in the KONTUR Display drawing into a 2472 × 480 PNG. In standalone [Kontur](https://github.com/mikkelkrogsholm/kontur) I chose **Logo** and saved the outlines as SVG. I opened that file in Fontur, labelled the six shapes **KONTUR**, switched on **Full Latin** and exported a TrueType font with 350 characters. You can also open the PNG directly. Fontur has its own monochrome tracer and converts SVGs to pixels before tracing.
@@ -109,9 +113,10 @@ The Blood module has no host imports. There is no font library or server in the 
 
 ## Build and test
 
-Use Blood 0.0.26, a WebAssembly linker and Node.js. The build looks for `wasm-ld` and also checks the Rust toolchain. Set `BLOOD_WASM_LD` to specify another path.
+Use Blood 0.0.27, a WebAssembly linker and Node.js. The build looks for `wasm-ld` and also checks the Rust toolchain. Set `BLOOD_WASM_LD` to specify another path.
 
 ```sh
+blood pkg lock
 ./build.sh
 ```
 

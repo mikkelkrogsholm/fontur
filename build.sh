@@ -6,8 +6,8 @@ if [ -z "${BLOOD_WASM_LD:-}" ] && ! command -v wasm-ld >/dev/null && command -v 
     if [ -x "$linker" ]; then export BLOOD_WASM_LD="$linker"; fi
 fi
 mkdir -p build
-blood check
-blood test
-blood lint
-blood build fontur --target wasm32-unknown-unknown --emit cdylib -o build/fontur.wasm
+blood check --frozen
+blood test --frozen
+blood lint --frozen
+blood build fontur --frozen --target wasm32-unknown-unknown --emit cdylib -o build/fontur.wasm
 node bundle.cjs

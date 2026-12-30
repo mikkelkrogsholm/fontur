@@ -139,7 +139,8 @@ priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i
     let at = 0u64
     let modified = false
     while at < words.len() {
-        let end = latin_record_end(words,at)
+        let end = drawing_end(words,at,true)
+        let signed = latin_record_end(words,at) == 0
         if end == 0 { return [] }
         for i in at..end { result[i] = words[i] }
         let changed = false
@@ -150,14 +151,14 @@ priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i
                 let distance = if delta < 0.0 { -step.to_f64() } else { step.to_f64() }
                 let valid = true
                 for target in [29.0f64,17.0,7.0] {
-                    if !weight_candidate(words[at..end],field,distance*target/29.0,false,mut result[at..end]) {
+                    if !weight_candidate(words[at..end],field,distance*target/29.0,signed,mut result[at..end]) {
                         valid = false
                         break
                     }
                     if delta < 0.0 { break }
                 }
                 if !valid { continue }
-                if delta > 7.0 && !weight_candidate(words[at..end],field,distance*delta/29.0,false,mut result[at..end]) { continue }
+                if delta > 7.0 && !weight_candidate(words[at..end],field,distance*delta/29.0,signed,mut result[at..end]) { continue }
                 changed = true
                 break
             }
@@ -175,7 +176,7 @@ priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i
                         field[i] = if close > 3 { xy(0.0,0.0) } else { xy(field[i].x,0.0) }
                     }
                     for step in [9i32,5,3,1] {
-                        if weight_candidate(words[at..end],field,-step.to_f64(),false,mut result[at..end]) {
+                        if weight_candidate(words[at..end],field,-step.to_f64(),signed,mut result[at..end]) {
                             changed = true
                             break
                         }

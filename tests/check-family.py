@@ -44,11 +44,12 @@ def audit(d):
     print(d.name,relative,'reversals',list(map(len,errors)),'ties',list(map(len,unchanged)),proc.stdout.splitlines()[-1],flush=True)
     return d.name,dict(metrics=metrics,relative=relative,reversals=errors,unchanged=unchanged,strict=proc.returncode==0)
 dest=Path(sys.argv[1])
-dirs=sorted((dest/'families').glob('*'))
+mode='imports' if '--imports' in sys.argv else 'families'
+dirs=sorted((dest/mode).glob('*'))
 assert len(dirs)==10
 with ThreadPoolExecutor(5) as pool:
     results=dict(pool.map(audit,dirs))
-(dest/'family.json').write_text(json.dumps(results,indent=2))
+(dest/('imports.json' if mode=='imports' else 'family.json')).write_text(json.dumps(results,indent=2))
 assert all(x['strict'] and not any(x['reversals']) and not any(x['unchanged']) for x in results.values())
 
 # Check the actual HarfBuzz substitution and the ink of both glyphs.

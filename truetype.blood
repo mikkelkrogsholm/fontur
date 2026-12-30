@@ -299,7 +299,7 @@ priv fn tables(words: [i32], family: [u8], alternates: [i32], weight: i32) -> Ve
     let missing: [i32; 24] = [40,0,1,40,720,1,480,720,1,480,0,3,
                                96,56,1,424,56,1,424,664,1,96,664,3]
     let expanded = expanded_font(words)
-    let latin_index: Vec<u64> = if expanded || contextual { latin_records(words) } else { [] }
+    let latin_index: Vec<u64> = if expanded || contextual { drawing_index(words,true) } else { [] }
     if (expanded || contextual) && latin_index.len() == 0 { return [] }
     let pairs: Vec<i32> = if expanded { optical_pairs(words,latin_index) } else { [] }
     let kern = if pairs.len() > 0 { 1u64 } else { 0u64 }
@@ -329,7 +329,7 @@ priv fn tables(words: [i32], family: [u8], alternates: [i32], weight: i32) -> Ve
             if next > words.len() || words[next-1] < 2 { return [] }
             for k in 0..n.to_u64() {
                 let j = index+4+3*k
-                if words[j] < 0 || words[j] > 6000 || words[j+1] < -180 || words[j+1] > 1200 ||
+                if words[j] < -3000 || words[j] > 6000 || words[j+1] < -3000 || words[j+1] > 3000 ||
                    words[j+2] < 0 || words[j+2] > 3 { return [] }
             }
         }

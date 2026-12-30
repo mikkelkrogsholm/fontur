@@ -1,8 +1,9 @@
 Package {
     name: "fontur"
-    version: "0.10.0-dev"
-    toolchain: "0.0.26"
+    version: "0.11.0-dev"
+    toolchain: "0.0.27"
     caps: []
+    deps: [Dep { name: "text.font", source: .Blood }]
     ffi: Ffi {
         symbols: ["ft_*"]
     }

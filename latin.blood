@@ -50,7 +50,7 @@ priv fn drawing_end(words: [i32], at: u64, signed: bool) -> u64 {
         let p = at+4+3*i
         let flags = words[p+2]
         let outside = if signed {
-            words[p] < -3000 || words[p] > 5900 || words[p+1] < -3000 || words[p+1] > 3000
+            words[p] < -3000 || words[p] > 6000 || words[p+1] < -3000 || words[p+1] > 3000
         } else {
             words[p] < 0 || words[p] > 6000 || words[p+1] < -180 || words[p+1] > 1200
         }
@@ -66,12 +66,16 @@ priv fn drawing_end(words: [i32], at: u64, signed: bool) -> u64 {
 }
 
 fn latin_records(words: [i32]) -> Vec<u64> {
+    drawing_index(words,false)
+}
+
+fn drawing_index(words: [i32], signed: bool) -> Vec<u64> {
     if words.len() == 0 || words.len() > LATIN_MAX_WORDS { return [] }
     let index = Vec.filled<u64>(LATIN_CODE_LIMIT,0)
     let at: u64 = 0
     let count: u64 = 0
     while at < words.len() {
-        let end = latin_record_end(words,at)
+        let end = drawing_end(words,at,signed)
         if end == 0 || count == LATIN_MAX_DRAWINGS { return [] }
         let cp = words[at].to_u64()
         if index[cp] != 0 { return [] }
