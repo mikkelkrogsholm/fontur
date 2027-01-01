@@ -204,3 +204,61 @@ test "expanded TrueType maps actual drawings, shares spaces and accepts 348 dist
     for i in 1..stub.len() { packet.push(stub[i]) }
     assert font(packet,std.bytes.of_str("Latin"),mut bytes) == 0
 }
+
+test "the middle m join keeps distinct tangents through shear and width rounding" {
+    for width in [312.0f64,440.0,580.0] {
+        let style = LatinStyle { x_height: 504.0, arch_width: width, stem: 126.0,
+                                bar: 39.0, serif: 52.0, serif_depth: 20.0,
+                                overshoot: 9.0, control: 0.47 }
+        for slope in [0.0f64,0.21,0.34] {
+            let glyph: Vec<i32> = []
+            latin_lowercase(109,style,mut glyph)
+            assert shear_records(mut glyph,slope)
+            let alternate = Vec.filled<i32>(glyph.len(),0)
+            for form in 0..3 {
+                if form > 0 {
+                    assert propose(glyph,(form-1).to_u32(),0,0,0,mut alternate).to_u64() == glyph.len()
+                }
+                let record = if form == 0 { glyph[..] } else { alternate[..] }
+                let joins = 0u32
+                for i in 1..(record[2].to_u64()-1) {
+                    let p = 4+3*i
+                    if record[p-1] != 0 || record[p+2] != 1 || record[p+5] != 0 { continue }
+                    if record[p-2] == record[p+4] && record[p-2] > record[p+1] {
+                        assert record[p+3]-record[p-3] >= 2
+                        joins += 1
+                    }
+                }
+                assert joins == 1
+            }
+        }
+    }
+}
+
+test "the middle m join keeps an ink bridge after shear and width rounding" {
+    let style = LatinStyle { x_height: 504.0, arch_width: 324.0, stem: 153.0,
+                            bar: 29.0, serif: 48.0, serif_depth: 20.0,
+                            overshoot: 8.0, control: 0.47 }
+    for slope in [0.0f64,0.21,0.34] {
+        let glyph: Vec<i32> = []
+        latin_lowercase(109,style,mut glyph)
+        assert shear_records(mut glyph,slope)
+        let alternate = Vec.filled<i32>(glyph.len(),0)
+        for form in 0..3 {
+            if form > 0 {
+                assert propose(glyph,(form-1).to_u32(),0,0,0,mut alternate).to_u64() == glyph.len()
+            }
+            let record = if form == 0 { glyph[..] } else { alternate[..] }
+            let outline = sample_open_outline(record[4..record.len()])
+            for i in 0..outline.len() {
+                let next = (i+1)%outline.len()
+                for j in (i+2)..outline.len() {
+                    let after = (j+1)%outline.len()
+                    if after != i {
+                        assert !figure_edges_cross(outline[i],outline[next],outline[j],outline[after])
+                    }
+                }
+            }
+        }
+    }
+}
