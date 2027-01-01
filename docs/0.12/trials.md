@@ -154,38 +154,51 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   overall. No point-count change. Strict geometry passes on 20 designs,
   80 slider combinations, 34 presets and 100 weight exports. Offline,
   migration, joins and the three browser suites pass.
+* 25 recovers the local origin in an explicitly transformed row when
+  T, O and three straight stems agree on a baseline shear. Otherwise
+  preserve the centered frame. Keep. FreeSansOblique improves from
+  28.45% to 47.09%, with the other 19 unchanged. Its mean lowercase
+  advance grows 9.1%. All three browser probes pass. Separate checks
+  with different sheet spacing lift Garuda Oblique from 31.81 to 63.85,
+  Sawasdee Bold Oblique from 28.27 to 48.06 and Umpush Oblique from
+  39.99 to 61.42. DejaVu Sans Oblique and its bold monospaced counterpart
+  remain unchanged. These additional checks do not enter the benchmark.
+* 26 gives the oval full confidence at a smaller margin and trims
+  padding. Keep. FreeSansOblique reaches 55.16%, though ľ drops 25 and
+  ĵ drops 15 points. Its mean advance is now 12.7% wider than 24 as
+  ink must remain inside the projected frame. Check text spacing in
+  future reviews. The three supplemental improvements hold at 64.28,
+  47.68 and 61.53. The other two stay unchanged. All 20 primary designs
+  now beat the frozen engine on lowercase, capitals and extras.
 
 ## Current selection
 
-Trial 24 (`4fb3d8a`) is the local workshop. Twenty-two distinct
-candidates were measured, plus two repeat builds and the baseline.
-The supplied path and advance checks pass on every trial.
+Trial 26 (`f88a8c9`) is the local workshop. There have been 24 distinct
+candidates, two repeat builds and the baseline. The supplied path
+and advance checks pass on every trial.
 
-| Measure | 0124c65 | Trial 24 | Target |
+| Measure | 0124c65 | Trial 26 | Target |
 | --- | ---: | ---: | ---: |
 | Withheld capitals | 71.7625% | 76.398% | 76% |
-| Lowercase | 53.4555% | 61.6235% | 65% |
+| Lowercase | 53.4555% | 62.959% | 65% |
 | Extras | 63.1525% | 70.0565% | 70% |
 | Compact export at 448 px | 99.857% | 99.8605% | 99.85% |
 | Compact points | 1103.55 | 1102.75 | |
 | Compact SVG bytes | 13087.4 | 13149.6 | |
 | Compact TTF bytes | 5514.6 | 5513.4 | |
 | Latin points | 9981.25 | 9978.9 | |
-| Latin SVG bytes | 105622 | 105876.7 | |
+| Latin SVG bytes | 105622 | 105901.8 | |
 | Latin TTF bytes | 39961.8 | 40002.4 | |
 
-The compact targets are met. Lowercase remains 3.3765 percentage
-points below target. The one regression against the original lowercase
-scores is FreeSansOblique (−2.50 points). The source geometry cannot
-uniquely specify the bearings or the construction of a missing lowercase
-letter. Any future guided results must be reported separately from this
-KONTUR-only benchmark.
+The compact targets are met. Lowercase remains 2.041 percentage
+points below target. Any future guided results must be reported
+separately from this KONTUR-only benchmark.
 
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..24}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..26}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..24}`
+are included for reproducibility. `python3 tests/originals012.py {00..26}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
