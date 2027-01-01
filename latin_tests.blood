@@ -354,3 +354,33 @@ test "terminal compensation distinguishes mono arms and slanted serif hooks from
     assert optical_shift(102,340.0,cursive) < optical_shift(102,340.0,italic)
     assert optical_shift(102,340.0,sans) == optical_shift(102,340.0,serif)
 }
+
+test "tight m brackets leave a forward ledge at every shortened foot" {
+    for stem in [88.0f64,120.0,170.0] {
+        for span in [415.0f64,650.0,900.0] {
+            let style = LatinStyle { x_height: 540.0, stem: stem, bar: stem*0.85,
+                serif: 90.0, serif_depth: 64.0, bracket: 40.0, cell_weight: 1.0, cell: span }
+            let glyph: Vec<i32> = []
+            latin_lowercase(109,style,mut glyph)
+            assert safe_weight(glyph)
+            let baseline = latin_scan(glyph,2.0,false)
+            let body = latin_scan(glyph,180.0,false)
+            assert baseline.count == 6 && body.count == 6
+            assert body.left-baseline.left == 90.0
+            // The final upright still reaches the original bracket's
+            // outside edge even when a short interior foot is necessary.
+            assert baseline.right-body.right >= style.bracket
+            assert glyph[1].to_f64() >= span-1.0
+            for slope in [0.20f64,0.40] {
+                let slanted = glyph.clone()
+                assert shear_records(mut slanted,slope)
+                assert safe_weight(slanted)
+                let alternate = Vec.filled<i32>(slanted.len(),0)
+                for form in [0u32,1u32] {
+                    assert propose(slanted,form,0,0,0,mut alternate).to_u64() == slanted.len()
+                    assert safe_weight(alternate)
+                }
+            }
+        }
+    }
+}

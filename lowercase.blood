@@ -218,6 +218,11 @@ priv fn lower_arch(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
     latin_line(stem,high,mut words)
     latin_line(arch.entry.x,arch.entry.y,mut words)
     arch_to_side(arch,s,wide,mut words)
+    // A narrow m shortens the feet between its stems. Keep each
+    // bracket inside that shorter foot, leaving two grid units for
+    // the horizontal ledge after rounding and width alternates.
+    let feet = s
+    if wide { feet.bracket = std.num.min(s.bracket,std.num.max(0.0,foot-3.0)) }
     let middle = right
     if wide {
         let final_right = right+w-s.stem
@@ -252,14 +257,16 @@ priv fn lower_arch(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
             last.inner_crown.y -= shift
         }
         latin_arch_outer(last,s,mut words)
-        stem_right_foot(final_right,0.0,foot,s,mut words)
-        stem_inner_foot(last.inner_side.x,foot,s,mut words)
+        // The last foot faces open space. Retain the original outer
+        // extent so the cell and side bearings stay in place.
+        stem_right_foot(final_right,0.0,std.num.max(foot,s.bracket),feet,mut words)
+        stem_inner_foot(last.inner_side.x,foot,feet,mut words)
         latin_arch_inner(last,s,mut words)
     }
-    stem_right_foot(middle,0.0,foot,s,mut words)
-    stem_inner_foot(arch.inner_side.x,foot,s,mut words)
+    stem_right_foot(middle,0.0,foot,feet,mut words)
+    stem_inner_foot(arch.inner_side.x,foot,feet,mut words)
     latin_arch_inner(arch,s,mut words)
-    stem_right_foot(stem,0.0,foot,s,mut words)
+    stem_right_foot(stem,0.0,foot,feet,mut words)
     close_round(mut words)
     if turned { latin_reflect(start,w+2.0*left,true,s.x_height,mut words) }
 }
