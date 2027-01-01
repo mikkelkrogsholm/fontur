@@ -124,11 +124,20 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   improve against 18, reaching 69.888% with no additional points.
   Retain. 100 weights and 80 settings pass.
 
+* 20 varies 1, 4 and 7 together. Reject. The gain for 7 was outweighed
+  by the loss for 4. Extras fell from 69.888% to 69.859%.
+* 21 keeps only the diagonal and beam improvements for 7. Extras reach
+  70.0565% and capitals 76.398%. The compact proof is 99.8605%. The
+  100 weights, 80 settings, 34 presets and 1,220 joins pass. WebKit
+  emitted one ResizeObserver notification during the migration suite
+  under concurrent load. The unchanged standalone migration suite
+  passed on rerun in all three engines.
+
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..19}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..21}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..19}`
+are included for reproducibility. `python3 tests/originals012.py {00..21}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
