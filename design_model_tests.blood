@@ -234,3 +234,27 @@ test "upper and lower lifts distinguish projection from a displaced baseline" {
     let shifted = sheet_proportions(base,model)
     assert shifted.round_width == base.round_width && shifted.x_height == base.x_height
 }
+
+test "wide rounds inform the writing line while low serif arches tighten most" {
+    let model = DesignModel {
+        scale: 1.0, cap_width: 655.0, upright: 100.0, bar: 42.0, serif: 0.0,
+        round_width: 755.0, wall: 110.0, control: 0.414, round_bar: 36.0,
+        upper_lift: 7.0, lower_lift: 7.0
+    }
+    let base = LatinStyle {}
+    let plain = sheet_proportions(base,model)
+    base.slanted = true
+    let italic = sheet_proportions(base,model)
+    assert italic.x_height < plain.x_height && plain.x_height < base.x_height
+    model.serif = 72.0
+    let compact = sheet_proportions(base,model)
+    assert compact.arch_width/plain.arch_width < compact.round_width/plain.round_width
+    assert compact.round_width < plain.round_width && compact.x_height == base.x_height
+    base.cell_weight = 1.0
+    let mono = sheet_proportions(base,model)
+    assert mono.arch_width == base.arch_width && mono.round_width == base.round_width
+    base.cell_weight = 0.0
+    model.upper_lift = 13.0
+    model.lower_lift = 13.0
+    assert sheet_proportions(base,model).x_height > base.x_height*1.05
+}
