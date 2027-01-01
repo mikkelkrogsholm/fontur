@@ -1,0 +1,67 @@
+namespace fontur
+
+@derive(Copy)
+struct PairedStems {
+    span: f64 = 0.0
+    pen: f64 = 0.0
+}
+
+// Scan through the middle of N, where its bridge is separated from
+// both stems. Excluding the feet gives a useful shaft-to-shaft span.
+priv fn paired_stems(record: [i32], upright: f64, factor: f64) -> PairedStems {
+    if record.is_empty() { return PairedStems {} }
+    let box = latin_bounds(record)
+    let cut = latin_scan(record,(box.top+box.bottom)*0.5,false)
+    if cut.count != 6 || cut.previous <= cut.next { return PairedStems {} }
+    let pen = (cut.next-cut.left+cut.right-cut.previous)*0.5
+    if pen < upright*0.16 || pen > upright*1.45 { return PairedStems {} }
+    PairedStems { span: (cut.right-cut.left)*factor, pen: pen }
+}
+
+// The leading stem carries the lighter pen of N. The final stem has
+// the weight of K. Lift the central join slightly as the counters close.
+priv fn paired_m(w: f64, s: f64, style: CapitalStyle, gap: f64, mut words: Vec<i32>) {
+    let right = style.upright
+    let left = std.num.clamp(style.paired.pen,right*0.42,right)
+    let mid = (w+left-right)*0.5
+    let heavy = std.num.clamp((s/w-0.12)/0.08,0.0,1.0)
+    let bottom = CAP_HEIGHT*0.09*heavy
+    let contrast = 1.0-left/right
+    let foot = s*(0.39-0.24*contrast)
+    let fall = edge(mid-foot,bottom,left*0.39,CAP_HEIGHT)
+    let rise = edge(mid+foot,bottom,w-right*0.39,CAP_HEIGHT)
+    let inside_fall = inset(fall,s*0.91)
+    let inside_rise = inset(rise,-s*(0.91-0.56*contrast))
+    let points: [Point; 13] = [
+        xy(0.0,0.0),xy(0.0,CAP_HEIGHT),at(inside_fall,CAP_HEIGHT),
+        meet(inside_fall,inside_rise),at(inside_rise,CAP_HEIGHT),xy(w,CAP_HEIGHT),
+        xy(w,0.0),xy(w-right,0.0),on_x(rise,w-right),at(rise,bottom),
+        at(fall,bottom),on_x(fall,left),xy(left,0.0)
+    ]
+    polygon(points,gap,mut words)
+}
+
+// Keep the descending strokes strong and the rising strokes light.
+// Each pair meets at a flat foot, and the centre crest has its own cut.
+priv fn paired_w(w: f64, s: f64, style: CapitalStyle, gap: f64, mut words: Vec<i32>) {
+    let mid = w*0.5
+    let contrast = std.num.clamp(1.0-style.paired.pen/style.upright,0.0,0.65)
+    let thick = s*0.98
+    let thin = s*(0.96-0.68*contrast)
+    let foot = s*(0.49-0.30*contrast)
+    let valley = w*0.255
+    let fall = edge(valley-foot,0.0,0.0,CAP_HEIGHT)
+    let rise = edge(valley+foot,0.0,mid+thin*0.49,CAP_HEIGHT)
+    let other_fall = edge(w-valley-foot,0.0,mid-thick*0.49,CAP_HEIGHT)
+    let other_rise = edge(w-valley+foot,0.0,w,CAP_HEIGHT)
+    let a = inset(fall,thick)
+    let b = inset(rise,-thin)
+    let c = inset(other_fall,thick)
+    let d = inset(other_rise,-thin)
+    let points: [Point; 13] = [
+        xy(0.0,CAP_HEIGHT),at(a,CAP_HEIGHT),meet(a,b),at(b,CAP_HEIGHT),
+        at(c,CAP_HEIGHT),meet(c,d),at(d,CAP_HEIGHT),xy(w,CAP_HEIGHT),
+        at(other_rise,0.0),at(other_fall,0.0),meet(other_fall,rise),at(rise,0.0),at(fall,0.0)
+    ]
+    polygon(points,gap,mut words)
+}

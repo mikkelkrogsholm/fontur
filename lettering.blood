@@ -14,6 +14,7 @@ struct CapitalStyle {
     extension: f64 = 1.0
     broad_bar: f64 = 0.0
     upper_bowl: UpperBowl = UpperBowl {}
+    paired: PairedStems = PairedStems {}
     round_bar: f64 = 0.0
     shared_cell: f64 = 0.0
     overshoot: f64 = 0.0

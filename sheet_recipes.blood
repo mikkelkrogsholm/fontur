@@ -194,6 +194,7 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
     let style = CapitalStyle {
         width: std.num.clamp((tw*0.56+ow*0.44)*factor,260.0,1260.0),
         upright: model.upright, horizontal: model.bar,
+        paired: paired_stems(latin_record(neutral,index,78),model.upright,factor),
         shared_cell: shared_cell(model), overshoot: model.overshoot,
         crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0),
         round_width: std.num.clamp(ow*factor,260.0,1260.0),
@@ -248,7 +249,6 @@ priv fn sheet_span(code: u32, style: CapitalStyle) -> CapitalStyle {
         // A and V already allow room for serif tips in the angular recipe.
         65 | 86 => { fit.width *= 1.0+0.085*(plain*proportional+shared) }
         88 | 89 => { fit.width *= 1.0+0.025*plain*proportional+0.10*shared }
-        77 => { fit.width *= 1.0+0.14*feet*proportional }
         87 => {
             let spread = 1.10+0.33*std.num.min(1.0,2.0*style.extension)
             fit.width *= 1.085*proportional+1.02/spread*shared
@@ -258,7 +258,6 @@ priv fn sheet_span(code: u32, style: CapitalStyle) -> CapitalStyle {
         // a complete O. B also inherits half its span from R.
         66 => { fit.round_width *= 1.0-0.13*plain*proportional }
         67 | 68 | 71 => { fit.round_width *= 1.0-0.085*plain*proportional }
-        74 => { fit.round_width *= 1.0+0.32*shared }
         83 => { fit.round_width *= 0.81*proportional+1.06*shared }
         _ => {}
     }

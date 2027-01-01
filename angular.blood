@@ -260,6 +260,11 @@ fn angular(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
         90 => std.num.max(style.width*0.98,2.4*s)
         _ => std.num.max(style.width,2.75*s)
     }
+    if cp == 77 && style.paired.span > 0.0 {
+        let target = style.paired.span*(1.22-0.18*style.shared_cell)
+        let trust = 0.58*(1.0-style.shared_cell)
+        width = std.num.max(width+(target-width)*trust,2.2*(style.upright+s))
+    }
     // Allow room for the terminals to project beyond the body.
     if cp == 65 || cp == 86 {
         let serif = diagonal_serif(width,s,style)
@@ -275,9 +280,11 @@ fn angular(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let x = w.to_f64()
     match cp {
         65 => if !serif_a(x,s,style,b,mut words) { letter_a(x,s,style.horizontal,style.crossbar,b,mut words) }
-        77 => letter_m(x,s,style.upright,b,mut words)
+        77 => if style.paired.span > 0.0 { paired_m(x,s,style,b,mut words) }
+              else { letter_m(x,s,style.upright,b,mut words) }
         86 => if !serif_v(x,s,style,b,mut words) { letter_v(x,s,b,mut words) }
-        87 => letter_w(x,s,b,mut words)
+        87 => if style.paired.span > 0.0 { paired_w(x,s,style,b,mut words) }
+              else { letter_w(x,s,b,mut words) }
         88 => letter_x(x,s,b,mut words)
         89 => letter_y(x,s,style.upright,b,mut words)
         _ => letter_z(x,s,style.horizontal,b,mut words)
