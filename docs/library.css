@@ -374,3 +374,12 @@ figcaption { margin-top: 9px; color: var(--muted); }
   .face-actions a { font-size: 12px; }
   .poster { padding: 14px; }
 }
+
+.brush-study{margin:0;align-self:center;min-width:0}
+.brush-study div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.brush-study a{display:grid;gap:clamp(12px,1.8vw,22px);text-align:center;align-content:center;
+  text-decoration:none;font:600 clamp(12px,1.3vw,16px)/1.4 var(--mono);letter-spacing:-.04em;
+  padding:clamp(10px,2.4vw,36px) 2px clamp(14px,1.6vw,22px);background:#fcfaf4}
+.brush-study a:last-child{background:#ffbca8}
+.brush-study a:hover,.brush-study a:focus-visible{background:#ff9579;text-decoration:underline}
+.brush-study img{width:100%;height:clamp(112px,17vw,208px);object-fit:contain}

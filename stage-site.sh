@@ -11,7 +11,7 @@ for file in index.html library.css library.js variable.html variable.css variabl
 done
 
 mkdir -p "$output/examples"
-cp examples/reused-outlines.svg examples/pen.svg "$output/examples/"
+cp docs/examples/g-constant.svg docs/examples/g-taper.svg docs/examples/g-pressure.svg examples/reused-outlines.svg examples/pen.svg "$output/examples/"
 for file in Fontur-Variable.ttf letters.png letters.svg Trace.fontur Hello.fontur; do
     cp "docs/examples/$file" "$output/examples/"
 done

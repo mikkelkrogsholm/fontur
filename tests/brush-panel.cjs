@@ -2,7 +2,7 @@
 // node tests/brush-panel.cjs build/012/58 24,72,144 > brush-panel.json
 // Synthetic pen traces only. Source glyph data never leaves this process.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright-core');
+const pw=require('playwright-core');
 const {offline}=require('./project.cjs');
 
 // Expected contours at the nominal size. Include a closed loop, an open
@@ -134,7 +134,8 @@ function panel({samples,refs,sizes}){
   const sizes=(process.argv[3]||'72').split(',').map(Number);
   assert(sizes.every(n=>n>=24&&n<=144&&n%4===0));
   const refs=references(process.argv[2]);
-  const browser=await chromium.launch();
+  const engine=process.argv[4]||'chromium';
+  const browser=await pw[engine].launch();
   try{
     const {page,faults}=await offline(browser,1200);
     const rows=await page.evaluate(panel,{samples,refs,sizes});
@@ -153,6 +154,11 @@ function panel({samples,refs,sizes}){
       summary.push(result);
       console.error(JSON.stringify(result));
     }
-    console.log(JSON.stringify({summary,rows},null,2));
+    console.log(JSON.stringify({engine,summary,rows},null,2));
+    if(process.argv.includes('--strict')){
+      assert(rows.every(r=>!r.drop),'Some drawings did not fit');
+      assert(rows.every(r=>r.topology),'Contour count or winding changed');
+      assert(rows.every(r=>r.weightProbe),'A proposed weight could not be built');
+    }
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

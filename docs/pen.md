@@ -5,7 +5,15 @@ Open the [workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html), choos
 - Drag with a pen, finger or mouse. Adjust width for the whole drawing. Use Undo or Ctrl/Command + Z to lift the last stroke.
 - On the keyboard, focus the drawing area. Arrow keys move the cursor. Hold Shift for finer steps. Space places a vertex and Enter finishes a stroke.
 - Choose **Preview drawing**. Reopen the pad to refine the draft before accepting. A project stores the accepted outline. Keep the original SVG separately if you imported one.
-- The pad has room for 12 strokes and 150 simplified points. Width is constant. Pressure and tilt are ignored.
+- The pad has room for 12 strokes and 150 simplified points. The accepted outline survives a save. Individual strokes and pressure samples live only in the open draft.
+
+## Choose a stroke
+
+- **Constant** is the default. The selected width applies along each stroke.
+- **Taper** narrows the ends by distance along the stroke. Try it with a mouse or the keyboard.
+- **Pen pressure** maps stylus pressure to 20–100% of the selected width. Mouse, touch and keyboard use full width in this mode. Tilt has no effect.
+
+[Compare the same g in all three modes](https://mikkelkrogsholm.github.io/fontur/#brushes). The samples use synthetic pressure. [Read the brush tests](0.16/brushes.md).
 
 ## Import a round pen drawing
 

@@ -1,0 +1,86 @@
+[
+  {
+    "design": "upright/Heavy",
+    "letter": "g",
+    "width": 52,
+    "mode": "pressure"
+  },
+  {
+    "design": "upright/Serif",
+    "letter": "g",
+    "width": 52,
+    "mode": "pressure"
+  },
+  {
+    "design": "mixed/Lato-Bold",
+    "letter": "g",
+    "width": 52,
+    "mode": "pressure"
+  },
+  {
+    "design": "upright/Mono",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "upright/Narrow",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "upright/Serif",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "upright/Slab",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "slanted/Display",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "slanted/Mono",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "slanted/Narrow",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "slanted/Serif",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "mixed/LiberationSans-Regular",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "mixed/NotoSansDisplay-Bold",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  },
+  {
+    "design": "mixed/UbuntuMono-R",
+    "letter": "g",
+    "width": 144,
+    "mode": "constant"
+  }
+]

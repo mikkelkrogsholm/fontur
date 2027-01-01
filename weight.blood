@@ -131,7 +131,48 @@ priv fn normal_field(src: [i32], radius: f64) -> Vec<Point> {
         field[i] = v
         field[i+1] = v
     }
+    hold_tight_edges(src,radius,mut field)
     move field
+}
+
+// A polygon vertex can clear another edge by less than one design unit.
+// Keep the two edge ends and the vertex fixed relative to each other,
+// fading back to the usual normal field over the smoothing radius.
+priv fn hold_tight_edges(src: [i32], radius: f64, mut field: [Point]) {
+    for i in 0..field.len() {
+        if (src[6+3*i]&1) == 0 { return }
+    }
+    let fixed = Vec.filled<i32>(field.len(),0)
+    let first = 0u64
+    for i in 0..field.len() {
+        let j = if src[6+3*i] == 3 { first } else { i+1 }
+        if j == first { first = i+1 }
+        let a = weight_point(src,4+3*i)
+        let v = diff(weight_point(src,4+3*j),a)
+        let norm = v.x*v.x+v.y*v.y
+        for k in 0..field.len() {
+            let w = diff(weight_point(src,4+3*k),a)
+            let dot = v.x*w.x+v.y*w.y
+            // Ignore ordinary corners within one unit of either endpoint.
+            if dot <= 0.0 || dot >= norm || dot*dot < norm || (norm-dot)*(norm-dot) < norm { continue }
+            let area = v.x*w.y-v.y*w.x
+            if area*area >= norm { continue }
+            fixed[i] = 1
+            fixed[j] = 1
+            fixed[k] = 1
+        }
+    }
+    for i in 0..field.len() {
+        if fixed[i] == 0 { continue }
+        let p = weight_point(src,4+3*i)
+        for j in 0..field.len() {
+            let d = diff(weight_point(src,4+3*j),p)
+            let f = (d.x*d.x+d.y*d.y)/(radius*radius)
+            if f < 1.0 {
+                field[j] = xy(field[j].x*f,field[j].y*f)
+            }
+        }
+    }
 }
 
 priv fn weighted_packet(words: [i32], delta: f64, require_change: bool) -> Vec<i32> {

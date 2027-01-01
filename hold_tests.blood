@@ -1,0 +1,20 @@
+namespace fontur
+
+test "a subunit gap holds the tip and both ends of a slanted edge together" {
+    // At x=80 the opposing edge reaches y=99.8, just above the notch.
+    let src: [i32;25] = [65,240,7,0,
+        0,0,1, 0,99,1, 200,101,1, 200,0,1, 150,0,1, 80,99,1, 50,0,3]
+    let field = normal_field(src,80.0)
+    for i in [1u64,2,5] {
+        assert field[i].x == 0.0 && field[i].y == 0.0
+    }
+    assert length(field[0]) > 0.0
+}
+
+test "a short corner near an edge endpoint keeps its original movement" {
+    let src: [i32;19] = [65,240,5,0,
+        0,0,1, 0,100,1, 100,100,1, 101,100,1, 81,0,3]
+    let field = Vec.filled<Point>(5,xy(1.0,1.0))
+    hold_tight_edges(src,80.0,mut field)
+    for v in field { assert v.x == 1.0 && v.y == 1.0 }
+}
