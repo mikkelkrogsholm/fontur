@@ -1,4 +1,4 @@
-# Fontur 0.12.0
+# Fontur 0.13.0
 
 **There’s no F in KONTUR.**
 
@@ -8,9 +8,15 @@ Fontur runs [Blood](https://blood-lang.org/) (blood-lang) in your browser via We
 
 ![A KONTUR drawing is traced and gains an F. Fontur Display, Slab, Relay and Ink give way to three handwritten versions of the word “letter”, then the name Blood.](docs/fontur.gif)
 
-[Open the 0.12.0 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
+[Open the 0.13.0 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
 
-## Draw one more letter in 0.12
+## Turn an M into a W
+
+Download the [three-letter MOW example](examples/reused-outlines.svg) and choose **Open SVG alphabet**. The first and last letters share one polygon. Struktur reads the rotation and Fontur keeps both outlines editable. If an outline fails, the workshop identifies the drawing so you can fix it at the source.
+
+In 0.13 the six original KONTUR drawings also guide the shoulders, tails and bars of the lowercase. Mean lowercase overlap rose from 65.22% to 66.87% across [20 designs](docs/0.13/results.md). The report includes 12 more designs and the cases where the estimates miss.
+
+## Draw one more letter
 
 Open the [KONTUR sheet](examples/kontur.svg) with **Open SVG alphabet**. Fontur reads the paths directly with [Struktur](https://github.com/mikkelkrogsholm/struktur). In **Review glyphs**, choose **Draw n next**. Try a wider n and compare the suggested changes to h, m, r and u before accepting the group. Compatible accented letters such as ñ can reuse the new outline.
 
@@ -22,7 +28,7 @@ Choose **Open TTF** in the [offline workshop](docs/Fontur.zip) to adapt a static
 
 ## From six drawings to 350 characters
 
-I turned the six letters in the KONTUR Display drawing into a 2472 × 480 PNG. In standalone [Kontur](https://github.com/mikkelkrogsholm/kontur) I chose **Logo** and saved the outlines as SVG. I opened that file in Fontur, labelled the six shapes **KONTUR**, switched on **Full Latin** and exported a TrueType font with 350 characters. You can also open the PNG directly. Fontur has its own monochrome tracer and converts SVGs to pixels before tracing.
+I turned the six letters in the KONTUR Display drawing into a 2472 × 480 PNG. In standalone [Kontur](https://github.com/mikkelkrogsholm/kontur) I chose **Logo** and saved the outlines as SVG. I opened that file in Fontur, labelled the six shapes **KONTUR**, switched on **Full Latin** and exported a TrueType font with 350 characters. You can also open the PNG directly. The image importer traces pixels. Choose **Open SVG alphabet** for a direct vector import.
 
 [Source PNG](https://mikkelkrogsholm.github.io/fontur/examples/letters.png) · [Traced SVG](https://mikkelkrogsholm.github.io/fontur/examples/letters.svg) · [Trace.fontur project](https://mikkelkrogsholm.github.io/fontur/examples/Trace.fontur)
 

@@ -11,6 +11,7 @@ for file in index.html library.css library.js mark.svg Symmetry.svg fontur.png f
 done
 
 mkdir -p "$output/examples"
+cp examples/reused-outlines.svg "$output/examples/"
 for file in letters.png letters.svg Trace.fontur Hello.fontur; do
     cp "docs/examples/$file" "$output/examples/"
 done

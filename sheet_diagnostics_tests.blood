@@ -1,0 +1,44 @@
+namespace fontur
+
+test "sheet diagnostics retain visible indices through skips, repeats and use" {
+    let source = std.bytes.of_str("<svg><defs><path id='p' d='M0 0H20V50H0Z M20 25L60 0V50Z'/></defs><rect width='40' height='80'/><use href='#p'/><use href='#p'/><use href='#p'/></svg>")
+    let opts = [128u32,28,90,82,51,0,0]
+    let out = Vec.filled<i32>(100,41)
+    let detail = [9u32,9]
+    let codes = [65u32,0,65,216]
+    assert svg_sheet_diagnostic(source,codes,opts,mut out,mut detail) == -2
+    assert detail == [4u32,1]
+    assert svg_sheet(source,codes,opts,mut out) == -2
+    for word in out { assert word == 41 }
+    assert svg_sheet_diagnostic(source,[65,0,65,0],opts,mut out,mut detail) == 16
+    assert detail == [0u32,0]
+}
+
+test "sheet diagnostics distinguish scale, collapsed grid and winding failures" {
+    let opts = [128u32,28,90,82,51,0,0]
+    let out = Vec.filled<i32>(100,41)
+    let detail = [9u32,9]
+    let head = "<svg><rect width='40' height='100'/><rect width='80' height='100'/>"
+    let paths = ["M0 200H40V300H0Z","M0 0L0.01 0.01H100V100H0Z","M0 0H100V100H0Z M25 25H75V75H25Z"]
+    for i in 0..paths.len() {
+        let data = std.bytes.of_str("${head}<path d='${paths[i]}'/></svg>")
+        let status = svg_sheet_diagnostic(data,[84,0,197],opts,mut out,mut detail)
+        assert status == (if i == 0 { -3 } else { -2 })
+        assert detail[0] == 3 && detail[1] == i.to_u32()+2
+        for word in out { assert word == 41 }
+    }
+}
+
+test "global SVG failures never blame a drawing or overwrite a packet" {
+    let data = std.bytes.of_str("<svg><rect width='20' height='40'/><rect width='60' height='40'/></svg>")
+    let opts = [128u32,28,90,82,51,0,0]
+    let out = [41i32,41]
+    let detail = [9u32,9]
+    assert svg_sheet_diagnostic(data,[84,65],opts,mut out,mut detail) == -5
+    assert detail == [0u32,0]
+    assert svg_sheet_diagnostic(data,[84,0x2603],opts,mut out,mut detail) == -6
+    assert detail == [0u32,0]
+    let short = [9u32]
+    assert svg_sheet_diagnostic([255],[],[],mut out,mut short) == -1
+    assert short[0] == 9 && out == [41i32,41]
+}

@@ -238,6 +238,10 @@ function checkWorkshop(project){
     requireProject(project.family===inkFamily(latin,revised));
   }
 }
+function checkProjectSheet(project,sheet){
+  const values=project.settings.values;
+  checkSheetGeometry(sheet,normalizedLabels(values[0]),+values[customFields.indexOf('space')]);
+}
 function checkSourceLocks(project,image){
   const boxesByCut=new Map();
   const workspaces=[[normalizedLabels(project.settings.values[0]),project.review]];
@@ -340,6 +344,7 @@ async function saveProject(){
     const project=structuredClone(captureProject());
     if(!fixed&&!source.sheet)project.sample=await encodeProjectSample(source);
     checkWorkshop(project);
+    if(project.version===6)checkProjectSheet(project,source.sheet);
     const name=project.family.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Fontur';
     const contents=new Blob([JSON.stringify(project)],{type:'application/json'});
     requireProject(contents.size<=projectLimit,'The project exceeds 24 MB. Try a smaller source image.');
@@ -362,6 +367,7 @@ async function openProject(file){
     if(ticket!==revision)return;
     if(image&&!image.sheet&&project.version>=2)image=await restoreProjectSample(project.sample,image,index==='custom');
     if(ticket!==revision)return;
+    if(image?.sheet)checkProjectSheet(project,image.sheet);
     checkSourceLocks(project,image);
 
     cancelAnimationFrame(settingsFrame);

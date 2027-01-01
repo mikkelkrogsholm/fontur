@@ -5,18 +5,33 @@ function sheetCall({data,evenodd,probe},labels='',options=[]){
   const {e,buffer}=runtime();
   const out=labels?buffer(new Int32Array(300000)):[0,0];
   const codes=Uint32Array.from(labels,ch=>ch==='_'?0:ch.codePointAt(0));
-  const len=e.ft_sheet(...buffer(data),...(labels?buffer(codes):[0,0]),
-    ...(labels?buffer(Uint32Array.from([...options,+evenodd])):[0,0]),...out);
+  const detail=buffer(new Uint32Array(2));
+  const len=e.ft_sheet_diagnostic(...buffer(data),...(labels?buffer(codes):[0,0]),
+    ...(labels?buffer(Uint32Array.from([...options,+evenodd])):[0,0]),...out,...detail);
   if(len<=0){
     const errors=['','Check the SVG paths and transforms.','Close contours, separate touching edges and check the winding of holes.',
       'Check the scale and common baseline.','Use at most 64 simple shapes and 1 MiB of SVG.',
       'The alphabet has too many points.','Check the shape labels.','Check the KONTUR donors or turn off expansion.'];
-    throw Error(errors[-len]||'Unable to build this SVG alphabet.');
+    const [drawing,stage]=new Uint32Array(e.memory.buffer,...detail);
+    const check=['','outline','scale','font grid','winding'][stage];
+    const message=errors[-len]||'Unable to build this SVG alphabet.';
+    if(drawing>0&&drawing<=codes.length&&check){
+      const label=sheetLabels(labels)&&codes[drawing-1]?' ('+labels[drawing-1]+')':'';
+      throw Error('Drawing '+drawing+label+' failed the '+check+' check. '+message);
+    }
+    throw Error(message);
   }
   if(!labels)return len;
   const packet=new Int32Array(e.memory.buffer,out[0],len).slice();
   sheetOrigins.set(packet,{snapshot:packet.slice(),probe:probe?.slice(),codes});
   return {packet,glyphs:unpack(packet)};
+}
+// Validate supplied geometry before switching projects. Unlabelled sheets
+// remain editable, and donor generation still uses the workshop settings.
+function checkSheetGeometry(sheet,labels,space){
+  if(!labels)return;
+  if(labels.length!==sheet.count||!sheetLabels(labels))throw Error('Check the shape labels.');
+  sheetCall(sheet,labels,[128,space,90,82,51,0]);
 }
 function readSheet(url){
   const prefix='data:image/svg+xml;base64,';
@@ -34,12 +49,22 @@ function readSheet(url){
     ['defs',[]],['use',['href','x','y']]
   ]);
   if(root.tagName!=='svg')invalid();
-  const definitions=new Map(),origins=new Set();
+  const definitions=new Map(),origins=new Set(),ids=new Set();
   let count=0,rule,placed=true;
   function check(el,depth,inherited='nonzero'){
     const tag=el.tagName;
     if(depth>64||el.namespaceURI!=='http://www.w3.org/2000/svg')invalid();
-    if((tag==='title'||tag==='desc')&&!el.children.length&&!el.attributes.length){el.remove();return}
+    // Check ID collisions before stripping metadata. A removed title
+    // must not change which element an earlier local reference targets.
+    if(el.id){
+      if(ids.has(el.id))invalid();
+      ids.add(el.id);
+    }
+    if(tag==='title'||tag==='desc'){
+      if(el.children.length||[...el.attributes].some(a=>!['id','lang','xml:lang'].includes(a.name)))invalid();
+      el.remove();
+      return;
+    }
     if(!attrs.has(tag)||(tag==='svg'&&depth))invalid();
     for(const a of el.attributes){
       if(a.name==='fill'&&/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|black|white|currentColor)$/i.test(a.value))continue;
@@ -110,6 +135,7 @@ async function openSheet(file){
     let binary='';
     for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
     const next=readSheet('data:image/svg+xml;base64,'+btoa(binary));
+    checkSheetGeometry(next.sheet,next.sheet.labels,+$('space').defaultValue);
     activateImage(next,'custom',file.name);
   }catch(error){if(ticket===revision)notify(error.message)}
 }
