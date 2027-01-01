@@ -316,3 +316,25 @@ test "joined lowercase bowls share an optical span and retain open counters" {
         test_latin_contours(101,s)
     }
 }
+
+test "optical bearings preserve composition and leave clear space around a narrow stem" {
+    for gap in [8.0f64,28.0,65.0] {
+        let style = LatinStyle { bearing: gap, round_bearing: gap }
+        let base: Vec<i32> = []
+        latin_lowercase(114,style,mut base)
+        let ink = latin_bounds(base)
+        let right = base[1].to_f64()-ink.right
+        assert ink.left > right && right >= 2.0
+        assert ink.left+right == 2.0*gap
+        let accented: Vec<i32> = []
+        latin_accent(LatinAccent { base: 114, code: 0x0155, mark: 0x301 },base,style,mut accented)
+        assert accented[1] == base[1]
+        for i in 4..base.len() { assert accented[i] == base[i] }
+        let b: Vec<i32> = []
+        let d: Vec<i32> = []
+        latin_lowercase(98,style,mut b)
+        latin_lowercase(100,style,mut d)
+        assert b[1] == d[1]
+        assert latin_bounds(b).left == d[1].to_f64()-latin_bounds(d).right
+    }
+}

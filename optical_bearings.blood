@@ -1,0 +1,29 @@
+namespace fontur
+
+// Long isolated arms carry less visual weight than a vertical stem.
+// Balance their projection inside the advance before accent composition
+// so that plain and marked letters share the same writing axis.
+priv fn optical_shift(cp: i32, width: f64, s: LatinStyle) -> f64 {
+    let arm = std.num.max(0.0,width-s.stem)
+    let plain = 1.0-std.num.clamp(s.serif/(s.stem*0.68),0.0,1.0)
+    let bowl = std.num.min(s.x_height*0.025,arm*0.04)*plain
+    match cp {
+        // r, k, kra. Terminals at both ends already balance some of the arm.
+        114 | 107 | 0x0138 => std.num.min(s.x_height*0.057,arm*0.16)*(0.35+0.65*plain)
+        // The narrow upright sits on the opposite side in d and q.
+        98 | 112 => bowl
+        100 | 113 => -bowl
+        0x00fe => if s.slanted { 0.0 } else { bowl }
+        99 => std.num.min(s.x_height*0.018,arm*0.032)
+        97 | 229 | 103 => -std.num.min(s.x_height*0.020,arm*0.035)*plain
+        // j projects left below the baseline. Its fixed-cell entry and
+        // foot already center the upright through the writing band.
+        106 => -std.num.min(arm*0.55,s.x_height*0.08)*(0.39+0.61*plain)*(1.0-s.cell_weight*0.80)
+        102 => std.num.min(arm*0.16,s.x_height*0.068)*(if s.slanted { 1.0 } else { 0.54 })
+        0x017f => std.num.min(arm*0.27,s.x_height*0.068)
+        // The stroke projects from opposite sides on đ and ħ.
+        0x0111 => std.num.max(width-s.round_width,0.0)*0.28
+        0x0127 => -std.num.max(width-s.arch_width+s.serif*0.9,0.0)*0.29
+        _ => 0.0
+    }
+}

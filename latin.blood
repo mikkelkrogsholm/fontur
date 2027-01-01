@@ -287,9 +287,28 @@ fn latin_finish(at: u64, left: f64, right: f64, s: LatinStyle, mut words: Vec<i3
         hi = std.num.max(hi,x)
     }
     let inset = std.num.max(0.0,s.cell-(hi-lo).to_f64()-left-right)*s.cell_weight/2.0
-    let offset = (left+inset+0.5).to_i32()-lo
+    let lsb = (left+inset+0.5).to_i32()
+    let rsb = (right+inset+0.5).to_i32()
+    let shift = optical_shift(words[at],(hi-lo).to_f64(),s)
+    let offset = lsb-lo
+    let advance = hi-lo+lsb+rsb
+    if shift != 0.0 {
+        // Trade existing side bearings first. Keep a minimum gap and
+        // give a projecting hook extra room only in proportional text.
+        let margin = std.num.clamp(std.num.min(lsb,rsb)/5,2,10)
+        let available = std.num.max(0,(if shift > 0.0 { rsb } else { lsb })-margin)
+        let desired = (std.f64.abs(shift)+0.5).to_i32()
+        let cp = words[at]
+        let hook = cp == 0x017f || (cp == 106 && s.serif == 0.0) || (cp == 102 && s.slanted)
+        let extra = if hook && s.cell_weight == 0.0 && advance < 4976 {
+            std.num.min(std.num.max(0,desired-available),std.num.min(advance/24,12))
+        } else { 0 }
+        let move_by = std.num.min(desired,available)
+        offset += if shift > 0.0 { move_by+2*extra } else { -move_by }
+        advance += 2*extra
+    }
     for i in 0..count { words[at+4+3*i] += offset }
-    words[at+1] = hi+offset+(right+inset+0.5).to_i32()
+    words[at+1] = advance
     words[at+2] = count.to_i32()
 }
 
