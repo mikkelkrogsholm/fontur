@@ -9,37 +9,92 @@ priv fn sheet_oslash(style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     latin_finish(at,gap.to_f64(),gap.to_f64(),s,mut words)
 }
 
-// Draw closed, nonoverlapping polygons from the measured stem and bar.
-priv fn sheet_straight(cp: u32, style: CapitalStyle, opts: [u32], mut words: Vec<i32>) {
+// Read stem terminals from K (or another upright), bar tips from T, and
+// paired-stem spacing from N. The final glyphs share the same side bearings.
+@derive(Copy)
+priv struct SheetTerminals {
+    body: f64
+    paired: f64
+    beam: f64
+    foot: f64
+    tip: f64
+}
+
+priv fn sheet_terminals(stem: [i32], cap: [i32], paired: [i32],
+                        style: CapitalStyle, scale: f64) -> SheetTerminals {
+    let sb = latin_bounds(stem)
+    let tb = latin_bounds(cap)
+    let tw = tb.right-tb.left
+    let nw = sb.right-sb.left
+    if !paired.is_empty() {
+        let n = latin_bounds(paired)
+        nw = n.right-n.left
+    }
+    let body = if style.serif == 0.0 && !paired.is_empty() { std.num.min(tw,nw) } else { tw }
+    let foot = 0.0
+    let tip = 0.0
+    if style.serif > 0.0 {
+        let f = latin_scan(stem,sb.left+style.serif*0.32,true)
+        let t = latin_scan(cap,tb.right-std.num.min(tw*0.04,style.serif*0.20),true)
+        foot = std.num.clamp(if f.count >= 4 { (f.next-f.left)/scale } else { style.horizontal },
+                             8.0,std.num.min(100.0,style.horizontal*1.12))
+        if t.count >= 2 { tip = std.num.clamp((t.right-t.previous)/scale-style.horizontal,0.0,160.0) }
+    }
+    SheetTerminals { body: body, paired: nw, beam: tw, foot: foot, tip: tip }
+}
+
+priv fn sheet_straight(cp: u32, style: CapitalStyle, terms: SheetTerminals,
+                       opts: [u32], mut words: Vec<i32>) {
     let h = CAP_HEIGHT
     let s = style.upright
     let bar = std.num.min(style.horizontal,192.0)
-    let w = std.num.max(style.width,s*2.0+42.0)
+    let e = style.serif
+    let t = terms.foot
+    let body = if cp == 76 { terms.body } else { terms.body+(terms.beam-terms.body)*style.broad_bar }
+    let x = e+s
+    let w = std.num.clamp(body*opts[2].to_f64()/100.0,x+2.0*bar,2100.0)
     let low = std.num.clamp(style.crossbar-bar*0.5,bar+15.0,h-2.0*bar-15.0)
     let high = low+bar
-    let arm = s+(w-s)*opts[3].to_f64()/100.0
+    let arm = x+(w-x)*opts[3].to_f64()/100.0
     let gap = opts[1].to_f64()
     let at = latin_begin(cp.to_i32(),mut words)
     if cp == 72 {
-        polygon([xy(0.0,0.0),xy(0.0,h),xy(s,h),xy(s,high),xy(w-s,high),xy(w-s,h),
-                 xy(w,h),xy(w,0.0),xy(w-s,0.0),xy(w-s,low),xy(s,low),xy(s,0.0)],0.0,mut words)
+        let width = std.num.clamp(terms.paired*opts[2].to_f64()/90.0,2.0*x+0.5*s+2.0,2100.0)
+        let ext = std.num.min(e,(width-2.0*x)*0.45)
+        polygon([xy(0.0,0.0),xy(0.0,t),xy(e,t),xy(e,h-t),xy(0.0,h-t),xy(0.0,h),
+                 xy(x+ext,h),xy(x+ext,h-t),xy(x,h-t),xy(x,high),
+                 xy(width-x,high),xy(width-x,h-t),xy(width-x-ext,h-t),xy(width-x-ext,h),
+                 xy(width,h),xy(width,h-t),xy(width-e,h-t),xy(width-e,t),xy(width,t),xy(width,0.0),
+                 xy(width-x-ext,0.0),xy(width-x-ext,t),xy(width-x,t),xy(width-x,low),
+                 xy(x,low),xy(x,t),xy(x+ext,t),xy(x+ext,0.0)],0.0,mut words)
     } else if cp == 73 {
-        let ext = if style.broad_bar > 0.6 { (w-s)*0.32 } else { style.serif }
-        if ext > 1.0 {
-            let right = ext+s
-            let end = right+ext
-            polygon([xy(0.0,0.0),xy(0.0,bar),xy(ext,bar),xy(ext,h-bar),xy(0.0,h-bar),xy(0.0,h),
-                     xy(end,h),xy(end,h-bar),xy(right,h-bar),xy(right,bar),xy(end,bar),xy(end,0.0)],0.0,mut words)
-        } else {
-            polygon([xy(0.0,0.0),xy(0.0,h),xy(s,h),xy(s,0.0)],0.0,mut words)
-        }
-    } else if cp == 76 {
-        polygon([xy(0.0,0.0),xy(0.0,h),xy(s,h),xy(s,bar),xy(w,bar),xy(w,0.0)],0.0,mut words)
+        let broad = style.broad_bar > 0.6
+        let ext = if broad { std.num.max(s*0.5,(terms.beam*0.70-s)*0.5) } else { e }
+        let depth = if broad { bar } else { t }
+        let right = ext+s
+        let end = right+ext
+        polygon([xy(0.0,0.0),xy(0.0,depth),xy(ext,depth),xy(ext,h-depth),xy(0.0,h-depth),xy(0.0,h),
+                 xy(end,h),xy(end,h-depth),xy(right,h-depth),xy(right,depth),xy(end,depth),xy(end,0.0)],0.0,mut words)
     } else {
-        let bottom = if cp == 69 { bar } else { 0.0 }
-        let foot = if cp == 69 { w } else { s }
-        polygon([xy(0.0,0.0),xy(0.0,h),xy(w,h),xy(w,h-bar),xy(s,h-bar),xy(s,high),
-                 xy(arm,high),xy(arm,low),xy(s,low),xy(s,bottom),xy(foot,bottom),xy(foot,0.0)],0.0,mut words)
+        // Keep a gap on each side of the middle beam, even on compressed letters.
+        let reach = std.num.min(e*0.58,(arm-x)*0.42)
+        let drop = std.num.min(terms.tip,(h-bar-high-5.0)*0.63)
+        let rise = std.num.min(terms.tip,(low-bar-5.0)*0.63)
+        let tip = std.num.min(drop,rise)*0.5
+        let p: Vec<Point> = [xy(0.0,0.0),xy(0.0,t),xy(e,t),xy(e,h-t),xy(0.0,h-t),xy(0.0,h)]
+        if cp == 76 {
+            for q in [xy(x+e,h),xy(x+e,h-t),xy(x,h-t)] { p.push(q) }
+        } else {
+            for q in [xy(w,h),xy(w,h-bar-drop),xy(w-reach,h-bar-drop),xy(w-2.0*reach,h-bar),
+                      xy(x,h-bar),xy(x,high),xy(arm-reach,high),xy(arm,high+tip),
+                      xy(arm,low-tip),xy(arm-reach,low),xy(x,low)] { p.push(q) }
+        }
+        if cp == 70 {
+            for q in [xy(x,t),xy(x+e,t),xy(x+e,0.0)] { p.push(q) }
+        } else {
+            for q in [xy(x,bar),xy(w-2.0*reach,bar),xy(w-reach,bar+rise),xy(w,bar+rise),xy(w,0.0)] { p.push(q) }
+        }
+        polygon(p,0.0,mut words)
     }
     latin_finish(at,gap,gap,LatinStyle {},mut words)
 }
@@ -105,12 +160,15 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
     let control = 0.414
     if extra {
         let o = latin_bounds(round)
-        ow = o.right-o.left
+        // Normalize the round donor to cap height without its optical overshoot.
+        let normalize = std.num.clamp((tb.top-tb.bottom)/(o.top-o.bottom),0.90,1.05)
+        ow = (o.right-o.left)*normalize
         let wall = latin_scan(round,(o.bottom+o.top)*0.5,false)
         if ow < 4.0 || wall.count < 4 { fail .Donor }
-        side = std.num.clamp((wall.next-wall.left+wall.right-wall.previous)*0.5,upright*0.65,upright*1.28)
+        side = std.num.clamp((wall.next-wall.left+wall.right-wall.previous)*0.5*normalize,upright*0.65,upright*1.28)
         let shoulder = latin_scan(round,o.bottom+(o.top-o.bottom)*0.85,false)
-        let ratio = (shoulder.right-shoulder.left)/ow
+        let lower = latin_scan(round,o.bottom+(o.top-o.bottom)*0.15,false)
+        let ratio = (shoulder.right-shoulder.left+lower.right-lower.left)*0.5/(o.right-o.left)
         control = std.num.clamp(0.414+1.15*(ratio-0.714),0.23,0.68)
     }
     let style = CapitalStyle {
@@ -123,11 +181,12 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
         broad_bar: if serif > 12.0 { 0.0 } else { std.num.clamp((tw/ow-1.0)*12.0,0.0,1.0) },
         round_side: side, round_control: control
     }
+    let terms = sheet_terminals(stem,cap,latin_record(neutral,index,78),style,y_scale)
     let start = neutral.len()
     for i in 0..5 {
         let cp = recipes[i]
         if (opts[5] & (1 << i.to_u32())) != 0 && seen[cp.to_u64()] == 0 {
-            sheet_straight(cp,style,opts,mut neutral)
+            sheet_straight(cp,style,terms,opts,mut neutral)
         }
     }
     if extra {

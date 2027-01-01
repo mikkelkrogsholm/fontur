@@ -93,3 +93,18 @@ test "Explicit sheet fill rules keep solid nested contours out of the hole conve
     assert svg_sheet(solid,[79],[128,28,90,75,53,0,1],mut out) == 28
     assert !has_counter(out[4..16]) && has_counter(out[16..28])
 }
+
+test "Vector straight capitals inherit paired stem width and I serifs" {
+    let source = std.bytes.of_str(r"<svg><path d='M0 0H20V4H15V96H20V100H0V96H5V4H0Z'/><path d='M0 0H70V6H40V100H30V6H0Z'/><rect width='80' height='100'/></svg>")
+    let out = Vec.filled<i32>(1000,0)
+    let size = svg_sheet(source,[75,84,78],[128,28,90,82,51,31],mut out)
+    assert size > 0
+    let packet = out[0..size.to_u64()]
+    let index = latin_records(packet)
+    let h = latin_record(packet,index,72)
+    let n = latin_record(packet,index,78)
+    let i = latin_record(packet,index,73)
+    let k = latin_record(packet,index,75)
+    assert h[1] == n[1] && i[1] == k[1]
+    assert latin_scan(i,360.0,false).left > latin_bounds(i).left
+}
