@@ -1,0 +1,35 @@
+namespace fontur
+
+test "pad pressure and taper preserve full size and narrow ends before fitting" {
+    let line = [400.0f64,100.0,1.0,400.0,600.0,1.0]
+    let out = Vec.filled<f64>(6144,0.0)
+    let regular = pressure_path(line,[2],72.0,1,mut out)
+    assert regular > 0
+    let plain = pen_area(out[0..regular.to_u64()])
+    let tapered = pressure_path(line,[2],72.0,2,mut out)
+    assert tapered > 0
+    let taper = pen_area(out[0..tapered.to_u64()])
+    assert taper > 0.6*plain && taper < 0.9*plain
+    let samples = [400.0f64,100.0,0.1,400.0,350.0,1.0,400.0,600.0,0.1]
+    let varying = pressure_path(samples,[3],72.0,1,mut out)
+    assert varying > 0
+    let ink = pen_area(out[0..varying.to_u64()])
+    assert ink > 0.5*plain && ink < taper
+    let base = [88i32,740,4,0,20,0,1,20,720,1,720,720,1,720,0,3]
+    let fitted = Vec.filled<i32>(6148,0)
+    assert outline(out[0..varying.to_u64()],base,mut fitted) > 0
+}
+
+test "pad stroke boundaries require finite points and positive counts and preserve output on error" {
+    let point = [100.0f64,200.0,0.5]
+    let out = Vec.filled<f64>(8,42.0)
+    assert pressure_path(point,[1],72.0,0,mut out) == -1
+    assert pressure_path(point,[0],72.0,1,mut out) == -2
+    assert pressure_path(point,[2],72.0,1,mut out) == -2
+    assert pressure_path(point,[1],std.f64.NAN,2,mut out) == -3
+    assert pressure_path([10.0,20.0,1.01],[1],72.0,1,mut out) == -3
+    assert pressure_path([10.0,20.0,std.f64.NAN],[1],72.0,1,mut out) == -3
+    assert pressure_path(point,Vec.filled<u32>(13,1),72.0,1,mut out) == -4
+    assert pressure_path(point,[1],72.0,2,mut out) == -5
+    for v in out { assert v == 42.0 }
+}

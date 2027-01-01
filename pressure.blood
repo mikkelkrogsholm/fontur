@@ -1,0 +1,99 @@
+namespace fontur
+
+@derive(Copy)
+priv enum Brush { Pressure, Taper }
+
+// Linear ramps along stroke length, independent of input sampling rate.
+// Insert breakpoints so even a two-point keyboard stroke has a full belly.
+priv fn brush_line(points: [f64], width: f64, brush: Brush,
+                   mut commands: Vec<struktur.Command>, mut widths: Vec<f64>) {
+    let n = points.len()/3
+    let distances = Vec.filled<f64>(n,0.0)
+    for i in 1..n {
+        let k = 3*i
+        distances[i] = distances[i-1]+struktur.length(points[k]-points[k-3],points[k+1]-points[k-2])
+    }
+    let total = distances[n-1]
+    let start = 0.25*total
+    let end = 0.62*total
+    for i in 0..n {
+        let k = 3*i
+        let p = [points[k],points[k+1]]
+        let factor = 0.2+0.8*points[k+2]
+        if brush is .Taper {
+            factor = 1.0
+            let d = distances[i]
+            if d < start { factor = 0.32+0.68*d/start }
+            if d > end { factor = 0.2+0.8*(total-d)/(total-end) }
+            if i > 0 {
+                let prev = distances[i-1]
+                for cut in [start,end] {
+                    if prev < cut && cut < d {
+                        let t = (cut-prev)/(d-prev)
+                        commands.push(.Line([points[k-3]+t*(p[0]-points[k-3]),points[k-2]+t*(p[1]-points[k-2])]))
+                        widths.push(width)
+                    }
+                }
+            }
+        }
+        commands.push(if i == 0 { .Move(p) } else { .Line(p) })
+        widths.push(width*factor)
+    }
+    if n == 1 {
+        commands.push(.Line([points[0],points[1]]))
+        widths.push(widths[widths.len()-1])
+    }
+}
+
+priv fn brush_words(points: [f64], counts: [u32], width: f64, brush: Brush) -> Vec<f64>
+    fails { PathError, struktur.SvgError } {
+    if counts.len() > 12 || points.len() > 450 { fail .Limit }
+    if counts.len() == 0 || points.len()%3 != 0 { fail .Contour }
+    if !(width >= 24.0 && width <= 144.0) { fail .Coordinate }
+    for i in 0..(points.len()/3) {
+        let x = points[3*i]
+        let y = points[3*i+1]
+        let p = points[3*i+2]
+        if !(x >= 0.0 && x <= 840.0 && y >= 0.0 && y <= 760.0 && p >= 0.0 && p <= 1.0) {
+            fail .Coordinate
+        }
+    }
+    let commands: Vec<struktur.Command> = []
+    let widths: Vec<f64> = []
+    let begin = 0u64
+    for count in counts {
+        let end = begin+3*count.to_u64()
+        if count == 0 || end > points.len() { fail .Contour }
+        brush_line(points[begin..end],width,brush,mut commands,mut widths)
+        begin = end
+    }
+    if begin != points.len() { fail .Contour }
+    let center = struktur.path_from_commands(commands)?
+    let bounds = center.bounds()?
+    let tolerance = std.f64.min((bounds.max[1]-bounds.min[1]+width)/1250.0,width/64.0)
+    let ink = struktur.pressure_outline(center,widths,tolerance)?
+    path_words(struktur.simplify_path(ink,tolerance*0.25)?)?
+}
+
+// Triples of pad x, y and normalized pressure, plus one count per stroke.
+// Return the same closed contour packet and errors as ft_stroke_path.
+@export("ft_pressure_path")
+pub fn pressure_path(points: [f64], counts: [u32], width: f64, mode: u32, mut out: [f64]) -> i32 {
+    let brush = match mode {
+        1 => Brush.Pressure
+        2 => Brush.Taper
+        _ => return -1
+    }
+    let words = try { brush_words(points,counts,width,brush)? } catch {
+        PathError.InvalidUtf8 { .. } => return -1
+        PathError.Contour => return -2
+        PathError.Coordinate | PathError.Transform { .. } => return -3
+        PathError.Limit => return -4
+        struktur.SvgError { kind, .. } => return match kind {
+            .InvalidInput | .Unsupported => -1
+            .Degenerate => -2
+            .LimitExceeded => -4
+        }
+    }
+    write_path_words(words,mut out)
+}

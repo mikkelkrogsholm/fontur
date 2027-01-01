@@ -210,6 +210,14 @@
 <dialog id="drawDialog" aria-labelledby="drawTitle" aria-describedby="drawHint">
   <div class="row"><h2 id="drawTitle"></h2><label class="check"><input id="drawGuide" type="checkbox" checked>Show current</label></div>
   <p class="sub" id="drawHint"></p>
+  <div class="row draw-tools">
+    <label for="drawMode">Stroke</label>
+    <select id="drawMode" aria-describedby="drawHint">
+      <option value="constant">Constant</option>
+      <option value="taper">Taper</option>
+      <option value="pressure">Pen pressure</option>
+    </select>
+  </div>
   <svg id="drawPad" viewBox="0 0 840 760" tabindex="0" role="application" aria-label="Drawing pad" aria-describedby="drawKeys">
     <path d="M420 0V760" stroke="#d3d5cc" stroke-dasharray="9 10" stroke-width="2"/>
     <path d="M0 80H840M0 680H840" stroke="#e9b09e" stroke-width="2"/>
@@ -242,8 +250,8 @@
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Choose <strong>Keep as alternate</strong> to save a proposal alongside the current drawing. With <strong>Contextual alternates</strong> on, Fontur varies repeated letters, letters that follow vowels, and the first varied letter of nearby words in the preview and exports. Turn it off to use the base drawings while keeping your alternates.</p>
   <p>Choose <strong>Open SVG alphabet</strong> for a vector row with one closed shape per glyph on a common baseline. Polygons and local copies of earlier shapes in <code>defs</code> are supported. Label each visible copy. Put holes and dots in the same path. Use SVG document order, or supply matching uppercase labels in the SVG aria-label. Use <strong>Open image</strong> for artwork that needs tracing.</p>
-  <p>Choose <strong>Draw by hand</strong> in review and sketch a letter with a mouse, pen or finger. Adjust the pen size, then choose <strong>Preview drawing</strong> to check the fitted outline. Reopen the pad to edit your strokes before accepting or keeping the drawing.</p>
-  <p>Use <strong>Import SVG outline</strong> for a drawing without tracing. Choose Accept on an unlocked constructed letter, or Keep as alternate on any supported letter. Supply a filled path with each contour closed by Z and opposite winding for holes. Arcs, smooth curves and nested group transforms are supported. For pen drawings use one stroke color and width, round caps and joins, no fill and no transforms. Remove styles first. Inspect the result with <strong>Stroke analysis</strong>.</p>
+  <p>Choose <strong>Draw by hand</strong> in review and sketch a letter with a mouse, pen or finger. Choose <strong>Taper</strong> for fine ends or <strong>Pen pressure</strong> to vary the width as you draw with a stylus. Adjust the pen size, then choose <strong>Preview drawing</strong> to check the fitted outline. Reopen the pad to edit your strokes before accepting or keeping the drawing.</p>
+  <p>Use <strong>Import SVG outline</strong> for a drawing without tracing. Choose Accept on an unlocked constructed letter, or Keep as alternate on any supported letter. Supply a filled path with each contour closed by Z and either opposite winding or an evenodd fill rule for holes. Arcs, smooth curves and nested group transforms are supported. For pen drawings use one stroke color and width, round caps and joins, no fill and no transforms. Remove styles first. Inspect the result with <strong>Stroke analysis</strong>.</p>
   <p>Use <strong>Import alternate</strong> in review to fit one dark letter from a PNG, JPEG, WebP or SVG to the selected glyph. Check the preview and choose <strong>Keep as alternate</strong>.</p>
   <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Resolve any open proposal first. Open the saved file in Fontur to continue offline.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Turn off Full Latin for the original capitals with lowercase aliases.</p>

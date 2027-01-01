@@ -3,10 +3,10 @@ Lock {
     LockedDep {
       name: "struktur"
       url: "https://github.com/mikkelkrogsholm/struktur.git"
-      version: "0.11.0"
-      ref: "refs/tags/v0.11.0"
-      commit: "51fbd5ab7bfd2e48a34d7eb85af10264c5e618c9"
-      hash: "blake3:5f235a0a5251a2088d01bd466de976bfbb389151b77d4a7f0599ee6b733be0ca"
+      version: "0.12.0"
+      ref: "refs/tags/v0.12.0"
+      commit: "4a830386c79451914befa1087161d18c84ee20b3"
+      hash: "blake3:398c0dcd0fb29dfb979e9bdaeec32c7734285ae878a18583bcc79e2c763de45e"
       deps: ["xml"]
     }
     LockedDep {
