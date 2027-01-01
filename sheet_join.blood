@@ -1,0 +1,136 @@
+namespace fontur
+
+// TrueType composite components may overlap while retaining separate holes.
+// Keep directed curves, including the implicit final line of each contour.
+priv struct Component {
+    path: struktur.Path
+    area: f64
+}
+
+priv fn components(p: [f64]) -> Vec<Component> fails { struktur.SvgError, PathError } {
+    let parts: Vec<Component> = []
+    let i = 0u64
+    while i < p.len() {
+        let start = i
+        let path = struktur.path_from_commands([.Move([p[i],p[i+1]])])?
+        let area = 0.0
+        while p[i+2] != 3.0 {
+            let j = i+3
+            area += p[i]*p[j+1]-p[i+1]*p[j]
+            i = j
+            if p[i+2] == 0.0 {
+                path.push(.Quadratic([p[i],p[i+1]],[p[i+3],p[i+4]]))?
+                area += p[i]*p[i+4]-p[i+1]*p[i+3]
+                i += 3
+            } else {
+                path.push(.Line([p[i],p[i+1]]))?
+            }
+        }
+        area += p[i]*p[start+1]-p[i+1]*p[start]
+        if p[i] != p[start] || p[i+1] != p[start+1] {
+            path.push(.Line([p[start],p[start+1]]))?
+        }
+        if !clean_polygon(p[start..(i+3)]) { fail .Contour }
+        parts.push(Component { path: move path, area: area })
+        i += 3
+    }
+    move parts
+}
+
+@derive(Copy)
+priv struct Cut {
+    edge: u64
+    t: f64
+}
+
+// Walk only the exterior arc from an exit crossing to the next entry.
+priv fn append_arc(path: struktur.Path, from: Cut, to: Cut, mut out: Vec<struktur.Command>) fails { struktur.SvgError } {
+    let first = path.curve_at(from.edge)?.split(from.t)?
+    out.push(first[1].edge().command())
+    let i = from.edge
+    while true {
+        i = if i+1 == path.segment_count() { 1 } else { i+1 }
+        if i == to.edge { break }
+        out.push(path.segment_at(i)?.command())
+    }
+    let last = path.curve_at(to.edge)?.split(to.t)?
+    out.push(last[0].edge().command())
+}
+
+priv fn join_components(a: Component, b: Component, mut out: Vec<struktur.Command>) -> bool
+                        fails { struktur.SvgError, PathError } {
+    if (a.area > 0.0) != (b.area > 0.0) { return false }
+    let ca = Vec.filled<Cut>(2,Cut { edge: 0, t: 0.0 })
+    let cb = ca.clone()
+    for i in 1..a.path.segment_count() {
+        let u = a.path.curve_at(i)?
+        for j in 1..b.path.segment_count() {
+            let v = b.path.curve_at(j)?
+            for hit in struktur.intersections(u,v,0.00001)? {
+                if hit.t <= 0.0 || hit.t >= 1.0 || hit.u <= 0.0 || hit.u >= 1.0 { fail .Contour }
+                let da = u.derivative(hit.t)?
+                let db = v.derivative(hit.u)?
+                let det = db[0]*da[1]-db[1]*da[0]
+                if det == 0.0 { fail .Contour }
+                let k = if (det > 0.0) == (a.area > 0.0) { 1u64 } else { 0u64 }
+                if ca[k].edge != 0 { fail .Contour }
+                ca[k] = Cut { edge: i, t: hit.t }
+                cb[k] = Cut { edge: j, t: hit.u }
+            }
+        }
+    }
+    if ca[0].edge == 0 && ca[1].edge == 0 { return false }
+    if ca[0].edge == 0 || ca[1].edge == 0 || ca[0].edge == ca[1].edge ||
+       cb[0].edge == cb[1].edge { fail .Contour }
+    out.push(.Move(a.path.curve_at(ca[0].edge)?.at(ca[0].t)?))
+    append_arc(a.path,ca[0],ca[1],mut out)?
+    append_arc(b.path,cb[1],cb[0],mut out)?
+    out.push(.Close)
+    true
+}
+
+// Restrict the exceptional path to simple components and one crossing
+// pair. A touching edge or crossing inside an individual contour still fails.
+priv fn sheet_repair(p: [f64], nonzero: bool) -> Vec<f64> fails { struktur.SvgError, PathError } {
+    if p.len() > 384 { fail .Contour }
+    let parts = components(p)?
+    let out: Vec<struktur.Command> = []
+    let first = parts.len()
+    let second = first
+    for i in 0..parts.len() {
+        if !nonzero { break }
+        for j in 0..i {
+            if join_components(parts[j],parts[i],mut out)? {
+                if first < parts.len() { fail .Contour }
+                first = j
+                second = i
+            }
+        }
+    }
+    for i in 0..parts.len() {
+        if i == first || i == second { continue }
+        let path = parts[i].path
+        for j in 0..path.segment_count() {
+            let cmd = path.segment_at(j)?.command()
+            // Disjoint curves can have overlapping control polygons.
+            // One exact de Casteljau split tightens the hull before validation.
+            if first == parts.len() && cmd is .Quadratic(_,_) {
+                let split = path.curve_at(j)?.split(0.5)?
+                for c in split { out.push(c.edge().command()) }
+            } else {
+                out.push(cmd)
+            }
+        }
+        out.push(.Close)
+    }
+    let points = path_words(struktur.path_from_commands(out)?)?
+    if first < parts.len() {
+        // Both intersection parameters approximate the same vertex. Use
+        // the first endpoint for both to avoid a microscopic closing edge.
+        let i = 0u64
+        while points[i+2] != 3.0 { i += 3 }
+        points[i] = points[0]
+        points[i+1] = points[1]
+    }
+    move points
+}

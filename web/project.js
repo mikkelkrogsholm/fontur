@@ -205,13 +205,15 @@ function checkReviewWorkspace(review,supplied,ink,version){
 }
 function checkWorkshop(project){
   requireProject(isObject(project)&&project.format==='Fontur','This file is not a Fontur project.');
-  requireProject([1,2,3,4,5].includes(project.version),'This Fontur project version is not supported.');
+  requireProject([1,2,3,4,5,6].includes(project.version),'This Fontur project version is not supported.');
   const expanded=project.version>=3;
   requireProject(projectSourceId(project.source)!==undefined,'The project refers to an unknown source.');
   const ink=project.source==='ink', uploaded=project.source==='custom';
   if(uploaded)checkProjectImage(project.image);
   else requireProject(project.image===null,'The project cannot replace a built-in source image.');
-  if(project.version>=2)requireProject(ink?project.sample===null:isObject(project.sample),sampleError);
+  const vector=project.version===6;
+  if(vector)requireProject(uploaded&&project.sample===null&&project.image.url.startsWith('data:image/svg+xml;base64,'),sampleError);
+  else if(project.version>=2)requireProject(ink?project.sample===null:isObject(project.sample),sampleError);
   checkProjectSettings(project.settings,ink);
   requireProject(isBool(project.guides)&&singleLine(project.family,$('family').maxLength));
   const review=project.review;
@@ -224,7 +226,7 @@ function checkWorkshop(project){
     if(review.workspaces!==undefined){
       requireProject(!ink&&isObject(review.workspaces));
       for(const [other,workspace] of Object.entries(review.workspaces)){
-        requireProject(other!==labels&&other.length<=64&&labelPattern.test(other)&&other.replaceAll('-','').length>0);
+        requireProject(other!==labels&&other.length<=64&&(vector?sheetLabels(other):labelPattern.test(other)&&other.replaceAll('-','').length>0));
         words+=checkReviewWorkspace(workspace,other,false,project.version);
       }
     }
@@ -244,6 +246,18 @@ function checkSourceLocks(project,image){
     if(locked?.[3]!==0)continue;
     if(image){
       const {invert,threshold,space}=trace;
+      if(image.sheet){
+        const key=labels+'/'+space;
+        requireProject(sheetLabels(labels)&&labels.length===image.sheet.count);
+        if(!boxesByCut.has(key)){
+          requireProject(boxesByCut.size<128,'Too many different SVG lock settings.');
+          const {packet}=sheetCall(image.sheet,labels,[128,space,90,82,51,0]);
+          boxesByCut.set(key,splitDrawings(packet));
+        }
+        const original=boxesByCut.get(key).get(ch);
+        requireProject(original&&sameRecord(original,locked),'A supplied lock does not match the SVG source.');
+        continue;
+      }
       const ink=invert?image.light:image.dark;
       const key=Number(invert)*256+threshold;
       let boxes=boxesByCut.get(key);
@@ -287,7 +301,7 @@ function captureProject(){
   const expanded=latin||hasOther||[selected,...Object.keys(edits)].some(ch=>!originalGlyphs.includes(ch));
   const hasOutline=[edits,...Object.values(otherWorkspaces).map(workspace=>workspace.edits)]
     .some(edits=>Object.values(edits).some(edit=>edit.accepted&&edit.options?.kind==='Outline'));
-  const version=hasOutline?5:hasContext?4:expanded?3:2;
+  const version=!fixed&&source.sheet?6:hasOutline?5:hasContext?4:expanded?3:2;
   return {
     format:'Fontur',version,source:sourceKey,image,sample:fixed?null:source.sample??null,settings,guides:$('guides').checked,family:$('family').value,
     ...(version>=3?{latin}:{}),
@@ -324,7 +338,7 @@ async function saveProject(){
   }
   try{
     const project=structuredClone(captureProject());
-    if(!fixed)project.sample=await encodeProjectSample(source);
+    if(!fixed&&!source.sheet)project.sample=await encodeProjectSample(source);
     checkWorkshop(project);
     const name=project.family.trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Fontur';
     const contents=new Blob([JSON.stringify(project)],{type:'application/json'});
@@ -344,9 +358,9 @@ async function openProject(file){
     if(ticket!==revision)return;
     checkWorkshop(project);
     const index=projectSourceId(project.source);
-    let image=index==='ink'?null:await readImage(project.image?.url??samples[+index]);
+    let image=project.version===6?readSheet(project.image.url):index==='ink'?null:await readImage(project.image?.url??samples[+index]);
     if(ticket!==revision)return;
-    if(image&&project.version>=2)image=await restoreProjectSample(project.sample,image,index==='custom');
+    if(image&&!image.sheet&&project.version>=2)image=await restoreProjectSample(project.sample,image,index==='custom');
     if(ticket!==revision)return;
     checkSourceLocks(project,image);
 

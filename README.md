@@ -37,7 +37,7 @@ The workshop lets you save up to five extra drawings per letter. Propose a varia
 3. Click **Accept** to use the proposal throughout the workshop and in exports, or **Discard** to return to the last accepted drawing. **Revert to original** restores the drawing generated at the current settings. Unlock a revision before reverting it.
 4. Click **Save project** to keep the source, tracing sample, settings, preview and review decisions in a local `.fontur` file. Use **Open project** to resume and save again after making changes. The project size limit is 24 MiB, including the upload and sample.
 
-Version 1 and 2 projects open in the original mode. Version 1 traces the source in the receiving browser and saves the resulting sample on the next save. Version 2 restores its saved sample. Version 3 keeps decisions for expanded glyphs even when Full Latin is off or unavailable. Version 4 also stores alternate drawings and advances. The workshop uses earlier project versions when the saved features are compatible.
+Version 1 and 2 projects open in the original mode. Version 1 traces the source in the receiving browser and saves the resulting sample on the next save. Version 2 restores its saved sample. Version 3 keeps decisions for expanded glyphs even when Full Latin is off or unavailable. Version 4 also stores alternate drawings and advances. Version 5 adds accepted outlines. Version 6 keeps the original SVG alphabet and its labels without a bitmap sample. Earlier builds cannot open these vector projects. The workshop uses earlier project versions when the saved features are compatible.
 
 The original-mode defaults reproduce 0.3 and 0.4. The figures share an advance by default. **Wide** can extend an individual advance and break tabular spacing.
 
@@ -53,9 +53,24 @@ Display, Slab and Relay are editable examples based on three drawings of **KONTU
 
 ## Bring your own letters
 
+### Open a vector alphabet
+
+Choose **Open SVG alphabet** under **Source lettering** and try the [46-character Display sheet](examples/display-alphabet.svg). The workshop reads its labels, keeps all 46 drawings and constructs the remaining characters when **Full Latin** is on. For a smaller starting point, open [these six letters](examples/kontur.svg) with the same button and type **KONTUR**.
+
+- Arrange one row on a common baseline, with one filled path per glyph. Keep dots, holes and accents in the same path. Rectangles, circles and ellipses also count as individual shapes. Groups can carry nested transforms.
+- Label shapes in **SVG document order**. An SVG root `aria-label` with the right number of characters pre-fills the field. Check the order before exporting. Use `_` to skip, and `-` for a literal hyphen. The first occurrence wins.
+- Supported labels are A–Z, ÆØÅ, digits and `.,:-!?@`. Supply up to 64 shapes in a UTF-8 SVG up to 1 MiB. Fontur fits up to 2,048 points per drawing. Use one fill rule throughout, with opposite winding for nonzero holes. Outline text and strokes and remove backgrounds, styles, masks and external references.
+- Struktur reads the vector geometry. Fontur fits it to the font grid, preserving relative vertical positions and applying the workshop's side bearings. It can reduce the whole row to fit long descenders. SVG page spacing and colors are discarded. Geometry that fails validation stays in vector mode. There is no automatic tracing fallback.
+
+[Ten-design measurements and limitations](docs/svg-sheets/trials.md)
+
+### Trace an image
+
 Open, paste or drop a PNG, JPEG, WebP or SVG. Use a single horizontal row of upright capitals with clear space between them. Dark ink on white or transparent paper works best. For a reversed sign, switch on **Light lettering on dark paper**.
 
-Type one label per shape, left to right. Fontur accepts **A–Z, Æ, Ø, Å and 0–9**. A dash skips a shape. When a letter repeats, the first drawing wins. Fontur rasterizes whole drawing sheets before tracing.
+Type one label per shape, left to right. Fontur accepts **A–Z, Æ, Ø, Å and 0–9**. A dash skips a shape. When a letter repeats, the first drawing wins. SVGs loaded through **Open image**, paste or drop are rasterized for tracing.
+
+### Replace one glyph
 
 For a single vector glyph, open **Review letters** or **Review glyphs**, select a letter and choose **Import SVG outline**. Try the [slanted D](examples/struktur-d.svg) on an unlocked, generated D. **Accept** replaces that drawing. **Keep as alternate** saves a variation. [Struktur 0.9](https://github.com/mikkelkrogsholm/struktur/tree/v0.9.0) reads the path and its transforms directly, without a pixel grid.
 
@@ -102,6 +117,7 @@ Fontur fits quadratic curves directly to monochrome type, so the SVG and font ca
 | Source | What it does |
 | --- | --- |
 | [trace.blood](trace.blood) | Separates letters, follows boundaries and counters, and fits quadratic Bézier curves with Struktur. |
+| [sheet.blood](sheet.blood), [sheet_recipes.blood](sheet_recipes.blood) | Import complete vector rows and measure letter proportions directly from the supplied curves. |
 | [svg_path.blood](svg_path.blood) | Converts typed Struktur path segments to bounded Fontur outline records. |
 | [lettering.blood](lettering.blood) | Measures stroke widths, proportions, terminals and the shoulder of O. Prioritizes supplied outlines and assembles the alphabet. |
 | [angular.blood](angular.blood) | Intersects diagonal strokes and builds A, M, V, W, X, Y and Z. |

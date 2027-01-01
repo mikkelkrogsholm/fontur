@@ -220,10 +220,13 @@ function activateImage(next,index,name,{linkedText,restore,workshop}={}){
   }
   $('style').value=index;
   $('raw').src=$('sample').src=url;
-  $('labels').value=user?'':'KONTUR';
+  const hint=next.sheet?.labels||'';
+  $('labels').value=user?hint:'KONTUR';
+  $('labels').placeholder=next.sheet?'Label shapes in SVG order':'Label letters from left to right';
+  $('sheetHint').hidden=!next.sheet;
   if(linkedText!==undefined)$('text').value=linkedText;
-  else if(!keepPreview)$('text').value=user?'':defaultProof();
-  $('importOpts').hidden=!user;
+  else if(!keepPreview)$('text').value=user?hint.replaceAll('_',''):defaultProof();
+  $('importOpts').hidden=!user||!!next.sheet;
   fullLatin=false;
   $('family').value=defaultFamily(false);
   resetSettings();
@@ -233,7 +236,7 @@ function activateImage(next,index,name,{linkedText,restore,workshop}={}){
   $('saveProject').disabled=false;
   refresh(!workshop,!!workshop);
   changeView(workshop?.settings.view??restore?.view??(user?'source':'type'));
-  if(user&&!restore&&!workshop)$('labels').focus();
+  if(user&&!restore&&!workshop&&!hint)$('labels').focus();
 }
 function upload(file){
   if(!file)return;
@@ -248,12 +251,14 @@ function upload(file){
 function collect(){
   const ink=$('invert').checked?source.light:source.dark;
   const cut=+$('threshold').value;
-  const boxes=segment(ink,source.w,cut);
-  const n=boxes.length/4;
+  const boxes=source.sheet?null:segment(ink,source.w,cut);
+  const n=source.sheet?.count??boxes.length/4;
   $('found').textContent=n+(n===1?' shape':' shapes');
   const code=letters();
-  if(code.length!==n) throw Error('Label the '+n+' shapes from left to right. Enter one character per shape or a dash to skip it.');
-  if(!labelPattern.test(code)||!code.replaceAll('-','')) throw Error('Use A–Z, Æ, Ø, Å, digits or a dash to skip a shape.');
+  if(source.sheet){
+    if(code.length!==n||!sheetLabels(code))throw Error('Enter '+n+' labels in SVG order. Use A–Z, ÆØÅ, digits, .,:-!?@ or _ to skip.');
+  }else if(code.length!==n) throw Error('Label the '+n+' shapes from left to right. Enter one character per shape or a dash to skip it.');
+  else if(!labelPattern.test(code)||!code.replaceAll('-','')) throw Error('Use A–Z, Æ, Ø, Å, digits or a dash to skip a shape.');
   const donor=Array.from('KHELNR').find(c=>code.includes(c));
   const canBuild=!!donor&&code.includes('T');
   const available=canBuild&&code.includes('O');
@@ -273,8 +278,9 @@ function collect(){
     b.title=original?'Already in the source':!canBuild?'A stem and a T are needed':'Construct '+b.textContent;
     if(!b.disabled&&b.getAttribute('aria-pressed')==='true') mask|=1<<i;
   });
-  const result=buildGlyphs(ink,source.w,boxes,code,[cut,+$('space').value,+$('width').value,
-    +$('arm').value,100-$('level').value,mask]);
+  const options=[cut,+$('space').value,+$('width').value,
+    +$('arm').value,100-$('level').value,mask];
+  const result=source.sheet?sheetCall(source.sheet,code,options):buildGlyphs(ink,source.w,boxes,code,options);
   result.trace={threshold:cut,space:+$('space').value,invert:$('invert').checked};
   const made=[...result.glyphs.values()].filter(g=>g.made).length;
   const missing=[...requested].filter(c=>!result.glyphs.has(c));
@@ -554,6 +560,8 @@ $('cancel').onclick=()=>$('naming').close();
 $('help').onclick=()=>$('instructions').showModal();
 $('text').oninput=()=>view==='source'?changeView('type'):paint();
 $('clear').onclick=()=>{$('text').value='';$('text').focus();changeView('type')};
+$('openSheet').onclick=()=>$('sheetFile').click();
+$('sheetFile').onchange=()=>{openSheet($('sheetFile').files[0]);$('sheetFile').value=''};
 $('open').onclick=()=>$('file').click();
 $('file').onchange=()=>{upload($('file').files[0]);$('file').value=''};
 $('labels').oninput=()=>{

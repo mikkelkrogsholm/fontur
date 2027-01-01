@@ -1,0 +1,95 @@
+namespace fontur
+
+test "Vector sheets preserve shared cap, punctuation, document order and transforms" {
+    let source = std.bytes.of_str(r"<svg><g transform='translate(0 10) scale(2)'><path d='M0 0H50V100H0Z'/><rect x='60' y='90' width='10' height='10'/><path d='M80 0h2v30h-2Z'/><path d='M99 0h5v32h-5Z'/></g></svg>")
+    let out = Vec.filled<i32>(100,0)
+    assert svg_sheet(source,[],[],mut out) == 4
+    let opts = [128u32,28,90,75,53,0]
+    let n = svg_sheet(source,[84,46,0,84],opts,mut out)
+    assert n == 32
+    assert out[0] == 84 && out[1] == 416 && out[3] == 0
+    assert out[16] == 46 && out[17] == 128 && out[19] == 0
+    let dot = latin_bounds(out[16..32])
+    assert dot.bottom == 0.0 && dot.top == 72.0
+    let flat = std.bytes.of_str(r"<svg><path d='M0 10H100V210H0Z'/><rect x='120' y='190' width='20' height='20'/></svg>")
+    let other = Vec.filled<i32>(100,0)
+    assert svg_sheet(flat,[84,46],opts,mut other) == n
+    for i in 0..n.to_u64() { assert other[i] == out[i] }
+}
+
+test "Vector sheets keep holes in mirrored evenodd paths" {
+    let source = std.bytes.of_str(r"<svg fill-rule='evenodd'><path transform='scale(-1 1)' d='M0 0H100V100H0Z M25 25H75V75H25Z'/></svg>")
+    let out = Vec.filled<i32>(60,0)
+    assert svg_sheet(source,[79],[128,28,90,75,53,0],mut out) == 28
+    assert !has_counter(out[4..16])
+    assert has_counter(out[16..28])
+}
+
+test "Vector sheet rejection does not publish partial packets" {
+    let out = Vec.filled<i32>(20,41)
+    let opts = [128u32,28,90,75,53,0]
+    let source = std.bytes.of_str(r"<svg><rect width='40' height='80'/><rect width='32' height='80'/></svg>")
+    assert svg_sheet(source,[65,66],opts,mut out) == -5
+    assert svg_sheet(source,[65],opts,mut out) == -6
+    assert svg_sheet(source,[0,0],opts,mut out) == -6
+    assert svg_sheet(source,[256,66],opts,mut out) == -6
+    assert svg_sheet([255],[],[],mut out) == -1
+    assert svg_sheet(Vec.filled<u8>(1048577,0),[],[],mut out) == -4
+    let open = std.bytes.of_str(r"<svg><path d='M0 0L5 0L5 5'/></svg>")
+    assert svg_sheet(open,[65],opts,mut out) == -2
+    let far = std.bytes.of_str(r"<svg><rect width='5' height='4'/><rect y='100' width='5' height='4'/></svg>")
+    assert svg_sheet(far,[65,66],opts,mut out) == -3
+    for x in out { assert x == 41 }
+}
+
+test "Vector sheet donors build the compact and Latin sets without a bitmap" {
+    let source = std.bytes.of_str(r"<svg><path d='M0 0H20V40L50 0H80L40 50L80 100H50L20 60V100H0Z'/><path d='M0 0H80V100H0ZM20 20V80H60V20Z'/><path d='M0 0H20L60 60V0H80V100H60L20 40V100H0Z'/><path d='M0 0H80V16H50V100H30V16H0Z'/><path d='M0 0H20V80H60V0H80V100H0Z'/><path d='M0 0H70V60H50L80 100H55L25 60H20V100H0Z M20 15V45H50V15Z'/></svg>")
+    let out = Vec.filled<i32>(12000,0)
+    let codes = [75u32,79,78,84,85,82]
+    let n = svg_sheet(source,codes,[128,28,90,75,53,511],mut out)
+    assert n > 0
+    let packet = out[0..n.to_u64()]
+    let index = latin_records(packet)
+    let count = 0u64
+    for offset in index {
+        if offset > 0 { count += 1 }
+    }
+    assert count == 46
+    for cp in codes { assert latin_record(packet,index,cp.to_u64())[3] == 0 }
+    let rest = Vec.filled<i32>(120000,0)
+    assert expand_latin(packet,mut rest) > 0
+}
+
+test "Sheet scale fits deep descenders without moving the baseline" {
+    let source = std.bytes.of_str(r"<svg><rect width='40' height='100'/><rect width='40' height='130'/></svg>")
+    let out = Vec.filled<i32>(32,0)
+    assert svg_sheet(source,[84,74],[128,28,90,75,53,0],mut out) == 32
+    let cap = latin_bounds(out[0..16])
+    let tail = latin_bounds(out[16..32])
+    assert cap.top == tail.top && cap.bottom == 0.0 && tail.bottom == -180.0
+}
+
+test "Two crossing shells unite only under nonzero fill" {
+    let path = r"<path d='M0 0H60V80H0Z M30 40H90V120H30Z'/></svg>"
+    let nonzero = std.bytes.of_str("<svg>$path")
+    let evenodd = std.bytes.of_str("<svg fill-rule='evenodd'>$path")
+    let out = Vec.filled<i32>(120,0)
+    let opts = [128u32,28,90,75,53,0]
+    assert svg_sheet(nonzero,[65],opts,mut out) > 0
+    assert out[1] == 596
+    assert svg_sheet(evenodd,[65],opts,mut out) == -2
+}
+
+test "Explicit sheet fill rules keep solid nested contours out of the hole conversion" {
+    let solid = std.bytes.of_str(r"<svg><path d='M0 0H100V100H0Z M25 25H75V75H25Z'/></svg>")
+    let hole = std.bytes.of_str(r"<svg><path d='M0 0H100V100H0Z M25 25V75H75V25Z'/></svg>")
+    let out = Vec.filled<i32>(60,42)
+    assert svg_sheet(solid,[79],[128,28,90,75,53,0,0],mut out) == -2
+    assert svg_sheet(solid,[79],[128,28,90,75,53,0,2],mut out) == -6
+    assert svg_sheet(solid,[79],[128,28,90,75,53,0],mut out) == -2
+    for word in out { assert word == 42 }
+    assert svg_sheet(hole,[79],[128,28,90,75,53,0,0],mut out) == 28
+    assert !has_counter(out[4..16]) && has_counter(out[16..28])
+    assert svg_sheet(solid,[79],[128,28,90,75,53,0,1],mut out) == 28
+    assert !has_counter(out[4..16]) && has_counter(out[16..28])
+}

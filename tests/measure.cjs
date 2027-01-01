@@ -1,4 +1,4 @@
-// Fixed, local-only sources. Only KONTUR reaches the Blood module.
+// Fixed local sources. The default and vector seed trials expose only KONTUR.
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
@@ -13,8 +13,9 @@ const dest=process.argv[2]||'build/measure';
 const hash=data=>createHash('sha256').update(data).digest('hex');
 fs.mkdirSync(dest,{recursive:true});
 
-async function evaluate({name,data,extended}){
-  const upper='ABCDEFGHIJKLMNOPQRSTUVWXYZ',given='KONTUR';
+async function evaluate({name,data,extended,sheetURL}){
+  const vector=sheetURL?readSheet(sheetURL).sheet:null;
+  const upper='ABCDEFGHIJKLMNOPQRSTUVWXYZ',given=vector?.labels||'KONTUR';
   const groups={danish:'ÆØÅ',digits:'0123456789',marks:'.,:-!?@'};
   const extras=extended?Object.values(groups).join(''):'';
   const all=upper+extras;
@@ -50,24 +51,30 @@ async function evaluate({name,data,extended}){
     }
     return target;
   }
-  const sources=samples(given);
-  let width=0;
-  for(const g of sources.values())width+=g.w+24;
-  const row=canvas(width,440);
-  let x=0;
-  for(const g of sources.values()){
-    row.drawImage(g.image,g.x,g.y,g.w,g.h,x+12,30,g.w,g.h);
-    x+=g.w+24;
+  const sources=samples('KONTUR');
+  let width=0,ink;
+  if(!vector){
+    for(const g of sources.values())width+=g.w+24;
+    const row=canvas(width,440);
+    let x=0;
+    for(const g of sources.values()){
+      row.drawImage(g.image,g.x,g.y,g.w,g.h,x+12,30,g.w,g.h);
+      x+=g.w+24;
+    }
+    const rgba=row.getImageData(0,0,width,440).data;
+    ink=Uint8Array.from({length:width*440},(_,i)=>rgba[i*4+3]);
   }
-  const rgba=row.getImageData(0,0,width,440).data;
-  const ink=Uint8Array.from({length:width*440},(_,i)=>rgba[i*4+3]);
   const elapsed=[];
   let built,ttf;
   for(let i=0;i<4;i++){
     const start=performance.now();
-    const boxes=segment(ink,width,128);
-    if(boxes.length!==24)throw Error('Invalid input row '+name);
-    built=buildGlyphs(ink,width,boxes,given,[128,28,90,82,51,extended?511:63]);
+    if(vector){
+      built=sheetCall(vector,given,[128,28,90,82,51,extended?511:63]);
+    }else{
+      const boxes=segment(ink,width,128);
+      if(boxes.length!==24)throw Error('Invalid input row '+name);
+      built=buildGlyphs(ink,width,boxes,given,[128,28,90,82,51,extended?511:63]);
+    }
     ttf=trueType(built.packet,'Fontur Test');
     if(i>0)elapsed.push(performance.now()-start);
   }
@@ -77,7 +84,7 @@ async function evaluate({name,data,extended}){
   document.fonts.add(emitted);
   const {glyphs}=built;
   // References for hidden letters are only drawn after export.
-  const targets=new Map([...sources,...samples(hidden.join('')),...samples(extras,true)]);
+  const targets=new Map([...sources,...samples([...upper].filter(c=>!sources.has(c)).join('')),...samples(extras,true)]);
   const cap=112,scale=cap/720;
   const alpha=ctx=>ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;
   function compare(a,b){
@@ -149,7 +156,7 @@ async function evaluate({name,data,extended}){
   document.fonts.delete(reference);document.fonts.delete(emitted);
   const more=extended?{...Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,avg(v)])),extra:avg(extras),matchByChar,proofByChar,
     proofMatch:+(Object.values(proofByChar).reduce((a,b)=>a+b)/matches.length).toFixed(2),core,proof:proof.canvas.toDataURL()}:{};
-  return {name,...more,count:glyphs.size,distinct:paths.size,hidden:avg(hidden),traced:avg(given),first:avg('FELIH'),
+  return {name,...more,count:glyphs.size,distinct:paths.size,hidden:hidden.length?avg(hidden):null,traced:avg(given),first:avg('FELIH'),
     match:+(matches.reduce((a,b)=>a+b)/matches.length).toFixed(2),points,bytes:ttf.length,
     svgBytes:new TextEncoder().encode(svg).length,ms:+ms.toFixed(2),score,inkKeys,
     ttf:[...ttf],png:specimen.canvas.toDataURL(),svg};
@@ -165,7 +172,17 @@ async function evaluate({name,data,extended}){
     for(const [name,file,digest] of designs){
       const font=fs.readFileSync(path.join(root,file));
       assert.equal(hash(font),digest,'Unexpected source for '+name);
-      const {ttf,png,svg,inkKeys,core,proof,...stats}=await page.evaluate(evaluate,{name,extended,data:font.toString('base64')});
+      const sheetURL=process.env.SHEET_DIR?'data:image/svg+xml;base64,'+
+        fs.readFileSync(path.join(process.env.SHEET_DIR,name+(process.env.SHEET_SUFFIX||'')+'.svg'),'base64'):null;
+      let result;
+      try{result=await page.evaluate(evaluate,{name,extended,sheetURL,data:font.toString('base64')})}
+      catch(error){
+        if(!sheetURL)throw error;
+        console.error(name,error.message.split('\n')[0]);
+        process.exitCode=1;
+        continue;
+      }
+      const {ttf,png,svg,inkKeys,core,proof,...stats}=result;
       stats.originals=hash(inkKeys.join('|')).slice(0,16);
       if(extended){stats.alphabet=hash(JSON.stringify(core)).slice(0,16);proofs.push(proof)}
       results.push(stats);
@@ -186,6 +203,7 @@ async function evaluate({name,data,extended}){
     },list);
     fs.writeFileSync(path.join(dest,file),Buffer.from(image,'base64'));
     }
+    if(!results.length)return;
     await sheet(specimens,'compare.png');
     if(extended)await sheet(proofs,'extras.png');
     fs.writeFileSync(path.join(dest,'measure.json'),JSON.stringify(results,null,2)+'\n');

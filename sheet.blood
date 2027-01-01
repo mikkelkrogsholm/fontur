@@ -1,0 +1,198 @@
+namespace fontur
+
+@derive(Copy)
+priv enum SheetError {
+    Labels
+    Donor
+    Capacity
+}
+
+priv struct SheetShape {
+    code: u32
+    points: Vec<f64>
+    left: f64
+    right: f64
+    top: f64
+    bottom: f64
+}
+
+priv fn sheet_shape(path: struktur.Path, code: u32, nonzero: bool) -> SheetShape fails { PathError, struktur.SvgError } {
+    let raw = path_words(path)?
+    let reduced = Vec.filled<f64>(6144,0.0)
+    let n = reduce_cubics(raw,mut reduced)
+    if n == 0 { fail .Limit }
+    let points = reduced.slice(0,n)
+    if !clean_polygon(points) {
+        points = sheet_repair(points,nonzero)?
+        if points.len() > 6144 { fail .Limit }
+        if !clean_polygon(points) { fail .Contour }
+    }
+    let left = points[0]
+    let right = left
+    let top = points[1]
+    let bottom = top
+    for i in 1..(points.len()/3) {
+        left = std.num.min(left,points[3*i])
+        right = std.num.max(right,points[3*i])
+        top = std.num.min(top,points[3*i+1])
+        bottom = std.num.max(bottom,points[3*i+1])
+    }
+    if bottom-top < 0.000001 || right <= left { fail .Contour }
+    SheetShape { code: code, points: move points, left: left, right: right, top: top, bottom: bottom }
+}
+
+// Use a flat cap in preference to a rounded overshoot. Keep a single
+// vertical transform, including accents above it and punctuation below.
+priv fn sheet_rank(cp: u32) -> u32 {
+    if cp == 84 { return 10 }
+    if preference(cp) > 0 { return 9 }
+    if cp >= 65 && cp <= 90 || cp == 198 { return 8 }
+    if cp >= 48 && cp <= 57 { return 7 }
+    if cp == 197 || cp == 216 { return 6 }
+    1
+}
+
+priv fn sheet_records(drawing: struktur.Drawing, codes: [u32], opts: [u32], nonzero: bool) -> Vec<i32>
+                     fails { SheetError, PathError, struktur.SvgError } {
+    if codes.len() != drawing.paths.len() || opts.len() < 6 ||
+       opts[1] > 140 || opts[2] < 60 || opts[2] > 140 || opts[3] < 25 ||
+       opts[3] > 100 || opts[4] < 30 || opts[4] > 70 || opts[5] > 511 { fail .Labels }
+    let seen = Vec.filled<u8>(256,0)
+    let shapes: Vec<SheetShape> = []
+    let reference = 0u64
+    let rank = 0u32
+    for i in 0..codes.len() {
+        let cp = codes[i]
+        if cp == 0 { continue }
+        if !(cp >= 65 && cp <= 90 || cp >= 48 && cp <= 57 ||
+             cp == 197 || cp == 198 || cp == 216 || cp == 33 || cp == 44 ||
+             cp == 45 || cp == 46 || cp == 58 || cp == 63 || cp == 64) { fail .Labels }
+        if seen[cp.to_u64()] != 0 { continue }
+        seen[cp.to_u64()] = 1
+        if sheet_rank(cp) > rank {
+            rank = sheet_rank(cp)
+            reference = shapes.len()
+        }
+        shapes.push(sheet_shape(drawing.paths[i],cp,nonzero)?)
+    }
+    if shapes.is_empty() { fail .Labels }
+    let cap = if shapes[reference].code == 197 { 885.0 } else { CAP_HEIGHT }
+    let top = shapes[reference].top
+    let baseline = shapes[reference].bottom
+    let scale = cap/(baseline-top)
+    let ideal = scale
+    // A long J or Q must fit with the rest of the sheet. Shrink the common
+    // frame around the baseline instead of clipping individual descenders.
+    for shape in shapes {
+        if shape.bottom > baseline { scale = std.num.min(scale,179.5/(shape.bottom-baseline)) }
+        if shape.top < baseline { scale = std.num.min(scale,1199.5/(baseline-shape.top)) }
+    }
+    if scale < ideal*0.68 { fail .Coordinate }
+    cap = (baseline-top)*scale
+    let gap = opts[1].to_f64()
+    let words: Vec<i32> = []
+    let record = Vec.filled<i32>(6148,0)
+    for shape in shapes {
+        let span = (shape.right-shape.left)*scale
+        let advance = span+2.0*gap
+        if span < 1.0 || advance > 5000.0 || cap-(shape.top-top)*scale > 1200.49 ||
+           cap-(shape.bottom-top)*scale < -180.49 { fail .Coordinate }
+        let size = write_outline(shape.points,shape.code.to_i32(),advance,scale,
+                                 shape.left,top,gap,cap,mut record)
+        if size == 0 { fail .Contour }
+        sheet_winding(mut record[4..size.to_u64()],nonzero)?
+        for i in 0..size.to_u64() { words.push(record[i]) }
+    }
+    if opts[5] > 0 && seen[84] != 0 { sheet_construct(seen,opts,mut words)? }
+    move words
+}
+
+priv fn read_sheet(data: [u8], codes: [u32], opts: [u32], mut out: [i32]) -> i32
+                   fails { PathError, struktur.SvgError, SheetError } {
+    if data.len() > 1048576 || codes.len() > 64 { fail .Limit }
+    let svg = try { std.text.from_utf8_slice(data)? } catch {
+        std.Malformed { at } => fail .InvalidUtf8 { at }
+    }
+    let drawing = struktur.parse_svg(svg)?
+    if drawing.paths.len() > 64 { fail .Limit }
+    if codes.is_empty() { return drawing.paths.len().to_i32() }
+    // The host resolves a common inherited fill rule. Six-option callers
+    // retain the conservative fallback for documents containing evenodd.
+    if opts.len() > 6 && opts[6] > 1 { fail .Labels }
+    let nonzero = if opts.len() > 6 { opts[6] == 0 } else { !svg.contains("evenodd") }
+    let words = sheet_records(drawing,codes,opts,nonzero)?
+    if words.len() > out.len() { fail .Capacity }
+    for i in 0..words.len() { out[i] = words[i] }
+    words.len().to_i32()
+}
+
+// Empty codes query the path count. Otherwise return the number of packet
+// words. No output buffer writes on failure. Zero skips a path, 45 is '-'.
+@export("ft_sheet")
+pub fn svg_sheet(data: [u8], codes: [u32], opts: [u32], mut out: [i32]) -> i32 {
+    try { read_sheet(data,codes,opts,mut out)? } catch {
+        PathError.InvalidUtf8 { .. } => -1
+        PathError.Contour => -2
+        PathError.Coordinate => -3
+        PathError.Transform { .. } => -3
+        PathError.Limit => -4
+        SheetError.Capacity => -5
+        SheetError.Labels => -6
+        SheetError.Donor => -7
+        struktur.SvgError { kind, .. } => match kind {
+            .InvalidInput | .Unsupported => -1
+            .Degenerate => -2
+            .LimitExceeded => -4
+        }
+    }
+}
+
+// Control polygons have already passed the disjoint-edge guard. Alternate
+// winding by containment depth so holes survive mirrored groups and evenodd.
+priv fn sheet_winding(mut p: [i32], nonzero: bool) fails { PathError } {
+    let reverse: Vec<[u64;2]> = []
+    let first = 0u64
+    while first < p.len() {
+        let last = first
+        while p[last+2] != 3 { last += 3 }
+        let area = 0i64
+        let winding = 0i32
+        let begin = 0u64
+        for i in 0..(p.len()/3) {
+            let a = 3*i
+            let b = if p[a+2] == 3 { begin } else { a+3 }
+            if a >= first && a <= last {
+                area += (p[a]*p[b+1]-p[b]*p[a+1]).to_i64()
+            } else if (p[a+1] > p[first+1]) != (p[b+1] > p[first+1]) {
+                let left = (p[first]-p[a])*(p[b+1]-p[a+1])
+                let right = (p[b]-p[a])*(p[first+1]-p[a+1])
+                if (left < right) == (p[b+1] > p[a+1]) {
+                    winding += if p[b+1] > p[a+1] { 1 } else { -1 }
+                }
+            }
+            if p[a+2] == 3 { begin = a+3 }
+        }
+        // A nonzero contour that has ink on both sides is redundant.
+        // Reject it before orientation changes could turn it into a hole.
+        let inside = winding + (if area > 0 { 1 } else { -1 })
+        if nonzero && winding != 0 && inside != 0 { fail .Contour }
+        let hole = winding%2 != 0
+        if (area > 0) != hole { reverse.push([first,last]) }
+        first = last+3
+    }
+    for pair in reverse {
+        let first = pair[0]
+        let last = pair[1]
+        for j in 0..((last-first+3)/6) {
+            for axis in 0..3 {
+                let a = first+3*j+axis
+                let b = last-3*j+axis
+                let v = p[a]
+                p[a] = p[b]
+                p[b] = v
+            }
+        }
+        p[first+2] = 1
+        p[last+2] = 3
+    }
+}

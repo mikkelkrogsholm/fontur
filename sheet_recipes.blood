@@ -1,0 +1,156 @@
+namespace fontur
+
+priv fn sheet_oslash(style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let s = LatinStyle { x_height: CAP_HEIGHT, overshoot: 0.0, round_width: style.round_width,
+                         stem: style.upright, wall: style.round_side, bar: style.horizontal,
+                         control: style.round_control }
+    let at = latin_begin(216,mut words)
+    lower_oslash(s,mut words)
+    latin_finish(at,gap.to_f64(),gap.to_f64(),s,mut words)
+}
+
+// Draw closed, nonoverlapping polygons from the measured stem and bar.
+priv fn sheet_straight(cp: u32, style: CapitalStyle, opts: [u32], mut words: Vec<i32>) {
+    let h = CAP_HEIGHT
+    let s = style.upright
+    let bar = std.num.min(style.horizontal,192.0)
+    let w = std.num.max(style.width,s*2.0+42.0)
+    let low = std.num.clamp(style.crossbar-bar*0.5,bar+15.0,h-2.0*bar-15.0)
+    let high = low+bar
+    let arm = s+(w-s)*opts[3].to_f64()/100.0
+    let gap = opts[1].to_f64()
+    let at = latin_begin(cp.to_i32(),mut words)
+    if cp == 72 {
+        polygon([xy(0.0,0.0),xy(0.0,h),xy(s,h),xy(s,high),xy(w-s,high),xy(w-s,h),
+                 xy(w,h),xy(w,0.0),xy(w-s,0.0),xy(w-s,low),xy(s,low),xy(s,0.0)],0.0,mut words)
+    } else if cp == 73 {
+        let ext = if style.broad_bar > 0.6 { (w-s)*0.32 } else { style.serif }
+        if ext > 1.0 {
+            let right = ext+s
+            let end = right+ext
+            polygon([xy(0.0,0.0),xy(0.0,bar),xy(ext,bar),xy(ext,h-bar),xy(0.0,h-bar),xy(0.0,h),
+                     xy(end,h),xy(end,h-bar),xy(right,h-bar),xy(right,bar),xy(end,bar),xy(end,0.0)],0.0,mut words)
+        } else {
+            polygon([xy(0.0,0.0),xy(0.0,h),xy(s,h),xy(s,0.0)],0.0,mut words)
+        }
+    } else if cp == 76 {
+        polygon([xy(0.0,0.0),xy(0.0,h),xy(s,h),xy(s,bar),xy(w,bar),xy(w,0.0)],0.0,mut words)
+    } else {
+        let bottom = if cp == 69 { bar } else { 0.0 }
+        let foot = if cp == 69 { w } else { s }
+        polygon([xy(0.0,0.0),xy(0.0,h),xy(w,h),xy(w,h-bar),xy(s,h-bar),xy(s,high),
+                 xy(arm,high),xy(arm,low),xy(s,low),xy(s,bottom),xy(foot,bottom),xy(foot,0.0)],0.0,mut words)
+    }
+    latin_finish(at,gap,gap,LatinStyle {},mut words)
+}
+
+// Inspect actual curve intersections in the upright frame. Source glyphs
+// stay untouched. Only newly constructed contours inherit the measured slant.
+priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { SheetError } {
+    // A complete custom sheet may contain decorative letters that have
+    // no measurable stem or counter. Only probe donors for missing recipes.
+    let recipes = [70u32,69,76,73,72]
+    let straight = false
+    for i in 0..5 {
+        if (opts[5] & (1 << i.to_u32())) != 0 && seen[recipes[i].to_u64()] == 0 { straight = true }
+    }
+    let extra = false
+    if (opts[5] & 32) != 0 && seen[79] != 0 {
+        for cp in [65u64,77,86,87,88,89,90,66,68,80,67,71,81,74,83] {
+            if seen[cp] == 0 { extra = true }
+        }
+        if (opts[5] & 64) != 0 && (seen[197] == 0 || seen[198] == 0 || seen[216] == 0) { extra = true }
+        if (opts[5] & 128) != 0 {
+            for cp in 48..58 {
+                if seen[cp] == 0 { extra = true }
+            }
+        }
+        if (opts[5] & 256) != 0 {
+            for cp in [46u64,44,58,45,33,63,64] {
+                if seen[cp] == 0 { extra = true }
+            }
+        }
+    }
+    if !straight && !extra { return }
+    let donor = 0u64
+    for cp in [75u64,72,69,76,78,82] {
+        if seen[cp] != 0 {
+            donor = cp
+            break
+        }
+    }
+    if donor == 0 { return }
+    let index = latin_records(words)
+    if index.is_empty() { fail .Donor }
+    let slope = packet_slant(words,index)
+    let neutral = words.clone()
+    if slope > 0.0 && !shear_records(mut neutral,-slope) { fail .Donor }
+    let stem = latin_record(neutral,index,donor)
+    let cap = latin_record(neutral,index,84)
+    let round = latin_record(neutral,index,79)
+    let sb = latin_bounds(stem)
+    let tb = latin_bounds(cap)
+    let tw = tb.right-tb.left
+    if tw < 4.0 || sb.top-sb.bottom < 8.0 { fail .Donor }
+    let edge = latin_scan(stem,sb.bottom+(sb.top-sb.bottom)*0.22,false)
+    let tip = latin_scan(cap,tb.left+tw*0.70,true)
+    if edge.count < 2 || tip.count < 2 { fail .Donor }
+    let upright = std.num.clamp(edge.next-edge.left,16.0,248.0)
+    let y_scale = (tb.top-tb.bottom)/CAP_HEIGHT
+    let bar = std.num.clamp((tip.right-tip.previous)/y_scale,16.0,225.0)
+    let serif = std.num.clamp(edge.left-sb.left,0.0,upright*0.9)
+    let factor = opts[2].to_f64()/90.0
+    let ow = tw
+    let side = upright
+    let control = 0.414
+    if extra {
+        let o = latin_bounds(round)
+        ow = o.right-o.left
+        let wall = latin_scan(round,(o.bottom+o.top)*0.5,false)
+        if ow < 4.0 || wall.count < 4 { fail .Donor }
+        side = std.num.clamp((wall.next-wall.left+wall.right-wall.previous)*0.5,upright*0.65,upright*1.28)
+        let shoulder = latin_scan(round,o.bottom+(o.top-o.bottom)*0.85,false)
+        let ratio = (shoulder.right-shoulder.left)/ow
+        control = std.num.clamp(0.414+1.15*(ratio-0.714),0.23,0.68)
+    }
+    let style = CapitalStyle {
+        width: std.num.clamp((tw*0.56+ow*0.44)*factor,260.0,1260.0),
+        upright: upright, horizontal: bar,
+        crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0),
+        round_width: std.num.clamp(ow*factor,260.0,1260.0),
+        extension: if serif > 22.5 { 1.0 } else { std.num.clamp((ow/tw-0.94)/0.22,0.0,1.0) },
+        serif: if serif > 12.0 { serif } else { 0.0 },
+        broad_bar: if serif > 12.0 { 0.0 } else { std.num.clamp((tw/ow-1.0)*12.0,0.0,1.0) },
+        round_side: side, round_control: control
+    }
+    let start = neutral.len()
+    for i in 0..5 {
+        let cp = recipes[i]
+        if (opts[5] & (1 << i.to_u32())) != 0 && seen[cp.to_u64()] == 0 {
+            sheet_straight(cp,style,opts,mut neutral)
+        }
+    }
+    if extra {
+        let source_a = if seen[65] != 0 { index[65]-1 } else { 0 }
+        construct_extra([],0,.None,0,style,seen,opts,source_a,mut neutral)
+    }
+    let end = neutral.len()
+    // Recipe heights are expressed in the standard 720-unit frame. Only
+    // the new outlines need fitting back to a sheet with deep descenders.
+    if y_scale != 1.0 {
+        let at = start
+        while at < end {
+            let next = latin_record_end(neutral,at)
+            if next == 0 { fail .Donor }
+            for i in 0..neutral[at+2].to_u64() {
+                let p = at+5+i*3
+                let y = neutral[p].to_f64()*y_scale
+                neutral[p] = (if y < 0.0 { y-0.5 } else { y+0.5 }).to_i32()
+            }
+            at = next
+        }
+    }
+    if slope > 0.0 && !shear_records(mut neutral[start..end],slope) { fail .Donor }
+    for i in start..end { words.push(neutral[i]) }
+    if latin_records(words).is_empty() { fail .Donor }
+}

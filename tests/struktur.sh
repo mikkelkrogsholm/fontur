@@ -2,11 +2,12 @@
 # Run from the repository root. Reserve 00 for the frozen reference.
 set -eu
 [[ ${1:-} =~ ^[0-9][0-9]$ ]] || { echo "Provide a two-digit trial number" >&2; exit 1; }
-mkdir -p build/struktur09
-d=build/struktur09/$1
+root=${TRIAL_ROOT:-build/struktur09}
+mkdir -p "$root"
+d=$root/$1
 mkdir "$d"
 sha256sum tests/designs/{five,validation-07}.json > "$d/inputs.sha256"
-cmp build/struktur09/00/inputs.sha256 "$d/inputs.sha256"
+cmp "$root/00/inputs.sha256" "$d/inputs.sha256"
 BLOOD_NO_VERDICT_CACHE=1 ./build.sh >"$d/build.log" 2>&1
 ./package-offline.sh
 cp build/fontur.wasm Fontur.html docs/Fontur.zip "$d/"
@@ -36,5 +37,5 @@ node tests/studio.cjs "$d"
 node tests/audit-geometry.cjs "$d/upright" tests/designs/five.json
 node tests/audit-geometry.cjs "$d/slanted" tests/designs/validation-07.json
 if [[ $1 != 00 ]]; then
-    python3 tests/compare-struktur.py build/struktur09/00 "$d"
+    python3 tests/compare-struktur.py "$root/00" "$d"
 fi

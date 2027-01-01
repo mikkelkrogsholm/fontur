@@ -150,11 +150,14 @@
       <option value="ink">Fontur Ink</option>
       <option value="custom" hidden>My image</option>
     </select>
+    <input id="sheetFile" type="file" accept=".svg,image/svg+xml" hidden>
+    <button id="openSheet"><i data-icon="vector"></i>Open SVG alphabet</button>
     <p id="inkAbout" hidden>A finished typeface with 5 source drawings and 41 individually designed glyphs.</p>
     <div id="sourceControls">
       <div class="sample"><img id="sample" alt="Source preview"></div>
       <div class="row"><label for="labels">Source letters</label><span id="found" class="sub"></span></div>
       <input type="text" id="labels" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Label letters from left to right" value="KONTUR">
+      <p class="sub" id="sheetHint" hidden>Vector source · Label shapes in SVG order. Use _ to skip and - for a hyphen.</p>
       <div id="importOpts" hidden>
         <p class="sub">One label per shape. Use a dash to skip a shape. Leave a clear gap between letters.</p>
         <div class="row"><label for="threshold">Threshold</label><output for="threshold">128</output></div>
@@ -200,6 +203,7 @@
   <p>For a smaller set, turn off <strong>Expand set</strong>. A T and a straight K, H, E, L, N or R let you borrow strokes for five letters. The width and crossbar settings affect the suggestions, while spacing sets the default advance.</p>
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Choose <strong>Keep as alternate</strong> to save a proposal alongside the current drawing. With <strong>Contextual alternates</strong> on, Fontur varies repeated letters, letters that follow vowels, and the first varied letter of nearby words in the preview and exports. Turn it off to use the base drawings while keeping your alternates.</p>
+  <p>Choose <strong>Open SVG alphabet</strong> for a vector row with one closed path per glyph on a common baseline. Put holes and dots in the same path. Use SVG document order, or supply matching uppercase labels in the SVG aria-label. Use <strong>Open image</strong> for artwork that needs tracing.</p>
   <p>Use <strong>Import SVG outline</strong> for a drawing without tracing. Choose Accept on an unlocked constructed letter, or Keep as alternate on any supported letter. Supply one filled path. Close each contour with Z and use opposite winding for holes. Arcs, smooth curves and nested group transforms are supported. Convert strokes to outlines and remove styles first. Inspect the result with <strong>Stroke analysis</strong>.</p>
   <p>Use <strong>Import alternate</strong> in review to fit one dark letter from a PNG, JPEG, WebP or SVG to the selected glyph. Check the preview and choose <strong>Keep as alternate</strong>.</p>
   <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Resolve any open proposal first. Open the saved file in Fontur to continue offline.</p>

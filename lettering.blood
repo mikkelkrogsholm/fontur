@@ -397,47 +397,64 @@ priv fn construct(ink: [u8], w: u64, uprights: [Sample], cap: Sample, round: Sam
             }
             if !extended || round.w == 0 { break }
             let style = capital_style(ink,w,donor,cap,round,s,cut,broad_bar,opts)
-            let recipes: [u32; 7] = [65,77,86,87,88,89,90]
-            for code in recipes {
-                if seen[code.to_u64()] != 0 { continue }
-                if code == 65 { a = words.len() }
-                angular(code,style,opts[1].to_i32(),mut words)
-            }
-            let bowls: [u32; 3] = [66,68,80]
-            for code in bowls {
-                if seen[code.to_u64()] == 0 { round_capital(code,style,opts[1].to_i32(),mut words) }
-            }
-            let ovals: [u32; 3] = [67,71,81]
-            for code in ovals {
-                if seen[code.to_u64()] == 0 { oval_capital(code,style,opts[1].to_i32(),mut words) }
-            }
-            let open: [u32; 2] = [74,83]
-            for code in open {
-                if seen[code.to_u64()] == 0 { open_capital(code,style,opts[1].to_i32(),mut words) }
-            }
-            if (opts[5] & 128) != 0 {
-                let figures = figure_style(style)
-                for code in [48u32,49,52,55,54,56,57,50,51,53] {
-                    if seen[code.to_u64()] == 0 { number(code,figures,opts[1].to_i32(),mut words) }
-                }
-            }
-            if (opts[5] & 64) != 0 {
-                let gap = opts[1].to_i32()
-                if seen[197] == 0 { ring_a(a,style,gap,mut words) }
-                if seen[216] == 0 {
-                    let source = crop(ink,w,round)
-                    slash_o(source,round.w,cut,style,gap,mut words)
-                }
-                if seen[198] == 0 { join_ae(style,opts[3].to_f64()/100.0,gap,mut words) }
-            }
-            if (opts[5] & 256) != 0 {
-                let signs: [u32; 7] = [46,44,58,45,33,63,64]
-                for code in signs {
-                    if seen[code.to_u64()] == 0 { punctuation(code,style,opts[1].to_i32(),mut words) }
-                }
-            }
+            construct_extra(ink,w,.Some(round),cut,style,seen,opts,a,mut words)
             break
         }
     }
     1
+}
+
+// Both inputs share recipes. Raster Ø unions a slash with the original
+// crop. SVG Ø uses two cut bowls.
+priv fn construct_extra(ink: [u8], w: u64, round: Option<Sample>, cut: u8, style: CapitalStyle,
+                        seen: [u8], opts: [u32], source_a: u64, mut words: Vec<i32>) {
+    let a = source_a
+    let recipes: [u32; 7] = [65,77,86,87,88,89,90]
+    for code in recipes {
+        if seen[code.to_u64()] != 0 { continue }
+        if code == 65 { a = words.len() }
+        angular(code,style,opts[1].to_i32(),mut words)
+    }
+    let bowls: [u32; 3] = [66,68,80]
+    for code in bowls {
+        if seen[code.to_u64()] == 0 { round_capital(code,style,opts[1].to_i32(),mut words) }
+    }
+    let ovals: [u32; 3] = [67,71,81]
+    for code in ovals {
+        if seen[code.to_u64()] == 0 { oval_capital(code,style,opts[1].to_i32(),mut words) }
+    }
+    let open: [u32; 2] = [74,83]
+    for code in open {
+        if seen[code.to_u64()] == 0 { open_capital(code,style,opts[1].to_i32(),mut words) }
+    }
+    if (opts[5] & 128) != 0 {
+        let figures = figure_style(style)
+        if round is .None {
+            // Extreme contrast can make the bevel in 1 deeper than its
+            // shelf. Leave four font units at the tip for scaled fractions.
+            figures.serif = std.num.min(figures.serif,(figures.horizontal*0.94-4.0)/0.168)
+        }
+        for code in [48u32,49,52,55,54,56,57,50,51,53] {
+            if seen[code.to_u64()] == 0 { number(code,figures,opts[1].to_i32(),mut words) }
+        }
+    }
+    if (opts[5] & 64) != 0 {
+        let gap = opts[1].to_i32()
+        if seen[197] == 0 { ring_a(a,style,gap,mut words) }
+        if seen[216] == 0 {
+            if round is .Some(box) {
+                let source = crop(ink,w,box)
+                slash_o(source,box.w,cut,style,gap,mut words)
+            } else {
+                sheet_oslash(style,gap,mut words)
+            }
+        }
+        if seen[198] == 0 { join_ae(style,opts[3].to_f64()/100.0,gap,mut words) }
+    }
+    if (opts[5] & 256) != 0 {
+        let signs: [u32; 7] = [46,44,58,45,33,63,64]
+        for code in signs {
+            if seen[code.to_u64()] == 0 { punctuation(code,style,opts[1].to_i32(),mut words) }
+        }
+    }
 }
