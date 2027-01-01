@@ -19,6 +19,10 @@ priv fn has_lowercase_body(cp: i32) -> bool {
 }
 
 priv fn shear_frame(mut packet: [i32], slope: f64, pivot: i32) -> bool {
+    shear_with_origin(mut packet,slope,pivot,0.0)
+}
+
+priv fn shear_with_origin(mut packet: [i32], slope: f64, pivot: i32, support: f64) -> bool {
     let at = 0u64
     while at < packet.len() {
         let end = latin_record_end(packet,at)
@@ -40,13 +44,15 @@ priv fn shear_frame(mut packet: [i32], slope: f64, pivot: i32) -> bool {
         let pad = lo-low
         let advance = packet[at+1]
         if pivot >= 0 && has_lowercase_body(packet[at]) {
-            // Shear about the inferred writing axis. Only
-            // enlarge it when a projected extremum needs more room.
             // Equal padding preserves the writing axis even when just
             // the accent or the descender extends beyond the frame.
+            // The baseline frame already leaves room on the opposite
+            // side. Gradually release the neutral safety margin, down
+            // to the exact ink bounds when both donors support it.
             let margin = std.num.clamp(std.num.min(lo,advance-hi)/3,0,12)
+            let release = (margin.to_f64()*support+0.5).to_i32()
             let overhang = std.num.max(pivot-low,high-pivot-advance)
-            let space = std.num.max(0,overhang+margin)
+            let space = std.num.max(-release,overhang+margin-release)
             if advance+2*space <= 5000 {
                 advance += 2*space
                 pad = space-pivot

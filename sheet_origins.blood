@@ -16,7 +16,7 @@ priv fn origin_support(cap: f64, slope: f64, stems: [f64;3], beam: f64, oval: f6
     // establish a baseline pivot. Require a real displacement at T.
     let shift = std.num.clamp((beam/cap-low-0.15*slope)/(0.40*slope),0.0,1.0)
     let tee = std.num.clamp(1.0+top/(0.40*slope),0.0,1.0)
-    let round = std.num.clamp(middle/0.055,0.0,1.0)
+    let round = std.num.clamp(middle/0.035,0.0,1.0)
     spread*std.num.min(shift,std.num.min(tee,round))
 }
 

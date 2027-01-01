@@ -15,3 +15,22 @@ test "Struktur recovers local axes in a transformed row and rejects missing or i
     assert sheet_origin_hint(source,[75,79,78,84],0.2) == 0.0
     assert sheet_origin_hint([0xffu8],[75,79,78,84,82],0.2) == 0.0
 }
+
+test "full origin support releases excess side bearings without shifting the baseline axis" {
+    let support = origin_support(100.0,0.2,[5.0,5.0,5.0],20.0,13.6)
+    assert support == 1.0
+    let base: Vec<i32> = []
+    latin_lowercase(110,LatinStyle { bearing: 36.0 },mut base)
+    let regular = base.clone()
+    let fallback = base.clone()
+    assert shear_frame(mut regular,0.2,0)
+    assert shear_with_origin(mut fallback,0.2,0,0.0)
+    for i in 0..regular.len() { assert regular[i] == fallback[i] }
+    assert shear_with_origin(mut base,0.2,0,support)
+    assert base[1] < regular[1] && latin_bounds(base).right == base[1].to_f64()
+    assert latin_bounds(base).left >= 0.0
+    for i in 0..base[2].to_u64() {
+        let p = 4+3*i
+        assert base[p]*2-base[1] == regular[p]*2-regular[1]
+    }
+}

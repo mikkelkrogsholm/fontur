@@ -369,7 +369,7 @@ priv fn latin_construct(words: [i32], index: [u64], slope: f64, hint: f64, mut o
     for i in 0..result.len() { out[i] = result[i] }
     if slope > 0.0 {
         let pivot = (style.x_height*slope*0.5*(1.0-hint)+0.5).to_i32()
-        if !shear_frame(mut out[words.len()..result.len()],slope,pivot) { return 0 }
+        if !shear_with_origin(mut out[words.len()..result.len()],slope,pivot,hint) { return 0 }
     }
     result.len().to_u32()
 }
