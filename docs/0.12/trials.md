@@ -133,11 +133,19 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   under concurrent load. The unchanged standalone migration suite
   passed on rerun in all three engines.
 
+* 22 estimates cell width from the dispersion of the original spans
+  and stroke contrast. Lowercase reaches 61.549% with major gains for
+  two monospaced faces. The additional slab terminals cost an average
+  of 4.85 points per Latin font compared to 21. Slanted Mono loses
+  0.5 points and FreeMonoBold m loses 21 points despite an 8.4-point
+  overall gain in that face. Keep for the next comparison. All 80
+  settings, 100 weights, 34 presets and 1,220 joins pass.
+
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..21}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..22}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..21}`
+are included for reproducibility. `python3 tests/originals012.py {00..22}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
