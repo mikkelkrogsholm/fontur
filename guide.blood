@@ -98,6 +98,40 @@ priv fn guided_record(record: [i32], slope: f64, change: f64, mut result: Vec<i3
     for word in adjusted { result.push(word) }
 }
 
+// An ordinary accent consists of the translated base followed by marks.
+// Verify this layout rather than assuming it for dotless or custom forms.
+// Preserve the marks' original optical offset in the unsheared frame.
+priv fn guided_accent(record: [i32], original: [i32], draft: [i32], shift: i32,
+                      mut result: Vec<i32>) {
+    if original[0] == 105 || original[0] == 106 || record.len() <= original.len() { return }
+    let marks = record[original.len()..record.len()]
+    let count = draft[2]+(marks.len()/3).to_i32()
+    if count > 16000 || marks.len() < 9 { return }
+    let dx = record[4]-original[4]
+    for i in 0..original[2].to_u64() {
+        let j = 4+3*i
+        if original[j]+dx != record[j] || original[j+1] != record[j+1] ||
+           original[j+2] != record[j+2] { return }
+    }
+    let box = latin_bounds(draft)
+    let mark = latin_point_bounds(marks)
+    if mark.bottom <= box.top+1.0 && mark.top >= box.bottom-1.0 { return }
+    let offset = shift-dx
+    let pad = std.num.max(0,4-mark.left.to_i32()-offset)
+    let advance = std.num.max(draft[1],mark.right.to_i32()+offset+4)+pad
+    if advance > 5000 { return }
+    let adjusted: Vec<i32> = [record[0],advance,count,1]
+    for i in 4..draft.len() { adjusted.push(draft[i]) }
+    for i in 0..(marks.len()/3) {
+        adjusted.push(marks[3*i]+offset)
+        adjusted.push(marks[3*i+1])
+        adjusted.push(marks[3*i+2])
+    }
+    for i in 0..count.to_u64() { adjusted[4+3*i] += pad }
+    if latin_record_end(adjusted,0) != adjusted.len() || !safe_weight(adjusted) { return }
+    for word in adjusted { result.push(word) }
+}
+
 // The draft is one fitted drawing, included in available but never in
 // the result. Return a packet of proposals only, without mutating inputs.
 @export("ft_related")
@@ -122,7 +156,11 @@ pub fn related_drawings(packet: [i32], draft: [i32], available: [u32], mut out: 
     let after = guide_span(draft,slope)
     let width = before.right-before.left
     let drawn = after.right-after.left
-    if width < 8.0 || drawn < 8.0 || std.f64.abs(drawn-width) < std.num.max(2.0,width*0.01) { return 0 }
+    if width < 8.0 || drawn < 8.0 ||
+       same_outline(original[4..original.len()],draft[4..draft.len()]) { return 0 }
+    let delta = (after.left+after.right-before.left-before.right)*0.5
+    let shift = (if delta < 0.0 { delta-0.5 } else { delta+0.5 }).to_i32()
+    let resize = std.f64.abs(drawn-width) >= std.num.max(2.0,width*0.01)
     let change = std.num.clamp(drawn/width-1.0,-0.16,0.16)
     let result: Vec<i32> = []
     let at = 0u64
@@ -134,14 +172,18 @@ pub fn related_drawings(packet: [i32], draft: [i32], available: [u32], mut out: 
             if guide_family(base) == guide_family(cp) && allowed[base.to_u64()] {
                 let donor = latin_record(packet,index,base.to_u64())
                 if !donor.is_empty() && donor[3] == 1 {
-                    let strength = if base == cp { 1.0 } else if base == 114 || base == 103 { 0.40 } else { 0.72 }
-                    guided_record(packet[at..end],slope,change*strength,mut result)
+                    if base == cp {
+                        guided_accent(packet[at..end],original,draft,shift,mut result)
+                    } else if resize {
+                        let strength = if base == 114 || base == 103 { 0.40 } else { 0.72 }
+                        guided_record(packet[at..end],slope,change*strength,mut result)
+                    }
                 }
             }
         }
         at = end
     }
-    if result.len() > out.len() { return 0 }
+    if result.len() > out.len() || result.len() > LATIN_MAX_WORDS { return 0 }
     for i in 0..result.len() { out[i] = result[i] }
     result.len().to_u32()
 }

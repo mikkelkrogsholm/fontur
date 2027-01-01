@@ -274,7 +274,15 @@ function updateReviewWord(){
   const contains=ch===softHyphen?previewText()===ch:previewText().includes(ch);
   $('reviewShow').hidden=contains;
   $('reviewShow').textContent='Show '+(ch===softHyphen?'soft hyphen':ch);
-  $('reviewWord').textContent=contains?(reviewDraft?(reviewDraft.imported?'Preview shows the imported alternate.':'Preview shows the proposal.'):''):
+  if(reviewDraft?.guide?.open){
+    const visible=[...new Set(previewText())].filter(c=>reviewDraft.guide.changes.has(c));
+    $('reviewWord').textContent=visible.length?'Previewing group changes for '+visible.join(', ')+'.':
+      'Type a letter from the group to preview its changes.';
+    return;
+  }
+  const label=canAcceptOutline(ch)?'Preview shows the imported outline.':
+    reviewDraft?.imported?'Preview shows the imported alternate.':'Preview shows the proposal.';
+  $('reviewWord').textContent=contains?(reviewDraft?label:''):
     (ch===softHyphen?'The soft hyphen':ch)+' is absent from the preview.';
 }
 function updateReviewDraft(kind){
@@ -526,7 +534,7 @@ function renderGuide(){
   $('reviewAccept').hidden=$('reviewKeepAlternate').hidden=true;
   $('reviewNote').textContent='The live preview includes the related drawings. Discard cancels the entire group.';
   $('guideChanges').hidden=false;
-  $('guideSummary').textContent='Compare the adjusted widths. Accepting saves these drawings together with '+reviewSelection()+'.';
+  $('guideSummary').textContent='Compare the proposed drawings. Accepting saves these drawings together with '+reviewSelection()+'.';
   $('guideAccept').textContent='Accept all '+plan.changes.size+' drawings';
   for(const [ch,proposed] of plan.glyphs){
     const current=face.glyphs.get(ch), width=Math.max(current.advance,proposed.advance);

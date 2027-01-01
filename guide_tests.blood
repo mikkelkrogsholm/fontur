@@ -65,3 +65,34 @@ test "slanted derivatives carry proportions without tilting the stems again" {
     let h = latin_record(out,changed,104)
     assert std.f64.abs(packet_stem_slant(h)-0.2) < 0.01
 }
+
+test "same-width imports replace the actual body of direct accents only" {
+    let packet: Vec<i32> = []
+    let style = LatinStyle {}
+    for cp in [110i32,111,104] { latin_lowercase(cp,style,mut packet) }
+    latin_rest(101,[],style,mut packet)
+    latin_add_accents(style,mut packet)
+    let index = latin_records(packet)
+    let available = [110u32,111,104,101,241,246]
+    let out = Vec.filled<i32>(packet.len(),0)
+    for cp in [110u64,111] {
+        let accent = if cp == 110 { 241u64 } else { 246u64 }
+        let original = latin_record(packet,index,cp)
+        let marked = latin_record(packet,index,accent)
+        let box = latin_bounds(original)
+        let l = box.left.to_i32()
+        let r = box.right.to_i32()
+        let t = box.top.to_i32()
+        let draft = [cp.to_i32(),original[1],4,0,l,0,1,l,t,1,r,t,1,r,0,3]
+        let count = related_drawings(packet,draft,available,mut out).to_u64()
+        let changed = latin_records(out[0..count])
+        let composite = latin_record(out,changed,accent)
+        assert !composite.is_empty() && count == composite.len()
+        assert same_outline(composite[4..draft.len()],draft[4..draft.len()])
+        assert same_outline(composite[draft.len()..composite.len()],marked[original.len()..marked.len()])
+        assert related_drawings(packet,draft,available,mut out[0..(count-1)]) == 0
+        draft[8] = 900
+        draft[11] = 900
+        assert related_drawings(packet,draft,available,mut out) == 0
+    }
+}

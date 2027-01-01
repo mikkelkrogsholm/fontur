@@ -173,7 +173,9 @@ function nextDrawing(codes){
 }
 function relatedDrawings(packet,draft,codes){
   const {e,buffer}=runtime();
-  const out=buffer(new Int32Array(packet.length));
+  // A larger imported outline can be repeated beneath several marks.
+  const capacity=Math.min(1200000,packet.length+draft.length*codes.length);
+  const out=buffer(new Int32Array(capacity));
   const size=e.ft_related(...buffer(packet),...buffer(Int32Array.from(draft)),...buffer(codes),...out);
   return new Int32Array(e.memory.buffer,out[0],size).slice();
 }

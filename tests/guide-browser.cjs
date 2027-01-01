@@ -82,6 +82,7 @@ async function run(name){
     await press('#guideAccept');
     const after=await drawings();
     assert.notDeepEqual(after.n,before.n);
+    assert.deepEqual(after.ñ.slice(4,after.n.length),after.n.slice(4),'ñ should inherit the imported arch');
     for(const c of Object.keys(before)){
       if(changed.includes(c)||c==='n')assert.notDeepEqual(after[c],before[c],c);
       else assert.deepEqual(after[c],before[c],c);

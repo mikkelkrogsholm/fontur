@@ -13,7 +13,7 @@ async function generate({url,outline}){
   const {e,buffer}=runtime();
   const available=Uint32Array.from([...records.values()].filter(r=>r[3]),r=>r[0]);
   if(e.ft_next(...buffer(available))!==110)throw Error('Missing arch recommendation');
-  const out=buffer(new Int32Array(six.packet.length));
+  const out=buffer(new Int32Array(Math.min(1200000,six.packet.length+draft.length*available.length)));
   const size=e.ft_related(...buffer(six.packet),...buffer(draft),...buffer(available),...out);
   const related=splitDrawings(new Int32Array(e.memory.buffer,out[0],size).slice());
   records.set('n',draft);
