@@ -72,7 +72,30 @@ priv fn write_outline(src: [f64], code: i32, advance: f64, scale: f64, left: f64
             area = 0
         }
     }
-    if !clean_polygon(rounded) { return 0 }
+    if !clean_polygon(rounded) {
+        let kept = compact_grid_handles(mut rounded)
+        if kept == n || !clean_polygon(rounded[0..kept]) { return 0 }
+        n = kept
+        out[2] = (n/3).to_i32()
+        for i in 0..n { out[4+i] = rounded[i].to_i32() }
+    }
     if latin_record_end(out[0..n+4],0) != n+4 { return 0 }
     (n+4).to_u32()
+}
+
+// On the integer grid a quadratic with its control at one endpoint
+// follows the exact directed line, with parameter t² or 2t−t². Remove
+// only that control. Keep both endpoints and every contour boundary.
+priv fn compact_grid_handles(mut p: [f64]) -> u64 {
+    let kept = 0u64
+    for i in 0..(p.len()/3) {
+        let at = 3*i
+        if p[at+2] == 0.0 && at >= 3 && at+5 < p.len() &&
+           p[at-1] == 1.0 && p[at+5] != 0.0 &&
+           ((p[at] == p[at-3] && p[at+1] == p[at-2]) ||
+            (p[at] == p[at+3] && p[at+1] == p[at+4])) { continue }
+        for axis in 0..3 { p[kept+axis] = p[at+axis] }
+        kept += 3
+    }
+    kept
 }

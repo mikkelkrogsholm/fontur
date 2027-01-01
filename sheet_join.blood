@@ -92,7 +92,15 @@ priv fn join_components(a: Component, b: Component, mut out: Vec<struktur.Comman
 // Restrict the exceptional path to simple components and one crossing
 // pair. A touching edge or crossing inside an individual contour still fails.
 priv fn sheet_repair(p: [f64], nonzero: bool) -> Vec<f64> fails { struktur.SvgError, PathError } {
-    if p.len() > 384 { fail .Contour }
+    // Bound intersection work by edges. Each on-curve vertex accounts
+    // for one edge, including the implicit closing edge. A quadratic
+    // adds one handle but still requires only one intersection test.
+    if p.len() > 128*2*3 { fail .Contour }
+    let edges = 0u64
+    for i in 0..(p.len()/3) {
+        if p[3*i+2] != 0.0 { edges += 1 }
+    }
+    if edges > 128 { fail .Contour }
     let parts = components(p)?
     let out: Vec<struktur.Command> = []
     let first = parts.len()

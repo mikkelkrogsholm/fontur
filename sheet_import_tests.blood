@@ -1,0 +1,44 @@
+namespace fontur
+
+test "a rounded endpoint handle becomes the same straight edge" {
+    let line = std.bytes.of_str("<svg><path d='M0 0L10 5H100V100H0Z'/></svg>")
+    let opts = [128u32,28,90,75,53,0]
+    let out = Vec.filled<i32>(100,0)
+    let expected = Vec.filled<i32>(100,0)
+    let n = svg_sheet(line,[65],opts,mut expected)
+    assert n == 19
+    for q in ["0.01 0.02","9.99 4.98"] {
+        let source = std.bytes.of_str("<svg><path d='M0 0Q$q 10 5H100V100H0Z'/></svg>")
+        assert svg_sheet(source,[65],opts,mut out) == n
+        for i in 0..n.to_u64() { assert out[i] == expected[i] }
+    }
+}
+
+test "grid repair preserves rejection of touching or collapsed vertices" {
+    let out = Vec.filled<i32>(100,42)
+    for path in ["M0 0H20V50H0Z M20 25L60 0V50Z","M0 0L0.01 0.01H100V100H0Z","M0 0Q0.01 0.02 0.02 0.03H100V100H0Z","M0 0H100V100H0Z M40 40H40.01V60H40Z"] {
+        let source = std.bytes.of_str("<svg><path d='$path'/></svg>")
+        assert svg_sheet(source,[65],[128,28,90,75,53,0],mut out) == -2
+        for word in out { assert word == 42 }
+    }
+}
+
+test "crossing pair budget counts quadratic edges once" {
+    let out = Vec.filled<i32>(1000,0)
+    for n in [64u64,121,122] {
+        let path = "M0 0"
+        for i in 0..n { path.push("Q${2*i+1} 0 ${2*i+2} 0") }
+        path.push("V80H0Z M37 47H300V110H37Z")
+        let source = std.bytes.of_str("<svg><path d='$path'/></svg>")
+        let size = svg_sheet(source,[65],[128,28,90,75,53,0],mut out)
+        if n <= 121 {
+            assert size > 0
+            let closed = 0u64
+            for i in 0..out[2].to_u64() { if out[6+3*i] == 3 { closed += 1 } }
+            assert closed == 1
+        } else {
+            assert size == -2
+        }
+        assert svg_sheet(source,[65],[128,28,90,75,53,0,1],mut out) == -2
+    }
+}

@@ -28,8 +28,8 @@ assert.equal(repertoire.length, 350);
 assert.equal(core.length, 46);
 assert.ok(dest, 'Usage: node tests/latin.cjs build/05/NN [manifest]');
 const designs = read(manifest);
-assert.equal(designs.length, 5);
-assert.equal(new Set(designs.map(([name]) => name)).size, 5);
+assert.equal(designs.length, process.argv.includes('--report-rejected') ? 6 : 5);
+assert.equal(new Set(designs.map(([name]) => name)).size, designs.length);
 const frozen = fs.existsSync(baseline) ? read(baseline) : null;
 if (frozen) {
   assert.equal(repertoire, frozen.repertoire);
@@ -413,6 +413,12 @@ async function main() {
       try {
         candidate = await page.evaluate(generate, {data: data.toString('base64'), repertoire, core, options, sheetURL});
       } catch (error) {
+        if (process.argv.includes('--report-rejected') && sheetURL &&
+            error.message.includes('Close contours, separate touching edges and check the winding of holes.')) {
+          results.push({name, sourceHash: digest, rejected: error.message.split('\n')[0]});
+          console.log(name, 'rejected source contour');
+          continue;
+        }
         if (!process.argv.includes('--report-incomplete') ||
             !error.message.includes('Expected all 46 original records')) throw error;
         results.push({name, sourceHash: digest, incomplete: true});
