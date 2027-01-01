@@ -64,6 +64,12 @@ priv fn design_model(stem: [i32], cap: [i32], round: [i32]) -> Option<DesignMode
     })
 }
 
+priv fn round_compression(model: DesignModel) -> f64 {
+    let scale = std.num.clamp(model.scale,0.68,1.02)
+    let aspect = model.round_width/(CAP_HEIGHT*scale)
+    std.num.clamp((0.82-aspect)/0.17,0.0,1.0)
+}
+
 priv fn shared_cell(model: DesignModel) -> f64 {
     let scale = std.num.clamp(model.scale,0.68,1.02)
     // A broad crossbar relative to a narrow O is evidence of a shared
@@ -85,7 +91,7 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
     let contrast = std.num.clamp((0.88-cross/model.wall)/0.58,0.0,1.0)
     let shared = shared_cell(model)
     let aspect = model.round_width/(CAP_HEIGHT*scale)
-    let compressed = std.num.clamp((0.82-aspect)/0.17,0.0,1.0)
+    let compressed = round_compression(model)
     let broad = std.num.clamp((aspect-0.84)/0.13,0.0,1.0)
     let lift = std.num.clamp((model.overshoot-6.0)/8.0,0.0,1.0)
     let broad_flat = broad*(1.0-lift)

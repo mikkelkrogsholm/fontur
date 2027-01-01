@@ -163,3 +163,20 @@ test "sheet slash clears the round donor and raised marks preserve a valid recor
         if cp == 58 { assert bounds.top > 506.0 && bounds.bottom < 0.0 }
     }
 }
+
+test "sheet numbers respond to round contrast and retain more width in narrow designs" {
+    let style = CapitalStyle { width: 510.0, round_width: 540.0, upright: 90.0,
+        horizontal: 80.0, round_side: 95.0, round_bar: 80.0, overshoot: 12.0 }
+    let plain: Vec<i32> = []
+    let fine: Vec<i32> = []
+    let compressed: Vec<i32> = []
+    sheet_number(48,style,24,mut plain)
+    style.round_bar = 38.0
+    sheet_number(48,style,24,mut fine)
+    style.compression = 1.0
+    sheet_number(48,style,24,mut compressed)
+    let a = latin_scan(plain,plain[1].to_f64()*0.5,true)
+    let b = latin_scan(fine,fine[1].to_f64()*0.5,true)
+    assert a.right-a.previous > b.right-b.previous
+    assert plain[1] == fine[1] && compressed[1] > fine[1]
+}

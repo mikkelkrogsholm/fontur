@@ -6,9 +6,11 @@ namespace fontur
 priv fn sheet_number(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let shared = style.shared_cell
     let extension = std.num.clamp(style.serif/style.upright,0.0,1.0)
-    let compact = 0.89-0.05*extension
+    // A condensed O needs proportionally more space to fit its figures.
+    // Infer this before the workshop width control scales all the spans.
+    let compact = 0.89-0.05*extension+0.135*style.compression
     let ordinary = compact+(1.10-compact)*shared
-    let cell_scale = 0.97+0.13*shared
+    let cell_scale = std.num.max(ordinary,0.97+0.13*shared)
     let size = if code == 52 { cell_scale }
                else if code == 49 { 0.98+0.28*shared }
                else { ordinary }
@@ -17,6 +19,14 @@ priv fn sheet_number(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i3
     let adjusted = style
     adjusted.width *= size
     adjusted.round_width *= size
+    // Use the round pen for bowl-based digits while retaining the
+    // straight bar on one, four and seven. The final overshoot also
+    // stretches the stroke, so compensate in the recipe frame.
+    if code != 49 && code != 52 && code != 55 && style.round_bar > 0.0 {
+        let scale = CAP_HEIGHT/(CAP_HEIGHT+2.0*style.overshoot)
+        adjusted.horizontal = style.horizontal*0.22+style.round_bar*scale*0.86
+        adjusted.round_side *= scale*1.07
+    }
     let figures = figure_style(adjusted)
     // Leave room for the bevel at the tip of the foot in scaled fractions.
     figures.serif = std.num.min(figures.serif,(figures.horizontal*0.94-4.0)/0.168)
@@ -44,7 +54,10 @@ priv fn sheet_mark(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>
     let lift = style.overshoot
     if code == 63 { adjusted.width *= 0.95+0.06*style.shared_cell }
     else if code == 64 { adjusted.round_width *= 0.91 }
-    else if code == 45 { adjusted.width *= 0.94 }
+    else if code == 45 {
+        adjusted.width *= 0.94+0.29*style.shared_cell
+        adjusted.broad_bar *= 1.0-style.shared_cell
+    }
     else { adjusted.upright *= 1.12 }
     let start = words.len()
     punctuation(code,adjusted,gap,mut words)
@@ -57,7 +70,7 @@ priv fn sheet_mark(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>
             64 => (y+161.0)*1.055-155.0
             63 => y+(2.0*y/CAP_HEIGHT-1.0)*lift
             58 => if y > 253.0 { y+12.0+lift*0.6 } else { y-lift*0.7 }
-            45 => y+lift
+            45 => y+lift*(1.0-style.shared_cell)
             44 => if y < 0.0 { std.num.max(-174.0,y*1.17) } else { y }
             _ => y
         }

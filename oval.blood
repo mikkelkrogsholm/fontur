@@ -33,7 +33,7 @@ priv fn oval_aperture(style: CapitalStyle) -> f64 {
 }
 
 priv fn open_oval(cp: u32, outer: Oval, inner: Oval, style: CapitalStyle, gap: f64, mut words: Vec<i32>) {
-    let aperture = oval_aperture(style)
+    let aperture = if cp == 71 { oval_aperture(style) } else { APERTURE_T }
     let lower = right_quarter(outer,outer.bottom)
     let upper = right_quarter(outer,outer.top)
     let inner_top = right_quarter(inner,inner.top)
@@ -113,7 +113,7 @@ fn oval_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let bar = std.num.min(stroke,(CAP_HEIGHT-lift)*0.31)
     let outer = oval(0.0,w-tail,lift,CAP_HEIGHT,style.round_control)
     let inner = oval(wall,w-tail-wall,lift+bar,CAP_HEIGHT-bar,style.round_control)
-    let right = if cp == 67 { quarter_at(right_quarter(outer,outer.top),oval_aperture(style)).x } else { w }
+    let right = if cp == 67 { quarter_at(right_quarter(outer,outer.top),APERTURE_T).x } else { w }
     let base = words.len()
     words.push(cp.to_i32())
     words.push((right+0.5).to_i32()+2*gap)

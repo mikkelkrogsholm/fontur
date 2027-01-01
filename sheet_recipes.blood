@@ -218,7 +218,7 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
         width: std.num.clamp((tw*0.56+ow*0.44)*factor,260.0,1260.0),
         upright: model.upright, horizontal: model.bar,
         paired: paired_stems(latin_record(neutral,index,78),model.upright,factor),
-        shared_cell: shared_cell(model), overshoot: model.overshoot,
+        shared_cell: shared_cell(model), compression: round_compression(model), overshoot: model.overshoot,
         crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0),
         round_width: std.num.clamp(ow*factor,260.0,1260.0),
         extension: if serif > 22.5 { 1.0 } else { std.num.clamp((ow/tw-0.94)/0.22,0.0,1.0) },

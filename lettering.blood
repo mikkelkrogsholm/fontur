@@ -18,6 +18,7 @@ struct CapitalStyle {
     paired: PairedStems = PairedStems {}
     round_bar: f64 = 0.0
     shared_cell: f64 = 0.0
+    compression: f64 = 0.0
     overshoot: f64 = 0.0
 }
 
