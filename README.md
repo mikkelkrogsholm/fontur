@@ -1,4 +1,4 @@
-# Fontur 0.11.1
+# Fontur 0.12.0
 
 **There’s no F in KONTUR.**
 
@@ -8,9 +8,15 @@ Fontur runs [Blood](https://blood-lang.org/) (blood-lang) in your browser via We
 
 ![A KONTUR drawing is traced and gains an F. Fontur Display, Slab, Relay and Ink give way to three handwritten versions of the word “letter”, then the name Blood.](docs/fontur.gif)
 
-[Open the 0.11.1 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
+[Open the 0.12.0 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
 
-## Adapt a TrueType font in 0.11
+## Draw one more letter in 0.12
+
+Open the [KONTUR sheet](examples/kontur.svg) with **Open SVG alphabet**. Fontur reads the paths directly with [Struktur](https://github.com/mikkelkrogsholm/struktur). In **Review glyphs**, choose **Draw n next**. Try a wider n and compare the suggested changes to h, m, r and u before accepting the group. Compatible accented letters such as ñ can reuse the new outline.
+
+[Try the walkthrough](docs/0.12/workshop.md) · [See the 20-design comparison and limitations](docs/0.12/trials.md)
+
+## Adapt a TrueType font
 
 Choose **Open TTF** in the [offline workshop](docs/Fontur.zip) to adapt a static TrueType design. Edit individual letters, extend compatible designs to 350 Latin characters and export five static weights. The new family uses rebuilt spacing and omits the original layout features and other scripts. [Read the trial report and limits](docs/0.11/trials.md).
 

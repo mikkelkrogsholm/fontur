@@ -1,7 +1,6 @@
-# Fontur 0.12 development workshop
+# Fontur 0.12 workshop
 
-Open [Fontur.html](../../Fontur.html) locally. This branch keeps the
-published version label until a release. Everything runs offline in the
+Open [Fontur.html](../../Fontur.html) locally. Everything runs offline in the
 browser. Blood builds the outlines and the font. Struktur reads SVG geometry.
 
 ## Try a seventh drawing

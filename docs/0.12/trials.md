@@ -313,3 +313,10 @@ export retains its extra glyph and calt feature. The standard export
 passes strict contour checks in all three engines.
 
 See [the local workshop guide](workshop.md) to try it.
+
+## Release build 0.12.0
+
+Run 37 updates the workshop version label. The WebAssembly module, all
+20 design measurements and the separate guided comparison are identical
+to trial 36. The 120 supplied records match the frozen baseline. The
+staged library passes its browser checks at desktop and mobile widths.
