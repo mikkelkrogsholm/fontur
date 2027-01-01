@@ -69,15 +69,13 @@ priv fn lower_o(s: LatinStyle, mut words: Vec<i32>) {
 // is also a starting recipe for bowl-derived letters and ligatures.
 fn latin_joined_bowl(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
     let descends = cp == 112 || cp == 113
-    let factor = match cp {
-        98 => 1.01
-        100 => 0.995
-        112 => 1.04
-        _ => 0.98
-    }
+    // A straight edge occupies more of the cell than the curved side
+    // of o. Use a common body for all four orientations, allowing some
+    // of the projecting foot to sit inside the optical span.
     let origin = s.serif
     let stem = origin+s.stem
-    let w = std.num.max(s.round_width*factor, s.stem+s.wall+76.0)+origin
+    let inset = s.round_width*0.035+std.num.max(origin*0.43,s.cell_weight*s.round_width*0.05)
+    let w = std.num.max(s.round_width-inset,s.stem+s.wall+76.0)+origin
     let low = if descends { -s.descent } else { 0.0 }
     let high = if descends { s.x_height } else { s.ascender }
     let floor = -s.overshoot

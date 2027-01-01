@@ -68,7 +68,10 @@ priv fn e_eye(left: f64, mid: f64, right: f64, y: f64, high: f64,
 
 priv fn lower_e(s: LatinStyle, mut words: Vec<i32>) {
     let h = s.x_height
-    let w = std.num.max(s.round_width*0.97,2.0*s.wall+80.0)
+    // The full-width beam gives e more horizontal presence than o.
+    // Preserve the eye in bold cuts and the span of a fixed cell.
+    let inset = s.round_width*0.01+(s.round_width*0.02+s.serif*0.38)*(1.0-s.cell_weight)
+    let w = std.num.max(s.round_width*0.97-inset,2.0*s.wall+80.0)
     let y = h*0.523-s.bar*0.45
     let a = lower_oval_points(w,0.0,-s.overshoot,h+s.overshoot,y)
     let b = lower_oval_points(w,s.wall,a.bottom.y+s.bar*0.89,a.top.y-s.bar,y)

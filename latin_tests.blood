@@ -296,3 +296,23 @@ test "the lowercase writing axis leaves capitals and punctuation on their existi
     assert shear_frame(mut packet,0.21,54)
     for i in 0..previous.len() { assert packet[i] == previous[i] }
 }
+
+test "joined lowercase bowls share an optical span and retain open counters" {
+    for s in [
+        LatinStyle { round_width: 540.0, serif: 70.0, serif_depth: 34.0, stem: 110.0, wall: 118.0, bar: 39.0 },
+        LatinStyle { round_width: 495.0, cell_weight: 1.0, cell: 565.0, stem: 95.0, wall: 98.0 },
+        LatinStyle { round_width: 300.0, stem: 189.0, wall: 198.0, bar: 114.0 }
+    ] {
+        let span = 0.0
+        for cp in [98i32,100,112,113] {
+            let glyph: Vec<i32> = []
+            latin_lowercase(cp,s,mut glyph)
+            let bounds = latin_bounds(glyph)
+            if cp == 98 { span = bounds.right-bounds.left }
+            assert std.f64.abs(bounds.right-bounds.left-span) <= 1.0
+            let section = latin_scan(glyph,s.x_height*0.5,false)
+            assert section.count == 4 && section.previous-section.next > 70.0
+        }
+        test_latin_contours(101,s)
+    }
+}
