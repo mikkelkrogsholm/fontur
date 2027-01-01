@@ -57,3 +57,15 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   upright and italic lose 2.3 and 2.7 points respectively. Both have a
   shorter reference x-height than inferred. All 80 extreme exports and
   100 weights pass.
+* 08 reads N at mid-height and uses the two stem thicknesses and their
+  separation for M and W. J recovers its previous span. The capital mean
+  reaches 75.875%, with M up from 53% to 70%. All 20 designs now beat
+  the frozen capital score. Keep.
+* 09 repeats 08 with explicit copy semantics and additional geometry
+  tests. Identical results. All 80 extreme exports pass.
+* 10 bounds the N-based span and uses round aspect and overshoot to
+  fit the lowercase body. The mean is 59.514% and regular geometry is
+  valid. Reject as a whole. Narrowing the italic serif arch reduced
+  overlap and the second shoulder of m crossed itself twice in the
+  80-export stress suite (slanted Display at width 65). Keep 09 as the
+  last passing comparison until that adjustment has been removed.

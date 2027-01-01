@@ -23,7 +23,7 @@ async function run(name){
   }
   await choose('examples/display-alphabet.svg');
   assert.equal(await page.evaluate(()=>face?.glyphs.size),348);
-  await choose('build/sheets/00/upright/Heavy.svg');
+  await choose(process.env.FONTUR_FULL_SHEET ?? 'build/sheets/00/upright/Heavy.svg');
   assert.equal(await page.inputValue('#labels'),'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ0123456789.,:-!?@');
   assert.equal(await page.evaluate(()=>[...face.glyphs.values()].filter(g=>!g.made).length),46);
   const before=await page.evaluate(()=>Array.from(face.packet));
