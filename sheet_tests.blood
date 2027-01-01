@@ -120,3 +120,17 @@ test "Upper bowl measurements follow the R counter, never its diagonal leg" {
     assert bowl.bar == 108.0
     assert sheet_upper_bowl([],1.0,576.0).width == 0.0
 }
+
+test "a higher R waist raises the E crossbar while preserving its advance" {
+    let style = CapitalStyle { upright: 100.0, horizontal: 85.0, crossbar: 353.0,
+                               upper_bowl: UpperBowl { width: 500.0, bottom: 270.0, bar: 75.0 } }
+    let terms = SheetTerminals { body: 580.0, paired: 600.0, beam: 580.0, foot: 0.0, tip: 0.0 }
+    let low: Vec<i32> = []
+    let high: Vec<i32> = []
+    sheet_straight(69,style,terms,[128,28,90,82,51,31],mut low)
+    style.upper_bowl.bottom = 340.0
+    sheet_straight(69,style,terms,[128,28,90,82,51,31],mut high)
+    assert low[1] == high[1]
+    assert latin_scan(low,370.0,false).right > 400.0
+    assert latin_scan(low,330.0,false).right > latin_scan(high,330.0,false).right
+}

@@ -234,7 +234,13 @@ priv fn slash_cross(q: Quarter, center: Point, slope: f64, offset: f64) -> f64 {
         if p.y-center.y-slope*(p.x-center.x) > offset { lo = middle }
         else { hi = middle }
     }
-    (lo+hi)*0.5
+    // Avoid a zero-length quadratic where the slash reaches the
+    // implied midpoint between the two controls of a quarter.
+    let result = (lo+hi)*0.5
+    let cut = quarter_at(q,result)
+    let join = quarter_at(q,0.5)
+    if std.f64.abs(cut.x-join.x) < 1.0 && std.f64.abs(cut.y-join.y) < 1.0 { return 0.5 }
+    result
 }
 
 priv fn oval_slash_end(p: Point, q: Point, slope: f64, extent: f64, mut words: Vec<i32>) {

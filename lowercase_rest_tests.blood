@@ -97,3 +97,14 @@ test "fine k keeps diagonal thickness through the join" {
     assert std.f64.abs(at(outside,land).x-at(inside,land).x-cut) < 3.0
     assert join.x > glyph[31].to_f64() && join.y > land && join.y < glyph[14].to_f64()
 }
+
+test "slash cuts within one grid unit of a quarter join use its exact midpoint" {
+    let center = xy(320.0,360.0)
+    let curve = quarter(xy(320.0,730.0),xy(640.0,730.0),xy(640.0,360.0),0.414)
+    let join = quarter_at(curve,0.5)
+    let offset = join.y-center.y-(join.x-center.x)
+    assert slash_cross(curve,center,1.0,offset+0.5) == 0.5
+    assert slash_cross(curve,center,1.0,offset-0.5) == 0.5
+    assert slash_cross(curve,center,1.0,offset+4.0) < 0.5
+    assert slash_cross(curve,center,1.0,offset-4.0) > 0.5
+}

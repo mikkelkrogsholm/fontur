@@ -54,15 +54,30 @@ priv fn sheet_straight(cp: u32, style: CapitalStyle, terms: SheetTerminals,
     let t = terms.foot
     let body = if cp == 76 { terms.body } else { terms.body+(terms.beam-terms.body)*style.broad_bar }
     // A projecting foot or top beam needs less reach than a paired stem.
+    let feet = std.num.clamp(e/s,0.0,1.0)
     if cp == 70 || cp == 76 {
-        let plain = 1.0-std.num.clamp(e/s,0.0,1.0)
-        body *= 1.0-plain*(1.0-style.shared_cell)*(if cp == 76 { 0.11 } else { 0.09 })
+        body *= 1.0-(1.0-feet)*(1.0-style.shared_cell)*(if cp == 76 { 0.11 } else { 0.09 })
+    } else if cp == 69 {
+        body *= 1.0+(0.105*feet-0.065)*(1.0-style.shared_cell)
     }
     let x = e+s
     let w = std.num.clamp(body*opts[2].to_f64()/100.0,x+2.0*bar,2100.0)
-    let low = std.num.clamp(style.crossbar-bar*0.5,bar+15.0,h-2.0*bar-15.0)
-    let high = low+bar
-    let arm = x+(w-x)*opts[3].to_f64()/100.0
+    // Give the lower counter more room to balance the top beam. Let
+    // the R counter guide the optical correction while keeping the
+    // workshop's crossbar setting in control of the final placement.
+    let lift = if cp == 69 { 0.035 } else if cp == 72 { 0.024 } else { 0.007 }
+    let middle = style.crossbar+h*lift
+    let thickness = bar
+    if style.upper_bowl.bar > 0.0 {
+        let bowl = style.upper_bowl
+        let waist = bowl.bottom+bowl.bar*0.5
+        middle += std.num.clamp(waist-h*0.48,-36.0,36.0)*0.25
+        thickness = std.num.clamp(bar*0.7+bowl.bar*0.3,bar*0.84,bar*1.04)
+    }
+    let low = std.num.clamp(middle-thickness*0.5,bar+15.0,h-bar-thickness-15.0)
+    let high = low+thickness
+    let reach_ratio = opts[3].to_f64()/100.0
+    let arm = x+(w-x)*std.num.min(1.0,reach_ratio*(1.07-0.16*feet))
     let gap = opts[1].to_f64()
     let at = latin_begin(cp.to_i32(),mut words)
     if cp == 72 {
