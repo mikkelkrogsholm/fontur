@@ -90,7 +90,14 @@ priv fn figure_seven(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let right = s.width-left
     let low = cap-s.horizontal
     let nose = cap-s.horizontal*0.28
-    let outer = edge(s.width*0.29+s.diagonal*0.52,0.0,right,nose)
+    let toe = s.width*0.29+s.diagonal*0.52
+    if s.bowl_height > 0.0 {
+        // The diagonal departs near the lower edge of the top beam.
+        // Leave more room beneath a thin top in high contrast faces.
+        nose = cap-s.horizontal*(0.79+0.15*s.contrast)
+        toe = s.width*0.30+s.diagonal*0.52
+    }
+    let outer = edge(toe,0.0,right,nose)
     let inner = inset(outer,-s.diagonal)
     let tip = std.num.min(s.serif*0.66,cap*0.09)
     let points: [Point; 9] = [

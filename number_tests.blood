@@ -340,3 +340,40 @@ test "sheet digit sweeps and counters stay separated across donor and slider ext
         }
     }
 }
+
+test "sheet 7 retains tabular alignment and a simple outline at narrow and broad settings" {
+    for width in [260.0f64,650.0,1260.0] {
+        for weight in [18.0f64,98.0,245.0] {
+            for contrast in [0.27f64,0.90] {
+                for shared in [0.0f64,1.0] {
+                    let style = CapitalStyle {
+                        width: width, round_width: width, upright: weight, horizontal: weight*contrast,
+                        round_side: weight, serif: weight*0.56, crossbar: 216.0+shared*288.0,
+                        paired: PairedStems { span: width, pen: weight*contrast }, shared_cell: shared
+                    }
+                    let zero: Vec<i32> = []
+                    sheet_number(48,style,0,mut zero)
+                    let glyph: Vec<i32> = []
+                    sheet_number(55,style,0,mut glyph)
+                    assert latin_record_end(glyph,0) == glyph.len()
+                    assert glyph[1] == zero[1]
+                    let bounds = latin_bounds(glyph)
+                    assert bounds.bottom == 0.0 && bounds.top == CAP_HEIGHT
+                    assert bounds.left >= 0.0 && bounds.right <= glyph[1].to_f64()
+                    let end = 4u64
+                    while glyph[end+2] < 2 { end += 3 }
+                    let outline = sample_open_outline(glyph[4..end+3])
+                    for i in 0..outline.len() {
+                        let next = (i+1)%outline.len()
+                        for j in (i+2)..outline.len() {
+                            let after = (j+1)%outline.len()
+                            if after != i {
+                                assert !figure_edges_cross(outline[i],outline[next],outline[j],outline[after])
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
