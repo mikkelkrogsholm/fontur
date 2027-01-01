@@ -1,6 +1,6 @@
 Package {
     name: "fontur"
-    version: "0.15.0"
+    version: "0.16.0"
     toolchain: "0.0.30"
     caps: []
     deps: [Dep { name: "text.font", source: .Blood }, Dep { name: "struktur", source: .Git { url: "https://github.com/mikkelkrogsholm/struktur.git", tag: "v0.11.0" } }]
