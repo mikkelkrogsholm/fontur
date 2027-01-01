@@ -28,6 +28,13 @@ priv fn sheet_number(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i3
         adjusted.round_side *= scale*1.07
     }
     let figures = figure_style(adjusted)
+    // The depth of R's counter sets the lower bowl of 5, 6 and 9.
+    // Keep room for the open terminal above and a sturdy lower join.
+    let depth = if style.upper_bowl.width > 0.0 {
+        CAP_HEIGHT-style.upper_bowl.bottom
+    } else { CAP_HEIGHT*0.60 }
+    figures.bowl_height = std.num.clamp(CAP_HEIGHT*0.38+depth*0.39,CAP_HEIGHT*0.575,CAP_HEIGHT*0.635)
+    figures.contrast = std.num.clamp(1.0-figures.horizontal/figures.round_side,0.0,0.80)
     // Leave room for the bevel at the tip of the foot in scaled fractions.
     figures.serif = std.num.min(figures.serif,(figures.horizontal*0.94-4.0)/0.168)
     let start = words.len()

@@ -303,3 +303,40 @@ test "2 3 and 5 keep a simple open silhouette across width and contrast extremes
         }
     }
 }
+
+test "sheet digit sweeps and counters stay separated across donor and slider extremes" {
+    for width in [260.0f64,580.0,1260.0] {
+        for weight in [18.0f64,96.0,240.0] {
+            for contrast in [0.28f64,0.87] {
+                for bottom in [216.0f64,360.0] {
+                    let style = CapitalStyle {
+                        width: width, round_width: width, upright: weight, horizontal: weight*contrast,
+                        round_side: weight, round_bar: weight*contrast, serif: weight*0.52,
+                        overshoot: 14.0, upper_bowl: UpperBowl { width: width, bottom: bottom }
+                    }
+                    for code in [50u32,53,54,57] {
+                        let glyph: Vec<i32> = []
+                        sheet_number(code,style,24,mut glyph)
+                        assert latin_record_end(glyph,0) == glyph.len()
+                        let end = 4u64
+                        while glyph[end+2] < 2 { end += 3 }
+                        let outline = sample_open_outline(glyph[4..end+3])
+                        for i in 0..outline.len() {
+                            let next = (i+1)%outline.len()
+                            for j in (i+2)..outline.len() {
+                                let after = (j+1)%outline.len()
+                                if after != i {
+                                    assert !figure_edges_cross(outline[i],outline[next],outline[j],outline[after])
+                                }
+                            }
+                        }
+                        if code == 54 || code == 57 {
+                            let counter = sample_open_outline(glyph[end+3..glyph.len()])
+                            for point in counter { assert figure_encloses(outline,point) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

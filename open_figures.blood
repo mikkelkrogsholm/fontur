@@ -6,7 +6,8 @@ fn figure_two(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let left = (s.width-w)/2.0
     let right = left+w
     let control = s.round_control
-    let shoulder = cap*0.66
+    let fitted = s.bowl_height > 0.0
+    let shoulder = if fitted { cap*0.71-(s.bowl_height-cap*0.61)*0.4 } else { cap*0.66 }
     let wall = std.num.min(s.round_side,w*0.29)
     let bar = s.horizontal
     let top = xy(left+w*0.52,cap)
@@ -18,9 +19,13 @@ fn figure_two(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let outer_right = xy(right-w*0.022,shoulder)
     let inner_right = xy(outer_right.x-wall,shoulder)
     let toe = xy(left,bar)
-    let heel = xy(left+std.num.min(w*0.43,w*0.14+s.diagonal*0.85),bar)
-    let lead_y = bar+(shoulder-bar)*0.32
-    let trail_y = bar+(shoulder-bar)*0.66
+    // A diagonal projects more than a vertical stroke at the base.
+    // Taper it toward the toe as the contrast of the pen increases.
+    let run = if fitted { w*0.10+s.diagonal*(0.89-0.42*s.contrast) }
+              else { w*0.14+s.diagonal*0.85 }
+    let heel = xy(left+std.num.min(w*0.43,run),bar)
+    let lead_y = bar+(shoulder-bar)*(if fitted { 0.35 } else { 0.32 })
+    let trail_y = bar+(shoulder-bar)*(if fitted { 0.71 } else { 0.66 })
     let tip = std.num.min(s.serif*0.52,cap*0.065)
 
     round_point(quarter_at(outer_head,0.90),gap,1,mut words)
@@ -91,18 +96,31 @@ fn figure_five(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let cap = CAP_HEIGHT
     let w = s.round_width
     let control = s.round_control
-    let bowl = figure_bowl(s,0.0,cap*0.606,w)
+    let fitted = s.bowl_height > 0.0
+    let height = if fitted { s.bowl_height+cap*0.023 } else { cap*0.606 }
+    let bowl = figure_bowl(s,0.0,height,w)
     let wall = std.num.min(s.round_side,w*0.32)
     let bar = s.horizontal
-    let stem = std.num.min(s.upright,w*0.27)
-    let cap_left = bowl.left.x+w*0.072
+    let stem = std.num.min(s.upright*(1.0-0.23*s.contrast),w*0.27)
+    let cap_left = bowl.left.x+w*(if fitted { 0.099 } else { 0.072 })
     let cap_right = bowl.right.x-w*0.038
     let cap_bottom = cap-bar
     let tip = std.num.min(s.serif*0.52,cap*0.06)
     let inside = oval(bowl.left.x+wall,bowl.right.x-wall,bar,bowl.top.y-bar*0.89,control)
-    let neck_left = xy(bowl.left.x+w*0.015,std.num.min(cap*0.443,inside.top.y-cap*0.078))
+    let neck_left = xy(bowl.left.x+w*(if fitted { 0.047 } else { 0.015 }),
+                       std.num.min(cap*0.443,inside.top.y-cap*0.078))
     let neck = quarter(bowl.top,xy(neck_left.x,bowl.top.y),neck_left,control)
-    let cut = bowl_join(neck,neck_left.x+stem*0.88+w*0.038)
+    let shoulder = if fitted { cap_left+stem } else { neck_left.x+stem*0.88+w*0.038 }
+    let cut = bowl_join(neck,shoulder)
+    // A cut next to the implied midpoint would leave a sub-grid
+    // quadratic when rounded. Keep a single join in that case.
+    if fitted {
+        let join = quarter_at(neck,cut)
+        let middle = quarter_at(neck,0.5)
+        if std.f64.abs(join.x-middle.x) < 1.5 && std.f64.abs(join.y-middle.y) < 1.5 {
+            cut = 0.5
+        }
+    }
     let neck_run = inside.top.x-neck_left.x
     let neck_rise = inside.top.y-neck_left.y
     let outer_tip = quarter(bowl.bottom,xy(bowl.left.x,0.0),bowl.left,control)

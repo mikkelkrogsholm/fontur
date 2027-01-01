@@ -10,6 +10,8 @@ struct FigureStyle {
     round_control: f64 = 0.0
     serif: f64 = 0.0
     crossbar: f64 = 0.0
+    bowl_height: f64 = 0.0
+    contrast: f64 = 0.0
 }
 
 fn figure_style(style: CapitalStyle) -> FigureStyle {
@@ -125,20 +127,24 @@ priv fn figure_six(s: FigureStyle, gap: f64, mut words: Vec<i32>) {
     let cap = CAP_HEIGHT
     let control = s.round_control
     let w = s.round_width
-    let bowl = figure_bowl(s,0.0,cap*0.586,w)
+    let fitted = s.bowl_height > 0.0
+    let bowl = figure_bowl(s,0.0,if fitted { s.bowl_height } else { cap*0.586 },w)
     let wall = std.num.min(s.round_side*0.95,w*0.33)
     let bar = std.num.min(s.horizontal,bowl.top.y*0.27)
-    let top = xy(bowl.top.x+w*0.035,cap)
-    let tip = xy(bowl.right.x-w*0.055,cap*0.71)
+    let top = xy(bowl.top.x+w*(if fitted { 0.058 } else { 0.035 }),cap)
+    let tip = xy(bowl.right.x-w*0.055,cap*(if fitted { 0.74 } else { 0.71 }))
     let crown = quarter(top,xy(tip.x,top.y),tip,control)
     let inside_top = xy(top.x,cap-std.num.min(s.horizontal,cap*0.16))
-    let inside_tip = xy(tip.x-wall*0.65,tip.y-cap*0.022)
+    let reach = if fitted { 0.89-0.18*s.contrast } else { 0.65 }
+    let inside_tip = xy(tip.x-wall*reach,tip.y-cap*0.022)
     let inside = quarter(inside_top,xy(inside_tip.x,inside_top.y),inside_tip,control)
 
     let shoulder = quarter(bowl.top,xy(bowl.left.x,bowl.top.y),bowl.left,control)
     let cut = bowl_join(shoulder,bowl.left.x+wall*0.96)
     let join = quarter_at(shoulder,cut)
-    let back = xy(bowl.left.x,cap*0.50)
+    // Start the rising sweep earlier so the left spine flows into
+    // the crown without a long straight section above the bowl.
+    let back = xy(bowl.left.x,cap*(if fitted { 0.406 } else { 0.50 }))
 
     round_point(bowl.bottom,gap,1,mut words)
     quadrant(bowl.bottom,xy(bowl.left.x,0.0),bowl.left,control,gap,mut words)
