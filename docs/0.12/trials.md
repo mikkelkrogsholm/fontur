@@ -40,3 +40,20 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   centers the supplied shapes and drops that spacing information.
   All 80 exports from four extreme slider combinations per design pass
   strict checking with `bash tests/extremes012.sh 04`.
+* 05 fits tabular figures to stroke contrast and the relative T and O
+  widths. 19 designs improve on extras. The mean is 67.3765% with
+  unchanged point count. FreeMonoBold loses 1.5 points and hyphen loses
+  six points overall. Keep the numbers and revisit hyphen. The 80
+  slider exports pass strict checking. The offline sample tests,
+  three-engine sheet import, project and browser suites passed during
+  development. Repeat on the selected build.
+* 06 fits shape families before drawing, keeping stroke widths independent
+  of the new spans. Capitals reach 74.6875%, extras 67.9235%. S, L, V and
+  Z improve substantially. M and J regress where the extra span moves
+  the stems away from the reference. Revisit those recipes. The hyphen
+  has recovered. All 80 slider exports pass.
+* 07 increases the clearance and size of lowercase accents. The lowercase
+  mean reaches 58.862%. Keep. 15 designs improve compared to 06. Heavy
+  upright and italic lose 2.3 and 2.7 points respectively. Both have a
+  shorter reference x-height than inferred. All 80 extreme exports and
+  100 weights pass.
