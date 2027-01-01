@@ -338,3 +338,19 @@ test "optical bearings preserve composition and leave clear space around a narro
         assert latin_bounds(b).left == d[1].to_f64()-latin_bounds(d).right
     }
 }
+
+test "terminal compensation distinguishes mono arms and slanted serif hooks from plain strokes" {
+    let sans = LatinStyle {}
+    let mono = LatinStyle { cell_weight: 1.0, cell: 565.0 }
+    let serif = LatinStyle { serif: 70.0 }
+    let italic = LatinStyle { slanted: true }
+    let cursive = LatinStyle { slanted: true, serif: 70.0 }
+    for cp in [114i32,0x017f] {
+        assert optical_shift(cp,275.0,mono) < optical_shift(cp,275.0,sans)
+    }
+    assert optical_shift(107,380.0,mono) == optical_shift(107,380.0,sans)
+    assert optical_shift(106,210.0,serif) > optical_shift(106,210.0,cursive)
+    assert optical_shift(0x017f,270.0,serif) < optical_shift(0x017f,270.0,cursive)
+    assert optical_shift(102,340.0,cursive) < optical_shift(102,340.0,italic)
+    assert optical_shift(102,340.0,sans) == optical_shift(102,340.0,serif)
+}
