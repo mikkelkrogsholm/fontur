@@ -44,7 +44,8 @@ priv fn test_latin_contours(cp: i32, s: LatinStyle) {
         first = j+3
     }
     let expected = match cp {
-        97 | 101 | 103 => 2u64
+        97 | 101 => 2u64
+        103 => if looped_g(s,[]) { 3u64 } else { 2u64 }
         230 | 248 => 3u64
         229 => 4u64
         _ => 1u64
@@ -248,5 +249,50 @@ test "fine f limits its entry arm independently of the crown" {
         assert stem.left-arm.left < style.stem*0.75
         assert arm.right-stem.right > style.stem
         assert safe_weight(glyph)
+    }
+}
+
+test "g distinguishes curved diagonal terminals from an unsupported slant or fixed cell" {
+    let k = [75i32,560,15,0,20,0,1,20,720,1,100,720,1,100,390,1,390,680,1,
+             430,720,0,455,720,1,530,720,1,200,360,1,540,0,1,450,0,1,
+             420,0,0,395,28,1,100,330,1,100,0,3]
+    let s = LatinStyle {}
+    assert !looped_g(s,[]) && looped_g(s,k)
+    k[3] = 1
+    assert !looped_g(s,k)
+    k[3] = 0
+    k[21] = 1
+    assert !looped_g(s,k)
+    s.serif = 72.0
+    s.bar = 45.0
+    assert looped_g(s,[])
+    s.slanted = true
+    assert !looped_g(s,[])
+    s.slanted = false
+    s.cell_weight = 1.0
+    assert !looped_g(s,[])
+}
+
+test "looped g keeps both counters and its accents through width and contrast extremes" {
+    for width in [230.0f64,935.0] {
+        for weight in [22.0f64,235.0] {
+            for control in [0.27f64,0.63] {
+                let s = LatinStyle { x_height: 520.0, round_width: width, stem: weight, wall: weight,
+                    bar: weight*0.52, serif: weight*0.60, serif_depth: 25.0, control: control }
+                test_latin_contours(103,s)
+                let g: Vec<i32> = []
+                latin_rest(103,[],s,mut g)
+                let head = latin_scan(g,s.x_height*0.64,false)
+                let loop_cut = latin_scan(g,-34.0,false)
+                assert head.count == 4 && loop_cut.count == 4
+                for accent in latin_accents() {
+                    if accent.base != 103 { continue }
+                    let marked: Vec<i32> = []
+                    latin_accent(accent,g,s,mut marked)
+                    assert same_outline(marked[4..g.len()],g[4..g.len()])
+                    assert shear_records(mut marked,0.25) && safe_weight(marked)
+                }
+            }
+        }
     }
 }

@@ -394,7 +394,11 @@ priv fn latin_construct(words: [i32], index: [u64], slope: f64, hint: f64, sheet
     }
     for cp in [97i32,99,101,102,103,107,115,116,118,119,120,121,122,229,230,248] {
         if index[cp.to_u64()] == 0 {
-            let uppercase = if cp >= 118 && cp <= 120 { (cp-32).to_u64() } else { 0u64 }
+            let uppercase = match cp {
+                103 => 75u64
+                118 | 119 | 120 => (cp-32).to_u64()
+                _ => 0u64
+            }
             let donor = latin_record(words,index,uppercase)
             latin_rest(cp,donor,style,mut result)
         }
