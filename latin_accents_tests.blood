@@ -47,3 +47,22 @@ test "Latin accent expansion preserves donors and positions the marks on the cor
     for i in 4..capital_i.len() { assert idot[i] == capital_i[i] }
     assert index[229] != 0
 }
+
+test "lowercase accent clearance follows available headroom without changing advances" {
+    let s = LatinStyle { x_height: 535.0, ascender: 746.0 }
+    let body: Vec<i32> = []
+    latin_lowercase(111,s,mut body)
+    let roof = latin_bounds(body).top
+    for accent in latin_accents() {
+        if accent.base != 111 || accent.mark >= 0x326 { continue }
+        let packet: Vec<i32> = []
+        latin_accent(accent,body,s,mut packet)
+        let mark = latin_point_bounds(packet[body.len()..packet.len()])
+        assert packet[1] == body[1] && mark.top <= 920.0
+        assert mark.bottom-roof > 55.0
+        if accent.mark == 0x301 {
+            assert mark.right-mark.left > 200.0 && mark.top-mark.bottom > 150.0
+        }
+        if accent.mark == 0x308 { assert mark.right-mark.left > 265.0 }
+    }
+}

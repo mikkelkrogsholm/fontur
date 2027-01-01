@@ -212,12 +212,15 @@ priv fn lower_aring(s: LatinStyle, mut words: Vec<i32>) {
         a.width = std.num.max(s.round_width,s.stem+s.wall+85.0)
         a.crown = xy(a.width*0.43,s.x_height+s.overshoot)
     } else { a = lower_a(s,mut words) }
-    let bottom = a.crown.y+std.num.clamp(s.wall*0.15,19.0,32.0)
-    let ry = std.num.clamp((s.ascender-bottom)*0.42,43.0,70.0)
-    let rx = ry*1.06
-    let wall = std.num.clamp(s.wall*0.30,16.0,rx*0.62)
-    let bar = std.num.clamp(s.bar*0.38,15.0,ry*0.62)
+    let bottom = a.crown.y+std.num.clamp(s.x_height*0.085+s.wall*0.13,38.0,72.0)
     let x = a.crown.x+(a.width-a.crown.x)*0.13
+    // Keep the full ring inside the base a and below the accent ceiling.
+    let available = std.num.min(x,a.width-x)-4.0
+    let target = std.num.clamp(s.x_height*0.175+s.wall*0.18,80.0,132.0)
+    let ry = std.num.min(target,std.num.min((920.0-bottom)*0.5,available/1.03))
+    let rx = ry*1.03
+    let wall = std.num.clamp(s.wall*0.52,20.0,rx*0.62)
+    let bar = std.num.clamp(s.bar*0.57,18.0,ry*0.62)
     ring(x,bottom+ry,rx,ry,s.control,false,mut words)
     ring(x,bottom+ry,rx-wall,ry-bar,s.control,true,mut words)
 }
