@@ -30,7 +30,7 @@ priv fn lower_c(s: LatinStyle, mut words: Vec<i32>) {
     let inner_upper = quarter(b.top,xy(b.right.x,b.top.y),b.right,s.control)
     let lower = quarter(a.bottom,xy(a.right.x,a.bottom.y),a.right,s.control)
     let inner_lower = quarter(b.bottom,xy(b.right.x,b.bottom.y),b.right,s.control)
-    let cut = std.num.clamp(0.76-s.bar/h*0.34,0.65,0.75)
+    let cut = std.num.clamp(0.795-s.bar/h*0.40,0.65,0.78)
     lower_at(quarter_at(upper,cut),mut words)
     lower_at(quarter_at(inner_upper,cut),mut words)
     quarter_slice(inner_upper,cut,0.0,0.0,mut words)
@@ -69,7 +69,7 @@ priv fn e_eye(left: f64, mid: f64, right: f64, y: f64, high: f64,
 priv fn lower_e(s: LatinStyle, mut words: Vec<i32>) {
     let h = s.x_height
     let w = std.num.max(s.round_width*0.97,2.0*s.wall+80.0)
-    let y = h*0.50-s.bar*0.41
+    let y = h*0.523-s.bar*0.45
     let a = lower_oval_points(w,0.0,-s.overshoot,h+s.overshoot,y)
     let b = lower_oval_points(w,s.wall,a.bottom.y+s.bar*0.89,a.top.y-s.bar,y)
     lower_at(a.right,mut words)
@@ -80,7 +80,7 @@ priv fn lower_e(s: LatinStyle, mut words: Vec<i32>) {
     lower_turn(a.left,xy(0.0,a.top.y),a.top,s,mut words)
     quarter_controls(quarter(a.top,xy(w,a.top.y),a.right,s.control),0.0,mut words)
     close_round(mut words)
-    e_eye(b.left.x,b.top.x,b.right.x,y+s.bar*0.80,b.top.y,s,mut words)
+    e_eye(b.left.x,b.top.x,b.right.x,y+s.bar*0.90,b.top.y,s,mut words)
 }
 
 priv struct LowerA {
@@ -355,10 +355,7 @@ priv fn lower_g(s: LatinStyle, mut words: Vec<i32>) {
     quarter_controls(quarter(left,xy(0.0,top),crown,s.control),0.0,mut words)
     close_round(mut words)
 
-    let cx = std.num.clamp(center,s.wall*0.77+24.0,stem-22.0)
-    let rx = std.num.min(cx-s.wall*0.72,stem+s.stem*0.08-cx)
-    let bar = s.bar*0.94
-    ring(cx,(top+floor)*0.5,rx,(top-floor)*0.5-bar,s.control,true,mut words)
+    stemmed_counter(center,stem,top,floor,s,mut words)
 }
 
 priv fn lower_f(s: LatinStyle, mut words: Vec<i32>) {

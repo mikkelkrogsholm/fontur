@@ -31,9 +31,7 @@ fn italic_a(s: LatinStyle, mut words: Vec<i32>) {
     quarter_controls(quarter(left,xy(0.0,top),crown,s.control),0.0,mut words)
     close_round(mut words)
 
-    let cx = std.num.clamp(center,s.wall*0.77+24.0,stem-22.0)
-    let rx = std.num.min(cx-s.wall*0.72,stem+s.stem*0.08-cx)
-    ring(cx,(top+floor)*0.5,rx,(top-floor)*0.5-s.bar*0.94,s.control,true,mut words)
+    stemmed_counter(center,stem,top,floor,s,mut words)
 }
 
 fn italic_f(s: LatinStyle, mut words: Vec<i32>) {
@@ -75,7 +73,30 @@ fn italic_f(s: LatinStyle, mut words: Vec<i32>) {
     close_round(mut words)
 }
 
-// Retain the upper arch if two counters have ample vertical space.
+// Single-storey a and g share a round wall on the left and a straight
+// stem on the right. Fit those sides independently, keeping the crown
+// aligned with the outer curve even when the counter is compressed.
+priv fn stemmed_counter(center: f64, stem: f64, top: f64, floor: f64,
+                         s: LatinStyle, mut words: Vec<i32>) {
+    let edge = s.wall*0.94
+    let span = stem-edge
+    let x = std.num.clamp(center,edge+span*0.35,edge+span*0.60)
+    let upper = xy(x,top-s.bar*0.94)
+    let lower = xy(x,floor+s.bar*0.94)
+    let left = xy(edge,(top+floor)*0.5)
+    let right = xy(stem,left.y)
+    lower_at(upper,mut words)
+    lower_turn(upper,xy(left.x,upper.y),left,s,mut words)
+    lower_turn(left,xy(left.x,lower.y),lower,s,mut words)
+    lower_turn(lower,xy(right.x,lower.y),right,s,mut words)
+    quarter_controls(quarter(right,xy(right.x,upper.y),upper,s.control),0.0,mut words)
+    close_round(mut words)
+}
+
+// Contrast and projecting feet suggest a cursive italic. A slanted
+// low-contrast face can retain the upper arch when it has room.
 priv fn single_storey(s: LatinStyle) -> bool {
-    s.slanted && s.stem*4.0 >= s.x_height
+    let contrast = std.num.clamp(1.0-s.bar/s.wall,0.0,1.0)
+    let feet = std.num.clamp(s.serif/s.stem,0.0,1.0)
+    s.slanted && (s.stem*4.0 >= s.x_height || contrast+feet*0.60 >= 0.53)
 }

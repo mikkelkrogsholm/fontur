@@ -113,6 +113,9 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
     let limit = if style.slanted { 0.91 } else { 0.975 }
     let width = model.round_width*(round_ratio+(limit-round_ratio)*shared)
     fit.round_width = std.num.clamp(width+(style.round_width-width)*style.cell_weight,230.0,935.0)
+    // Narrow fixed cells need additional counter width as the weight
+    // rises. Keep that correction independent of the width control.
+    fit.round_width = fit.round_width+shared*compressed*std.num.clamp(model.round_width-fit.round_width,0.0,fit.stem*0.26)
     // The full diagonal spans the terminals. Its donor is fitted again
     // during construction, so do not narrow it like a straight shoulder.
     let span = model.cap_width*0.52+model.round_width*0.38

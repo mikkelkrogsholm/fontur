@@ -108,3 +108,27 @@ test "slash cuts within one grid unit of a quarter join use its exact midpoint" 
     assert slash_cross(curve,center,1.0,offset+4.0) < 0.5
     assert slash_cross(curve,center,1.0,offset-4.0) > 0.5
 }
+
+test "a cursive italic shares the stemmed g counter and a sloped plain face retains its upper arch" {
+    let style = LatinStyle { slanted: true }
+    assert !single_storey(style)
+    style.serif = 58.0
+    style.serif_depth = 24.0
+    style.bar = 45.0
+    assert single_storey(style)
+    for cp in [97i32,103,229] {
+        test_latin_contours(cp,style)
+        let glyph: Vec<i32> = []
+        latin_rest(cp,[],style,mut glyph)
+        let cut = latin_scan(glyph,style.x_height*0.5,false)
+        assert cut.count == 4 && cut.right-cut.previous <= style.stem
+    }
+}
+
+test "the cursive counter clears a narrow outer bowl at high contrast" {
+    for wall in [46.0f64,117.0,170.0] {
+        let style = LatinStyle { slanted: true, x_height: 503.0, round_width: 285.0, stem: wall,
+                                 wall: wall, bar: wall*0.28, serif: wall*0.49, serif_depth: 20.0 }
+        for cp in [97i32,103,229] { test_latin_contours(cp,style) }
+    }
+}
