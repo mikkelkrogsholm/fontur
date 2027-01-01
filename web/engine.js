@@ -164,3 +164,16 @@ function familyFont(packet,family,weight,alternates=new Int32Array()){
   if(!size)throw Error('Could not generate '+weights.get(weight)+' for this design.');
   return new Uint8Array(e.memory.buffer,out[0],size).slice();
 }
+
+function nextDrawing(codes){
+  if(!codes.length)return '';
+  const {e,buffer}=runtime();
+  const cp=e.ft_next(...buffer(codes));
+  return cp?String.fromCodePoint(cp):'';
+}
+function relatedDrawings(packet,draft,codes){
+  const {e,buffer}=runtime();
+  const out=buffer(new Int32Array(packet.length));
+  const size=e.ft_related(...buffer(packet),...buffer(Int32Array.from(draft)),...buffer(codes),...out);
+  return new Int32Array(e.memory.buffer,out[0],size).slice();
+}

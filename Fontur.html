@@ -267,6 +267,19 @@ dialog p.sub{margin:7px 0}
 #studio #typeProof{font-size:clamp(24px,4vw,40px);height:2em}
 #studio #typeStatus{color:var(--deep)}
 @media(max-width:480px){#studio button{padding:0 8px;font-size:12px}.typeGrid{gap:9px}}
+
+#guideSuggestion{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px}
+#guideNext{color:var(--deep);min-height:34px;background:var(--wash);border-color:#e6bcac}
+#guideReason{flex:1 1 190px}
+#guideChanges{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+#guideHeading{font-size:16px;margin:0 0 4px}
+#guidePairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:12px 0}
+#guidePairs figure{margin:0;min-width:0;background:white;overflow:hidden;border:1px solid var(--border);border-radius:8px}
+#guidePairs figcaption{font-weight:600;text-align:center;padding:5px;border-bottom:1px solid var(--border)}
+#guidePairs figure div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#guidePairs span{font:11px var(--mono);text-align:center;padding:4px 4px 8px}
+#guidePairs span+span{background:#fffaf6;color:var(--deep)}
+#guidePairs svg{width:100%;height:78px;display:block}
 </style>
 </head>
 <body>
@@ -326,6 +339,10 @@ dialog p.sub{margin:7px 0}
       <div class="review-title"><h2 id="reviewHeading" tabindex="-1">Review letters</h2><span id="reviewStatus" class="sub" role="status"></span></div>
       <button id="reviewLock" aria-pressed="false">Lock drawing</button>
     </div>
+    <div id="guideSuggestion" hidden>
+      <button id="guideNext" aria-describedby="guideReason"></button>
+      <span class="sub" id="guideReason"></span>
+    </div>
     <div class="review-body">
       <div class="review-specimens">
         <figure><div id="reviewCurrent"></div><figcaption id="reviewCurrentCaption">Current</figcaption></figure>
@@ -355,12 +372,19 @@ dialog p.sub{margin:7px 0}
         <p id="reviewNote" class="sub"></p>
         <div class="review-decisions">
           <button id="reviewAccept" class="primary" hidden>Accept</button>
+          <button id="guidePreview" aria-controls="guideChanges" hidden></button>
           <button id="reviewKeepAlternate" hidden>Keep as alternate</button>
           <button id="reviewDiscard" hidden>Discard</button>
           <button id="reviewRevert" hidden>Revert to original</button>
         </div>
       </div>
     </div>
+    <section id="guideChanges" aria-labelledby="guideHeading" hidden>
+      <h3 id="guideHeading" tabindex="-1">Related drawings</h3>
+      <p class="sub" id="guideSummary"></p>
+      <div id="guidePairs"></div>
+      <button class="primary" id="guideAccept"></button>
+    </section>
     <section id="reviewAlternates" aria-labelledby="alternatesHeading" hidden>
       <div class="row"><h3 id="alternatesHeading" tabindex="-1">Saved alternates</h3><span id="contextFormCount" class="sub"></span></div>
       <ul id="contextForms"></ul>
@@ -691,6 +715,19 @@ function familyFont(packet,family,weight,alternates=new Int32Array()){
   return new Uint8Array(e.memory.buffer,out[0],size).slice();
 }
 
+function nextDrawing(codes){
+  if(!codes.length)return '';
+  const {e,buffer}=runtime();
+  const cp=e.ft_next(...buffer(codes));
+  return cp?String.fromCodePoint(cp):'';
+}
+function relatedDrawings(packet,draft,codes){
+  const {e,buffer}=runtime();
+  const out=buffer(new Int32Array(packet.length));
+  const size=e.ft_related(...buffer(packet),...buffer(Int32Array.from(draft)),...buffer(codes),...out);
+  return new Int32Array(e.memory.buffer,out[0],size).slice();
+}
+
 // SVG sheets are explicit. The preview URL is never sampled by the font builder.
 const sheetLimit=1024*1024;
 const sheetLabels=labels=>/^[A-ZÆØÅ0-9.,:!?@_-]+$/.test(labels)&&/[^_]/.test(labels);
@@ -1006,6 +1043,7 @@ function reviewSelection(){
 }
 function glyphForPreview(ch,live,form){
   if(live&&reviewState.active&&reviewDraft?.glyph.char===ch)return reviewDraft.glyph;
+  if(live&&reviewState.active&&reviewDraft?.guide?.open&&reviewDraft.guide.glyphs.has(ch))return reviewDraft.guide.glyphs.get(ch);
   if(form)return face.context.forms.get(ch)[form-1];
   return face.glyphs.get(ch);
 }
@@ -1085,6 +1123,7 @@ function renderReview(){
   $('glyphHint').textContent=open?'Select a glyph to review it':'Click a glyph to type it';
   $('reviewPanel').hidden=!open;
   if(!open)return;
+  if(reviewDraft?.guide&&!guideValid(reviewDraft.guide))reviewDraft=null;
   const ch=reviewSelection(), g=face.glyphs.get(ch), edit=reviewWorkspace().edits[ch];
   const proposed=reviewDraft?.glyph;
   showStructure();
@@ -1126,6 +1165,7 @@ function renderReview(){
       'Exports use the current drawing until you accept.'):
     'Wide may increase the advance and change spacing.';
   renderContextReview(ch,proposed);
+  try{renderGuide()}catch(error){notify(error.message)}
   for(const button of document.querySelectorAll('[data-proof]')){
     button.hidden=button.hasAttribute('data-latin')&&!fullLatin;
     button.disabled=[...button.dataset.proof].some(c=>!face.glyphs.has(c));
@@ -1197,6 +1237,8 @@ function selectReviewGlyph(ch){
   paint();
 }
 function beginReview(){
+  $('guidePreview').onclick=()=>useGuide(false);
+  $('guideAccept').onclick=()=>useGuide(true);
   $('reviewOutline').onclick=()=>$('outlineFile').click();
   $('outlineFile').onchange=()=>{
     const file=$('outlineFile').files[0];
@@ -1275,7 +1317,7 @@ function beginReview(){
     refreshReview();
   };
   $('reviewAccept').onclick=()=>{
-    if(!reviewDraft)return;
+    if(!reviewDraft||reviewDraft.guide?.open)return;
     const ch=reviewDraft.glyph.char;
     const outline=canAcceptOutline(reviewSelection());
     if(!outline&&!reviewDraft.options)return;
@@ -1292,7 +1334,7 @@ function beginReview(){
     $('reviewLock').focus();
   };
   $('reviewKeepAlternate').onclick=()=>{
-    if(!reviewDraft)return;
+    if(!reviewDraft||reviewDraft.guide?.open)return;
     try{
       keepContextForm(reviewDraft.glyph.char,reviewDraft.record);
       reviewDraft=null;
@@ -1303,7 +1345,7 @@ function beginReview(){
   $('reviewDiscard').onclick=()=>{
     if(!reviewDraft)return;
     const {glyph,options}=reviewDraft;
-    if(options){
+    if(options&&!reviewDraft.guide?.open){
       const edit=reviewWorkspace().edits[glyph.char]??={};
       edit.discarded=options;
     }
@@ -1321,6 +1363,125 @@ function beginReview(){
     refreshReview();
     $('reviewLock').focus();
   };
+}
+
+// The host removes protected work before asking Blood to rank or fit.
+// Saved alternates count even when contextual substitution is off.
+function guideAvailable(){
+  const workspace=reviewWorkspace(), codes=[];
+  for(const [ch,record] of face.records){
+    if(record[3]&&!activeRecord(workspace.edits[ch])&&!contextRecords(ch,workspace).length){
+      codes.push(ch.codePointAt(0));
+    }
+  }
+  return Uint32Array.from(codes);
+}
+function guidePlan(codes){
+  const draft=reviewDraft, ch=draft.glyph.char;
+  if(!/^[a-z]$/.test(ch)||!codes.includes(ch.codePointAt(0))||
+     !(canAcceptOutline(ch)||['Narrow','Wide'].includes(draft.options?.kind)))return;
+  const related=relatedDrawings(face.packet,draft.record,codes);
+  if(!related.length)return;
+  const primary=Int32Array.from(draft.record);
+  primary[3]=1;
+  const changes=new Map([[ch,primary]]);
+  for(let i=0;i<related.length;){
+    const end=i+4+related[i+2]*3;
+    changes.set(String.fromCodePoint(related[i]),related.subarray(i,end));
+    i=end;
+  }
+  return {key:reviewKey(),source:face.packet.slice(),codes,draft:draft.record.slice(),
+    changes,glyphs:unpack(related),open:false};
+}
+function guideValid(plan){
+  return fullLatin&&reviewState.active&&plan.key===reviewKey()&&reviewDraft?.key===plan.key&&
+    reviewDraft.glyph.char===reviewSelection()&&sameRecord(plan.draft,reviewDraft.record)&&
+    sameRecord(plan.source,face.packet)&&sameRecord(plan.codes,guideAvailable())&&
+    sameRecord(plan.source,packRecords([...face.records.values()]));
+}
+function renderGuide(){
+  $('guideSuggestion').hidden=$('guidePreview').hidden=$('guideChanges').hidden=true;
+  $('guidePairs').replaceChildren();
+  if(!fullLatin)return;
+  const codes=guideAvailable();
+  if(!reviewDraft){
+    const ch=nextDrawing(codes);
+    if(!ch)return;
+    $('guideNext').textContent='Draw '+ch+' next';
+    $('guideNext').onclick=()=>{
+      selectReviewGlyph(ch);
+      resetGlyphBrowser();
+      showGlyphs();
+      $('reviewOutline').focus();
+    };
+    const feature=({n:'Its stem and shoulder set the width of related arches.',
+      o:'Its curves guide the proportions of other bowls.',
+      v:'Its opening guides the spread of other diagonals.'})[ch]??'Refine this generated lowercase drawing.';
+    $('guideReason').textContent=feature+' Import an SVG outline or try Wide or Narrow.';
+    $('guideSuggestion').hidden=false;
+    return;
+  }
+  const plan=reviewDraft.guide??=guidePlan(codes);
+  if(!plan)return;
+  if(!plan.open){
+    $('guidePreview').textContent='Preview '+plan.glyphs.size+' related';
+    $('guidePreview').hidden=false;
+    return;
+  }
+  $('reviewAccept').hidden=$('reviewKeepAlternate').hidden=true;
+  $('reviewNote').textContent='The live preview includes the related drawings. Discard cancels the entire group.';
+  $('guideChanges').hidden=false;
+  $('guideSummary').textContent='Compare the adjusted widths. Accepting saves these drawings together with '+reviewSelection()+'.';
+  $('guideAccept').textContent='Accept all '+plan.changes.size+' drawings';
+  for(const [ch,proposed] of plan.glyphs){
+    const current=face.glyphs.get(ch), width=Math.max(current.advance,proposed.advance);
+    const range=drawingRange([current,proposed],-210,920);
+    const image=(g,label)=>'<span>'+drawReviewGlyph(g,width,(width-g.advance)/2,range)+label+'</span>';
+    const card=document.createElement('figure');
+    card.dataset.related=ch;
+    card.innerHTML='<figcaption></figcaption><div>'+image(current,'Current')+image(proposed,'Proposed')+'</div>';
+    card.firstChild.textContent=ch;
+    $('guidePairs').append(card);
+  }
+}
+function useGuide(accept){
+  const plan=reviewDraft?.guide;
+  if(!plan||plan.open!==accept)return;
+  if(!guideValid(plan)){
+    reviewDraft=null;
+    refreshReview();
+    notify('The drawings changed. Start a new proposal.');
+    return;
+  }
+  if(!accept){
+    alternateImportRevision++;
+    plan.open=true;
+    renderReview();
+    paint();
+    $('guideHeading').focus();
+    return;
+  }
+  // Prepare all decisions off the workspace. A failed validation leaves
+  // both the saved face and every previous review decision untouched.
+  const workspace=reviewWorkspace(), edits={...workspace.edits};
+  let remaining=remainingProjectDrawingWords(), words=face.packet.length;
+  try{
+    for(const [ch,record] of plan.changes){
+      if(!plan.codes.includes(ch.codePointAt(0))||contextRecords(ch).length||activeRecord(edits[ch])){
+        throw Error('A drawing in this group is protected.');
+      }
+      const accepted=Array.from(record);
+      checkRecord(accepted,ch,true,3);
+      remaining-=accepted.length;
+      words+=accepted.length-face.records.get(ch).length;
+      edits[ch]={...edits[ch],accepted,options:{kind:'Outline'}};
+    }
+    if(remaining<0||words>1200000)throw Error('This group exceeds the project drawing limit. Discard it and try a smaller change.');
+  }catch(error){notify(error.message);return}
+  workspace.edits=edits;
+  reviewDraft=null;
+  refreshReview();
+  $('reviewHeading').focus();
 }
 
 const projectLimit=24*1024*1024;

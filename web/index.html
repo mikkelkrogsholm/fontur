@@ -66,6 +66,10 @@
       <div class="review-title"><h2 id="reviewHeading" tabindex="-1">Review letters</h2><span id="reviewStatus" class="sub" role="status"></span></div>
       <button id="reviewLock" aria-pressed="false">Lock drawing</button>
     </div>
+    <div id="guideSuggestion" hidden>
+      <button id="guideNext" aria-describedby="guideReason"></button>
+      <span class="sub" id="guideReason"></span>
+    </div>
     <div class="review-body">
       <div class="review-specimens">
         <figure><div id="reviewCurrent"></div><figcaption id="reviewCurrentCaption">Current</figcaption></figure>
@@ -95,12 +99,19 @@
         <p id="reviewNote" class="sub"></p>
         <div class="review-decisions">
           <button id="reviewAccept" class="primary" hidden>Accept</button>
+          <button id="guidePreview" aria-controls="guideChanges" hidden></button>
           <button id="reviewKeepAlternate" hidden>Keep as alternate</button>
           <button id="reviewDiscard" hidden>Discard</button>
           <button id="reviewRevert" hidden>Revert to original</button>
         </div>
       </div>
     </div>
+    <section id="guideChanges" aria-labelledby="guideHeading" hidden>
+      <h3 id="guideHeading" tabindex="-1">Related drawings</h3>
+      <p class="sub" id="guideSummary"></p>
+      <div id="guidePairs"></div>
+      <button class="primary" id="guideAccept"></button>
+    </section>
     <section id="reviewAlternates" aria-labelledby="alternatesHeading" hidden>
       <div class="row"><h3 id="alternatesHeading" tabindex="-1">Saved alternates</h3><span id="contextFormCount" class="sub"></span></div>
       <ul id="contextForms"></ul>
