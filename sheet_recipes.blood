@@ -180,49 +180,21 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
     let stem = latin_record(neutral,index,donor)
     let cap = latin_record(neutral,index,84)
     let round = latin_record(neutral,index,79)
-    let sb = latin_bounds(stem)
-    let tb = latin_bounds(cap)
-    let tw = tb.right-tb.left
-    if tw < 4.0 || sb.top-sb.bottom < 8.0 { fail .Donor }
-    let edge = latin_scan(stem,sb.bottom+(sb.top-sb.bottom)*0.22,false)
-    let tip = latin_scan(cap,tb.left+tw*0.70,true)
-    if edge.count < 2 || tip.count < 2 { fail .Donor }
-    let upright = std.num.clamp(edge.next-edge.left,16.0,248.0)
-    let y_scale = (tb.top-tb.bottom)/CAP_HEIGHT
-    let bar = std.num.clamp((tip.right-tip.previous)/y_scale,16.0,225.0)
-    let serif = std.num.clamp(edge.left-sb.left,0.0,upright*0.9)
+    let .Some(model) = design_model(stem,cap,if extra { round } else { round[0..0] }) else { fail .Donor }
+    let y_scale = model.scale
+    let tw = model.cap_width
+    let ow = model.round_width
+    let serif = model.serif
     let factor = opts[2].to_f64()/90.0
-    let ow = tw
-    let side = upright
-    let control = 0.414
-    let round_bar = 0.0
-    if extra {
-        let o = latin_bounds(round)
-        // Normalize the round donor to cap height without its optical overshoot.
-        let normalize = std.num.clamp((tb.top-tb.bottom)/(o.top-o.bottom),0.90,1.05)
-        ow = (o.right-o.left)*normalize
-        let wall = latin_scan(round,(o.bottom+o.top)*0.5,false)
-        if ow < 4.0 || wall.count < 4 { fail .Donor }
-        side = std.num.clamp((wall.next-wall.left+wall.right-wall.previous)*0.5*normalize,upright*0.65,upright*1.28)
-        let beam = latin_scan(round,(o.left+o.right)*0.5,true)
-        if beam.count == 4 {
-            let thickness = (beam.next-beam.left+beam.right-beam.previous)*0.5
-            round_bar = std.num.clamp(thickness*CAP_HEIGHT/(o.top-o.bottom),bar*0.65,bar*1.35)
-        }
-        let shoulder = latin_scan(round,o.bottom+(o.top-o.bottom)*0.85,false)
-        let lower = latin_scan(round,o.bottom+(o.top-o.bottom)*0.15,false)
-        let ratio = (shoulder.right-shoulder.left+lower.right-lower.left)*0.5/(o.right-o.left)
-        control = std.num.clamp(0.414+1.15*(ratio-0.714),0.23,0.68)
-    }
     let style = CapitalStyle {
         width: std.num.clamp((tw*0.56+ow*0.44)*factor,260.0,1260.0),
-        upright: upright, horizontal: bar,
+        upright: model.upright, horizontal: model.bar,
         crossbar: CAP_HEIGHT*(1.0-opts[4].to_f64()/100.0),
         round_width: std.num.clamp(ow*factor,260.0,1260.0),
         extension: if serif > 22.5 { 1.0 } else { std.num.clamp((ow/tw-0.94)/0.22,0.0,1.0) },
         serif: if serif > 12.0 { serif } else { 0.0 },
         broad_bar: if serif > 12.0 { 0.0 } else { std.num.clamp((tw/ow-1.0)*12.0,0.0,1.0) },
-        round_side: side, round_control: control, round_bar: round_bar,
+        round_side: model.wall, round_control: model.control, round_bar: model.round_bar,
         upper_bowl: sheet_upper_bowl(latin_record(neutral,index,82),factor,ow*factor)
     }
     let terms = sheet_terminals(stem,cap,latin_record(neutral,index,78),style,y_scale)

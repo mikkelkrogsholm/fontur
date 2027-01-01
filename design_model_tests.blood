@@ -1,0 +1,30 @@
+namespace fontur
+
+test "shared optical measurements reject incomplete stems, flat bars and solid rounds" {
+    let stem = [75i32,200,4,0,20,0,1,20,720,1,120,720,1,120,0,3]
+    let flat = [84i32,640,3,0,20,700,1,200,700,1,620,700,3]
+    let cap = [84i32,640,4,0,20,640,1,20,720,1,620,720,1,620,640,3]
+    assert design_model(stem[0..15],cap,[]) is .None
+    assert design_model(stem,flat,[]) is .None
+    assert design_model(stem,cap,stem) is .None
+    let .Some(model) = design_model(stem,cap,[]) else { assert false; return }
+    assert model.upright == 100.0 && model.cap_width == 600.0
+}
+
+test "a higher contrast round reduces lowercase height and stroke depth" {
+    let stem = [75i32,200,4,0,20,0,1,20,720,1,120,720,1,120,0,3]
+    let cap = [84i32,640,8,0,20,640,1,20,720,1,620,720,1,620,640,1,
+               370,640,1,370,0,1,270,0,1,270,640,3]
+    let previous = LatinStyle { x_height: 600.0, bar: 200.0 }
+    for bar in [90.0f64,45.0] {
+        let packet: Vec<i32> = []
+        let at = latin_begin(79,mut packet)
+        latin_oval(600.0,-10.0,730.0,LatinStyle { bar: bar },mut packet)
+        latin_finish(at,20.0,20.0,LatinStyle {},mut packet)
+        let .Some(model) = design_model(stem,cap,packet) else { assert false; return }
+        let fit = fit_lowercase(LatinStyle {},model,[],740.0)
+        assert fit.x_height < previous.x_height && fit.bar < previous.bar
+        assert fit.stem < model.upright && fit.overshoot > 8.0
+        previous = fit
+    }
+}

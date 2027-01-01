@@ -230,7 +230,7 @@ fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
                   let bounds = latin_bounds(period)
                   (bounds.right-bounds.left+bounds.top-bounds.bottom)/2.0
               }
-    LatinStyle {
+    let style = LatinStyle {
         x_height: height,
         ascender: ascender,
         descent: std.num.clamp(157.0+stem*0.105,160.0,180.0),
@@ -251,6 +251,12 @@ fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
         cell_weight: cell_weight,
         dot: std.num.clamp(dot*0.89,stem*0.75,stem*1.13)
     }
+    // Prefer original outlines to the generated H and I when all donors
+    // are available. Partial alphabets keep the upright-only estimate.
+    let k = latin_record(words,index,75)
+    if k.is_empty() || cap.is_empty() || k[3] != 0 || cap[3] != 0 || round[3] != 0 { return style }
+    let .Some(model) = design_model(k,cap,round) else { return style }
+    fit_lowercase(style,model,latin_record(words,index,85),oh)
 }
 
 // Geometry is local. Compute the final bearings from the drawn extents.

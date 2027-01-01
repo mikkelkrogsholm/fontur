@@ -1,0 +1,93 @@
+namespace fontur
+
+// Shared optical evidence from upright, validated Struktur outlines.
+// Horizontal dimensions stay in sheet units. Vertical stroke depths
+// are normalized to the capital recipe frame before construction.
+priv struct DesignModel {
+    scale: f64
+    cap_width: f64
+    upright: f64
+    bar: f64
+    serif: f64
+    round_width: f64
+    wall: f64
+    control: f64
+    round_bar: f64
+}
+
+// A straight-only sheet does not need a round donor. A present donor
+// must have a counter before it can supply a stroke contrast.
+priv fn design_model(stem: [i32], cap: [i32], round: [i32]) -> Option<DesignModel> {
+    if stem.is_empty() || cap.is_empty() ||
+       latin_record_end(stem,0) != stem.len() || latin_record_end(cap,0) != cap.len() ||
+       latin_record_end(round,0) != round.len() { return .None }
+    let sb = latin_bounds(stem)
+    let tb = latin_bounds(cap)
+    let tw = tb.right-tb.left
+    if tb.top-tb.bottom < 8.0 || tw < 4.0 || sb.top-sb.bottom < 8.0 { return .None }
+    let edge = latin_scan(stem,sb.bottom+(sb.top-sb.bottom)*0.22,false)
+    let tip = latin_scan(cap,tb.left+tw*0.70,true)
+    if edge.count < 2 || tip.count < 2 { return .None }
+    let upright = std.num.clamp(edge.next-edge.left,16.0,248.0)
+    let y_scale = (tb.top-tb.bottom)/CAP_HEIGHT
+    let bar = std.num.clamp((tip.right-tip.previous)/y_scale,16.0,225.0)
+    let serif = std.num.clamp(edge.left-sb.left,0.0,upright*0.9)
+    let ow = tw
+    let side = upright
+    let control = 0.414
+    let round_bar = 0.0
+    if !round.is_empty() {
+        let o = latin_bounds(round)
+        if o.top-o.bottom < 8.0 || o.right-o.left < 4.0 { return .None }
+        // Normalize the round donor to cap height without its optical overshoot.
+        let normalize = std.num.clamp((tb.top-tb.bottom)/(o.top-o.bottom),0.90,1.05)
+        ow = (o.right-o.left)*normalize
+        let wall = latin_scan(round,(o.bottom+o.top)*0.5,false)
+        if ow < 4.0 || wall.count < 4 { return .None }
+        side = std.num.clamp((wall.next-wall.left+wall.right-wall.previous)*0.5*normalize,upright*0.65,upright*1.28)
+        let beam = latin_scan(round,(o.left+o.right)*0.5,true)
+        if beam.count == 4 {
+            let thickness = (beam.next-beam.left+beam.right-beam.previous)*0.5
+            round_bar = std.num.clamp(thickness*CAP_HEIGHT/(o.top-o.bottom),bar*0.65,bar*1.35)
+        }
+        let shoulder = latin_scan(round,o.bottom+(o.top-o.bottom)*0.85,false)
+        let lower = latin_scan(round,o.bottom+(o.top-o.bottom)*0.15,false)
+        let ratio = (shoulder.right-shoulder.left+lower.right-lower.left)*0.5/(o.right-o.left)
+        control = std.num.clamp(0.414+1.15*(ratio-0.714),0.23,0.68)
+    }
+    .Some(DesignModel {
+        scale: y_scale, cap_width: tw, upright: upright, bar: bar,
+        serif: serif, round_width: ow, wall: side, control: control, round_bar: round_bar
+    })
+}
+
+// A round's vertical and horizontal sections separate stroke contrast
+// from weight. High contrast tends to leave a smaller lowercase body.
+// Measure U through its straight sides to exclude flared top terminals.
+priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_height: f64) -> LatinStyle {
+    let fit = style
+    let scale = std.num.clamp(model.scale,0.68,1.02)
+    let weight = std.num.clamp(model.upright,22.0,245.0)
+    let cross = if model.round_bar > 0.0 { model.round_bar*scale } else { style.bar }
+    let contrast = std.num.clamp((0.88-cross/model.wall)/0.58,0.0,1.0)
+    let height = 532.0+0.07*(weight-90.0)-46.0*contrast
+    fit.x_height = std.num.clamp(height,475.0,555.0)*scale
+    fit.ascender = std.num.min(760.0,scale*(746.0-10.0*contrast))
+    fit.stem = weight*(0.96-0.09*contrast)
+    fit.wall = std.num.clamp(model.wall*(0.98-0.07*contrast),fit.stem*0.68,fit.stem*1.25)
+    fit.bar = std.num.clamp(cross*0.95,fit.stem*0.25,fit.x_height*0.295)
+    fit.control = std.num.clamp(model.control,0.27,0.63)
+    fit.overshoot = std.num.clamp((round_height-CAP_HEIGHT*scale)*0.43,5.0,14.0)
+    let ratio = 0.785-0.037*contrast
+    let width = model.round_width*ratio
+    fit.round_width = std.num.clamp(width+(style.round_width-width)*style.cell_weight,230.0,935.0)
+    if !cup.is_empty() && cup[3] == 0 {
+        let bounds = latin_bounds(cup)
+        let sides = latin_scan(cup,bounds.bottom+(bounds.top-bounds.bottom)*0.64,false)
+        if sides.count == 4 && sides.previous > sides.next {
+            let span = (sides.right-sides.left)*ratio
+            fit.arch_width = std.num.clamp((style.arch_width+span)*0.5,228.0,930.0)
+        }
+    }
+    fit
+}
