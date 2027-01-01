@@ -69,3 +69,22 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   overlap and the second shoulder of m crossed itself twice in the
   80-export stress suite (slanted Display at width 65). Keep 09 as the
   last passing comparison until that adjustment has been removed.
+* 11 removes the slanted projection adjustment and fits Ø to O. Ø rises
+  from 74% to 84%. All designs now beat 00 on extras. The same two m
+  failures persist, ruling out projection as the cause. The change in
+  x-height exposed coincident tangents at the middle stem. A new
+  directional test detects the degenerate join across all 1,220
+  combinations of 61 widths and 20 designs. Only two of 80 extreme
+  fonts failed the independent contour check. Hold for a structural fix.
+* 12 separates the two outside tangents of m. All 1,220 tangent checks
+  pass, but two extreme cases still fail. The new full contour sweep
+  detects nine bad widths. The second counter crosses both outside
+  edges just above the junction. Reject. The directional test alone
+  cannot establish contour validity.
+* 13 adds up to six units of clearance on the counter side of the
+  middle stem. Keep. All 1,220 tangent checks, 1,220 sampled m contours
+  and 80 complete stress exports pass. Relative to 09 this accepts the
+  revised optical model without the serif narrowing, the redesigned
+  marks and the fixed join. Capitals and extras improve on 00 in
+  20/20 designs. Lowercase improves in 19/20. FreeSansOblique still
+  trails the frozen version by 4.8 points.

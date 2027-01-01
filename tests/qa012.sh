@@ -15,6 +15,7 @@ bash tests/extremes012.sh "$1" >"$d/extremes.log" 2>&1 & extremes=$!
   python3 tests/check-latin.py "$d/presets"
 ) >"$d/presets.log" 2>&1 & presets=$!
 (
+  node tests/joins012.cjs "$1"
   node tests/offline.cjs
   FONTUR_FULL_SHEET=build/012/00/upright/Heavy.svg node tests/sheet-browser.cjs "$d"
   node tests/project.cjs "$d/project" all
