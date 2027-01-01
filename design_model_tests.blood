@@ -81,3 +81,16 @@ test "sheet figures retain tabular advances and round overshoot across spacing e
         }
     }
 }
+
+test "sheet spans preserve stroke weight and bring wide and narrow shapes toward a shared cell" {
+    let style = CapitalStyle { width: 580.0, round_width: 640.0, upright: 92.0, horizontal: 78.0 }
+    let wide = sheet_span(87,style)
+    let narrow = sheet_span(83,style)
+    assert wide.width > style.width && narrow.round_width < style.round_width
+    assert wide.upright == style.upright && narrow.horizontal == style.horizontal
+    assert sheet_span(81,style).round_width == style.round_width
+    style.shared_cell = 1.0
+    assert sheet_span(87,style).width < wide.width
+    assert sheet_span(83,style).round_width > narrow.round_width
+    assert sheet_span(74,style).round_width > style.round_width
+}

@@ -51,6 +51,11 @@ priv fn sheet_straight(cp: u32, style: CapitalStyle, terms: SheetTerminals,
     let e = style.serif
     let t = terms.foot
     let body = if cp == 76 { terms.body } else { terms.body+(terms.beam-terms.body)*style.broad_bar }
+    // A projecting foot or top beam needs less reach than a paired stem.
+    if cp == 70 || cp == 76 {
+        let plain = 1.0-std.num.clamp(e/s,0.0,1.0)
+        body *= 1.0-plain*(1.0-style.shared_cell)*(if cp == 76 { 0.11 } else { 0.09 })
+    }
     let x = e+s
     let w = std.num.clamp(body*opts[2].to_f64()/100.0,x+2.0*bar,2100.0)
     let low = std.num.clamp(style.crossbar-bar*0.5,bar+15.0,h-2.0*bar-15.0)
@@ -229,4 +234,33 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
     if slope > 0.0 && !shear_records(mut neutral[start..end],slope) { fail .Donor }
     for i in start..end { words.push(neutral[i]) }
     if latin_records(words).is_empty() { fail .Donor }
+}
+
+// Fit spans before construction. Scaling finished outlines would change
+// the donor strokes and the widths of the diagonal terminals.
+priv fn sheet_span(code: u32, style: CapitalStyle) -> CapitalStyle {
+    let fit = style
+    let shared = style.shared_cell
+    let proportional = 1.0-shared
+    let feet = std.num.clamp(style.serif/style.upright,0.0,1.0)
+    let plain = 1.0-feet
+    match code {
+        // A and V already allow room for serif tips in the angular recipe.
+        65 | 86 => { fit.width *= 1.0+0.085*(plain*proportional+shared) }
+        88 | 89 => { fit.width *= 1.0+0.025*plain*proportional+0.10*shared }
+        77 => { fit.width *= 1.0+0.14*feet*proportional }
+        87 => {
+            let spread = 1.10+0.33*std.num.min(1.0,2.0*style.extension)
+            fit.width *= 1.085*proportional+1.02/spread*shared
+        }
+        90 => { fit.width *= 1.0-(0.085+0.055*feet)*proportional }
+        // Open ovals and stemmed bowls generally need less space than
+        // a complete O. B also inherits half its span from R.
+        66 => { fit.round_width *= 1.0-0.13*plain*proportional }
+        67 | 68 | 71 => { fit.round_width *= 1.0-0.085*plain*proportional }
+        74 => { fit.round_width *= 1.0+0.32*shared }
+        83 => { fit.round_width *= 0.81*proportional+1.06*shared }
+        _ => {}
+    }
+    fit
 }

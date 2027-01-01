@@ -413,23 +413,27 @@ priv fn construct(ink: [u8], w: u64, uprights: [Sample], cap: Sample, round: Sam
 priv fn construct_extra(ink: [u8], w: u64, round: Option<Sample>, cut: u8, style: CapitalStyle,
                         seen: [u8], opts: [u32], source_a: u64, mut words: Vec<i32>) {
     let a = source_a
+    let vector = round is .None
     let recipes: [u32; 7] = [65,77,86,87,88,89,90]
     for code in recipes {
         if seen[code.to_u64()] != 0 { continue }
         if code == 65 { a = words.len() }
-        angular(code,style,opts[1].to_i32(),mut words)
+        angular(code,if vector { sheet_span(code,style) } else { style },opts[1].to_i32(),mut words)
     }
     let bowls: [u32; 3] = [66,68,80]
     for code in bowls {
-        if seen[code.to_u64()] == 0 { round_capital(code,style,opts[1].to_i32(),mut words) }
+        if seen[code.to_u64()] != 0 { continue }
+        round_capital(code,if vector { sheet_span(code,style) } else { style },opts[1].to_i32(),mut words)
     }
     let ovals: [u32; 3] = [67,71,81]
     for code in ovals {
-        if seen[code.to_u64()] == 0 { oval_capital(code,style,opts[1].to_i32(),mut words) }
+        if seen[code.to_u64()] != 0 { continue }
+        oval_capital(code,if vector { sheet_span(code,style) } else { style },opts[1].to_i32(),mut words)
     }
     let open: [u32; 2] = [74,83]
     for code in open {
-        if seen[code.to_u64()] == 0 { open_capital(code,style,opts[1].to_i32(),mut words) }
+        if seen[code.to_u64()] != 0 { continue }
+        open_capital(code,if vector { sheet_span(code,style) } else { style },opts[1].to_i32(),mut words)
     }
     if (opts[5] & 128) != 0 {
         let figures = figure_style(style)

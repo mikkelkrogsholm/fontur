@@ -41,8 +41,7 @@ priv fn sheet_number(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i3
 
 priv fn sheet_mark(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let adjusted = style
-    if code == 45 { adjusted.width *= 1.16+0.12*style.shared_cell }
-    else if code == 63 { adjusted.width *= 0.90+0.10*style.shared_cell }
-    else if code != 64 { adjusted.upright *= 1.12 }
+    if code == 63 { adjusted.width *= 0.90+0.10*style.shared_cell }
+    else if code != 64 && code != 45 { adjusted.upright *= 1.12 }
     punctuation(code,adjusted,gap,mut words)
 }
