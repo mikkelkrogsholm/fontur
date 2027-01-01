@@ -180,3 +180,36 @@ test "sheet numbers respond to round contrast and retain more width in narrow de
     assert a.right-a.previous > b.right-b.previous
     assert plain[1] == fine[1] && compressed[1] > fine[1]
 }
+
+test "even low contrast slabs fill a typewriter cell while varied spans and hairlines do not" {
+    let model = DesignModel {
+        scale: 1.0, cap_width: 540.0, upright: 90.0, bar: 77.0, serif: 70.0,
+        round_width: 620.0, wall: 90.0, control: 0.414, round_bar: 76.0
+    }
+    let style = LatinStyle { stem: 90.0, wall: 90.0, bar: 76.0, serif: 58.0, serif_depth: 34.0 }
+    for width in [590.0f64,850.0] {
+        let packet: Vec<i32> = []
+        for cp in [75i32,79,78,84,85,82] {
+            let at = latin_begin(cp,mut packet)
+            packet[at+3] = 0
+            let span = if cp == 84 { 540.0 } else if cp == 79 { 620.0 } else { width }
+            polygon([xy(0.0,0.0),xy(0.0,720.0),xy(span,720.0),xy(span,0.0)],0.0,mut packet)
+            latin_finish(at,28.0,28.0,style,mut packet)
+        }
+        let index = latin_records(packet)
+        model.round_bar = 76.0
+        let fitted = lowercase_cell(style,model,packet,index)
+        if width < 600.0 {
+            assert fitted.cell_weight == 1.0 && fitted.round_width > style.round_width
+            for cp in [105i32,108] {
+                let glyph: Vec<i32> = []
+                latin_lowercase(cp,fitted,mut glyph)
+                let foot = latin_scan(glyph,12.0,false)
+                assert foot.right-foot.left > fitted.cell*0.60
+                assert std.f64.abs(glyph[1].to_f64()-fitted.cell) <= 1.0
+            }
+        } else { assert fitted.cell_weight == 0.0 && fitted.round_width == style.round_width }
+        model.round_bar = 29.0
+        assert lowercase_cell(style,model,packet,index).cell_weight == 0.0
+    }
+}

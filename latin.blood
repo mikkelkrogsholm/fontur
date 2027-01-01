@@ -262,7 +262,8 @@ priv fn estimate_style(words: [i32], index: [u64], slanted: bool) -> LatinStyle 
     let k = latin_record(words,index,75)
     if k.is_empty() || cap.is_empty() || k[3] != 0 || cap[3] != 0 || round[3] != 0 { return style }
     let .Some(model) = design_model(k,cap,round) else { return style }
-    fit_lowercase(style,model,latin_record(words,index,85),oh)
+    let fitted = fit_lowercase(style,model,latin_record(words,index,85),oh)
+    lowercase_cell(fitted,model,words,index)
 }
 
 // Geometry is local. Compute the final bearings from the drawn extents.

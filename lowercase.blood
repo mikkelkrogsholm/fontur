@@ -342,12 +342,20 @@ priv fn lower_i_l(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
         cell_i_l(tall,s,mut words)
         return
     }
+    // A typewriter slab fills the unused horizontal space with
+    // longer feet, without making the stem or bracket heavier.
     let x = s.serif
+    let entry = s.serif
+    if s.cell_weight >= 0.75 && s.serif > 0.0 && s.bar >= s.wall*0.57 {
+        let spare = s.cell-s.stem-2.0*s.bearing
+        x = std.num.max(x,spare*0.37)
+        entry = std.num.max(entry,spare*0.27)
+    }
     let stem = x+s.stem*(if tall { 0.95 } else { 1.0 })
     let top = if tall { s.ascender } else { s.x_height }
     // A compact l foot distinguishes the ascender from the capital I,
     // including the bare upright of a sans face.
-    stem_left(x,0.0,top,s.serif,s.serif,s,mut words)
+    stem_left(x,0.0,top,x,entry,s,mut words)
     latin_line(stem,top,mut words)
     if tall && s.serif == 0.0 {
         let lift = std.num.min(s.bar*0.69,57.0)
@@ -355,7 +363,7 @@ priv fn lower_i_l(cp: i32, s: LatinStyle, mut words: Vec<i32>) {
         latin_line(stem,lift*1.35,mut words)
         latin_quad(xy(stem,lift*0.56),xy(tip,lift*0.71),mut words)
         latin_line(tip,0.0,mut words)
-    } else { stem_right_foot(stem,0.0,s.serif*(if tall { 0.85 } else { 1.0 }),s,mut words) }
+    } else { stem_right_foot(stem,0.0,x*(if tall { 0.85 } else { 1.0 }),s,mut words) }
     close_round(mut words)
     if !tall { latin_dot((x+stem)/2.0,s,mut words) }
 }

@@ -145,3 +145,45 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
     }
     fit
 }
+
+// A narrow crossbar alone is ambiguous. Ask whether the straight and
+// round capitals occupy similar spans, or whether low-contrast slab
+// terminals project far enough to fill the sides of a fixed cell.
+priv fn lowercase_cell(style: LatinStyle, model: DesignModel,
+                       words: [i32], index: [u64]) -> LatinStyle {
+    let narrow = latin_record(words,index,73)
+    if !narrow.is_empty() && narrow[3] == 0 { return style }
+    let widest = 0.0
+    let thinnest = 6000.0
+    let total = 0.0
+    for cp in [75u64,79,78,84,85,82] {
+        let donor = latin_record(words,index,cp)
+        if donor.is_empty() || donor[3] != 0 { return style }
+        let bounds = latin_bounds(donor)
+        let width = bounds.right-bounds.left
+        if width < 4.0 { return style }
+        widest = std.num.max(widest,width)
+        thinnest = std.num.min(thinnest,width)
+        total += width
+    }
+    let mean = total/6.0
+    let dispersion = (widest-thinnest)/mean
+    let even = std.num.clamp((0.25-dispersion)/0.12,0.0,1.0)
+    let broad = std.num.clamp((model.cap_width/model.round_width-0.88)/0.10,0.0,1.0)
+    let plain = std.num.clamp((model.round_bar*model.scale/model.wall-0.52)/0.21,0.0,1.0)
+    let slab = std.num.clamp((model.serif/model.upright-0.32)/0.38,0.0,1.0)*plain
+    let compact = std.num.clamp((0.89-model.round_width/(CAP_HEIGHT*model.scale))/0.14,0.0,1.0)
+    // Slabs at different ends of a stroke add more variation to
+    // ink widths than plain terminals in an otherwise even design.
+    let slab_even = std.num.clamp((0.31-dispersion)/0.13,0.0,1.0)
+    let evidence = std.num.max(slab*slab_even,even*broad*compact)
+    if evidence <= 0.0 { return style }
+    let fit = style
+    let round = std.num.min(model.round_width*1.04,mean*0.98)
+    fit.round_width = std.num.min(935.0,style.round_width+evidence*std.num.max(0.0,round-style.round_width))
+    if evidence > 0.72 && mean > style.stem*2.35 {
+        fit.cell_weight = 1.0
+        fit.cell = std.num.max(style.cell,mean+2.0*style.bearing)
+    }
+    fit
+}
