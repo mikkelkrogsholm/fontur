@@ -332,16 +332,16 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
         let neutral = Vec.filled<i32>(words.len(),0)
         for i in 0..words.len() { neutral[i] = words[i] }
         if !shear_records(mut neutral,-slope) { return 0 }
-        let n = latin_construct(neutral,index,true,mut out).to_u64()
-        if n < words.len() || !shear_records(mut out[words.len()..n],slope) { return 0 }
+        let n = latin_construct(neutral,index,slope,mut out).to_u64()
+        if n < words.len() { return 0 }
         for i in 0..words.len() { out[i] = words[i] }
         return n.to_u32()
     }
-    latin_construct(words,index,false,mut out)
+    latin_construct(words,index,0.0,mut out)
 }
 
-priv fn latin_construct(words: [i32], index: [u64], slanted: bool, mut out: [i32]) -> u32 {
-    let style = estimate_style(words,index,slanted)
+priv fn latin_construct(words: [i32], index: [u64], slope: f64, mut out: [i32]) -> u32 {
+    let style = estimate_style(words,index,slope > 0.0)
     let result: Vec<i32> = []
     for value in words { result.push(value) }
     for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {
@@ -360,5 +360,9 @@ priv fn latin_construct(words: [i32], index: [u64], slanted: bool, mut out: [i32
     latin_add_symbols(words,index,style,mut result)
     if result.len() > out.len() || latin_records(result).len() == 0 { return 0 }
     for i in 0..result.len() { out[i] = result[i] }
+    if slope > 0.0 {
+        let pivot = (style.x_height*slope*0.5+0.5).to_i32()
+        if !shear_frame(mut out[words.len()..result.len()],slope,pivot) { return 0 }
+    }
     result.len().to_u32()
 }

@@ -262,3 +262,37 @@ test "the middle m join keeps an ink bridge after shear and width rounding" {
         }
     }
 }
+
+test "the italic writing axis stays with the lowercase body when an accent projects" {
+    let style = LatinStyle { x_height: 520.0, ascender: 744.0, bearing: 18.0 }
+    let body: Vec<i32> = []
+    latin_lowercase(105,style,mut body)
+    let acute: Vec<i32> = []
+    latin_accent(LatinAccent { base: 105, code: 237, mark: 0x301 },body,style,mut acute)
+    let end = accent_dot_start(body,style)
+    let advance = body[1]
+    let left = body[4]
+    assert shear_frame(mut body,0.25,65)
+    assert shear_frame(mut acute,0.25,65)
+    assert 2*body[4]-body[1] == 2*(left-65)-advance
+    for i in 0..((end-4)/3) {
+        let p = 4+3*i
+        assert 2*body[p]-body[1] == 2*acute[p]-acute[1]
+        assert body[p+1] == acute[p+1] && body[p+2] == acute[p+2]
+    }
+    let bounds = latin_bounds(acute)
+    assert bounds.left >= 0.0 && bounds.right <= acute[1].to_f64()
+    assert has_lowercase_body(229) && has_lowercase_body(0x021b)
+    assert !has_lowercase_body(0x021a) && !has_lowercase_body(216)
+}
+
+test "the lowercase writing axis leaves capitals and punctuation on their existing frame" {
+    let packet: Vec<i32> = []
+    let style = CapitalStyle { width: 580.0, upright: 90.0, horizontal: 73.0, round_side: 92.0 }
+    angular(65,style,30,mut packet)
+    punctuation(63,style,30,mut packet)
+    let previous = packet.clone()
+    assert shear_records(mut previous,0.21)
+    assert shear_frame(mut packet,0.21,54)
+    for i in 0..previous.len() { assert packet[i] == previous[i] }
+}

@@ -3,6 +3,22 @@ namespace fontur
 // Translate each record back to its original left bearing after shearing.
 // For inverse transforms this restores the neutral construction frame.
 fn shear_records(mut packet: [i32], slope: f64) -> bool {
+    shear_frame(mut packet,slope,0)
+}
+
+// Match composed letters by their base so a mark above or below the
+// writing band cannot change the optical axis of its lowercase body.
+priv fn has_lowercase_body(cp: i32) -> bool {
+    if cp >= 97 && cp <= 122 { return true }
+    if cp == 229 || cp == 230 || cp == 248 { return true }
+    if cp < 192 || cp > 0x021b { return false }
+    for accent in latin_accents() {
+        if accent.code == cp.to_u64() { return accent.base >= 97 && accent.base <= 122 }
+    }
+    false
+}
+
+priv fn shear_frame(mut packet: [i32], slope: f64, pivot: i32) -> bool {
     let at = 0u64
     while at < packet.len() {
         let end = latin_record_end(packet,at)
@@ -22,8 +38,22 @@ fn shear_records(mut packet: [i32], slope: f64) -> bool {
             high = std.num.max(high,packet[p])
         }
         let pad = lo-low
+        let advance = packet[at+1]
+        if pivot > 0 && has_lowercase_body(packet[at]) {
+            // Shear the advance frame about half the x-height. Only
+            // enlarge it when a projected extremum needs more room.
+            // Equal padding preserves the writing axis even when just
+            // the accent or the descender extends beyond the frame.
+            let margin = std.num.clamp(std.num.min(lo,advance-hi)/3,0,12)
+            let overhang = std.num.max(pivot-low,high-pivot-advance)
+            let space = std.num.max(0,overhang+margin)
+            if advance+2*space <= 5000 {
+                advance += 2*space
+                pad = space-pivot
+            } else { advance += (high-low)-(hi-lo) }
+        } else { advance += (high-low)-(hi-lo) }
         for i in 0..packet[at+2].to_u64() { packet[at+4+i*3] += pad }
-        packet[at+1] += (high-low)-(hi-lo)
+        packet[at+1] = advance
         if latin_record_end(packet,at) != end { return false }
         at = end
     }
