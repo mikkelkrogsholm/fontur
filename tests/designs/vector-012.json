@@ -1,0 +1,27 @@
+[
+  [
+    "NotoSerif-Regular",
+    "noto/NotoSerif-Regular.ttf",
+    "9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f"
+  ],
+  [
+    "NotoSansDisplay-Bold",
+    "noto/NotoSansDisplay-Bold.ttf",
+    "1640ba8acb852d9e00406e166d1fc0cedd62a4c20342fd92f1f6dbc7baa61de2"
+  ],
+  [
+    "LiberationSans-Regular",
+    "liberation/LiberationSans-Regular.ttf",
+    "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144"
+  ],
+  [
+    "UbuntuMono-R",
+    "ubuntu/UbuntuMono-R.ttf",
+    "fbf1e748836994f730e602f7dcf2525564d6d78aa336080cbb73af909d0e08ee"
+  ],
+  [
+    "Lato-Bold",
+    "lato/Lato-Bold.ttf",
+    "bf1b8130069b44b9148eeece35e5423bedac49777ba746615b826b8276574a7b"
+  ]
+]

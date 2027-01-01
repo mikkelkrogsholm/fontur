@@ -9,6 +9,8 @@ from fontTools.pens.svgPathPen import SVGPathPen
 
 root = Path(os.environ.get("FONTUR_FONTS", "/usr/share/fonts/truetype"))
 groups = [('upright','five'), ('slanted','validation-07')]
+if '--twenty' in sys.argv:
+    groups += [('validation','vector-validation'), ('mixed','vector-012')]
 if '--validation' in sys.argv:
     groups = [('validation','vector-validation')]
 for group, manifest in groups:
