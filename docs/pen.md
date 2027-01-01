@@ -1,4 +1,13 @@
-# Import a round pen drawing
+# Draw a letter
+
+Open the [workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html), choose **Review letters** or **Review glyphs**, select a letter and click **Draw by hand**. Try tracing the faint reference first. Hide it to work freehand.
+
+- Drag with a pen, finger or mouse. Adjust width for the whole drawing. Use Undo or Ctrl/Command + Z to lift the last stroke.
+- On the keyboard, focus the drawing area. Arrow keys move the cursor. Hold Shift for finer steps. Space places a vertex and Enter finishes a stroke.
+- Choose **Preview drawing**. Reopen the pad to refine the draft before accepting. A project stores the accepted outline. Keep the original SVG separately if you imported one.
+- The pad has room for 12 strokes and 150 simplified points. Width is constant. Pressure and tilt are ignored.
+
+## Import a round pen drawing
 
 Use a single SVG letter as a primary drawing or an alternate. Fontur expands the stroke centerlines in Blood, merges the crossings and fits the resulting contours to the selected letter. The import stays vector throughout.
 

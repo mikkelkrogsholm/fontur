@@ -1,4 +1,4 @@
-# Fontur 0.14.0
+# Fontur 0.15.0
 
 **There’s no F in KONTUR.**
 
@@ -8,7 +8,13 @@ Fontur runs [Blood](https://blood-lang.org/) (blood-lang) in your browser via We
 
 ![A KONTUR drawing is traced and gains an F. Fontur Display, Slab, Relay and Ink give way to three handwritten versions of the word “letter”, then the name Blood.](docs/fontur.gif)
 
-[Open the 0.14.0 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
+[Open the 0.15.0 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
+
+## Draw the missing X
+
+Choose **Review letters**, select **X** and click **Draw by hand**. Cross two strokes. Adjust the width and choose **Preview drawing**. The pen lifts twice, but the X has one continuous outline. Accept it, type a word and export your font. You can also keep your X as a contextual alternate.
+
+[Try a round pen SVG](examples/pen.svg) · [Bring a drawing from Kontur or Struktur](docs/pen.md) · [See the import tests](docs/0.15/pen.md)
 
 ## How heavy is 567?
 
@@ -98,9 +104,9 @@ Type one label per shape, left to right. Fontur accepts **A–Z, Æ, Ø, Å and 
 
 ### Replace one glyph
 
-For a single vector glyph, open **Review letters** or **Review glyphs**, select a letter and choose **Import SVG outline**. Try the [slanted D](examples/struktur-d.svg) on an unlocked, generated D. **Accept** replaces that drawing. **Keep as alternate** saves a variation. [Struktur 0.10](https://github.com/mikkelkrogsholm/struktur/tree/v0.10.0) reads the path and its transforms directly, without a pixel grid.
+For a single vector glyph, open **Review letters** or **Review glyphs**, select a letter and choose **Import SVG outline**. Try the [slanted D](examples/struktur-d.svg) on an unlocked, generated D. **Accept** replaces that drawing. **Keep as alternate** saves a variation. [Struktur 0.11](https://github.com/mikkelkrogsholm/struktur/tree/v0.11.0) reads the path and its transforms directly, without a pixel grid.
 
-Use one solid filled path with closed contours. Wind holes in the opposite direction. Arcs, smooth curves and nested group transforms work. Convert strokes to outlines and remove styles first. Fontur fits curves to TrueType quadratics and rejects touching or collapsed contours. See the [ten-design checks](docs/struktur-0.9/trials.md).
+Use one solid filled path with closed contours. Wind holes in the opposite direction or set `fill-rule="evenodd"`. Arcs, smooth curves and nested group transforms work. For a stroked letter use a [round pen](docs/pen.md). Remove CSS styles first. Fontur fits curves to TrueType quadratics and rejects touching or collapsed contours. See the [ten-design checks](docs/struktur-0.9/trials.md).
 
 - To generate all 46 base glyphs and enable Full Latin, draw **KONTUR** with the default build settings. An O with a clear hole supplies the curves. A T supplies the top bar. A straight upright supplies stem width and evidence of serifs.
 - If a suggested letter feels wrong, include your own drawing in the row. For example, label nine drawings **KONTURSÆ8** to replace the suggested S, Æ and 8. Your versions keep their own shapes and advances.

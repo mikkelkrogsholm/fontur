@@ -69,3 +69,30 @@ test "SVG path input is capped at 16000 points before fitting" {
     assert svg_path(std.bytes.of_str(path),[],mut out) == -4
     assert out[0] == 42.0 && out[47999] == 42.0
 }
+
+test "Filled path resolves evenodd nesting after grid fitting and rejects ambiguous nonzero ink" {
+    let source = std.bytes.of_str("M0 0H100V100H0ZM20 20H80V80H20Z")
+    let src = Vec.filled<f64>(24,0.0)
+    assert svg_path(source,[],mut src) == 24
+    let base = [68i32,740,4,0, 20,0,1, 20,720,1, 720,720,1, 720,0,3]
+    let fitted = Vec.filled<i32>(28,42)
+    assert filled_outline(src,base,0,mut fitted) == 0
+    assert filled_outline(src,base,2,mut fitted) == 0
+    assert filled_outline(src,base,1,mut fitted[0..27]) == 0
+    for v in fitted { assert v == 42 }
+    assert filled_outline(src,base,1,mut fitted) == 28
+    assert signed_area(fitted[4..16]) < 0.0
+    assert signed_area(fitted[16..28]) > 0.0
+}
+
+test "dense outline fallback preserves orientation and nested islands" {
+    let source = [0.0f64,0.0,1.0, 10.0,0.0,1.0, 0.0,10.0,3.0, 1.0,1.0,1.0, 1.0,3.0,1.0, 3.0,1.0,3.0]
+    let fit = [0.0f64,0.0,1.0, 0.0,10.0,1.0, 10.0,0.0,3.0, 1.0,1.0,1.0, 3.0,1.0,1.0, 1.0,3.0,3.0]
+    assert same_rings(source,fit)
+    assert !same_rings(source,source)
+    assert !same_rings(source,fit[0..9])
+    fit[9] += 12.0
+    fit[12] += 12.0
+    fit[15] += 12.0
+    assert !same_rings(source,fit)
+}

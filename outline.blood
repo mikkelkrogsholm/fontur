@@ -34,7 +34,115 @@ pub fn outline(input: [f64], base: [i32], mut out: [i32]) -> u32 {
     let span = (right-left)*scale
     let advance = refbox.left+span+std.num.max(0.0,base[1].to_f64()-refbox.right)
     if span < 1.0 || advance > 5000.0 { return 0 }
-    write_outline(src,base[0],advance,scale,left,top,refbox.left,refbox.top,mut out)
+    let written = write_outline(src,base[0],advance,scale,left,top,refbox.left,refbox.top,mut out)
+    // Keep the original strict fit for drawings within the weight editor's
+    // 256-point limit. Only retry failed imports over that budget.
+    if written != 0 || n <= 256*3 { return written }
+    // A dense linear outline can fold onto itself on the integer grid.
+    // Retry within a fifth of a font unit, preserving corners.
+    let reduced = try { grid_lines(src,0.2/scale)? } catch {
+        PathError.InvalidUtf8 { .. } | PathError.Transform { .. } | PathError.Contour | PathError.Coordinate | PathError.Limit => return 0
+        struktur.SvgError { .. } => return 0
+    }
+    if reduced.len() >= n || !clean_polygon(reduced) { return 0 }
+    let size_out = write_outline(reduced,base[0],advance,scale,left,top,refbox.left,refbox.top,mut out)
+    if size_out == 0 { return 0 }
+    let final_points = Vec.filled<f64>(reduced.len(),0.0)
+    for i in 0..reduced.len() { final_points[i] = out[i+4].to_f64() }
+    if !same_rings(src,final_points) { return 0 }
+    size_out
+}
+
+// For simple, disjoint rings one vertex determines containment. Compare
+// every pair, including islands inside holes. The y axis flips at export.
+priv fn same_rings(src: [f64], fitted: [f64]) -> bool {
+    let a = 0u64
+    let b = 0u64
+    while a < src.len() && b < fitted.len() {
+        let i = 0u64
+        let j = 0u64
+        let next_a = a
+        let next_b = b
+        while i < src.len() && j < fitted.len() {
+            let end_i = i
+            let end_j = j
+            while src[end_i+2] != 3.0 { end_i += 3 }
+            while fitted[end_j+2] != 3.0 { end_j += 3 }
+            if a == i {
+                let area = 0.0f64
+                let other = 0.0f64
+                for k in (i/3+1)..(end_i/3) { area += turn(src,a,3*k,3*k+3) }
+                for k in (j/3+1)..(end_j/3) { other += turn(fitted,b,3*k,3*k+3) }
+                if area*other >= 0.0 { return false }
+                next_a = end_i+3
+                next_b = end_j+3
+            } else if ring_covers(src,i,end_i,a) != ring_covers(fitted,j,end_j,b) {
+                return false
+            }
+            i = end_i+3
+            j = end_j+3
+        }
+        if i != src.len() || j != fitted.len() { return false }
+        a = next_a
+        b = next_b
+    }
+    a == src.len() && b == fitted.len()
+}
+
+priv fn ring_covers(points: [f64], begin: u64, end: u64, p: u64) -> bool {
+    let inside = false
+    let prev = end
+    for i in (begin/3)..(end/3+1) {
+        let k = 3*i
+        if (points[prev+1] > points[p+1]) != (points[k+1] > points[p+1]) &&
+           (turn(points,prev,k,p) > 0.0) == (points[k+1] > points[prev+1]) { inside = !inside }
+        prev = k
+    }
+    inside
+}
+
+priv fn grid_lines(src: [f64], tolerance: f64) -> Vec<f64> fails { PathError, struktur.SvgError } {
+    let commands: Vec<struktur.Command> = []
+    let begin = 0u64
+    for i in 0..(src.len()/3) {
+        if src[3*i+2] == 0.0 { fail .Contour }
+        if src[3*i+2] != 3.0 { continue }
+        // Struktur retains endpoints. Put the implicit close on the
+        // longest edge so a subpixel seam can simplify like any other.
+        let count = i+1-begin
+        let seam = begin
+        let longest = 0.0f64
+        let prev = i
+        for j in begin..(i+1) {
+            let dx = src[3*j]-src[3*prev]
+            let dy = src[3*j+1]-src[3*prev+1]
+            let length = dx*dx+dy*dy
+            if length > longest { longest = length; seam = j }
+            prev = j
+        }
+        for j in 0..count {
+            let k = 3*(begin+(seam-begin+j)%count)
+            let p = [src[k],src[k+1]]
+            if j == 0 { commands.push(.Move(p)) } else { commands.push(.Line(p)) }
+        }
+        commands.push(.Close)
+        begin = i+1
+    }
+    path_words(struktur.simplify_path(struktur.path_from_commands(commands)?,tolerance)?)?
+}
+
+// A filled SVG path can inherit its fill rule from a group or the root.
+// Resolve nesting only after fitting and checking the integer grid. Keep
+// the previous outline ABI for callers that supply pre-oriented geometry.
+@export("ft_filled_outline")
+pub fn filled_outline(input: [f64], base: [i32], evenodd: u32, mut out: [i32]) -> u32 {
+    if evenodd > 1 { return 0 }
+    let record = Vec.filled<i32>(6148,0)
+    let size = outline(input,base,mut record).to_u64()
+    if size == 0 || size > out.len() { return 0 }
+    if (try sheet_winding(mut record[4..size],evenodd == 0)) is .Err(_) { return 0 }
+    for i in 0..size { out[i] = record[i] }
+    size.to_u32()
 }
 
 // Called after reduction, bounds and control-polygon validation. Both
