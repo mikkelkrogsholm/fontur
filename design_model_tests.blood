@@ -41,4 +41,16 @@ test "broad crossbars preserve more of a narrow round while slants fit tighter" 
     assert italic.round_width < plain.round_width
     assert broad.round_width > plain.round_width && broad.round_width <= model.round_width
     assert broad.diagonal_width > plain.diagonal_width
+    assert broad.x_height > plain.x_height
+    assert broad.double_width/broad.diagonal_width < plain.double_width/plain.diagonal_width
+}
+
+test "the stemmed k follows the arch when full diagonals spread" {
+    let style = LatinStyle { arch_width: 430.0, diagonal_width: 590.0 }
+    let narrow: Vec<i32> = []
+    latin_rest(107,[],style,mut narrow)
+    style.diagonal_width = 710.0
+    let broad: Vec<i32> = []
+    latin_rest(107,[],style,mut broad)
+    assert narrow[1] == broad[1] && narrow[1] < 500
 }

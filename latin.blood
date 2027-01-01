@@ -12,6 +12,7 @@ struct LatinStyle {
     round_width: f64 = 453.0
     arch_width: f64 = 445.0
     diagonal_width: f64 = 445.0
+    double_width: f64 = 0.0
     stem: f64 = 100.0
     wall: f64 = 100.0
     bar: f64 = 85.0

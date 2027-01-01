@@ -70,8 +70,18 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
     let weight = std.num.clamp(model.upright,22.0,245.0)
     let cross = if model.round_bar > 0.0 { model.round_bar*scale } else { style.bar }
     let contrast = std.num.clamp((0.88-cross/model.wall)/0.58,0.0,1.0)
-    let height = 532.0+0.07*(weight-90.0)-46.0*contrast
-    fit.x_height = std.num.clamp(height,475.0,555.0)*scale
+    // A broad crossbar relative to a narrow O is evidence of a shared
+    // cell even when the sheet has stripped the original advances.
+    // Leave actual spacing to the supplied I.
+    let broad = std.num.clamp((model.cap_width/model.round_width-0.93)/0.15,0.0,1.0)
+    let narrow = std.num.clamp((0.93-model.round_width/(CAP_HEIGHT*scale))/0.20,0.0,1.0)
+    let shared = broad*narrow
+    // A compressed cell needs more height to keep the counters open.
+    // The top stroke of a round can be much finer than a straight bar,
+    // so avoid inferring a low body from the curved stroke alone.
+    let flat_contrast = std.num.clamp((0.88-model.bar*scale/weight)/0.58,0.0,1.0)
+    let height = 541.0+0.065*(weight-90.0)-19.0*contrast-14.0*flat_contrast+22.0*shared
+    fit.x_height = std.num.clamp(height,485.0,570.0)*scale
     fit.ascender = std.num.min(760.0,scale*(746.0-10.0*contrast))
     fit.stem = weight*(0.96-0.09*contrast)
     fit.wall = std.num.clamp(model.wall*(0.98-0.07*contrast),fit.stem*0.68,fit.stem*1.25)
@@ -79,18 +89,18 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
     fit.control = std.num.clamp(model.control,0.27,0.63)
     fit.overshoot = std.num.clamp((round_height-CAP_HEIGHT*scale)*0.43,5.0,14.0)
     let ratio = 0.785-0.037*contrast
-    // A broad crossbar relative to a narrow O is evidence of a shared
-    // cell even when the sheet has stripped the original advances.
-    // Blend only the spans, leaving actual spacing to the supplied I.
-    let broad = std.num.clamp((model.cap_width/model.round_width-0.93)/0.15,0.0,1.0)
-    let narrow = std.num.clamp((0.93-model.round_width/(CAP_HEIGHT*scale))/0.20,0.0,1.0)
-    let shared = broad*narrow
     let round_ratio = if style.slanted { 0.675 } else { 0.732 }
-    let width = model.round_width*(round_ratio+(0.98-round_ratio)*shared)
+    let limit = if style.slanted { 0.91 } else { 0.975 }
+    let width = model.round_width*(round_ratio+(limit-round_ratio)*shared)
     fit.round_width = std.num.clamp(width+(style.round_width-width)*style.cell_weight,230.0,935.0)
     // The full diagonal spans the terminals. Its donor is fitted again
     // during construction, so do not narrow it like a straight shoulder.
-    fit.diagonal_width = std.num.clamp((model.cap_width+model.round_width)*0.45,228.0,930.0)
+    let span = model.cap_width*0.52+model.round_width*0.38
+    fit.diagonal_width = std.num.clamp(span*(1.0+0.08*shared),228.0,930.0)
+    // A double diagonal usually spreads beyond the single one, but
+    // both should occupy a similar width when a shared cell is evident.
+    let spread = if style.slanted { 1.21 } else { 1.27 }
+    fit.double_width = fit.diagonal_width*(spread+(1.02-spread)*shared)
     if !cup.is_empty() && cup[3] == 0 {
         let bounds = latin_bounds(cup)
         let sides = latin_scan(cup,bounds.bottom+(bounds.top-bounds.bottom)*0.64,false)

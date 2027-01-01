@@ -414,7 +414,8 @@ priv fn lower_k(s: LatinStyle, mut words: Vec<i32>) {
     let x = s.serif
     let stem = x+s.stem
     let h = s.x_height
-    let width = std.num.max(s.diagonal_width*0.98,stem+s.wall*1.17+79.0)
+    // A stemmed k shares the shoulder span of h, with room for its foot.
+    let width = std.num.max(std.num.min(s.arch_width,s.diagonal_width)*0.98,stem+s.wall*1.17+79.0)
     let arm = width-stem
     let diagonal = std.num.min(s.stem*0.85+s.bar*0.12,arm*0.51)
     let joint = xy(stem+arm*0.37,h*0.516)
@@ -484,7 +485,8 @@ priv fn lower_diagonal(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>
     let pen = s.stem*0.74+s.bar*0.23
     let w = match cp {
         119 => {
-            let span = s.arch_width*1.43*(1.0-s.cell_weight)+(s.cell-2.0*s.bearing)*s.cell_weight
+            let double = if s.double_width > 0.0 { s.double_width } else { s.arch_width*1.43 }
+            let span = double*(1.0-s.cell_weight)+(s.cell-2.0*s.bearing)*s.cell_weight
             std.num.max(span,pen*4.85+18.0)
         }
         122 => std.num.max(s.arch_width*0.86,pen*2.35+40.0)
