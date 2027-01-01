@@ -26,3 +26,7 @@ For 0.3, [the goal and trial log](docs/0.3/trials.md) use the same five designs 
 For release QA, run `BLOOD_NO_VERDICT_CACHE=1 ./build.sh`, then `./package-offline.sh` and `node tests/offline.cjs`. Reproduce the original and Latin metrics, compare the default and expanded exports and sheets byte for byte, and run the strict Latin checker against the five benchmark fonts and 34 settings exports. The [reproduction commands](docs/0.5/validation.md#reproducing-the-tests) include the Chromium, Firefox and WebKit project checks. The 0.5 release uses the original public library assets.
 
 [Version 0.6.0](docs/0.6/trials.md) selected stage 06 (`4820cd9`). It adds opt-in contextual alternates and offline alternate import. Both `tests/designs/validation-06.json` and `tests/designs/final-06.json` are now known. Freeze a fresh independent validation set for subsequent versions. The four compact library faces and their ZIP match the 0.5 release byte for byte.
+
+## Blood engineering
+
+For Blood changes and reviews, use both `$blood` and `$blood-engineering`. Check the project’s pinned toolchain. Pass the same guidance to delegated workers. If skill discovery is unavailable, look under `~/.blood/default/share/skill/SKILL.md` and `~/.codex/skills/blood-engineering/SKILL.md`. Keep computation free of host access, use typed errors and validated domain types, and verify changes against the project’s existing tests and baselines.
