@@ -141,13 +141,58 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   overall gain in that face. Keep for the next comparison. All 80
   settings, 100 weights, 34 presets and 1,220 joins pass.
 
+  The full offline and browser suite passes on 22, including
+  migration from the frozen build in all three engines.
+* 23 raises ascenders and modifies the upright arch span. Reject.
+  The lowercase mean falls to 61.3055%. The upright serif gains 2.4
+  points but the slab loses 3.2 and one bold italic serif loses 2.7.
+  All 80 stress exports pass. Restore 22.
+
+## Current selection
+
+Trial 22 (`c2d265b`) is the local workshop. Twenty-one distinct
+candidates were measured, plus two repeat builds and the baseline.
+The supplied path and advance checks pass on every trial.
+
+| Measure | 0124c65 | Trial 22 | Target |
+| --- | ---: | ---: | ---: |
+| Withheld capitals | 71.7625% | 76.398% | 76% |
+| Lowercase | 53.4555% | 61.549% | 65% |
+| Extras | 63.1525% | 70.0565% | 70% |
+| Compact export at 448 px | 99.857% | 99.8605% | 99.85% |
+| Compact points | 1103.55 | 1102.75 | |
+| Compact SVG bytes | 13087.4 | 13149.6 | |
+| Compact TTF bytes | 5514.6 | 5513.4 | |
+| Latin points | 9981.25 | 9978.9 | |
+| Latin SVG bytes | 105622 | 105878.9 | |
+| Latin TTF bytes | 39961.8 | 40005 | |
+
+The compact targets are met. Lowercase remains 3.451 percentage
+points below target. The one regression against the original lowercase
+scores is FreeSansOblique (−2.50 points). The source geometry cannot
+uniquely specify the bearings or the construction of a missing lowercase
+letter. Any future guided results must be reported separately from this
+KONTUR-only benchmark.
+
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..22}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..23}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..22}`
+are included for reproducibility. `python3 tests/originals012.py {00..23}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
 offline, migration and arch checks. It asserts the HTML, Wasm and ZIP
 remain unchanged for the duration.
+
+## Review and next experiment
+
+An independent review reproduced the four means from the 20 rows
+and found no reference-specific branches. The report now rejects
+duplicate input digests across groups. All reports were regenerated.
+
+A lowercase n would directly supply the writing height, stem and
+shoulder. A guided experiment should compare the same withheld
+characters in both runs, omitting n and its direct accented copies.
+Keep the original six-letter result and its 65% requirement separate.
+The guided interface and related-edit previews have not been built.
