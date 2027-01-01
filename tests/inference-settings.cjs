@@ -9,8 +9,9 @@ const root=process.argv[2];
   const page=await browser.newPage({offline:true});
   await page.goto(pathToFileURL(path.resolve(root,'Fontur.html')).href);
   await page.waitForSelector('#glyphs button');
-  for(const group of ['upright','slanted']){
-   const dir='build/sheets/fixtures/'+group;
+  const groups=process.argv.includes('--twenty')?['upright','slanted','validation','mixed']:['upright','slanted'];
+  for(const group of groups){
+   const dir=(process.argv.includes('--twenty')?'build/012/fixtures/':'build/sheets/fixtures/')+group;
    fs.mkdirSync(root+'/settings/'+group,{recursive:true});
    for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('-seed.svg'))){
     const inputs='data:image/svg+xml;base64,'+fs.readFileSync(dir+'/'+file,'base64');

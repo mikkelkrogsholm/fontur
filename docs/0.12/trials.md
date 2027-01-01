@@ -1,0 +1,42 @@
+# Fontur 0.12 development trials
+
+Local development only. Commit `0124c65` is the frozen engine. Run
+`bash tests/trial012.sh 00` with that engine and the new test harness
+before measuring a new two-digit trial. The four manifests in the script
+identify twenty distinct source files by SHA-256. Only KONTUR outlines
+enter the sheet engine. The other drawings serve as local scoring references.
+The twenty designs are a development set. They cannot establish accuracy
+on unseen families.
+
+Targets are equal-weight design means of 76% for withheld capitals,
+65% for all supported reference lowercase letters including accented forms,
+70% for extras and 99.85% SVG to TTF agreement at 448 px for the compact set.
+The separate Latin export score is diagnostic. Each trial rebuilds Blood,
+packages the offline application, runs both measurement suites on four sets
+of five and checks geometry in all expanded fonts. Run
+`bash tests/weights012.sh NN` against the matching current build for
+five-weight checks. Points count outline points, sizes are bytes.
+See [individual results](results.md). Reference fonts and proofs stay local.
+
+## Decisions
+
+* 00 freezes the original twenty results. The lowest scores include the
+  italic serif and oblique sans cases.
+* 01 shares vertical scale, contrast and rounded stroke evidence across the
+  three construction paths. The lowercase mean rises by 0.38 percentage
+  points. Keep as the architectural base. Uprights improve more than
+  diagonal letters. Capital and extra scores are unchanged.
+* 02 repeats 01 after removing implicit copying and adding two unit tests.
+  Identical summaries. All 100 weight exports pass geometry and progression.
+* 03 fits arch terminals and narrows slanted rounds. The lowercase mean
+  reaches 55.987%. Keep provisionally. The wider diagonal helps v and x
+  but k loses 12 points. Separate its stem from the full-width diagonals.
+  Five designs remain below their baseline lowercase mean.
+* 04 measures both T and O contrast for x-height and restores the
+  stemmed k to the arch width. Keep. The mean for k rises from 42% to
+  56%. Lowercase improves against 00 on 17 of 20 designs. FreeSansOblique
+  loses 4.3 points. Its lowercase o is offset from the advance center
+  by about 48 units at a cap height of 700. The SVG route currently
+  centers the supplied shapes and drops that spacing information.
+  All 80 exports from four extreme slider combinations per design pass
+  strict checking with `bash tests/extremes012.sh 04`.
