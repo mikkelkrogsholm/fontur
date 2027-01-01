@@ -176,3 +176,77 @@ test "y carries measured terminals and a finer rising stroke through the descend
         }
     }
 }
+
+test "crossbars balance fine stems and preserve hooks only in cursive forms" {
+    let style = LatinStyle { stem: 76.0, wall: 78.0, bar: 69.0, round_width: 520.0 }
+    for cp in [102i32,116] {
+        let glyph: Vec<i32> = []
+        latin_rest(cp,[],style,mut glyph)
+        let stem = latin_scan(glyph,style.x_height*0.5,false)
+        let arm = latin_scan(glyph,style.x_height-5.0,false)
+        assert stem.count == 2 && arm.count == 2
+        assert arm.left < stem.left && arm.right > stem.right
+        let offset = (glyph[1].to_f64()-stem.left-stem.right)*0.5
+        let limit = if cp == 102 { style.stem*0.80 } else { style.stem*0.60 }
+        assert offset >= 0.0 && offset < limit
+    }
+    style.slanted = true
+    let oblique: Vec<i32> = []
+    latin_rest(102,[],style,mut oblique)
+    assert latin_bounds(oblique).bottom == 0.0
+    style.bar = 36.0
+    let cursive: Vec<i32> = []
+    latin_rest(102,[],style,mut cursive)
+    assert latin_bounds(cursive).bottom == -style.descent
+    style.cell_weight = 1.0
+    style.cell = 605.0
+    let cell: Vec<i32> = []
+    latin_rest(102,[],style,mut cell)
+    assert latin_bounds(cell).bottom == 0.0
+}
+
+test "crossbar hooks clear short ascenders at extreme contrast and span" {
+    for span in [230.0f64,935.0] {
+        for stem in [22.0f64,235.0] {
+            for contrast in [0.25f64,1.0] {
+                for foot in [0.0f64,0.75] {
+                    let s = LatinStyle { round_width: span, stem: stem, wall: stem,
+                        x_height: 550.0, ascender: 644.0, bar: std.num.min(160.0,stem*contrast),
+                        serif: stem*foot, serif_depth: 24.0, slanted: true }
+                    for cp in [102i32,116] {
+                        let glyph: Vec<i32> = []
+                        latin_rest(cp,[],s,mut glyph)
+                        assert latin_record_end(glyph,0) == glyph.len()
+                        assert safe_weight(glyph)
+                        assert shear_records(mut glyph,0.25) && safe_weight(glyph)
+                    }
+                }
+            }
+        }
+    }
+}
+
+test "broad fixed cells give t a longer turn without widening the advance" {
+    let style = LatinStyle { cell: 770.0, cell_weight: 1.0, round_width: 655.0 }
+    let cell: Vec<i32> = []
+    latin_rest(116,[],style,mut cell)
+    let arm = latin_scan(cell,style.x_height-4.0,false)
+    let stem = latin_scan(cell,style.x_height*0.5,false)
+    assert std.f64.abs(cell[1].to_f64()-style.cell) <= 1.0
+    assert arm.right-stem.right > (stem.left-arm.left)*3.0
+    assert safe_weight(cell)
+}
+
+test "fine f limits its entry arm independently of the crown" {
+    let style = LatinStyle { stem: 65.0, wall: 67.0, bar: 58.0, round_width: 555.0 }
+    for slant in [false,true] {
+        style.slanted = slant
+        let glyph: Vec<i32> = []
+        latin_rest(102,[],style,mut glyph)
+        let stem = latin_scan(glyph,style.x_height*0.5,false)
+        let arm = latin_scan(glyph,style.x_height-4.0,false)
+        assert stem.left-arm.left < style.stem*0.75
+        assert arm.right-stem.right > style.stem
+        assert safe_weight(glyph)
+    }
+}

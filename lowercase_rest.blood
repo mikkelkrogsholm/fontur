@@ -361,22 +361,42 @@ priv fn lower_g(s: LatinStyle, mut words: Vec<i32>) {
     stemmed_counter(center,stem,top,floor,s,mut words)
 }
 
+// A short crossbar projects on both sides of the stem. Allocate the
+// projection from the available span so a fine pen does not push the
+// stem to the far left. A fixed cell leaves room for longer arms.
+priv fn crossbar_span(s: LatinStyle, ratio: f64) -> f64 {
+    let span = s.round_width*(ratio+0.17*s.cell_weight)
+    std.num.max(span,s.stem*2.29+28.0)
+}
+
 priv fn lower_f(s: LatinStyle, mut words: Vec<i32>) {
-    let x = std.num.max(s.serif,s.stem*0.43)
+    let width = crossbar_span(s,0.66)
+    // Keep the entry arm short relative to a fine stem. The oblique
+    // crown projects farther to the right after the sheet shear.
+    let arm = (width-s.stem)*0.30
+    let limit = if s.slanted { s.stem*0.56 } else { s.stem*0.73 }
+    let entry = arm-(1.0-s.cell_weight)*std.num.max(0.0,arm-limit)
+    let x = std.num.max(s.serif,entry)
     let stem = x+s.stem
     let roof = s.ascender+s.overshoot*0.45
-    let width = std.num.max(s.round_width*0.72,stem+s.wall*0.68+58.0)
+    let reach = width-stem
     let y = s.x_height
-    let bar = s.bar*0.74
-    let xbar = stem+(width-stem)*0.66
-    let bend = xy(x,y+(roof-y)*0.46)
-    let crown = xy(stem+(width-stem)*0.21,roof)
-    let inner = xy(crown.x+(width-stem)*0.04,roof-std.num.min(s.bar*0.73,(roof-y)*0.42))
-    let start = xy(x-s.serif,0.0)
-    lower_at(start,mut words)
-    if s.serif > 0.0 {
-        lower_at(xy(start.x,s.serif_depth),mut words)
-        lower_at(xy(x,s.serif_depth),mut words)
+    let bar = s.bar*0.88
+    let xbar = stem+reach*(0.78+0.12*s.cell_weight)
+    let bend = xy(x,y+(roof-y)*0.35)
+    let crown = xy(stem+reach*0.31,roof)
+    let inner = xy(crown.x+reach*0.04,roof-std.num.min(s.bar*0.88,(roof-y)*0.46))
+    // A cursive f can descend below the baseline. A plain oblique keeps
+    // the upright foot, including the terminals in a fixed cell.
+    let hook = s.slanted && s.cell_weight < 0.5 && (s.serif > 0.0 || s.bar < s.wall*0.68)
+    let turn = -s.descent*0.26
+    if hook { lower_at(xy(x,turn),mut words) }
+    else {
+        lower_at(xy(x-s.serif,0.0),mut words)
+        if s.serif > 0.0 {
+            lower_at(xy(x-s.serif,s.serif_depth),mut words)
+            lower_at(xy(x,s.serif_depth),mut words)
+        }
     }
     lower_at(xy(x,y-bar),mut words)
     lower_at(xy(0.0,y-bar),mut words)
@@ -384,39 +404,54 @@ priv fn lower_f(s: LatinStyle, mut words: Vec<i32>) {
     lower_at(xy(x,y),mut words)
     lower_at(bend,mut words)
     lower_turn(bend,xy(x,roof),crown,s,mut words)
-    latin_quad(xy(width-(width-stem)*0.15,roof),xy(width,roof-(width-stem)*0.12),mut words)
-    lower_at(xy(width-(width-stem)*0.15,inner.y-(width-stem)*0.08),mut words)
-    latin_quad(xy(inner.x+(width-stem)*0.28,inner.y),inner,mut words)
-    lower_turn(inner,xy(stem,inner.y),xy(stem,y+(inner.y-y)*0.53),s,mut words)
+    let drop = std.num.min(reach*0.13,std.num.min((roof-y)*0.16,roof-inner.y))
+    latin_quad(xy(width-reach*0.15,roof),xy(width,roof-drop),mut words)
+    lower_at(xy(width-reach*0.15,inner.y-drop*0.72),mut words)
+    latin_quad(xy(inner.x+reach*0.28,inner.y),inner,mut words)
+    lower_turn(inner,xy(stem,inner.y),xy(stem,y+(inner.y-y)*0.34),s,mut words)
     lower_at(xy(stem,y),mut words)
     lower_at(xy(xbar,y),mut words)
     lower_at(xy(xbar,y-bar),mut words)
     lower_at(xy(stem,y-bar),mut words)
-    stem_right_foot(stem,0.0,s.serif*0.82,s,mut words)
+    if hook {
+        let floor = -s.descent
+        let toe = x-s.stem*0.80
+        let inside = floor+std.num.min(bar,s.descent*0.42)
+        lower_at(xy(stem,turn),mut words)
+        lower_turn(xy(stem,turn),xy(stem,floor),xy(toe,floor),s,mut words)
+        lower_at(xy(toe,inside),mut words)
+        quarter_controls(quarter(xy(toe,inside),xy(x,inside),xy(x,turn),s.control),0.0,mut words)
+    } else { stem_right_foot(stem,0.0,s.serif*0.82,s,mut words) }
     close_round(mut words)
 }
 
 priv fn lower_t(s: LatinStyle, mut words: Vec<i32>) {
     let y = s.x_height
-    let x = s.stem*0.44
-    let stem = x+s.stem*0.94
-    let w = std.num.max(s.round_width*0.69,stem+s.wall*0.56+39.0)
-    let roof = y+(s.ascender-y)*0.56
-    let bar = s.bar*0.74
+    let w = crossbar_span(s,0.61)
+    let pen = s.stem*0.97
+    // The broadest cells have room for a longer exit turn. Put the
+    // extra width to the right while keeping the crossbar in the cell.
+    let spare = std.num.max(0.0,w-y*0.66)*s.cell_weight
+    let x = (w-pen)*0.33-std.num.min((w-pen)*0.14,spare*0.85)
+    let stem = x+pen
+    let roof = y+(s.ascender-y)*0.60
+    let bar = s.bar*0.88
     let floor = -s.overshoot
     let low = xy(stem+(w-stem)*0.27,floor)
-    let inner = xy(stem+(w-stem)*0.42,floor+bar)
+    let inner = xy(stem+(w-stem)*0.38,floor+bar)
     let bend = xy(stem,y*0.26+bar*0.19)
-    let tip = xy(w,bar*0.12+29.0)
+    let tip = xy(w,floor+bar*0.39)
+    let slope = std.num.clamp(s.serif/s.stem,0.0,0.82)
+    let right = w-(w-stem)*0.055
     lower_at(xy(x,y-bar),mut words)
     lower_at(xy(0.0,y-bar),mut words)
     lower_at(xy(0.0,y),mut words)
     lower_at(xy(x,y),mut words)
-    lower_at(xy(x,roof-(roof-y)*0.36),mut words)
+    lower_at(xy(x,roof-(roof-y)*slope),mut words)
     lower_at(xy(stem,roof),mut words)
     lower_at(xy(stem,y),mut words)
-    lower_at(xy(w-(w-stem)*0.055,y),mut words)
-    lower_at(xy(w-(w-stem)*0.055,y-bar),mut words)
+    lower_at(xy(right,y),mut words)
+    lower_at(xy(right,y-bar),mut words)
     lower_at(xy(stem,y-bar),mut words)
     lower_at(bend,mut words)
     lower_turn(bend,xy(stem,inner.y),inner,s,mut words)
@@ -602,7 +637,7 @@ fn latin_rest(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
         97 => { if single_storey(s) { italic_a(s,mut words) } else { lower_a(s,mut words) } }
         99 => lower_c(s,mut words)
         101 => lower_e(s,mut words)
-        102 => { if s.slanted { italic_f(s,mut words) } else { lower_f(s,mut words) } }
+        102 => lower_f(s,mut words)
         103 => lower_g(s,mut words)
         107 => lower_k(s,mut words)
         115 => lower_s(s,mut words)
