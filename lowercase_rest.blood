@@ -465,37 +465,72 @@ priv fn lower_k(s: LatinStyle, mut words: Vec<i32>) {
     close_round(mut words)
 }
 
+// The v and y share the same diagonal span including room for their
+// terminals. Fit a shared cell before calculating pen widths or joins.
+priv fn diagonal_span(s: LatinStyle, pen: f64) -> f64 {
+    let span = s.diagonal_width*(1.0-s.cell_weight)+(s.cell-2.0*s.bearing)*s.cell_weight
+    std.num.max(std.num.clamp(span,228.0,930.0)*0.92,pen*2.78+29.0)
+}
+
 priv fn lower_y(s: LatinStyle, mut words: Vec<i32>) {
     let h = s.x_height
-    let pen = s.stem*0.66+s.wall*0.12+s.bar*0.12
-    let spread = std.num.max(s.arch_width,s.diagonal_width*0.95)
-    let w = std.num.max((s.arch_width+(spread-s.arch_width)*s.cell_weight)*0.97,pen*2.85+79.0)
-    let outer = edge(w*0.48,-36.0,w,h)
-    let inner = inset(outer,-pen*0.94)
-    let left = edge(w*0.34,0.0,0.0,h)
-    let inside = inset(left,pen)
-    let apex = meet(inner,inside)
-    let join = meet(inner,left)
-    let floor = -s.descent
-    let bar = std.num.min(s.bar*0.86,s.descent*0.55)
-    let bend = at(outer,-s.descent*0.56)
-    let inside_bend = at(inner,std.num.min(-s.descent*0.38,join.y-12.0))
-    let toe = std.num.clamp(inside_bend.x*0.58+w*0.018,w*0.065,w*0.22)
-    let low = xy(toe,floor)
-    let bottom = xy(toe*1.06,floor+bar)
-    let curl = std.num.max(bottom.x,inside_bend.x-(inside_bend.y-bottom.y)*outer.slope)
+    let pen = s.stem*0.74+s.bar*0.23
+    let w = diagonal_span(s,pen)
+    // Let the rising arm take the lighter stroke of a contrast face.
+    // These are horizontal cuts, so the baseline intersection can be
+    // fixed before constructing the two parallel sides of each stroke.
+    let fall = std.num.min(s.stem*0.87+s.wall*0.11,w*0.32)
+    let rise = std.num.clamp(s.bar*1.12,fall*0.47,fall*0.97)
+    let reach = std.num.min(s.serif*0.78,(w-fall-rise)*0.21)
+    let serif = reach >= 9.0 && s.serif_depth >= 6.0
+    let foot = if serif { reach } else { 0.0 }
+    let shelf = if serif { h-s.serif_depth } else { h }
+    let join = xy(w*0.50-rise*0.51,0.0)
+    let outside = edge(join.x+rise,0.0,w-foot,shelf)
+    let inside = Edge { base: join.x, slope: outside.slope }
+    let left = edge(join.x+fall,0.0,foot+fall,shelf)
+    let apex = meet(inside,left)
+    let a = at(left,shelf)
+    let b = at(inside,shelf)
+    let lip = std.num.min(foot*0.66,(b.x-a.x)*0.30)
     lower_at(xy(0.0,h),mut words)
-    lower_at(at(inside,h),mut words)
+    if serif {
+        lower_at(xy(a.x+lip,h),mut words)
+        lower_at(xy(a.x+lip,shelf),mut words)
+    }
+    lower_at(a,mut words)
     lower_at(apex,mut words)
-    lower_at(at(inner,h),mut words)
+    lower_at(b,mut words)
+    if serif {
+        lower_at(xy(b.x-lip,shelf),mut words)
+        lower_at(xy(b.x-lip,h),mut words)
+    }
     lower_at(xy(w,h),mut words)
+    if serif {
+        lower_at(xy(w,shelf),mut words)
+        lower_at(xy(w-foot,shelf),mut words)
+    }
+
+    // Continue the right arm through the baseline. Both curves leave
+    // their diagonals tangentially and reach the toe horizontally.
+    let floor = -s.descent
+    let bar = std.num.min(s.bar*0.88,s.descent*0.54)
+    let bend = at(outside,floor*0.46)
+    let inner = at(inside,floor*0.24)
+    let end = at(inside,floor+bar)
+    let toe = std.num.min(w*0.19,end.x*0.68)
+    let tip = toe*0.33
     lower_at(bend,mut words)
-    latin_quad(xy(bend.x-(s.descent*0.44)*outer.slope,floor),low,mut words)
-    latin_quad(xy(toe*0.37,floor),xy(0.0,floor+bar*0.46),mut words)
-    lower_at(xy(toe*0.28,floor+bar*1.20),mut words)
-    latin_quad(xy(toe*0.62,bottom.y),bottom,mut words)
-    latin_quad(xy(curl,bottom.y),inside_bend,mut words)
+    latin_quad(at(outside,floor),xy(toe,floor),mut words)
+    latin_quad(xy(tip,floor),xy(0.0,floor+bar*0.28),mut words)
+    lower_at(xy(tip*0.54,floor+bar*1.14),mut words)
+    latin_quad(xy(tip*1.48,floor+bar),xy(toe,floor+bar),mut words)
+    latin_quad(end,inner,mut words)
     lower_at(join,mut words)
+    if serif {
+        lower_at(xy(foot,shelf),mut words)
+        lower_at(xy(0.0,shelf),mut words)
+    }
     close_round(mut words)
 }
 
@@ -508,12 +543,7 @@ priv fn lower_diagonal(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>
             std.num.max(span,pen*4.85+18.0)
         }
         122 => std.num.max(s.arch_width*0.86,pen*2.35+40.0)
-        _ => {
-            // The diagonals retain the full capital span, including room
-            // for the donor terminals. They still fit the inferred cell.
-            let span = s.diagonal_width*(1.0-s.cell_weight)+(s.cell-2.0*s.bearing)*s.cell_weight
-            std.num.max(std.num.clamp(span,228.0,930.0)*0.92,pen*2.78+29.0)
-        }
+        _ => diagonal_span(s,pen)
     }
     let at = words.len()
     let contours: u32 = 0

@@ -132,3 +132,47 @@ test "the cursive counter clears a narrow outer bowl at high contrast" {
         for cp in [97i32,103,229] { test_latin_contours(cp,style) }
     }
 }
+
+test "y and v share a diagonal span and y keeps a centred baseline join" {
+    let style = LatinStyle { diagonal_width: 540.0, arch_width: 360.0 }
+    for cell in [0.0f64,1.0] {
+        style.cell_weight = cell
+        style.cell = 515.0
+        let v: Vec<i32> = []
+        let y: Vec<i32> = []
+        latin_rest(118,[],style,mut v)
+        latin_rest(121,[],style,mut y)
+        assert v[1] == y[1]
+        let cut = latin_scan(y,0.0,false)
+        assert cut.count == 2 && std.f64.abs(cut.left+cut.right-y[1].to_f64()) <= 4.0
+        let arms = latin_scan(y,style.x_height*0.80,false)
+        assert arms.count == 4 && arms.previous > arms.next
+        assert std.f64.abs(arms.right-arms.previous-(cut.right-cut.left)) <= 2.0
+    }
+}
+
+test "y carries measured terminals and a finer rising stroke through the descender" {
+    let style = LatinStyle { stem: 110.0, wall: 118.0, bar: 39.0, diagonal_width: 610.0,
+                             serif: 70.0, serif_depth: 32.0 }
+    let y: Vec<i32> = []
+    latin_rest(121,[],style,mut y)
+    let top = latin_scan(y,style.x_height-4.0,false)
+    let arms = latin_scan(y,style.x_height-55.0,false)
+    assert arms.count == 4 && top.count == 4
+    assert top.left < arms.left && top.right > arms.right
+    assert arms.next-arms.left > (arms.right-arms.previous)*1.5
+    for height in [326.0f64,570.0] {
+        for span in [228.0f64,930.0] {
+            for stem in [22.0f64,235.0] {
+                for bar in [0.25f64,0.96] {
+                    let s = LatinStyle { x_height: height, diagonal_width: span, stem: stem,
+                        wall: stem, bar: stem*bar, descent: 180.0 }
+                    test_latin_contours(121,s)
+                    s.serif = stem*0.65
+                    s.serif_depth = stem*0.34
+                    test_latin_contours(121,s)
+                }
+            }
+        }
+    }
+}
