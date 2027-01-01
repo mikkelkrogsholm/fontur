@@ -88,3 +88,16 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   marks and the fixed join. Capitals and extras improve on 00 in
   20/20 designs. Lowercase improves in 19/20. FreeSansOblique still
   trails the frozen version by 4.8 points.
+  The subsequent family check identified one weight tie for Ø in a
+  slanted serif. Three adjacent points coincide where the slash meets
+  a quadratic split. Hold 13 from selection pending the weight fix.
+* 14 takes crossbar evidence from R. E and H improve, C loses three
+  points. Keep the crossbars. The capital goal is met at 76.245%.
+  Quantizing slash cuts within one unit of the split removes a
+  zero-length segment in Ø. All 100 weight exports pass with strict
+  increases in ink. Full QA passes, including 80 extreme exports, 34
+  presets, the 1,220 joins and project and outline round trips in
+  Chromium, Firefox and WebKit. Offline samples match the library.
+* 15 applies O compression to figures, adjusts the hyphen and restores
+  the earlier C aperture. Capitals reach 76.398% and extras 69.141%.
+  Lowercase remains at 59.6365%. Keep. 100 weights and 80 settings pass.
