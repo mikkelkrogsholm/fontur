@@ -1,0 +1,48 @@
+namespace fontur
+
+test "guide prioritizes independent features and remaining editable bases" {
+    let available: Vec<u32> = []
+    for cp in 97u32..123 {
+        if cp != 110 && cp != 111 { available.push(cp) }
+    }
+    assert next_drawing(available) == 118
+    available.push(111)
+    assert next_drawing(available) == 111
+    available.push(110)
+    assert next_drawing(available) == 110
+    assert next_drawing([65u32,241,0]) == 0
+    assert next_drawing([118u32,119,120,121,110]) == 110
+    assert next_drawing([111u32,98,100,112,113,99,110]) == 111
+}
+
+test "related changes require visible evidence and never overwrite protected drawings" {
+    let packet: Vec<i32> = []
+    let style = LatinStyle {}
+    for cp in [110i32,109,104,114,117,111] { latin_lowercase(cp,style,mut packet) }
+    let index = latin_records(packet)
+    let protected_at = index[104]-1
+    packet[protected_at+3] = 0
+    let original = latin_record(packet,index,110)
+    let draft: Vec<i32> = []
+    latin_lowercase(110,LatinStyle { arch_width: 540.0 },mut draft)
+    let available = [110u32,109,104,114,111,241]
+    let out = Vec.filled<i32>(packet.len(),0)
+    assert related_drawings(packet,original,available,mut out) == 0
+    assert related_drawings(packet,draft,[109u32],mut out) == 0
+    assert related_drawings(packet,draft[0..8],available,mut out) == 0
+    assert related_drawings(packet,draft,available,mut out[0..10]) == 0
+    assert out[0] == 0
+    let count = related_drawings(packet,draft,available,mut out).to_u64()
+    let changed = latin_records(out[0..count])
+    assert !changed.is_empty()
+    assert changed[110] == 0 && changed[111] == 0 && changed[104] == 0 && changed[117] == 0
+    for cp in [109u64,114] {
+        let before = latin_record(packet,index,cp)
+        let after = latin_record(out,changed,cp)
+        assert before.len() == after.len() && after[1] > before[1]
+        assert latin_bounds(before).left == latin_bounds(after).left
+        for i in 0..before[2].to_u64() {
+            assert before[5+3*i] == after[5+3*i] && before[6+3*i] == after[6+3*i]
+        }
+    }
+}

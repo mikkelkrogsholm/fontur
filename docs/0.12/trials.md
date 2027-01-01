@@ -188,35 +188,44 @@ See [individual results](results.md). Reference fonts and proofs stay local.
 * 30 fits y to v and widens w. Reject. The gain for slanted Narrow y
   (+19 points) comes with a loss on slanted Serif w (−16). The mean
   falls from 64.791% to 64.776%. Restore 29.
+* 31 separates the contribution of the feet from upper lift. Keep
+  provisionally. The mean is 64.979%, below target. Slab loses 3.1
+  points while upright Serif gains 1.9 and slanted Display gains 2.1.
+* 32 preserves the wider upright slab body and avoids applying the
+  italic contraction twice. Keep. Slab recovers 3.1 points, and the two
+  italic serif designs recover 0.8–0.9 points. All four thresholds
+  pass on six drawings alone. All 84 Blood tests, 100 weight exports,
+  80 settings, 34 presets, 1,220 joins, offline packaging, project
+  migration and the three browser suites pass.
 
 ## Current selection
 
-Trial 29 (`9b47052`) is the local workshop. There have been 28 distinct
+Trial 32 (`31ca44b`) is the local workshop. There have been 30 distinct
 candidates, two repeat builds and the baseline. The supplied path
 and advance checks pass on every trial.
 
-| Measure | 0124c65 | Trial 29 | Target |
+| Measure | 0124c65 | Trial 32 | Target |
 | --- | ---: | ---: | ---: |
 | Withheld capitals | 71.7625% | 76.398% | 76% |
-| Lowercase | 53.4555% | 64.791% | 65% |
+| Lowercase | 53.4555% | 65.223% | 65% |
 | Extras | 63.1525% | 70.0565% | 70% |
 | Compact export at 448 px | 99.857% | 99.8605% | 99.85% |
 | Compact points | 1103.55 | 1102.75 | |
 | Compact SVG bytes | 13087.4 | 13149.6 | |
 | Compact TTF bytes | 5514.6 | 5513.4 | |
 | Latin points | 9981.25 | 9978.9 | |
-| Latin SVG bytes | 105622 | 105859.7 | |
-| Latin TTF bytes | 39961.8 | 40004.6 | |
+| Latin SVG bytes | 105622 | 105849.95 | |
+| Latin TTF bytes | 39961.8 | 40004.4 | |
 
-The compact targets are met. Lowercase remains 0.209 percentage
-points below target. Any future guided results must be reported
+All four targets are met. Lowercase is 0.223 percentage
+points above target. Any future guided results must be reported
 separately from this KONTUR-only benchmark.
 
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..30}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..32}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..30}`
+are included for reproducibility. `python3 tests/originals012.py {00..32}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,

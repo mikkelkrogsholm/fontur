@@ -1,0 +1,145 @@
+namespace fontur
+
+// Primary construction families. A hybrid only borrows part of the
+// measured change. Count base letters once, independent of accent coverage.
+priv fn guide_family(cp: u32) -> u32 {
+    match cp {
+        104 | 109 | 110 | 114 | 117 => 110
+        98 | 99 | 100 | 101 | 111 | 112 | 113 | 248 => 111
+        118 | 119 | 120 | 121 => 118
+        105 | 106 | 108 => 105
+        102 | 116 => 102
+        97 | 103 => 97
+        _ => cp
+    }
+}
+
+priv fn guide_base(cp: u32) -> u32 {
+    if cp == 229 { return 97 }
+    if cp >= 192 && cp <= 0x021b {
+        for accent in latin_accents() {
+            if accent.code == cp.to_u64() { return accent.base.to_u32() }
+        }
+    }
+    cp
+}
+
+// n shows stem, shoulder and x-height together. The paired curves of
+// o and the two diagonals of v provide independent measures of contrast.
+// Reward a clean exemplar, then favour families with more editable uses.
+priv fn guide_features(cp: u32) -> u32 {
+    match cp {
+        110 => 3
+        111 | 118 => 2
+        _ => 1
+    }
+}
+
+// available is the host's set of generated, unlocked, unrevised drawings.
+@export("ft_next")
+pub fn next_drawing(available: [u32]) -> u32 {
+    if available.len() > LATIN_MAX_DRAWINGS { return 0 }
+    let eligible = Vec.filled<bool>(123,false)
+    for cp in available {
+        if cp >= 97 && cp <= 122 { eligible[cp.to_u64()] = true }
+    }
+    let best = 0u32
+    let score = 0u32
+    for cp in 97u32..123 {
+        if !eligible[cp.to_u64()] { continue }
+        let family = guide_family(cp)
+        let rank = guide_features(cp)*4
+        for other in 97u32..123 {
+            if other != cp && eligible[other.to_u64()] && guide_family(other) == family { rank += 1 }
+        }
+        if rank > score {
+            score = rank
+            best = cp
+        }
+    }
+    best
+}
+
+priv fn guide_span(record: [i32], slope: f64) -> LatinSpan {
+    let span = LatinSpan {}
+    for i in 0..record[2].to_u64() {
+        let j = 4+3*i
+        let x = record[j].to_f64()-slope*record[j+1].to_f64()
+        if i == 0 || x < span.left { span.left = x }
+        if i == 0 || x > span.right { span.right = x }
+    }
+    span
+}
+
+// Work in the upright frame, then restore shear without touching y,
+// contour flags or the original side bearings.
+priv fn guided_record(record: [i32], slope: f64, change: f64, mut result: Vec<i32>) {
+    if record[2] > 2048 { return }
+    let bounds = latin_bounds(record)
+    let span = guide_span(record,slope)
+    let width = span.right-span.left
+    if width < 8.0 { return }
+    let adjusted = Vec.filled<i32>(record.len(),0)
+    for i in 0..record.len() { adjusted[i] = record[i] }
+    for i in 0..record[2].to_u64() {
+        let j = 4+3*i
+        let x = record[j].to_f64()
+        let offset = x-slope*record[j+1].to_f64()-span.left
+        let delta = offset*change
+        adjusted[j] += (if delta < 0.0 { delta-0.5 } else { delta+0.5 }).to_i32()
+    }
+    let next = latin_bounds(adjusted)
+    let pad = (bounds.left-next.left).to_i32()
+    let extra = (next.right-bounds.right).to_i32()+pad
+    if extra == 0 { return }
+    for i in 0..record[2].to_u64() { adjusted[4+3*i] += pad }
+    adjusted[1] += extra
+    if latin_record_end(adjusted,0) != adjusted.len() || !safe_weight(adjusted) { return }
+    for word in adjusted { result.push(word) }
+}
+
+// The draft is one fitted drawing, included in available but never in
+// the result. Return a packet of proposals only, without mutating inputs.
+@export("ft_related")
+pub fn related_drawings(packet: [i32], draft: [i32], available: [u32], mut out: [i32]) -> u32 {
+    if available.is_empty() || available.len() > LATIN_MAX_DRAWINGS ||
+       draft.is_empty() || latin_record_end(draft,0) != draft.len() ||
+       draft[0] < 97 || draft[0] > 122 { return 0 }
+    let index = latin_records(packet)
+    if index.is_empty() { return 0 }
+    let allowed = Vec.filled<bool>(LATIN_CODE_LIMIT,false)
+    for code in available {
+        if code.to_u64() >= LATIN_CODE_LIMIT { return 0 }
+        allowed[code.to_u64()] = true
+    }
+    let cp = draft[0].to_u32()
+    let original = latin_record(packet,index,cp.to_u64())
+    if !allowed[cp.to_u64()] || original.is_empty() || original[3] != 1 { return 0 }
+    let slope = packet_slant(packet,index)
+    let before = guide_span(original,slope)
+    let after = guide_span(draft,slope)
+    let width = before.right-before.left
+    let drawn = after.right-after.left
+    if width < 8.0 || drawn < 8.0 || std.f64.abs(drawn-width) < std.num.max(2.0,width*0.01) { return 0 }
+    let change = std.num.clamp(drawn/width-1.0,-0.16,0.16)
+    let result: Vec<i32> = []
+    let at = 0u64
+    while at < packet.len() {
+        let code = packet[at].to_u32()
+        let end = at+4+packet[at+2].to_u64()*3
+        if code != cp && allowed[code.to_u64()] && packet[at+3] == 1 {
+            let base = guide_base(code)
+            if guide_family(base) == guide_family(cp) && allowed[base.to_u64()] {
+                let donor = latin_record(packet,index,base.to_u64())
+                if !donor.is_empty() && donor[3] == 1 {
+                    let strength = if base == cp { 1.0 } else if base == 114 || base == 103 { 0.40 } else { 0.72 }
+                    guided_record(packet[at..end],slope,change*strength,mut result)
+                }
+            }
+        }
+        at = end
+    }
+    if result.len() > out.len() { return 0 }
+    for i in 0..result.len() { out[i] = result[i] }
+    result.len().to_u32()
+}
