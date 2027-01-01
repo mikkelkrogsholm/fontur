@@ -107,7 +107,7 @@ priv fn sheet_records(drawing: struktur.Drawing, codes: [u32], opts: [u32], nonz
            cap-(shape.bottom-top)*scale < -180.49 { fail .Coordinate }
         location = [shape.drawing,3]
         let size = write_outline(shape.points,shape.code.to_i32(),advance,scale,
-                                 shape.left,top,gap,cap,mut record)
+                                 shape.left,top,gap,cap,.Outline,mut record)
         if size == 0 { fail .Contour }
         location = [shape.drawing,4]
         sheet_winding(mut record[4..size.to_u64()],nonzero)?

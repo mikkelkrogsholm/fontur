@@ -43,7 +43,7 @@ function brushInk(strokes,width,mode){
 }
 function fitBrush(points,base){
   const {e,buffer}=runtime(),out=buffer(new Int32Array(6148));
-  const n=e.ft_outline(...buffer(points),...buffer(new Int32Array(base)),...out);
+  const n=e.ft_ink_outline(...buffer(points),...buffer(new Int32Array(base)),...out);
   if(!n)throw Error('The contours touch or collapse on the font grid. Adjust the pen size or redraw.');
   return new Int32Array(e.memory.buffer,out[0],n).slice();
 }

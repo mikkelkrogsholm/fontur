@@ -9,7 +9,7 @@ function fitOutline(text,base){
   const baseBuffer=buffer(new Int32Array(base));
   const strokes=root.hasAttribute('stroke')||root.querySelector('[stroke]');
   const {src,evenodd}=strokes?{src:readPenOutline(root,host)}:readFilledOutline(root,ns,invalid,host);
-  const len=strokes?e.ft_outline(src.byteOffset,src.length,...baseBuffer,...out):
+  const len=strokes?e.ft_ink_outline(src.byteOffset,src.length,...baseBuffer,...out):
     e.ft_filled_outline(src.byteOffset,src.length,...baseBuffer,+evenodd,...out);
   if(!len)throw Error('Check for touching or collapsed contours, excessive width or more than 2,048 fitted points.');
   return new Int32Array(e.memory.buffer,out[0],len).slice();
