@@ -29,4 +29,5 @@ score mixed vector-012 & e=$!
 failed=0
 for job in "$a" "$b" "$c" "$e";do wait "$job" || failed=1;done
 if [[ $failed == 0 ]]; then python3 tests/report012.py "$1" | tee "$d/report.log";fi
+if [[ $failed == 0 ]]; then python3 tests/originals012.py "$1";fi
 exit "$failed"

@@ -120,3 +120,17 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   The test saves a supplied lock, a generated lock and an accepted pen
   edit on 00, reopens on 18, saves again and compares paths, advances
   and provenance after the second load.
+* 19 fits 2, 5, 6 and 9 to the structure of R. All 20 extra scores
+  improve against 18, reaching 69.888% with no additional points.
+  Retain. 100 weights and 80 settings pass.
+
+## Reproduction and safeguards
+
+Use `python3 tests/ledger012.py {00..19}` to refresh the measured rows
+from the local run directories. The two repeated builds (02 and 09)
+are included for reproducibility. `python3 tests/originals012.py {00..19}`
+checks the exact six supplied packet records, including advances, in all
+twenty designs against 00. Every comparison passed. On the current
+build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
+offline, migration and arch checks. It asserts the HTML, Wasm and ZIP
+remain unchanged for the duration.
