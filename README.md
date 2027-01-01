@@ -63,10 +63,14 @@ Display, Slab and Relay are editable examples based on three drawings of **KONTU
 
 Choose **Open SVG alphabet** under **Source lettering** and try the [46-character Display sheet](examples/display-alphabet.svg). The workshop reads its labels, keeps all 46 drawings and constructs the remaining characters when **Full Latin** is on. For a smaller starting point, open [these six letters](examples/kontur.svg) with the same button and type **KONTUR**.
 
-- Arrange one row on a common baseline, with one filled path per glyph. Keep dots, holes and accents in the same path. Rectangles, circles and ellipses also count as individual shapes. Groups can carry nested transforms.
+- Arrange one row on a common baseline, with one solid shape per glyph. Keep dots, holes and accents in the same closed path. Polygons, rectangles, circles and ellipses also count as individual shapes. Groups can carry nested transforms.
 - Label shapes in **SVG document order**. An SVG root `aria-label` with the right number of characters pre-fills the field. Check the order before exporting. Use `_` to skip, and `-` for a literal hyphen. The first occurrence wins.
 - Supported labels are A–Z, ÆØÅ, digits and `.,:-!?@`. Supply up to 64 shapes in a UTF-8 SVG up to 1 MiB. Fontur fits up to 2,048 points per drawing. Use one fill rule throughout, with opposite winding for nonzero holes. Outline text and strokes and remove backgrounds, styles, masks and external references.
 - Struktur reads the vector geometry. Fontur fits it to the font grid, preserving relative vertical positions and applying the workshop's side bearings. It can reduce the whole row to fit long descenders. SVG page spacing and colors are discarded. Geometry that fails validation stays in vector mode. There is no automatic tracing fallback.
+
+Try [MOW](examples/reused-outlines.svg) to see how one polygon draws both M and W. The second instance turns the M upside down. Place each reusable shape directly inside `defs` with a unique ID. Refer to it later with `<use href="#angular" x="0"/>`. Only visible instances and ordinary shapes consume labels. The shape’s own transform applies first, followed by the instance’s x and y offsets, its transform and its enclosing groups. An explicit fill rule on a definition takes precedence over the instance’s inherited rule. All visible glyphs must share the same effective rule.
+
+Use only local references to earlier definitions. Linked files, nested references, strokes, CSS, lines and polylines are unsupported. For optional slant estimation, a path or polygon needs an explicit transform or a `use` placement with x, y or a transform. If the row lacks reliable local origins, Fontur uses the ordinary outline measurements. The original drawing and its labels remain in the project.
 
 When given just **KONTUR**, the vector engine uses the spacing of N for H and the upper bowl of R for P. It scored **73.18%** overlap on the other 20 capitals, ahead of the image engine's **71.38%** across ten designs. The image engine retains a small lead on lowercase and extra characters. [See the paired results and five additional fonts](docs/vector-inference/trials.md).
 
@@ -80,7 +84,7 @@ Type one label per shape, left to right. Fontur accepts **A–Z, Æ, Ø, Å and 
 
 ### Replace one glyph
 
-For a single vector glyph, open **Review letters** or **Review glyphs**, select a letter and choose **Import SVG outline**. Try the [slanted D](examples/struktur-d.svg) on an unlocked, generated D. **Accept** replaces that drawing. **Keep as alternate** saves a variation. [Struktur 0.9](https://github.com/mikkelkrogsholm/struktur/tree/v0.9.0) reads the path and its transforms directly, without a pixel grid.
+For a single vector glyph, open **Review letters** or **Review glyphs**, select a letter and choose **Import SVG outline**. Try the [slanted D](examples/struktur-d.svg) on an unlocked, generated D. **Accept** replaces that drawing. **Keep as alternate** saves a variation. [Struktur 0.10](https://github.com/mikkelkrogsholm/struktur/tree/v0.10.0) reads the path and its transforms directly, without a pixel grid.
 
 Use one solid filled path with closed contours. Wind holes in the opposite direction. Arcs, smooth curves and nested group transforms work. Convert strokes to outlines and remove styles first. Fontur fits curves to TrueType quadratics and rejects touching or collapsed contours. See the [ten-design checks](docs/struktur-0.9/trials.md).
 

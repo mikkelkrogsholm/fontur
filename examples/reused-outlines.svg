@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="MOW" viewBox="0 0 344 136">
+  <title>One angular outline for M and W</title>
+  <defs>
+    <polygon id="angular" points="0,100 0,0 20,0 46,48 72,0 92,0 92,100 72,100 72,35 46,82 20,35 20,100"/>
+  </defs>
+  <g transform="translate(16 18)">
+    <use href="#angular" x="0"/>
+    <path transform="translate(110)" d="M46 0C77 0 92 19 92 50S77 100 46 100S0 81 0 50S15 0 46 0ZM46 18C28 18 21 29 21 50S28 82 46 82S71 71 71 50S64 18 46 18Z"/>
+    <use href="#angular" transform="translate(220 100) scale(1 -1)"/>
+  </g>
+</svg>

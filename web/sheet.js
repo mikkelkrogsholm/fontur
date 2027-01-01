@@ -30,27 +30,45 @@ function readSheet(url){
   const attrs=new Map([
     ['svg',['xmlns','viewBox','width','height','version','role','aria-label','preserveAspectRatio']],
     ['g',[]],['path',['d']],['rect',['x','y','width','height','rx','ry']],
-    ['circle',['cx','cy','r']],['ellipse',['cx','cy','rx','ry']]
+    ['circle',['cx','cy','r']],['ellipse',['cx','cy','rx','ry']],['polygon',['points']],
+    ['defs',[]],['use',['href','x','y']]
   ]);
   if(root.tagName!=='svg')invalid();
-  let count=0,rule;
+  const definitions=new Map(),origins=new Set();
+  let count=0,rule,placed=true;
   function check(el,depth,inherited='nonzero'){
     const tag=el.tagName;
     if(depth>64||el.namespaceURI!=='http://www.w3.org/2000/svg')invalid();
-    if((tag==='title'||tag==='desc')&&!el.children.length){el.remove();return}
+    if((tag==='title'||tag==='desc')&&!el.children.length&&!el.attributes.length){el.remove();return}
     if(!attrs.has(tag)||(tag==='svg'&&depth))invalid();
-    const fillRule=el.getAttribute('fill-rule')??inherited;
-    if(tag!=='svg'&&tag!=='g'){
-      if(el.children.length||++count>64)invalid();
-      if(rule&&rule!==fillRule)throw Error('Use a single fill rule for all letters in the sheet.');
-      rule=fillRule;
-    }
     for(const a of el.attributes){
       if(a.name==='fill'&&/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|black|white|currentColor)$/i.test(a.value))continue;
       if(a.name==='fill-rule'&&['nonzero','evenodd'].includes(a.value))continue;
       if(!['id','transform'].includes(a.name)&&!attrs.get(tag).includes(a.name))invalid();
     }
-    for(const child of [...el.children])check(child,depth+1,fillRule);
+    const fillRule=el.getAttribute('fill-rule')??inherited;
+    const container=tag==='svg'||tag==='g'||tag==='defs';
+    if(el.parentElement?.tagName==='defs'){
+      if(container||tag==='use'||el.children.length||!el.id||definitions.has('#'+el.id))invalid();
+      definitions.set('#'+el.id,el);
+      return;
+    }
+    if(container){
+      for(const child of [...el.children])check(child,depth+1,fillRule);
+      return;
+    }
+    if(el.children.length||++count>64)invalid();
+    // Only an earlier local definition can supply geometry. Its explicit
+    // fill rule takes precedence over the rule inherited from the use.
+    const target=tag==='use'?definitions.get(el.getAttribute('href')):el;
+    if(!target)invalid();
+    const effective=target.getAttribute('fill-rule')??fillRule;
+    if(rule&&rule!==effective)throw Error('Use a single fill rule for all letters in the sheet.');
+    rule=effective;
+    if((target.tagName==='path'||target.tagName==='polygon')&&
+       (el.hasAttribute('transform')||tag==='use'&&(el.hasAttribute('x')||el.hasAttribute('y')))){
+      origins.add(target);
+    }else placed=false;
   }
   check(root,0);
   if(!count||root.textContent.trim())invalid();
@@ -64,11 +82,20 @@ function readSheet(url){
   // Prefix a separate copy with a local coordinate marker. The original
   // document and the exported shapes never include these points.
   let probe;
-  const paths=root.querySelectorAll('path[transform]');
-  if(paths.length===count){
-    const copy=root.cloneNode(true);
-    for(const path of copy.querySelectorAll('path'))path.setAttribute('d','M0 0H1V1Z '+path.getAttribute('d'));
-    const bytes=new TextEncoder().encode(new XMLSerializer().serializeToString(copy));
+  if(placed){
+    // The full sheet is already serialized. Change only this detached
+    // probe, marking each definition once before Struktur expands uses.
+    for(const target of origins){
+      let path=target;
+      if(target.tagName==='polygon'){
+        path=root.ownerDocument.createElementNS(root.namespaceURI,'path');
+        for(const key of ['id','transform'])if(target.hasAttribute(key))path.setAttribute(key,target.getAttribute(key));
+        path.setAttribute('d','M'+target.getAttribute('points')+'Z');
+        target.replaceWith(path);
+      }
+      path.setAttribute('d','M0 0H1V1Z '+path.getAttribute('d'));
+    }
+    const bytes=new TextEncoder().encode(new XMLSerializer().serializeToString(root));
     if(bytes.length<=sheetLimit)probe=bytes;
   }
   return {url,sheet:{data,count,labels,evenodd,probe}};
