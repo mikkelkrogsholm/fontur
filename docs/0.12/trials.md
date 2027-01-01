@@ -148,26 +148,33 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   points but the slab loses 3.2 and one bold italic serif loses 2.7.
   All 80 stress exports pass. Restore 22.
 
+* 24 uses one bowl span for b, d, p and q and narrows e to allow
+  for its beam. Keep. The mean gain is 0.0745 points. Upright Serif e
+  gains 16 points and slanted Mono b gains 20. Slab loses one point
+  overall. No point-count change. Strict geometry passes on 20 designs,
+  80 slider combinations, 34 presets and 100 weight exports. Offline,
+  migration, joins and the three browser suites pass.
+
 ## Current selection
 
-Trial 22 (`c2d265b`) is the local workshop. Twenty-one distinct
+Trial 24 (`4fb3d8a`) is the local workshop. Twenty-two distinct
 candidates were measured, plus two repeat builds and the baseline.
 The supplied path and advance checks pass on every trial.
 
-| Measure | 0124c65 | Trial 22 | Target |
+| Measure | 0124c65 | Trial 24 | Target |
 | --- | ---: | ---: | ---: |
 | Withheld capitals | 71.7625% | 76.398% | 76% |
-| Lowercase | 53.4555% | 61.549% | 65% |
+| Lowercase | 53.4555% | 61.6235% | 65% |
 | Extras | 63.1525% | 70.0565% | 70% |
 | Compact export at 448 px | 99.857% | 99.8605% | 99.85% |
 | Compact points | 1103.55 | 1102.75 | |
 | Compact SVG bytes | 13087.4 | 13149.6 | |
 | Compact TTF bytes | 5514.6 | 5513.4 | |
 | Latin points | 9981.25 | 9978.9 | |
-| Latin SVG bytes | 105622 | 105878.9 | |
-| Latin TTF bytes | 39961.8 | 40005 | |
+| Latin SVG bytes | 105622 | 105876.7 | |
+| Latin TTF bytes | 39961.8 | 40002.4 | |
 
-The compact targets are met. Lowercase remains 3.451 percentage
+The compact targets are met. Lowercase remains 3.3765 percentage
 points below target. The one regression against the original lowercase
 scores is FreeSansOblique (−2.50 points). The source geometry cannot
 uniquely specify the bearings or the construction of a missing lowercase
@@ -176,9 +183,9 @@ KONTUR-only benchmark.
 
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..23}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..24}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..23}`
+are included for reproducibility. `python3 tests/originals012.py {00..24}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
