@@ -325,6 +325,11 @@ fn latin_reflect(start: u64, width: f64, turn: bool, height: f64, mut words: Vec
 
 @export("ft_latin")
 pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
+    expand_sheet_latin(words,[],[],mut out)
+}
+
+@export("ft_latin_sheet")
+pub fn expand_sheet_latin(words: [i32], probe: [u8], codes: [u32], mut out: [i32]) -> u32 {
     if out.len() < words.len() { return 0 }
     let index = latin_records(words)
     if index.len() == 0 { return 0 }
@@ -333,15 +338,16 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
         let neutral = Vec.filled<i32>(words.len(),0)
         for i in 0..words.len() { neutral[i] = words[i] }
         if !shear_records(mut neutral,-slope) { return 0 }
-        let n = latin_construct(neutral,index,slope,mut out).to_u64()
+        let hint = sheet_origin_hint(probe,codes,slope)
+        let n = latin_construct(neutral,index,slope,hint,mut out).to_u64()
         if n < words.len() { return 0 }
         for i in 0..words.len() { out[i] = words[i] }
         return n.to_u32()
     }
-    latin_construct(words,index,0.0,mut out)
+    latin_construct(words,index,0.0,0.0,mut out)
 }
 
-priv fn latin_construct(words: [i32], index: [u64], slope: f64, mut out: [i32]) -> u32 {
+priv fn latin_construct(words: [i32], index: [u64], slope: f64, hint: f64, mut out: [i32]) -> u32 {
     let style = estimate_style(words,index,slope > 0.0)
     let result: Vec<i32> = []
     for value in words { result.push(value) }
@@ -362,7 +368,7 @@ priv fn latin_construct(words: [i32], index: [u64], slope: f64, mut out: [i32]) 
     if result.len() > out.len() || latin_records(result).len() == 0 { return 0 }
     for i in 0..result.len() { out[i] = result[i] }
     if slope > 0.0 {
-        let pivot = (style.x_height*slope*0.5+0.5).to_i32()
+        let pivot = (style.x_height*slope*0.5*(1.0-hint)+0.5).to_i32()
         if !shear_frame(mut out[words.len()..result.len()],slope,pivot) { return 0 }
     }
     result.len().to_u32()

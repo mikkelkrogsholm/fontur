@@ -1,0 +1,17 @@
+namespace fontur
+
+test "origin support requires both the round and beam plus agreeing stem bearings" {
+    assert origin_support(100.0,0.2,[5.0,5.0,5.0],20.0,18.0) > 0.99
+    assert origin_support(100.0,0.2,[5.0,5.0,5.0],20.0,8.0) == 0.0
+    assert origin_support(100.0,0.2,[5.0,5.0,5.0],9.0,18.0) == 0.0
+    assert origin_support(100.0,0.2,[5.0,5.0,17.0],20.0,18.0) == 0.0
+    assert origin_support(100.0,0.2,[15.0,15.0,15.0],15.0,15.0) == 0.0
+}
+
+test "Struktur recovers local axes in a transformed row and rejects missing or invalid markers" {
+    let source = std.bytes.of_str(r"<svg><g transform='translate(0 120) scale(1 -1)'><path transform='translate(0 0)' d='M0 0H1V1Z M5 0H15L35 100H25Z'/><path transform='translate(110 0)' d='M0 0H1V1Z M18 0H68L88 100H38Z'/><path transform='translate(230 0)' d='M0 0H1V1Z M5 0H15L35 100H25Z'/><path transform='translate(340 0)' d='M0 0H1V1Z M22 100H88L86 90H60L42 0H32L50 90H20Z'/><path transform='translate(450 0)' d='M0 0H1V1Z M5 0H15L35 100H25Z'/></g></svg>")
+    assert sheet_origin_hint(source,[75,79,78,84,82],0.2) > 0.99
+    assert sheet_origin_hint(source,[75,79,78,84,75],0.2) == 0.0
+    assert sheet_origin_hint(source,[75,79,78,84],0.2) == 0.0
+    assert sheet_origin_hint([0xffu8],[75,79,78,84,82],0.2) == 0.0
+}

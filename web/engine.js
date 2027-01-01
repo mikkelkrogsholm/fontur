@@ -30,13 +30,18 @@ function buildGlyphs(ink,w,boxes,labels,options){
   const packet = new Int32Array(e.memory.buffer,words[0],len).slice();
   return {packet, glyphs:unpack(packet)};
 }
+// Origin evidence belongs to one immutable snapshot of the sheet.
+const sheetOrigins=new WeakMap();
 function expandLatin(packet){
   if(!(packet instanceof Int32Array) || !packet.length || packet.length>1200000){
     throw Error('Invalid Latin glyph packet.');
   }
   const {e,buffer}=runtime();
   const result=buffer(new Int32Array(Math.min(1200000,packet.length+600000)));
-  const len=e.ft_latin(...buffer(packet),...result);
+  const hint=sheetOrigins.get(packet);
+  const len=hint&&packet.length===hint.snapshot.length&&packet.every((x,i)=>x===hint.snapshot[i])
+    ?e.ft_latin_sheet(...buffer(packet),...buffer(hint.probe),...buffer(hint.codes),...result)
+    :e.ft_latin(...buffer(packet),...result);
   if(!len) throw Error('The Latin glyph packet could not be expanded.');
   const expanded=new Int32Array(e.memory.buffer,result[0],len).slice();
   return {packet:expanded,glyphs:unpack(expanded)};

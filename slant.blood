@@ -3,7 +3,7 @@ namespace fontur
 // Translate each record back to its original left bearing after shearing.
 // For inverse transforms this restores the neutral construction frame.
 fn shear_records(mut packet: [i32], slope: f64) -> bool {
-    shear_frame(mut packet,slope,0)
+    shear_frame(mut packet,slope,-1)
 }
 
 // Match composed letters by their base so a mark above or below the
@@ -39,8 +39,8 @@ priv fn shear_frame(mut packet: [i32], slope: f64, pivot: i32) -> bool {
         }
         let pad = lo-low
         let advance = packet[at+1]
-        if pivot > 0 && has_lowercase_body(packet[at]) {
-            // Shear the advance frame about half the x-height. Only
+        if pivot >= 0 && has_lowercase_body(packet[at]) {
+            // Shear about the inferred writing axis. Only
             // enlarge it when a projected extremum needs more room.
             // Equal padding preserves the writing axis even when just
             // the accent or the descender extends beyond the frame.

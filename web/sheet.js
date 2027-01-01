@@ -1,7 +1,7 @@
 // SVG sheets are explicit. The preview URL is never sampled by the font builder.
 const sheetLimit=1024*1024;
 const sheetLabels=labels=>/^[A-ZÆØÅ0-9.,:!?@_-]+$/.test(labels)&&/[^_]/.test(labels);
-function sheetCall({data,evenodd},labels='',options=[]){
+function sheetCall({data,evenodd,probe},labels='',options=[]){
   const {e,buffer}=runtime();
   const out=labels?buffer(new Int32Array(300000)):[0,0];
   const codes=Uint32Array.from(labels,ch=>ch==='_'?0:ch.codePointAt(0));
@@ -15,6 +15,7 @@ function sheetCall({data,evenodd},labels='',options=[]){
   }
   if(!labels)return len;
   const packet=new Int32Array(e.memory.buffer,out[0],len).slice();
+  if(probe)sheetOrigins.set(packet,{snapshot:packet.slice(),probe:probe.slice(),codes});
   return {packet,glyphs:unpack(packet)};
 }
 function readSheet(url){
@@ -60,7 +61,17 @@ function readSheet(url){
   const evenodd=rule==='evenodd';
   if(sheetCall({data,evenodd})!==count)invalid();
   const labels=hint.length===count&&sheetLabels(hint)?hint:'';
-  return {url,sheet:{data,count,labels,evenodd}};
+  // Prefix a separate copy with a local coordinate marker. The original
+  // document and the exported shapes never include these points.
+  let probe;
+  const paths=root.querySelectorAll('path[transform]');
+  if(paths.length===count){
+    const copy=root.cloneNode(true);
+    for(const path of copy.querySelectorAll('path'))path.setAttribute('d','M0 0H1V1Z '+path.getAttribute('d'));
+    const bytes=new TextEncoder().encode(new XMLSerializer().serializeToString(copy));
+    if(bytes.length<=sheetLimit)probe=bytes;
+  }
+  return {url,sheet:{data,count,labels,evenodd,probe}};
 }
 async function openSheet(file){
   if(!file)return;

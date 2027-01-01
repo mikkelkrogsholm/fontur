@@ -1,0 +1,88 @@
+namespace fontur
+
+// Local origins can retain the horizontal reference that was removed
+// when each outline was fitted to the workshop's side bearings. Infer
+// the pivot only when straight stems, the T beam and O agree.
+priv fn origin_support(cap: f64, slope: f64, stems: [f64;3], beam: f64, oval: f64) -> f64 {
+    if cap <= 0.0 || slope < 0.05 || slope > 0.405 { return 0.0 }
+    let low = std.num.min(stems[0],std.num.min(stems[1],stems[2]))/cap
+    let high = std.num.max(stems[0],std.num.max(stems[1],stems[2]))/cap
+    if low < -0.07 || high > 0.19 { return 0.0 }
+    let spread = std.num.clamp((0.075-(high-low))/0.06,0.0,1.0)
+    let top = beam/cap-slope
+    let middle = oval/cap-slope*0.5
+    if top > 0.13 || middle > 0.21 { return 0.0 }
+    // A common translation of all the outlines cannot by itself
+    // establish a baseline pivot. Require a real displacement at T.
+    let shift = std.num.clamp((beam/cap-low-0.15*slope)/(0.40*slope),0.0,1.0)
+    let tee = std.num.clamp(1.0+top/(0.40*slope),0.0,1.0)
+    let round = std.num.clamp(middle/0.055,0.0,1.0)
+    spread*std.num.min(shift,std.num.min(tee,round))
+}
+
+// In the separate probe each path begins with M0 0H1V1Z. Struktur
+// transforms the local axes and the original contours together. Never
+// import the probe as a glyph or include its points in a drawing.
+priv fn read_origins(data: [u8], codes: [u32], slope: f64) -> f64 fails { PathError, struktur.SvgError } {
+    if data.is_empty() || data.len() > 1048576 || codes.len() < 5 || codes.len() > 64 { return 0.0 }
+    let svg = try { std.text.from_utf8_slice(data)? } catch {
+        std.Malformed { at } => fail .InvalidUtf8 { at }
+    }
+    let drawing = struktur.parse_svg(svg)?
+    if codes.len() != drawing.paths.len() { return 0.0 }
+    let offsets = Vec.filled<f64>(91,0.0)
+    let present = Vec.filled<u8>(91,0)
+    let cap = 0.0f64
+    let axis = 0.0f64
+    let vertical = 0.0f64
+    let row = 0.0f64
+    let previous = 0.0f64
+    let reduced = Vec.filled<f64>(6144,0.0)
+    for i in 0..codes.len() {
+        let cp = codes[i].to_u64()
+        if cp != 75 && cp != 78 && cp != 82 && cp != 84 && cp != 79 { continue }
+        if present[cp] != 0 { return 0.0 }
+        let raw = path_words(drawing.paths[i])?
+        if raw.len() < 18 || raw[2] != 1.0 || raw[5] != 1.0 || raw[8] != 3.0 { return 0.0 }
+        let x = raw[0]
+        let y = raw[1]
+        let dx = raw[3]-x
+        let dy = raw[7]-y
+        if dx <= 0.0 || dy == 0.0 || raw[4] != y || raw[6] != raw[3] { return 0.0 }
+        if axis == 0.0 {
+            axis = dx
+            vertical = dy
+            row = y
+        } else if x <= previous || std.f64.abs(row-y) > 0.0001 ||
+                  std.f64.abs(dx-axis) > axis*0.0001 ||
+                  std.f64.abs(dy-vertical) > std.f64.abs(vertical)*0.0001 { return 0.0 }
+        previous = x
+        let n = reduce_cubics(raw[9..raw.len()],mut reduced)
+        if n == 0 { return 0.0 }
+        let left = reduced[0]
+        let top = reduced[1]
+        let bottom = top
+        for j in 1..(n/3) {
+            left = std.num.min(left,reduced[j*3])
+            top = std.num.min(top,reduced[j*3+1])
+            bottom = std.num.max(bottom,reduced[j*3+1])
+        }
+        let height = bottom-top
+        if height <= 0.0 || std.f64.abs(bottom-y) > 0.05*height { return 0.0 }
+        if cp == 84 { cap = height }
+        offsets[cp] = left-x
+        present[cp] = 1
+    }
+    for cp in [75u64,78,82,84,79] {
+        if present[cp] == 0 { return 0.0 }
+    }
+    origin_support(cap,slope,[offsets[75],offsets[78],offsets[82]],offsets[84],offsets[79])
+}
+
+priv fn sheet_origin_hint(data: [u8], codes: [u32], slope: f64) -> f64 {
+    try { read_origins(data,codes,slope)? } catch {
+        PathError.InvalidUtf8 { .. } | PathError.Contour | PathError.Coordinate |
+        PathError.Transform { .. } | PathError.Limit => 0.0
+        struktur.SvgError { .. } => 0.0
+    }
+}
