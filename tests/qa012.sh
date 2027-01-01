@@ -24,6 +24,7 @@ bash tests/extremes012.sh "$1" >"$d/extremes.log" 2>&1 & extremes=$!
   node tests/browser.cjs
   node tests/outline.cjs "$d/outline"
   node tests/primary-outline.cjs "$d/primary"
+  node tests/guide-browser.cjs "$d/guide-browser"
 ) >"$d/browser.log" 2>&1 & browser=$!
 failed=0
 for job in "$weights" "$extremes" "$presets" "$browser";do wait "$job" || failed=1;done

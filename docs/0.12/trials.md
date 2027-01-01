@@ -197,14 +197,24 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   pass on six drawings alone. All 84 Blood tests, 100 weight exports,
   80 settings, 34 presets, 1,220 joins, offline packaging, project
   migration and the three browser suites pass.
+* 33 ranks lowercase families by their structural features and remaining
+  editable bases. It proposes related width changes when there is a
+  measurable difference. The six-letter results match 32 exactly.
+* 34 rejects collapsed reference boxes before inferring width and adds
+  a slanted derivative test. Keep. All 87 Blood tests pass. Neither
+  the six-letter results nor the separate seven-letter comparison changes.
+* 35 adds an opt-in preview and atomic group acceptance to the offline
+  workshop. All main measurements, comparison sheets and independent
+  seven-letter scores match 34. Reviewing the imported n exposed a
+  limitation. Its acute and tilde forms inherited width but not stroke.
 
 ## Current selection
 
-Trial 32 (`31ca44b`) is the local workshop. There have been 30 distinct
+Trial 35 (`d4d4f53`) is the local workshop. There have been 33 distinct
 candidates, two repeat builds and the baseline. The supplied path
 and advance checks pass on every trial.
 
-| Measure | 0124c65 | Trial 32 | Target |
+| Measure | 0124c65 | Trial 35 | Target |
 | --- | ---: | ---: | ---: |
 | Withheld capitals | 71.7625% | 76.398% | 76% |
 | Lowercase | 53.4555% | 65.223% | 65% |
@@ -223,23 +233,58 @@ separately from this KONTUR-only benchmark.
 
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..32}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..35}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..32}`
+are included for reproducibility. `python3 tests/originals012.py {00..35}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
 offline, migration and arch checks. It asserts the HTML, Wasm and ZIP
 remain unchanged for the duration.
 
-## Review and next experiment
+## Guided experiment
 
-An independent review reproduced the four means from the 20 rows
-and found no reference-specific branches. The report now rejects
-duplicate input digests across groups. All reports were regenerated.
+The default recommendation is n. Its two stems and shoulder show how
+wide an arch should be. An o or v can become more useful when fewer
+editable arches remain. Ranking is a design heuristic. It does not
+establish an optimal seventh glyph across every possible source.
 
-A lowercase n would directly supply the writing height, stem and
-shoulder. A guided experiment should compare the same withheld
-characters in both runs, omitting n and its direct accented copies.
-Keep the original six-letter result and its 65% requirement separate.
-The guided interface and related-edit previews have not been built.
+A single SVG is fitted to the predicted height. It supplies proportions,
+not independent x-height evidence. Related edits transfer the change in
+width after removing the slant. They leave the curve sequence intact.
+Ignore width differences below 1% or two units. Limit a proposal to ±16%,
+dampen the change for other family members and skip unsafe contours.
+
+Run `node tests/guided012.cjs 35` with the matching build. A separate
+local fixture supplies n directly from the reference outlines. The scorer
+excludes n and its accented forms on **both** sides, leaving 120 letters
+per design. It compares exported fonts using Pillow and FreeType at a
+nominal 112 px cap. Use only the difference within this table. The main
+benchmark uses Chromium. All 20 guided fonts pass strict geometry.
+
+| Design | Six drawings | With n | Difference in points |
+| --- | ---: | ---: | ---: |
+| upright/Heavy | 76.0754% | 76.2347% | +0.1593 |
+| upright/Narrow | 68.6100% | 68.9032% | +0.2931 |
+| upright/Slab | 71.2231% | 71.2231% | +0.0000 |
+| upright/Serif | 60.7038% | 60.2689% | -0.4349 |
+| upright/Mono | 64.0991% | 65.7777% | +1.6786 |
+| slanted/Heavy | 75.2711% | 75.2711% | +0.0000 |
+| slanted/Narrow | 61.6344% | 62.1799% | +0.5455 |
+| slanted/Serif | 56.0395% | 56.0064% | -0.0330 |
+| slanted/Display | 60.8575% | 59.5503% | -1.3072 |
+| slanted/Mono | 64.5372% | 65.3553% | +0.8181 |
+| validation/Ubuntu-M | 65.6183% | 65.3845% | -0.2338 |
+| validation/FreeMonoBold | 60.4785% | 61.7107% | +1.2322 |
+| validation/LiberationSerif-BoldItalic | 62.6023% | 63.1566% | +0.5543 |
+| validation/Lato-Italic | 64.5543% | 64.8765% | +0.3222 |
+| validation/FreeSansOblique | 55.6663% | 55.6229% | -0.0434 |
+| mixed/NotoSerif-Regular | 61.9185% | 62.1475% | +0.2290 |
+| mixed/NotoSansDisplay-Bold | 75.2384% | 75.2384% | +0.0000 |
+| mixed/LiberationSans-Regular | 63.9432% | 64.8644% | +0.9212 |
+| mixed/UbuntuMono-R | 58.5617% | 59.3307% | +0.7691 |
+| mixed/Lato-Bold | 72.8508% | 73.2965% | +0.4457 |
+| **Mean** | 65.0242% | 65.3200% | +0.2958 |
+
+Twelve improve, three stay unchanged and five decline. Slanted Display
+loses 1.31 points. Review the suggestions before applying a group.
