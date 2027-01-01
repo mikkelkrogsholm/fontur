@@ -126,3 +126,22 @@ test "N stem evidence produces closed M and W with clear diagonal joins" {
         }
     }
 }
+
+test "broad low rounds shorten the body and narrow high rounds support taller ascenders" {
+    let model = DesignModel {
+        scale: 1.0, cap_width: 585.0, upright: 90.0, bar: 80.0,
+        serif: 0.0, round_width: 710.0, wall: 90.0, control: 0.414, round_bar: 80.0
+    }
+    let low = fit_lowercase(LatinStyle {},model,[],720.0)
+    model.overshoot = 15.0
+    let tall = fit_lowercase(LatinStyle {},model,[],750.0)
+    assert tall.x_height > low.x_height
+    model.round_width = 480.0
+    let narrow = fit_lowercase(LatinStyle {},model,[],750.0)
+    assert narrow.ascender > tall.ascender
+    assert cell_stem(narrow) && !cell_stem(tall)
+    model.cap_width = 420.0
+    let condensed = fit_lowercase(LatinStyle {},model,[],750.0)
+    assert !cell_stem(condensed)
+    assert condensed.round_width/model.round_width > tall.round_width/710.0
+}

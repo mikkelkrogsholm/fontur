@@ -454,7 +454,8 @@ priv fn lower_k(s: LatinStyle, mut words: Vec<i32>) {
 priv fn lower_y(s: LatinStyle, mut words: Vec<i32>) {
     let h = s.x_height
     let pen = s.stem*0.66+s.wall*0.12+s.bar*0.12
-    let w = std.num.max(s.arch_width*0.97,pen*2.85+79.0)
+    let spread = std.num.max(s.arch_width,s.diagonal_width*0.95)
+    let w = std.num.max((s.arch_width+(spread-s.arch_width)*s.cell_weight)*0.97,pen*2.85+79.0)
     let outer = edge(w*0.48,-36.0,w,h)
     let inner = inset(outer,-pen*0.94)
     let left = edge(w*0.34,0.0,0.0,h)

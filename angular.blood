@@ -261,7 +261,7 @@ fn angular(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
         _ => std.num.max(style.width,2.75*s)
     }
     if cp == 77 && style.paired.span > 0.0 {
-        let target = style.paired.span*(1.22-0.18*style.shared_cell)
+        let target = std.num.clamp(style.paired.span*(1.22-0.18*style.shared_cell),width*0.72,width*1.28)
         let trust = 0.58*(1.0-style.shared_cell)
         width = std.num.max(width+(target-width)*trust,2.2*(style.upright+s))
     }
