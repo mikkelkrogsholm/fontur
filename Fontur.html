@@ -284,12 +284,34 @@ dialog p.sub{margin:7px 0}
 .axisTools output{float:right;font:12px var(--mono)}
 .axisTools input[type=range]{width:100%;margin:6px 0}
 @media(max-width:440px){#studio .typeGrid:has(#typeWeight){grid-template-columns:1fr}}
+#reviewDraw,#reviewOutline{min-height:33px;padding-inline:12px}
+#drawDialog{width:min(510px,95vw);padding:20px;overscroll-behavior:contain}
+#drawDialog h2{margin:0}
+#drawDialog .row{flex-wrap:wrap}
+#drawDialog .check{font-size:12px}
+#drawPad{display:block;width:min(100%,max(240px,calc(110dvh - 325px)));margin:14px auto 10px;
+  background:radial-gradient(#393f3128 .7px,transparent .9px) center/16px 16px,var(--paper);
+  border-radius:9px;box-shadow:0 0 0 1px var(--border);touch-action:none;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+#drawCursor,#drawKeys{display:none}
+#drawPad.hide-guide #drawReference{visibility:hidden}
+#drawPad:focus-visible #drawCursor,#drawPad:focus-visible + #drawKeys{display:block}
+#drawDialog .draw-tools{margin-top:12px;gap:8px}
+#drawSize{flex:1;margin:0;height:30px}
+#drawWidth{display:inline-block;width:3ch;text-align:right}
+#drawCount{margin-left:auto}
+#drawDialog .buttons{padding-top:14px;border-top:1px solid var(--border);margin-top:14px}
+#drawError{color:var(--deep);font-size:13px;margin:12px 0 0}
+@media(max-width:440px){
+  #drawDialog{padding:14px}
+  #drawDialog button{padding-inline:10px}
+  #drawDialog .row{gap:6px}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><svg id="mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#ed4424"/><g fill="white" id="brandGlyph"><path transform="translate(8 7) scale(.031)" d="M29 0L611 0L553 169L227 169L227 283L541 283L483 452L226 452L226 720L29 720Z"/></g></svg>Fontur</div>
-  <span class="version">0.14.0</span>
+  <span class="version">0.15.0</span>
   <div class="actions">
     <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
     <input id="projectFile" type="file" accept=".fontur" hidden>
@@ -361,6 +383,7 @@ dialog p.sub{margin:7px 0}
           </div>
           <button id="reviewImportAlternate" hidden>Import alternate</button>
           <input id="alternateFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          <button id="reviewDraw" aria-haspopup="dialog" hidden>Draw by hand</button>
           <button id="reviewOutline" hidden>Import SVG outline</button>
           <input id="outlineFile" type="file" accept="image/svg+xml" hidden>
         </div>
@@ -483,6 +506,32 @@ dialog p.sub{margin:7px 0}
   </div>
 </aside>
 </main>
+<dialog id="drawDialog" aria-labelledby="drawTitle" aria-describedby="drawHint">
+  <div class="row"><h2 id="drawTitle"></h2><label class="check"><input id="drawGuide" type="checkbox" checked>Show current</label></div>
+  <p class="sub" id="drawHint"></p>
+  <svg id="drawPad" viewBox="0 0 840 760" tabindex="0" role="application" aria-label="Drawing pad" aria-describedby="drawKeys">
+    <path d="M420 0V760" stroke="#d3d5cc" stroke-dasharray="9 10" stroke-width="2"/>
+    <path d="M0 80H840M0 680H840" stroke="#e9b09e" stroke-width="2"/>
+    <path id="drawReference" fill="#dfe1da"/>
+    <path id="drawInk" fill="none" stroke="#1d211f" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="drawCursor" cx="420" cy="380" r="36" fill="#ec452438" stroke="#b12c13" stroke-width="3"/>
+  </svg>
+  <p id="drawKeys" class="sub">Move with arrows. Space adds a point. Enter ends the stroke.</p>
+  <div class="row draw-tools">
+    <label for="drawSize">Pen size <output id="drawWidth" for="drawSize">72</output></label>
+    <input id="drawSize" type="range" min="24" max="144" step="4" value="72">
+  </div>
+  <div class="row draw-tools">
+    <button id="drawUndo" aria-keyshortcuts="Control+z Meta+z">Undo stroke</button>
+    <button id="drawClear">Clear</button>
+    <span id="drawCount" class="mono" role="status"></span>
+  </div>
+  <p id="drawError" role="alert" hidden></p>
+  <div class="buttons">
+    <button id="drawCancel">Cancel</button>
+    <button id="drawPreview" class="primary">Preview drawing</button>
+  </div>
+</dialog>
 <dialog id="instructions">
   <h2>From lettering to type</h2>
   <p>Start with a sample or open a PNG, JPEG, WebP or SVG. Use one horizontal row of dark, separate capitals on a light or transparent background.</p>
@@ -492,7 +541,8 @@ dialog p.sub{margin:7px 0}
   <p>Open <strong>Review letters</strong> to select a glyph, lock its drawing and spacing, or compare proposals in your preview. Accept a proposal before exporting it.</p>
   <p>Choose <strong>Keep as alternate</strong> to save a proposal alongside the current drawing. With <strong>Contextual alternates</strong> on, Fontur varies repeated letters, letters that follow vowels, and the first varied letter of nearby words in the preview and exports. Turn it off to use the base drawings while keeping your alternates.</p>
   <p>Choose <strong>Open SVG alphabet</strong> for a vector row with one closed shape per glyph on a common baseline. Polygons and local copies of earlier shapes in <code>defs</code> are supported. Label each visible copy. Put holes and dots in the same path. Use SVG document order, or supply matching uppercase labels in the SVG aria-label. Use <strong>Open image</strong> for artwork that needs tracing.</p>
-  <p>Use <strong>Import SVG outline</strong> for a drawing without tracing. Choose Accept on an unlocked constructed letter, or Keep as alternate on any supported letter. Supply one filled path. Close each contour with Z and use opposite winding for holes. Arcs, smooth curves and nested group transforms are supported. Convert strokes to outlines and remove styles first. Inspect the result with <strong>Stroke analysis</strong>.</p>
+  <p>Choose <strong>Draw by hand</strong> in review and sketch a letter with a mouse, pen or finger. Adjust the pen size, then choose <strong>Preview drawing</strong> to check the fitted outline. Reopen the pad to edit your strokes before accepting or keeping the drawing.</p>
+  <p>Use <strong>Import SVG outline</strong> for a drawing without tracing. Choose Accept on an unlocked constructed letter, or Keep as alternate on any supported letter. Supply a filled path with each contour closed by Z and opposite winding for holes. Arcs, smooth curves and nested group transforms are supported. For pen drawings use one stroke color and width, round caps and joins, no fill and no transforms. Remove styles first. Inspect the result with <strong>Stroke analysis</strong>.</p>
   <p>Use <strong>Import alternate</strong> in review to fit one dark letter from a PNG, JPEG, WebP or SVG to the selected glyph. Check the preview and choose <strong>Keep as alternate</strong>.</p>
   <p>Save a <strong>.fontur</strong> project to keep the current source, settings and review decisions. Resolve any open proposal first. Open the saved file in Fontur to continue offline.</p>
   <p>Save the preview as an SVG or export all enabled characters as a single-color TrueType font. Turn off Full Latin for the original capitals with lowercase aliases.</p>
@@ -1078,6 +1128,179 @@ function showStructure(){
 }
 document.getElementById('structure').ontoggle=showStructure;
 
+// Keep the corners of a sampled stroke while removing points close to the
+// finite chord. A line that doubles back must retain the turning point.
+function reducePenStroke(points,tolerance){
+  const keep=new Set([0,points.length-1]), spans=[[0,points.length-1]];
+  while(spans.length){
+    const [a,b]=spans.pop(),[x,y]=points[a],dx=points[b][0]-x,dy=points[b][1]-y;
+    let peak=tolerance*tolerance,cut;
+    for(let i=a+1;i<b;i++){
+      const u=points[i][0]-x,v=points[i][1]-y;
+      const t=Math.max(0,Math.min(1,(u*dx+v*dy)/(dx*dx+dy*dy||1)));
+      const d=(u-t*dx)**2+(v-t*dy)**2;
+      if(d>peak){peak=d;cut=i}
+    }
+    if(cut!==undefined){
+      keep.add(cut);
+      spans.push([a,cut],[cut,b]);
+    }
+  }
+  return points.filter((_,i)=>keep.has(i));
+}
+
+function beginDrawing(){
+  const dialog=$('drawDialog'),pad=$('drawPad'),size=$('drawSize');
+  let strokes=[],pending=[],pointer=null,x,y,ch,key,base;
+  const clamp=(n,max)=>Math.round(Math.max(72,Math.min(max-72,n)));
+  const path=points=>'M'+points.join('L')+(points.length===1?'L'+points[0]:'');
+  function error(message){
+    $('drawError').hidden=!message;
+    $('drawError').textContent=message;
+  }
+  function redraw(){
+    $('drawInk').setAttribute('d',strokes.map(path).join('')+(pending.length?path(pending):''));
+    $('drawInk').setAttribute('stroke-width',size.value);
+    $('drawCursor').setAttribute('r',size.valueAsNumber/2);
+    $('drawWidth').value=size.value;
+    const count=strokes.length+(strokes.length===1?' stroke':' strokes');
+    if($('drawCount').textContent!==count)$('drawCount').textContent=count;
+    $('drawPreview').disabled=!strokes.length||!!pending.length;
+    $('drawUndo').disabled=$('drawClear').disabled=!strokes.length&&!pending.length;
+  }
+  function reset(){
+    pending=[];
+    pointer=null;
+    error('');
+    redraw();
+  }
+  function finish(){
+    if(!pending.length)return;
+    const reduced=reducePenStroke(pending,4);
+    const count=strokes.reduce((n,stroke)=>n+stroke.length,reduced.length);
+    if(strokes.length>=12||count>150){
+      reset();
+      error('Last stroke skipped. Try a simpler stroke or undo one first.');
+      return;
+    }
+    strokes.push(reduced);
+    reset();
+  }
+  function cursor(a,b){
+    x=clamp(a,840);
+    y=clamp(b,760);
+    $('drawCursor').setAttribute('cx',x);
+    $('drawCursor').setAttribute('cy',y);
+  }
+  function sample(event){
+    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(pad.getScreenCTM().inverse());
+    cursor(p.x,p.y);
+    const prev=pending.at(-1);
+    if(prev&&Math.hypot(x-prev[0],y-prev[1])<3)return;
+    if(pending.length>=1024)pending=reducePenStroke(pending,2);
+    if(pending.length>=1024){reset();error('Stroke too long. Try drawing it in parts.');return}
+    pending.push([x,y]);
+  }
+  pad.oncontextmenu=event=>event.preventDefault();
+  pad.onpointerdown=event=>{
+    if(event.button!==0||!event.isPrimary||pending.length)return;
+    event.preventDefault();
+    error('');
+    pointer=event.pointerId;
+    pad.setPointerCapture(pointer);
+    sample(event);
+    redraw();
+  };
+  pad.onpointermove=event=>{
+    if(event.pointerId!==pointer)return;
+    for(const point of event.getCoalescedEvents?.()??[]){
+      if(pointer===null)return;
+      sample(point);
+    }
+    if(pointer!==null)sample(event);
+    redraw();
+  };
+  pad.onpointerup=event=>{
+    if(event.pointerId!==pointer)return;
+    sample(event);
+    finish();
+  };
+  pad.onlostpointercapture=pad.onpointercancel=event=>{
+    if(event.pointerId===pointer)reset();
+  };
+  pad.onkeydown=event=>{
+    if(pointer!==null)return;
+    const step=event.shiftKey?4:20;
+    switch(event.key){
+      case 'ArrowLeft': cursor(x-step,y); break;
+      case 'ArrowRight': cursor(x+step,y); break;
+      case 'ArrowDown': cursor(x,y+step); break;
+      case 'ArrowUp': cursor(x,y-step); break;
+      case ' ':
+        if(!event.repeat&&pending.length<150){pending.push([x,y]);redraw()}
+        break;
+      case 'Enter': finish(); break;
+      default:return;
+    }
+    event.preventDefault();
+  };
+  dialog.onkeydown=event=>{
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'){
+      event.preventDefault();
+      $('drawUndo').click();
+    }
+  };
+  $('drawUndo').onclick=()=>{if(!pending.length)strokes.pop();reset()};
+  $('drawClear').onclick=()=>{strokes=[];reset()};
+  $('drawCancel').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    if(dialog.open)return;
+    base=null;
+    strokes=[];
+    reset();
+    $('drawReference').removeAttribute('d');
+  };
+  size.oninput=()=>{error('');redraw()};
+  $('drawGuide').onchange=()=>pad.classList.toggle('hide-guide',!$('drawGuide').checked);
+  $('reviewDraw').onclick=()=>{
+    ch=reviewSelection();
+    if(!contextLetter(ch))return;
+    alternateImportRevision++;
+    key=reviewKey();
+    base=face.records.get(ch);
+    const previous=reviewDraft?.drawing;
+    strokes=previous?.strokes.slice()??[];
+    if(previous)size.value=previous.width;
+    $('drawTitle').textContent='Draw '+ch;
+    $('drawHint').textContent=base[3]&&!reviewWorkspace().edits[ch]?.locked?
+      'Use a mouse, pen or finger. Check the fit before accepting.':
+      'The current drawing is protected. Draw an alternate instead.';
+    cursor(420,380);
+    reset();
+    dialog.showModal();
+    const ref=$('drawReference');
+    ref.setAttribute('d',face.glyphs.get(ch).d);
+    const {x,y,width,height}=ref.getBBox();
+    const scale=Math.min(680/width,600/height);
+    ref.setAttribute('transform','translate(420 380) scale('+scale+') translate('+(-x-width/2)+' '+(-y-height/2)+')');
+  };
+  $('drawPreview').onclick=()=>{
+    if(!reviewState.active||reviewKey()!==key||reviewSelection()!==ch||face?.records.get(ch)!==base){
+      dialog.close();
+      notify('The drawing changed. Open the pad again.');
+      return;
+    }
+    // Only numeric samples from the pad enter the same vector pipeline
+    // as imported pen strokes. The project keeps the fitted record only.
+    const width=size.valueAsNumber;
+    const svg='<svg xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="black" stroke-width="'+
+      width+'" stroke-linecap="round" stroke-linejoin="round" d="'+strokes.map(path).join('')+'"/></svg>';
+    try{
+      previewAlternate(fitOutline(svg,base),true,{strokes,width});
+    }catch(e){error(e.message)}
+  };
+}
+
 // Records in the session are plain arrays so accepted and locked drawings can
 // round-trip independently of the current family settings.
 const reviewState={active:false,source:null,workspaces:{}};
@@ -1152,16 +1375,21 @@ async function importAlternate(file,direct=false){
     const image=direct?await file.text():await readImage(url);
     if(!current())return;
     const record=direct?fitOutline(image,base):traceAlternate(image.dark,image.w,fixed?128:+$('threshold').value,base);
-    const primary=direct&&base[3]&&!reviewWorkspace().edits[ch]?.locked;
-    const error=contextFormError(ch,record,primary);
-    if(error)throw Error(error);
-    reviewDraft={key,record,base,glyph:unpack(record).get(ch),imported:true,direct};
-    renderReview();
-    if(view==='source')changeView('type');
-    else paint();
-    $(primary?'reviewAccept':'reviewKeepAlternate').focus();
+    previewAlternate(record,direct);
   }catch(error){if(current())notify(error.message)}
   finally{if(url)URL.revokeObjectURL(url)}
+}
+function previewAlternate(record,direct,drawing){
+  const ch=reviewSelection(),base=face.records.get(ch);
+  const primary=direct&&base[3]&&!reviewWorkspace().edits[ch]?.locked;
+  const error=contextFormError(ch,record,primary);
+  if(error)throw Error(error);
+  reviewDraft={key:reviewKey(),record,base,glyph:unpack(record).get(ch),imported:true,direct,drawing};
+  if(drawing)$('drawDialog').close();
+  renderReview();
+  if(view==='source')changeView('type');
+  else paint();
+  $(primary?'reviewAccept':'reviewKeepAlternate').focus();
 }
 function clearEmptyContext(workspace){
   if(!workspace.context.enabled&&!Object.keys(workspace.context.forms).length)delete workspace.context;
@@ -1302,7 +1530,7 @@ function renderReview(){
   const ch=reviewSelection(), g=face.glyphs.get(ch), edit=reviewWorkspace().edits[ch];
   const proposed=reviewDraft?.glyph;
   showStructure();
-  const imported=!!reviewDraft?.imported;
+  const imported=!!reviewDraft?.imported, drawn=!!reviewDraft?.drawing;
   const locked=!!edit?.locked, revised=!!edit?.accepted;
   $('reviewHeading').textContent='Review '+(ch===softHyphen?'soft hyphen':ch);
   $('reviewStatus').textContent=[g.made?(fixed?'Designed glyph':'Constructed'):'Protected source',
@@ -1315,9 +1543,10 @@ function renderReview(){
   $('reviewCurrentCaption').textContent='Current · '+g.advance+' units';
   $('reviewProposedFigure').hidden=!proposed;
   $('reviewProposed').innerHTML=proposed?drawReviewGlyph(proposed,width,(width-proposed.advance)/2,range):'';
-  if(proposed)$('reviewProposedCaption').textContent=(imported?'Imported':'Proposed')+' · '+proposed.advance+' units';
+  if(proposed)$('reviewProposedCaption').textContent=(drawn?'Drawn':imported?'Imported':'Proposed')+' · '+proposed.advance+' units';
   $('reviewKinds').hidden=!g.made||locked;
-  $('reviewOutline').hidden=$('reviewImportAlternate').hidden=!contextLetter(ch);
+  $('reviewDraw').textContent=drawn?'Edit drawing':'Draw by hand';
+  $('reviewDraw').hidden=$('reviewOutline').hidden=$('reviewImportAlternate').hidden=!contextLetter(ch);
   for(const button of proposalButtons()){
     button.hidden=button.dataset.proposal==='Pen'&&!['A','H','V'].includes(ch);
     button.setAttribute('aria-pressed',String(button.dataset.proposal===reviewDraft?.options?.kind));
@@ -1331,10 +1560,12 @@ function renderReview(){
   $('reviewRevert').hidden=!revised||locked||!!proposed;
   $('reviewNote').textContent=acceptOutline&&contextRecords(ch).length>=contextFormLimit?
     'Accept to replace the current drawing and keep all saved alternates.':
+    drawn?(acceptOutline?'Check the fit, then accept the drawing or keep it as an alternate.':
+      'The current drawing is protected. Keep your drawing as an alternate.'):
     acceptOutline?'Check the fit, then accept the imported drawing or keep it as an alternate.':
     imported?'Check the fit, then keep the imported drawing as an alternate.':
     locked?'The outline and advance stay fixed as family settings change.':
-    !g.made?(contextLetter(ch)?'The source drawing is protected. Import artwork to add an alternate.':
+    !g.made?(contextLetter(ch)?'The source drawing is protected. Draw or import an alternate.':
       'This drawing comes from the source and is protected from proposals.'):
     proposed?((proposed.advance!==g.advance?'Advance changes by '+(proposed.advance-g.advance)+' units. ':'')+
       'Exports use the current drawing until you accept.'):
@@ -1360,7 +1591,7 @@ function updateReviewWord(){
       'Type a letter from the group to preview its changes.';
     return;
   }
-  const label=canAcceptOutline(ch)?'Preview shows the imported outline.':
+  const label=reviewDraft?.drawing?'Preview shows your drawing.':canAcceptOutline(ch)?'Preview shows the imported outline.':
     reviewDraft?.imported?'Preview shows the imported alternate.':'Preview shows the proposal.';
   $('reviewWord').textContent=contains?(reviewDraft?label:''):
     (ch===softHyphen?'The soft hyphen':ch)+' is absent from the preview.';
@@ -1420,6 +1651,7 @@ function selectReviewGlyph(ch){
   paint();
 }
 function beginReview(){
+  beginDrawing();
   $('guidePreview').onclick=()=>useGuide(false);
   $('guideAccept').onclick=()=>useGuide(true);
   $('reviewOutline').onclick=()=>$('outlineFile').click();
@@ -1527,7 +1759,7 @@ function beginReview(){
   };
   $('reviewDiscard').onclick=()=>{
     if(!reviewDraft)return;
-    const {glyph,options}=reviewDraft;
+    const {glyph,options,drawing}=reviewDraft;
     if(options&&!reviewDraft.guide?.open){
       const edit=reviewWorkspace().edits[glyph.char]??={};
       edit.discarded=options;
@@ -1535,7 +1767,7 @@ function beginReview(){
     reviewDraft=null;
     renderReview();
     paint();
-    if(!options)$('reviewImportAlternate').focus();
+    if(!options)$(drawing?'reviewDraw':'reviewImportAlternate').focus();
     for(const button of proposalButtons())if(button.dataset.proposal===options?.kind)button.focus();
   };
   $('reviewRevert').onclick=()=>{
@@ -1600,7 +1832,7 @@ function renderGuide(){
     const feature=({n:'Its stem and shoulder set the width of related arches.',
       o:'Its curves guide the proportions of other bowls.',
       v:'Its opening guides the spread of other diagonals.'})[ch]??'Refine this generated lowercase drawing.';
-    $('guideReason').textContent=feature+' Import an SVG outline or try Wide or Narrow.';
+    $('guideReason').textContent=feature+' Draw by hand, import an SVG outline or try Wide or Narrow.';
     $('guideSuggestion').hidden=false;
     return;
   }

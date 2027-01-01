@@ -72,16 +72,21 @@ async function importAlternate(file,direct=false){
     const image=direct?await file.text():await readImage(url);
     if(!current())return;
     const record=direct?fitOutline(image,base):traceAlternate(image.dark,image.w,fixed?128:+$('threshold').value,base);
-    const primary=direct&&base[3]&&!reviewWorkspace().edits[ch]?.locked;
-    const error=contextFormError(ch,record,primary);
-    if(error)throw Error(error);
-    reviewDraft={key,record,base,glyph:unpack(record).get(ch),imported:true,direct};
-    renderReview();
-    if(view==='source')changeView('type');
-    else paint();
-    $(primary?'reviewAccept':'reviewKeepAlternate').focus();
+    previewAlternate(record,direct);
   }catch(error){if(current())notify(error.message)}
   finally{if(url)URL.revokeObjectURL(url)}
+}
+function previewAlternate(record,direct,drawing){
+  const ch=reviewSelection(),base=face.records.get(ch);
+  const primary=direct&&base[3]&&!reviewWorkspace().edits[ch]?.locked;
+  const error=contextFormError(ch,record,primary);
+  if(error)throw Error(error);
+  reviewDraft={key:reviewKey(),record,base,glyph:unpack(record).get(ch),imported:true,direct,drawing};
+  if(drawing)$('drawDialog').close();
+  renderReview();
+  if(view==='source')changeView('type');
+  else paint();
+  $(primary?'reviewAccept':'reviewKeepAlternate').focus();
 }
 function clearEmptyContext(workspace){
   if(!workspace.context.enabled&&!Object.keys(workspace.context.forms).length)delete workspace.context;
@@ -222,7 +227,7 @@ function renderReview(){
   const ch=reviewSelection(), g=face.glyphs.get(ch), edit=reviewWorkspace().edits[ch];
   const proposed=reviewDraft?.glyph;
   showStructure();
-  const imported=!!reviewDraft?.imported;
+  const imported=!!reviewDraft?.imported, drawn=!!reviewDraft?.drawing;
   const locked=!!edit?.locked, revised=!!edit?.accepted;
   $('reviewHeading').textContent='Review '+(ch===softHyphen?'soft hyphen':ch);
   $('reviewStatus').textContent=[g.made?(fixed?'Designed glyph':'Constructed'):'Protected source',
@@ -235,9 +240,10 @@ function renderReview(){
   $('reviewCurrentCaption').textContent='Current · '+g.advance+' units';
   $('reviewProposedFigure').hidden=!proposed;
   $('reviewProposed').innerHTML=proposed?drawReviewGlyph(proposed,width,(width-proposed.advance)/2,range):'';
-  if(proposed)$('reviewProposedCaption').textContent=(imported?'Imported':'Proposed')+' · '+proposed.advance+' units';
+  if(proposed)$('reviewProposedCaption').textContent=(drawn?'Drawn':imported?'Imported':'Proposed')+' · '+proposed.advance+' units';
   $('reviewKinds').hidden=!g.made||locked;
-  $('reviewOutline').hidden=$('reviewImportAlternate').hidden=!contextLetter(ch);
+  $('reviewDraw').textContent=drawn?'Edit drawing':'Draw by hand';
+  $('reviewDraw').hidden=$('reviewOutline').hidden=$('reviewImportAlternate').hidden=!contextLetter(ch);
   for(const button of proposalButtons()){
     button.hidden=button.dataset.proposal==='Pen'&&!['A','H','V'].includes(ch);
     button.setAttribute('aria-pressed',String(button.dataset.proposal===reviewDraft?.options?.kind));
@@ -251,10 +257,12 @@ function renderReview(){
   $('reviewRevert').hidden=!revised||locked||!!proposed;
   $('reviewNote').textContent=acceptOutline&&contextRecords(ch).length>=contextFormLimit?
     'Accept to replace the current drawing and keep all saved alternates.':
+    drawn?(acceptOutline?'Check the fit, then accept the drawing or keep it as an alternate.':
+      'The current drawing is protected. Keep your drawing as an alternate.'):
     acceptOutline?'Check the fit, then accept the imported drawing or keep it as an alternate.':
     imported?'Check the fit, then keep the imported drawing as an alternate.':
     locked?'The outline and advance stay fixed as family settings change.':
-    !g.made?(contextLetter(ch)?'The source drawing is protected. Import artwork to add an alternate.':
+    !g.made?(contextLetter(ch)?'The source drawing is protected. Draw or import an alternate.':
       'This drawing comes from the source and is protected from proposals.'):
     proposed?((proposed.advance!==g.advance?'Advance changes by '+(proposed.advance-g.advance)+' units. ':'')+
       'Exports use the current drawing until you accept.'):
@@ -280,7 +288,7 @@ function updateReviewWord(){
       'Type a letter from the group to preview its changes.';
     return;
   }
-  const label=canAcceptOutline(ch)?'Preview shows the imported outline.':
+  const label=reviewDraft?.drawing?'Preview shows your drawing.':canAcceptOutline(ch)?'Preview shows the imported outline.':
     reviewDraft?.imported?'Preview shows the imported alternate.':'Preview shows the proposal.';
   $('reviewWord').textContent=contains?(reviewDraft?label:''):
     (ch===softHyphen?'The soft hyphen':ch)+' is absent from the preview.';
@@ -340,6 +348,7 @@ function selectReviewGlyph(ch){
   paint();
 }
 function beginReview(){
+  beginDrawing();
   $('guidePreview').onclick=()=>useGuide(false);
   $('guideAccept').onclick=()=>useGuide(true);
   $('reviewOutline').onclick=()=>$('outlineFile').click();
@@ -447,7 +456,7 @@ function beginReview(){
   };
   $('reviewDiscard').onclick=()=>{
     if(!reviewDraft)return;
-    const {glyph,options}=reviewDraft;
+    const {glyph,options,drawing}=reviewDraft;
     if(options&&!reviewDraft.guide?.open){
       const edit=reviewWorkspace().edits[glyph.char]??={};
       edit.discarded=options;
@@ -455,7 +464,7 @@ function beginReview(){
     reviewDraft=null;
     renderReview();
     paint();
-    if(!options)$('reviewImportAlternate').focus();
+    if(!options)$(drawing?'reviewDraw':'reviewImportAlternate').focus();
     for(const button of proposalButtons())if(button.dataset.proposal===options?.kind)button.focus();
   };
   $('reviewRevert').onclick=()=>{
@@ -520,7 +529,7 @@ function renderGuide(){
     const feature=({n:'Its stem and shoulder set the width of related arches.',
       o:'Its curves guide the proportions of other bowls.',
       v:'Its opening guides the spread of other diagonals.'})[ch]??'Refine this generated lowercase drawing.';
-    $('guideReason').textContent=feature+' Import an SVG outline or try Wide or Narrow.';
+    $('guideReason').textContent=feature+' Draw by hand, import an SVG outline or try Wide or Narrow.';
     $('guideSuggestion').hidden=false;
     return;
   }

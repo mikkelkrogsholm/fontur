@@ -275,3 +275,25 @@ dialog p.sub{margin:7px 0}
 .axisTools output{float:right;font:12px var(--mono)}
 .axisTools input[type=range]{width:100%;margin:6px 0}
 @media(max-width:440px){#studio .typeGrid:has(#typeWeight){grid-template-columns:1fr}}
+#reviewDraw,#reviewOutline{min-height:33px;padding-inline:12px}
+#drawDialog{width:min(510px,95vw);padding:20px;overscroll-behavior:contain}
+#drawDialog h2{margin:0}
+#drawDialog .row{flex-wrap:wrap}
+#drawDialog .check{font-size:12px}
+#drawPad{display:block;width:min(100%,max(240px,calc(110dvh - 325px)));margin:14px auto 10px;
+  background:radial-gradient(#393f3128 .7px,transparent .9px) center/16px 16px,var(--paper);
+  border-radius:9px;box-shadow:0 0 0 1px var(--border);touch-action:none;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+#drawCursor,#drawKeys{display:none}
+#drawPad.hide-guide #drawReference{visibility:hidden}
+#drawPad:focus-visible #drawCursor,#drawPad:focus-visible + #drawKeys{display:block}
+#drawDialog .draw-tools{margin-top:12px;gap:8px}
+#drawSize{flex:1;margin:0;height:30px}
+#drawWidth{display:inline-block;width:3ch;text-align:right}
+#drawCount{margin-left:auto}
+#drawDialog .buttons{padding-top:14px;border-top:1px solid var(--border);margin-top:14px}
+#drawError{color:var(--deep);font-size:13px;margin:12px 0 0}
+@media(max-width:440px){
+  #drawDialog{padding:14px}
+  #drawDialog button{padding-inline:10px}
+  #drawDialog .row{gap:6px}
+}
