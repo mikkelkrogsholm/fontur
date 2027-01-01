@@ -71,6 +71,55 @@ priv fn guide_span(record: [i32], slope: f64) -> LatinSpan {
     span
 }
 
+// A terminal or a swash may change the bounding box independently of
+// the arch. Measure the distance between stem centres on the straight
+// part of the shafts. The u opens upwards and h has an ascender.
+@derive(Copy)
+priv struct GuideArch {
+    start: f64 = 0.0
+    gap: f64 = 0.0
+    pitch: f64 = 0.0
+    arches: u32 = 1
+}
+
+priv fn guide_arch(record: [i32], slope: f64) -> GuideArch {
+    let box = latin_bounds(record)
+    let level = match record[0] {
+        117 => 0.70
+        104 => 0.22
+        _ => 0.30
+    }
+    let y = box.bottom+(box.top-box.bottom)*level
+    let cut = latin_scan(record,y,false)
+    let start = cut.next-slope*y
+    if record[0] == 114 {
+        let reach = guide_span(record,slope).right-start
+        if cut.count != 2 || reach < 8.0 { return GuideArch {} }
+        return GuideArch { start: start, gap: reach, pitch: reach }
+    }
+    let arches = if record[0] == 109 { 2u32 } else { 1u32 }
+    if cut.count != 2*(arches+1) { return GuideArch {} }
+    let pen = (cut.next-cut.left+cut.right-cut.previous)*0.5
+    let pitch = (cut.right-cut.left-pen)/arches.to_f64()
+    let gap = pitch-pen
+    if pen < 1.0 || gap < 8.0 { return GuideArch {} }
+    GuideArch { start: start, gap: gap, pitch: pitch, arches: arches }
+}
+
+// Move each shaft rigidly and distribute the motion over the counters.
+// Leave a small margin around the joins for grid rounding and the cusp
+// of m. Limit contraction even in an unusually tight counter.
+priv fn arch_motion(arch: GuideArch, x: f64, change: f64) -> f64 {
+    let margin = std.num.min(8.0,arch.gap*0.12)
+    let travel = std.num.max(arch.pitch*change,-arch.gap*0.35)
+    let motion = 0.0
+    for i in 0u32..arch.arches {
+        let offset = x-arch.start-i.to_f64()*arch.pitch-margin
+        motion += travel*std.num.clamp(offset/(arch.gap-2.0*margin),0.0,1.0)
+    }
+    motion
+}
+
 // Work in the upright frame, then restore shear without touching y,
 // contour flags or the original side bearings.
 priv fn guided_record(record: [i32], slope: f64, change: f64, mut result: Vec<i32>) {
@@ -79,13 +128,16 @@ priv fn guided_record(record: [i32], slope: f64, change: f64, mut result: Vec<i3
     let span = guide_span(record,slope)
     let width = span.right-span.left
     if width < 8.0 { return }
+    let arched = guide_family(record[0].to_u32()) == 110
+    let arch = if arched { guide_arch(record,slope) } else { GuideArch {} }
+    if arched && arch.gap == 0.0 { return }
     let adjusted = Vec.filled<i32>(record.len(),0)
     for i in 0..record.len() { adjusted[i] = record[i] }
     for i in 0..record[2].to_u64() {
         let j = 4+3*i
         let x = record[j].to_f64()
-        let offset = x-slope*record[j+1].to_f64()-span.left
-        let delta = offset*change
+        let upright = x-slope*record[j+1].to_f64()
+        let delta = if arched { arch_motion(arch,upright,change) } else { (upright-span.left)*change }
         adjusted[j] += (if delta < 0.0 { delta-0.5 } else { delta+0.5 }).to_i32()
     }
     let next = latin_bounds(adjusted)
@@ -162,6 +214,15 @@ pub fn related_drawings(packet: [i32], draft: [i32], available: [u32], mut out: 
     let shift = (if delta < 0.0 { delta-0.5 } else { delta+0.5 }).to_i32()
     let resize = std.f64.abs(drawn-width) >= std.num.max(2.0,width*0.01)
     let change = std.num.clamp(drawn/width-1.0,-0.16,0.16)
+    if resize && guide_family(cp) == 110 && cp != 114 {
+        let from = guide_arch(original,slope).pitch
+        let to = guide_arch(draft,slope).pitch
+        // Both measures must support the same direction. An isolated
+        // terminal edit still applies to the direct accent derivatives.
+        resize = from > 0.0 && to > 0.0 && (to-from)*change > 0.0 &&
+                 std.f64.abs(to-from) >= std.num.max(2.0,from*0.02)
+        if resize { change = std.num.clamp(to/from-1.0,-0.16,0.16) }
+    }
     let result: Vec<i32> = []
     let at = 0u64
     while at < packet.len() {
@@ -176,7 +237,19 @@ pub fn related_drawings(packet: [i32], draft: [i32], available: [u32], mut out: 
                         guided_accent(packet[at..end],original,draft,shift,mut result)
                     } else if resize {
                         let strength = if base == 114 || base == 103 { 0.40 } else { 0.72 }
-                        guided_record(packet[at..end],slope,change*strength,mut result)
+                        if code != base && guide_family(base) == 110 {
+                            let body: Vec<i32> = []
+                            guided_record(donor,slope,change*strength,mut body)
+                            if !body.is_empty() {
+                                let left = guide_span(donor,slope)
+                                let right = guide_span(body,slope)
+                                let offset = (right.left+right.right-left.left-left.right)*0.5
+                                let dx = (if offset < 0.0 { offset-0.5 } else { offset+0.5 }).to_i32()
+                                guided_accent(packet[at..end],donor,body,dx,mut result)
+                            }
+                        } else {
+                            guided_record(packet[at..end],slope,change*strength,mut result)
+                        }
                     }
                 }
             }

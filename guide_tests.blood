@@ -96,3 +96,53 @@ test "same-width imports replace the actual body of direct accents only" {
         assert related_drawings(packet,draft,available,mut out) == 0
     }
 }
+
+test "arch changes move shafts intact and translate detached marks" {
+    let packet: Vec<i32> = []
+    let style = LatinStyle {}
+    for cp in [110i32,104,109,114,117] { latin_lowercase(cp,style,mut packet) }
+    latin_add_accents(style,mut packet)
+    let index = latin_records(packet)
+    let out = Vec.filled<i32>(packet.len(),0)
+    for width in [360.0f64,540.0] {
+        let draft: Vec<i32> = []
+        latin_lowercase(110,LatinStyle { arch_width: width },mut draft)
+        let count = related_drawings(packet,draft,[110u32,104,109,114,117,252],mut out).to_u64()
+        let changed = latin_records(out[0..count])
+        assert !changed.is_empty()
+        for cp in [104u64,109,114,117] {
+            let before = latin_record(packet,index,cp)
+            let after = latin_record(out,changed,cp)
+            assert before.len() == after.len()
+            let y = if cp == 117 { 370.0 } else { 145.0 }
+            let a = latin_scan(before,y,false)
+            let b = latin_scan(after,y,false)
+            assert a.count == b.count && a.next-a.left == b.next-b.left
+            assert a.right-a.previous == b.right-b.previous
+            assert if width < style.arch_width { after[1] < before[1] } else { after[1] > before[1] }
+            assert before[1].to_f64()-latin_bounds(before).right == after[1].to_f64()-latin_bounds(after).right
+        }
+        let u = latin_record(out,changed,117)
+        let marked = latin_record(out,changed,252)
+        let original = latin_record(packet,index,252)
+        assert marked.len() == original.len()
+        assert same_outline(marked[4..u.len()],u[4..u.len()])
+        let dx = marked[u.len()]-original[u.len()]
+        for i in 0..((marked.len()-u.len())/3) {
+            let at = u.len()+3*i
+            assert marked[at]-original[at] == dx
+        }
+    }
+}
+
+test "a wider terminal with closer shafts gives no family width evidence" {
+    let packet: Vec<i32> = []
+    for cp in [110i32,104] { latin_lowercase(cp,LatinStyle {},mut packet) }
+    let out = Vec.filled<i32>(packet.len(),0)
+    let draft = [110i32,660,10,0,20,0,1,20,510,1,620,510,1,620,460,1,390,460,1,
+                 390,0,1,290,0,1,290,380,1,120,380,1,120,0,3]
+    assert latin_record_end(draft,0) == draft.len()
+    assert related_drawings(packet,draft,[110u32,104],mut out) == 0
+    let block = [110i32,660,4,0,20,0,1,20,510,1,620,510,1,620,0,3]
+    assert related_drawings(packet,block,[110u32,104],mut out) == 0
+}
