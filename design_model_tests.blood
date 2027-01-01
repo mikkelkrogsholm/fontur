@@ -263,3 +263,51 @@ test "wide rounds inform the writing line while low serif arches tighten most" {
     base.slanted = true
     assert sheet_proportions(base,model).x_height > base.x_height*1.05
 }
+
+test "round and arch spacing converge without changing stem weight or body height" {
+    let base = LatinStyle { round_width: 500.0, arch_width: 505.0, stem: 96.0 }
+    let plain = balance_arch(base,690.0,550.0)
+    assert plain.arch_width < base.arch_width
+    base.slanted = true
+    let italic = balance_arch(base,690.0,550.0)
+    assert italic.arch_width > plain.arch_width
+    base.slanted = false
+    for cp in [104i32,110,117] {
+        let original: Vec<i32> = []
+        let fitted: Vec<i32> = []
+        latin_lowercase(cp,base,mut original)
+        latin_lowercase(cp,plain,mut fitted)
+        assert fitted[1] < original[1]
+        assert latin_bounds(original).top == latin_bounds(fitted).top
+        let cut = latin_scan(fitted,if cp == 117 { 370.0 } else { 145.0 },false)
+        assert cut.next-cut.left == base.stem && cut.right-cut.previous == base.stem
+    }
+}
+
+test "cell feet stay inside the optical span and extreme corrections are bounded" {
+    let style = LatinStyle { round_width: 640.0, arch_width: 450.0, serif: 0.0 }
+    let fit = balance_arch(style,690.0,550.0)
+    assert fit.arch_width > style.arch_width && fit.arch_width <= style.arch_width*1.12
+    style.arch_width = 610.0
+    style.serif = 70.0
+    let proportional = balance_arch(style,690.0,550.0)
+    style.cell_weight = 1.0
+    let cell = balance_arch(style,690.0,550.0)
+    assert cell.arch_width < proportional.arch_width
+    assert cell.cell_weight == style.cell_weight && cell.serif == style.serif
+    style.round_width = 235.0
+    assert balance_arch(style,690.0,550.0).arch_width >= style.arch_width*0.88
+}
+
+test "broad U shafts and projecting feet reduce spacing evidence outside a shared cell" {
+    let style = LatinStyle { round_width: 480.0, arch_width: 490.0, stem: 135.0 }
+    let narrow = balance_arch(style,680.0,530.0)
+    let medium = balance_arch(style,680.0,570.0)
+    let broad = balance_arch(style,680.0,610.0)
+    assert narrow.arch_width < medium.arch_width && medium.arch_width < broad.arch_width
+    assert broad.arch_width == style.arch_width
+    style.serif = 70.0
+    assert balance_arch(style,680.0,530.0).arch_width == style.arch_width
+    style.cell_weight = 1.0
+    assert balance_arch(style,680.0,610.0).arch_width < style.arch_width
+}

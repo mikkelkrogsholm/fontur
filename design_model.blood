@@ -229,3 +229,26 @@ priv fn sheet_proportions(style: LatinStyle, model: DesignModel) -> LatinStyle {
     fit.x_height = std.num.min(style.x_height*(1.0+evidence*(rise-drop)),style.ascender-94.0)
     fit
 }
+
+// The paired shafts of U and the fitted round give independent measures
+// of lowercase width. A straight side needs more white space than a curve.
+// In italic construction the round has already been narrowed, while the
+// arch was fitted to the upright U. In a shared cell, projecting feet must
+// fit inside the same span instead of extending the advance.
+priv fn balance_arch(style: LatinStyle, round_span: f64, cup_span: f64) -> LatinStyle {
+    // When the two U shafts already fill nearly as much room as O,
+    // a generic inset would over-tighten the arch. Projecting feet also
+    // weaken the comparison. Established cells have their own spacing.
+    let inset = std.num.clamp((round_span-cup_span)/style.stem-0.60,0.0,0.40)/0.40
+    let plain = std.num.clamp(1.0-2.0*style.serif/style.stem,0.0,1.0)
+    let evidence = std.num.max(style.cell_weight,inset*plain)
+    let proportional = 1.0-style.cell_weight
+    let italic = if style.slanted { proportional } else { 0.0 }
+    let heavy = std.num.clamp((style.stem/style.round_width-0.20)/0.12,0.0,1.0)
+    let ratio = 0.88+0.06*italic+0.025*heavy
+    let target = style.round_width*ratio+style.serif*0.65*proportional
+    let limit = style.arch_width*0.12
+    let fit = style
+    fit.arch_width += evidence*std.num.clamp((target-style.arch_width)*0.72,-limit,limit)
+    fit
+}

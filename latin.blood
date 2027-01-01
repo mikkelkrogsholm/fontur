@@ -371,8 +371,26 @@ priv fn latin_construct(words: [i32], index: [u64], slope: f64, hint: f64, sheet
     let style = estimate_style(words,index,slope > 0.0,sheet)
     let result: Vec<i32> = []
     for value in words { result.push(value) }
+    // The full shoulder of h, n and u shares a span. The two narrower
+    // shoulders of m and the open arm of r retain their own proportions.
+    let arches = style
+    if sheet {
+        let cup = latin_record(words,index,85)
+        let round = latin_record(words,index,79)
+        if !cup.is_empty() && cup[3] == 0 && !round.is_empty() && round[3] == 0 {
+            let u = latin_bounds(cup)
+            let o = latin_bounds(round)
+            let shafts = latin_scan(cup,u.bottom+(u.top-u.bottom)*0.64,false)
+            let walls = latin_scan(round,(o.bottom+o.top)*0.5,false)
+            if shafts.count == 4 && walls.count == 4 {
+                arches = balance_arch(style,walls.right-walls.left,shafts.right-shafts.left)
+            }
+        }
+    }
     for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {
-        if index[cp.to_u64()] == 0 { latin_lowercase(cp,style,mut result) }
+        if index[cp.to_u64()] != 0 { continue }
+        let single = cp == 104 || cp == 110 || cp == 117
+        latin_lowercase(cp,if single { arches } else { style },mut result)
     }
     for cp in [97i32,99,101,102,103,107,115,116,118,119,120,121,122,229,230,248] {
         if index[cp.to_u64()] == 0 {
