@@ -82,6 +82,12 @@ priv fn parse_path_words(data: [u8], transform: [u8]) -> Vec<f64> fails { PathEr
     path_words(struktur.parse_path(d,matrix)?)?
 }
 
+priv fn write_path_words(words: Vec<f64>, mut out: [f64]) -> i32 {
+    if words.len() > out.len() { return -5 }
+    for i in 0..words.len() { out[i] = words[i] }
+    words.len().to_i32()
+}
+
 // Return the number of f64 words in the packet, or a negative error code.
 // An empty transform list is the identity. Errors leave the output untouched.
 @export("ft_path")
@@ -98,7 +104,100 @@ pub fn svg_path(data: [u8], transform: [u8], mut out: [f64]) -> i32 {
             .LimitExceeded => -4
         }
     }
-    if words.len() > out.len() { return -5 }
-    for i in 0..words.len() { out[i] = words[i] }
-    words.len().to_i32()
+    write_path_words(words,mut out)
+}
+
+@derive(Copy)
+priv enum StrokeError { Cap, Join }
+
+// A missing SVG join defaults to miter. It is safe to omit the join on
+// smooth curves, including the tangent cubic spans of an SVG arc.
+priv fn smooth_join(path: struktur.Path, a: u64, b: u64) fails { StrokeError, struktur.SvgError } {
+    let u = path.curve_at(a)?.tangent(1.0)?
+    let v = path.curve_at(b)?.tangent(0.0)?
+    // Kontur rounds control positions to tenths. At this angular limit the
+    // miter projects less than 0.0000003 radii beyond a circular join.
+    if u[0]*v[0]+u[1]*v[1] < 1.0-1e-6 { fail .Join }
+}
+
+priv fn stroke_commands(path: struktur.Path, style: u8, mut commands: Vec<struktur.Command>) fails { PathError, StrokeError, struktur.SvgError } {
+    if style > 3 { fail .Contour }
+    let cap = style&1 != 0
+    let join = style&2 != 0
+    let first = 0u64
+    for i in 0..path.segment_count() {
+        let segment = path.segment_at(i)?
+        let command = segment.command()
+        if command is .Move(_) {
+            if first != 0 && !cap { fail .Cap }
+            first = 0
+        } else if command is .Close {
+            if first == 0 { fail .Contour }
+            if !join {
+                let edge = path.curve_at(i)?
+                if edge.origin() == segment.endpoint() {
+                    smooth_join(path,i-1,first)?
+                } else {
+                    smooth_join(path,i-1,i)?
+                    smooth_join(path,i,first)?
+                }
+            }
+            first = 0
+        } else {
+            if first == 0 { first = i }
+            else if !join { smooth_join(path,i-1,i)? }
+        }
+        if commands.len() >= 4096 { fail .Limit }
+        commands.push(command)
+    }
+    if first != 0 && !cap { fail .Cap }
+}
+
+// Each NUL-delimited path has its own SVG origin and presentation flags.
+// Resolve relative moves before combining the strokes into one union.
+priv fn stroke_words(data: [u8], styles: [u8], width: f64) -> Vec<f64> fails { PathError, StrokeError, struktur.SvgError } {
+    if data.len() > 200000 || styles.len() > 128 { fail .Limit }
+    if !(width > 0.0 && width <= 1000000.0) { fail .Coordinate }
+    let text = try { std.text.from_utf8_slice(data)? } catch {
+        std.Malformed { at } => fail .InvalidUtf8 { at }
+    }
+    let commands: Vec<struktur.Command> = []
+    let index = 0u64
+    let begin = 0u64
+    for i in 0..(data.len()+1) {
+        if i < data.len() && data[i] != 0 { continue }
+        if index >= styles.len() || i == begin { fail .Contour }
+        let path = struktur.parse_path(text[begin..i],struktur.Affine {})?
+        stroke_commands(path,styles[index],mut commands)?
+        index += 1
+        begin = i+1
+    }
+    if index != styles.len() { fail .Contour }
+    let center = struktur.path_from_commands(commands)?
+    let bounds = center.bounds()?
+    let height = bounds.max[1]-bounds.min[1]+width
+    let tolerance = std.f64.min(height/1250.0,width/64.0)
+    let ink = struktur.round_stroke_outline(center,width,tolerance)?
+    // Remove sub-grid facets before fitting the polygon to integer font units.
+    path_words(struktur.simplify_path(ink,tolerance*0.25)?)?
+}
+
+// Style bit 0 selects round caps and bit 1 selects round joins.
+// The packet and grid fitter are shared with filled SVG path imports.
+@export("ft_stroke_path")
+pub fn svg_stroke_path(data: [u8], styles: [u8], width: f64, mut out: [f64]) -> i32 {
+    let words = try { stroke_words(data,styles,width)? } catch {
+        PathError.InvalidUtf8 { .. } => return -1
+        PathError.Contour => return -2
+        PathError.Coordinate | PathError.Transform { .. } => return -3
+        PathError.Limit => return -4
+        StrokeError.Cap => return -6
+        StrokeError.Join => return -7
+        struktur.SvgError { kind, .. } => return match kind {
+            .InvalidInput | .Unsupported => -1
+            .Degenerate => -2
+            .LimitExceeded => -4
+        }
+    }
+    write_path_words(words,mut out)
 }

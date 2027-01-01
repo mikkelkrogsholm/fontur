@@ -1,0 +1,79 @@
+namespace fontur
+
+// Signed area includes holes and counts any double-painted crossing twice.
+priv fn pen_area(points: [f64]) -> f64 {
+    let area = 0.0f64
+    let start = 0u64
+    for i in 0..(points.len()/3) {
+        let j = 3*i
+        let end = points[j+2] == 3.0
+        let k = if end { start } else { j+3 }
+        area += points[j]*points[k+1]-points[j+1]*points[k]
+        if end { start = j+3 }
+    }
+    assert start == points.len()
+    area/2.0
+}
+
+test "round SVG pen uses the full width and semicircular ends" {
+    let out = Vec.filled<f64>(6144,0.0)
+    let size = svg_stroke_path(std.bytes.of_str("M0 0H50"),[1],10.0,mut out)
+    assert size > 24
+    // A 50 by 10 rectangle plus a disk of radius 5, in square source units.
+    assert std.f64.abs(pen_area(out[0..size.to_u64()])-578.539816) < 0.1
+    let end = 0u64
+    for i in 0..(size.to_u64()/3) {
+        assert out[3*i] >= -5.0 && out[3*i] <= 55.0
+        assert out[3*i+1] >= -5.0 && out[3*i+1] <= 5.0
+        if out[3*i+2] == 3.0 { end += 1 }
+    }
+    assert end == 1
+}
+
+test "compound pen paths union the crossing and preserve each relative origin" {
+    let out = Vec.filled<f64>(6144,0.0)
+    let together = std.bytes.of_str("M0 0L80 80M80 0L0 80")
+    let size = svg_stroke_path(together,[1],12.0,mut out)
+    assert size > 24
+    // Two capsules meet at right angles and share one 12 by 12 square.
+    assert std.f64.abs(pen_area(out[0..size.to_u64()])-2797.48) < 2.0
+    let separate = std.bytes.of_str("M0 0L80 80\u{0}m80 0l-80 80")
+    let second = Vec.filled<f64>(6144,0.0)
+    assert svg_stroke_path(separate,[1,1],12.0,mut second) == size
+    assert out == second
+}
+
+test "round pen keeps the counter and fits lines, curves, arcs and repeated points" {
+    let out = Vec.filled<f64>(6144,0.0)
+    let size = svg_stroke_path(std.bytes.of_str("M0 0H80V80H0Z"),[2],10.0,mut out)
+    assert size > 24
+    assert std.f64.abs(pen_area(out[0..size.to_u64()])-3178.54) < 1.0
+    let base = [88i32,740,4,0,20,0,1,20,720,1,720,720,1,720,0,3]
+    let fitted = Vec.filled<i32>(6148,0)
+    for d in ["M0 0 Q20 50 80 20","M0 0 C20 60 80 35 50 100",
+              "M40 0A40 40 0 1 1 40 80A40 40 0 1 1 40 0Z","M0 0L0 0"] {
+        let count = svg_stroke_path(std.bytes.of_str(d),[1],10.0,mut out)
+        assert count > 0
+        let n = outline(out[0..count.to_u64()],base,mut fitted)
+        assert n > 16 && fitted[0] == 88 && fitted[n.to_u64()-1] == 3
+    }
+}
+
+test "pen errors are bounded and leave output untouched" {
+    let out = Vec.filled<f64>(6144,42.0)
+    let d = std.bytes.of_str("M0 0L25 40")
+    assert svg_stroke_path(d,[0],4.0,mut out) == -6
+    assert svg_stroke_path(std.bytes.of_str("M0 0H50V80"),[1],4.0,mut out) == -7
+    assert svg_stroke_path(std.bytes.of_str("M0 0H50V80Z"),[0],4.0,mut out) == -7
+    assert svg_stroke_path(d,[1,1],4.0,mut out) == -2
+    assert svg_stroke_path(d,[4],4.0,mut out) == -2
+    assert svg_stroke_path([255],[1],4.0,mut out) == -1
+    assert svg_stroke_path(d,[],4.0,mut out) == -2
+    assert svg_stroke_path(d,[1],0.0,mut out) == -3
+    assert svg_stroke_path(d,[1],-1.0,mut out) == -3
+    assert svg_stroke_path(d,[1],1000001.0,mut out) == -3
+    assert svg_stroke_path(d,Vec.filled<u8>(129,1),4.0,mut out) == -4
+    assert svg_stroke_path(Vec.filled<u8>(200001,32),[1],4.0,mut out) == -4
+    assert svg_stroke_path(d,[1],4.0,mut out[0..3]) == -5
+    for v in out { assert v == 42.0 }
+}
