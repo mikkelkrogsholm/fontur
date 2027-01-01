@@ -42,7 +42,7 @@ function inspect(file, flags = []) {
     {maxBuffer: 16 * 1024 * 1024}));
 }
 
-async function generate({data, repertoire, core, options}) {
+async function generate({data, repertoire, core, options, sheetURL}) {
   const given = 'KONTUR';
   const ref = new FontFace('LatinReference', Uint8Array.from(atob(data), c => c.charCodeAt(0)));
   await ref.load();
@@ -71,18 +71,25 @@ async function generate({data, repertoire, core, options}) {
     if (top >= bottom || !top || right >= 620 || !left || bottom >= 560) throw Error('Clipped ' + c);
     return {image: ctx.canvas, x: left, y: top, w: right - left, h: bottom - top};
   });
-  const width = samples.reduce((sum, g) => sum + g.w + 24, 0);
-  const row = canvas(width, 440);
-  let x = 0;
-  for (const g of samples) {
-    row.drawImage(g.image, g.x, g.y, g.w, g.h, x + 12, 30, g.w, g.h);
-    x += g.w + 24;
+  let base;
+  if (sheetURL) {
+    const {sheet} = readSheet(sheetURL);
+    if (sheet.labels !== given) throw Error('Expected only KONTUR as vector input');
+    base = sheetCall(sheet, given, options);
+  } else {
+    const width = samples.reduce((sum, g) => sum + g.w + 24, 0);
+    const row = canvas(width, 440);
+    let x = 0;
+    for (const g of samples) {
+      row.drawImage(g.image, g.x, g.y, g.w, g.h, x + 12, 30, g.w, g.h);
+      x += g.w + 24;
+    }
+    const rgba = row.getImageData(0, 0, width, 440).data;
+    const ink = Uint8Array.from({length: width * 440}, (_, i) => rgba[i * 4 + 3]);
+    const boxes = segment(ink, width, options[0]);
+    if (boxes.length !== 24) throw Error('Invalid KONTUR row');
+    base = buildGlyphs(ink, width, boxes, given, options);
   }
-  const rgba = row.getImageData(0, 0, width, 440).data;
-  const ink = Uint8Array.from({length: width * 440}, (_, i) => rgba[i * 4 + 3]);
-  const boxes = segment(ink, width, options[0]);
-  if (boxes.length !== 24) throw Error('Invalid KONTUR row');
-  const base = buildGlyphs(ink, width, boxes, given, options);
 
   function records(packet) {
     if (!(packet instanceof Int32Array)) throw Error('Expected an Int32Array glyph packet');
@@ -400,9 +407,11 @@ async function main() {
       const source = path.join(fontRoot, file);
       const data = fs.readFileSync(source);
       assert.equal(hash(data), digest, 'Unexpected source for ' + name);
+      const sheetURL = process.env.VECTOR_SEEDS ? 'data:image/svg+xml;base64,' +
+        fs.readFileSync(path.join(process.env.VECTOR_SEEDS, name + '-seed.svg'), 'base64') : null;
       let candidate;
       try {
-        candidate = await page.evaluate(generate, {data: data.toString('base64'), repertoire, core, options});
+        candidate = await page.evaluate(generate, {data: data.toString('base64'), repertoire, core, options, sheetURL});
       } catch (error) {
         if (!process.argv.includes('--report-incomplete') ||
             !error.message.includes('Expected all 46 original records')) throw error;
@@ -412,7 +421,8 @@ async function main() {
       }
       const {expanded, ttf, svg, coreWords, records, drawings, points} = candidate;
       const coreHash = fingerprint(coreWords);
-      const original = frozen?.designs.find(row => row.sourceHash === digest);
+      // The 0.5 hashes apply to traced raster drawings only.
+      const original = !sheetURL && frozen?.designs.find(row => row.sourceHash === digest);
       if (original) assert.equal(coreHash, original.coreHash, 'Original 46 records changed versus 00: ' + name);
       if (process.argv.includes("--packets")) fs.writeFileSync(path.join(dest,name+".packet"),Buffer.from(Int32Array.from(candidate.packetWords).buffer));
       const outputFile = path.join(outDir, name + '.ttf');

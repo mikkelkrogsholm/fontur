@@ -108,3 +108,15 @@ test "Vector straight capitals inherit paired stem width and I serifs" {
     assert h[1] == n[1] && i[1] == k[1]
     assert latin_scan(i,360.0,false).left > latin_bounds(i).left
 }
+
+test "Upper bowl measurements follow the R counter, never its diagonal leg" {
+    let source = std.bytes.of_str(r"<svg><path d='M0 0H70V60H50L80 100H55L25 60H20V100H0Z M20 15V45H50V15Z'/></svg>")
+    let out = Vec.filled<i32>(100,0)
+    let n = svg_sheet(source,[82],[128,28,90,82,51,0],mut out)
+    assert n > 0
+    let bowl = sheet_upper_bowl(out[0..n.to_u64()],1.0,576.0)
+    assert bowl.width == 504.0
+    assert std.f64.abs(bowl.bottom-288.0) < 0.001
+    assert bowl.bar == 108.0
+    assert sheet_upper_bowl([],1.0,576.0).width == 0.0
+}

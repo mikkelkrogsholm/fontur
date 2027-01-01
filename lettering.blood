@@ -13,6 +13,8 @@ struct CapitalStyle {
     serif: f64 = 0.0
     extension: f64 = 1.0
     broad_bar: f64 = 0.0
+    upper_bowl: UpperBowl = UpperBowl {}
+    round_bar: f64 = 0.0
 }
 
 @derive(Copy)

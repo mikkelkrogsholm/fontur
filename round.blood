@@ -146,9 +146,11 @@ priv fn single_bowl(cp: u32, w: f64, style: CapitalStyle, wall: f64, gap: f64, m
     let stem = style.upright+style.serif
     let cap = CAP_HEIGHT
     let control = style.round_control
-    let bottom = if cp == 68 { 0.0 } else { cap*0.36 }
-    let bar = std.num.min(style.horizontal,(cap-bottom)*0.36)
-    let shoulder = stem+(w-stem)*0.27
+    let measured = cp == 80 && style.upper_bowl.width > 0.0
+    let bottom = if cp == 68 { 0.0 } else if measured { style.upper_bowl.bottom } else { cap*0.36 }
+    let thickness = if measured { style.upper_bowl.bar } else { style.horizontal }
+    let bar = std.num.min(thickness,(cap-bottom)*0.36)
+    let shoulder = stem+(w-stem)*(if measured { 0.40 } else { 0.27 })
     let bowl = Bowl { top: xy(shoulder,cap), side: xy(w,(cap+bottom)/2.0), bottom: xy(shoulder,bottom) }
     bowl_stem(style,gap,mut words)
     round_point(bowl.top,gap,1,mut words)
@@ -173,7 +175,13 @@ fn round_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
         _ => style.round_width*0.86
     }
     let wall = style.round_side*0.64+style.upright*0.36
-    let w = (std.num.max(natural+style.serif*0.6,style.upright+wall+style.serif+CAP_HEIGHT*0.105)+0.5).to_i32()
+    let target = natural+style.serif*0.6
+    if style.upper_bowl.width > 0.0 {
+        if cp == 80 { target = style.upper_bowl.width }
+        // The lower bowl of B normally projects beyond the upper one.
+        if cp == 66 { target = (target+style.upper_bowl.width*1.06)*0.5 }
+    }
+    let w = (std.num.max(target,style.upright+wall+style.serif+CAP_HEIGHT*0.105)+0.5).to_i32()
     let base = words.len()
     words.push(cp.to_i32())
     words.push(w+2*gap)

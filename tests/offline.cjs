@@ -10,7 +10,7 @@ async function run(){
   const archive='docs/Fontur.zip';
   const file='build/clean/Fontur.html';
   assert.equal(execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trim(),'Fontur.html');
-  const bytes=execFileSync('unzip',['-p',archive,'Fontur.html']);
+  const bytes=execFileSync('unzip',['-p',archive,'Fontur.html'],{maxBuffer:fs.statSync('Fontur.html').size+1});
   assert.deepEqual(bytes,fs.readFileSync('Fontur.html'));
   fs.mkdirSync(path.dirname(file),{recursive:true});
   fs.writeFileSync(file,bytes);

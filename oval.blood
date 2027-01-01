@@ -86,8 +86,22 @@ fn oval_capital(cp: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let q = cp == 81
     let lift = if q { std.num.clamp(wall*0.50,48.0,100.0) } else { 0.0 }
     let tail = if q { std.num.clamp(wall*0.37,30.0,84.0) } else { 0.0 }
-    let w = std.num.max(style.round_width,wall*2.0+tail+CAP_HEIGHT*0.14)
-    let bar = std.num.min(style.horizontal,(CAP_HEIGHT-lift)*0.31)
+    let span = style.round_width
+    let stroke = style.horizontal
+    if style.round_bar > 0.0 {
+        // Retain the contrast of O at the crown and foot. Q must fit a
+        // descending tail in the same frame, so shorten both axes together.
+        stroke = style.round_bar
+        if q {
+            lift = std.num.clamp(CAP_HEIGHT*0.11+wall*0.30,84.0,140.0)
+            let scale = (CAP_HEIGHT-lift)/CAP_HEIGHT
+            span = style.round_width*scale+tail
+            wall *= scale
+            stroke *= scale
+        }
+    }
+    let w = std.num.max(span,wall*2.0+tail+CAP_HEIGHT*0.14)
+    let bar = std.num.min(stroke,(CAP_HEIGHT-lift)*0.31)
     let outer = oval(0.0,w-tail,lift,CAP_HEIGHT,style.round_control)
     let inner = oval(wall,w-tail-wall,lift+bar,CAP_HEIGHT-bar,style.round_control)
     let right = if cp == 67 { quarter_at(right_quarter(outer,outer.top),APERTURE_T).x } else { w }

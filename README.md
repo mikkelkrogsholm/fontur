@@ -62,7 +62,9 @@ Choose **Open SVG alphabet** under **Source lettering** and try the [46-characte
 - Supported labels are A–Z, ÆØÅ, digits and `.,:-!?@`. Supply up to 64 shapes in a UTF-8 SVG up to 1 MiB. Fontur fits up to 2,048 points per drawing. Use one fill rule throughout, with opposite winding for nonzero holes. Outline text and strokes and remove backgrounds, styles, masks and external references.
 - Struktur reads the vector geometry. Fontur fits it to the font grid, preserving relative vertical positions and applying the workshop's side bearings. It can reduce the whole row to fit long descenders. SVG page spacing and colors are discarded. Geometry that fails validation stays in vector mode. There is no automatic tracing fallback.
 
-[Ten-design measurements and limitations](docs/svg-sheets/trials.md)
+When given just **KONTUR**, the vector engine uses the spacing of N for H and the upper bowl of R for P. It scored **73.18%** overlap on the other 20 capitals, ahead of the image engine's **71.38%** across ten designs. The image engine retains a small lead on lowercase and extra characters. [See the paired results and five additional fonts](docs/vector-inference/trials.md).
+
+[SVG sheet import measurements and limitations](docs/svg-sheets/trials.md)
 
 ### Trace an image
 

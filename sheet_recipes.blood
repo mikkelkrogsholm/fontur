@@ -99,6 +99,43 @@ priv fn sheet_straight(cp: u32, style: CapitalStyle, terms: SheetTerminals,
     latin_finish(at,gap,gap,LatinStyle {},mut words)
 }
 
+// The upper counter of R supplies the height and stroke of P. A scan
+// through the counter measures the outside without the diagonal leg.
+@derive(Copy)
+struct UpperBowl {
+    width: f64 = 0.0
+    bottom: f64 = 0.0
+    bar: f64 = 0.0
+}
+
+priv fn sheet_upper_bowl(r: [i32], factor: f64, round_width: f64) -> UpperBowl {
+    if r.is_empty() { return UpperBowl {} }
+    let body = latin_bounds(r)
+    let height = body.top-body.bottom
+    if height < 8.0 { return UpperBowl {} }
+    let first = 4u64
+    for i in 0..((r.len()-4)/3) {
+        let end = 7+3*i
+        if (r[end-1] & 2) == 0 { continue }
+        let contour = r[first..end]
+        first = end
+        if !has_counter(contour) { continue }
+        let hole = latin_point_bounds(contour)
+        let middle = (hole.top+hole.bottom)*0.5
+        let ratio = (middle-body.bottom)/height
+        if ratio < 0.62 || ratio > 0.80 { continue }
+        let scan = latin_scan(r,middle,false)
+        let width = (scan.right-body.left)*factor
+        if scan.count != 4 || width < round_width*0.55 || width > round_width*1.12 { continue }
+        let bar = (body.top-hole.top)*CAP_HEIGHT/height
+        if bar < 8.0 || bar > 190.0 { continue }
+        // Mirror the top stroke across the center of the counter.
+        return UpperBowl { width: width, bottom: std.num.clamp((2.0*ratio-1.0)*CAP_HEIGHT,216.0,360.0),
+                           bar: bar }
+    }
+    UpperBowl {}
+}
+
 // Inspect actual curve intersections in the upright frame. Source glyphs
 // stay untouched. Only newly constructed contours inherit the measured slant.
 priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { SheetError } {
@@ -158,6 +195,7 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
     let ow = tw
     let side = upright
     let control = 0.414
+    let round_bar = 0.0
     if extra {
         let o = latin_bounds(round)
         // Normalize the round donor to cap height without its optical overshoot.
@@ -166,6 +204,11 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
         let wall = latin_scan(round,(o.bottom+o.top)*0.5,false)
         if ow < 4.0 || wall.count < 4 { fail .Donor }
         side = std.num.clamp((wall.next-wall.left+wall.right-wall.previous)*0.5*normalize,upright*0.65,upright*1.28)
+        let beam = latin_scan(round,(o.left+o.right)*0.5,true)
+        if beam.count == 4 {
+            let thickness = (beam.next-beam.left+beam.right-beam.previous)*0.5
+            round_bar = std.num.clamp(thickness*CAP_HEIGHT/(o.top-o.bottom),bar*0.65,bar*1.35)
+        }
         let shoulder = latin_scan(round,o.bottom+(o.top-o.bottom)*0.85,false)
         let lower = latin_scan(round,o.bottom+(o.top-o.bottom)*0.15,false)
         let ratio = (shoulder.right-shoulder.left+lower.right-lower.left)*0.5/(o.right-o.left)
@@ -179,7 +222,8 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
         extension: if serif > 22.5 { 1.0 } else { std.num.clamp((ow/tw-0.94)/0.22,0.0,1.0) },
         serif: if serif > 12.0 { serif } else { 0.0 },
         broad_bar: if serif > 12.0 { 0.0 } else { std.num.clamp((tw/ow-1.0)*12.0,0.0,1.0) },
-        round_side: side, round_control: control
+        round_side: side, round_control: control, round_bar: round_bar,
+        upper_bowl: sheet_upper_bowl(latin_record(neutral,index,82),factor,ow*factor)
     }
     let terms = sheet_terminals(stem,cap,latin_record(neutral,index,78),style,y_scale)
     let start = neutral.len()

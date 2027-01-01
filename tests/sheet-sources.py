@@ -8,7 +8,10 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 
 root = Path(os.environ.get("FONTUR_FONTS", "/usr/share/fonts/truetype"))
-for group, manifest in [('upright','five'), ('slanted','validation-07')]:
+groups = [('upright','five'), ('slanted','validation-07')]
+if '--validation' in sys.argv:
+    groups = [('validation','vector-validation')]
+for group, manifest in groups:
     folder = Path(sys.argv[1]) / group
     folder.mkdir(parents=True, exist_ok=True)
     for name, file, digest in json.loads(Path(f'tests/designs/{manifest}.json').read_text()):
