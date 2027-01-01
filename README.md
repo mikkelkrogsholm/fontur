@@ -1,4 +1,4 @@
-# Fontur 0.13.0
+# Fontur 0.14.0
 
 **There’s no F in KONTUR.**
 
@@ -8,7 +8,15 @@ Fontur runs [Blood](https://blood-lang.org/) (blood-lang) in your browser via We
 
 ![A KONTUR drawing is traced and gains an F. Fontur Display, Slab, Relay and Ink give way to three handwritten versions of the word “letter”, then the name Blood.](docs/fontur.gif)
 
-[Open the 0.13.0 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
+[Open the 0.14.0 workshop](https://mikkelkrogsholm.github.io/fontur/Fontur.html) · [Download the offline workshop (ZIP)](https://mikkelkrogsholm.github.io/fontur/Fontur.zip) · [Try the four faces on GitHub Pages](https://mikkelkrogsholm.github.io/fontur/#library)
+
+## How heavy is 567?
+
+[Type a word and drag the slider](https://mikkelkrogsholm.github.io/fontur/variable.html) · [Download Fontur Variable](docs/examples/Fontur-Variable.ttf)
+
+The same drawing can be Light at 300, Bold at 700 or anywhere between. In **Export TTF** choose **Variable · 300–900** to try your own lettering. **Save variable TTF** keeps all five weights and the spaces between them in one file.
+
+Across 20 designs, the variable fonts used 26.4% fewer bytes than the five separate TTFs. [See the measurements, CSS and limits](docs/0.14/variable.md).
 
 ## Turn an M into a W
 
@@ -24,7 +32,7 @@ Open the [KONTUR sheet](examples/kontur.svg) with **Open SVG alphabet**. Fontur 
 
 ## Adapt a TrueType font
 
-Choose **Open TTF** in the [offline workshop](docs/Fontur.zip) to adapt a static TrueType design. Edit individual letters, extend compatible designs to 350 Latin characters and export five static weights. The new family uses rebuilt spacing and omits the original layout features and other scripts. [Read the trial report and limits](docs/0.11/trials.md).
+Choose **Open TTF** in the [offline workshop](docs/Fontur.zip) to adapt a static TrueType design. Edit individual letters, extend compatible designs to 350 Latin characters and export five static weights or one variable font. The new family uses rebuilt spacing and omits the original layout features and other scripts. [Read the trial report and limits](docs/0.11/trials.md).
 
 ## From six drawings to 350 characters
 

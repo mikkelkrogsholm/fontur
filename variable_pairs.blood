@@ -1,0 +1,100 @@
+namespace fontur
+
+@derive(Copy)
+priv struct WeightPair {
+    left: i32
+    right: i32
+    regular: i32
+    deltas: [i32; 4] = [0,0,0,0]
+}
+
+// The static transform is independent per glyph. Only H and the two
+// kerning alphabets are needed to reproduce the optical pairs in a master.
+priv fn variable_pairs(words: [i32], index: [u64]) -> Vec<WeightPair> {
+    if index[72] == 0 { return [] }
+    let subset: Vec<i32> = []
+    let at = 0u64
+    while at < words.len() {
+        let c = words[at]
+        let end = at+4+3*words[at+2].to_u64()
+        if c == 72 || (words[at+2] <= 256 && (pair_left(c) || pair_right(c))) {
+            for i in at..end { subset.push(words[i]) }
+        }
+        at = end
+    }
+    let offsets = drawing_index(subset,true)
+    let regular = optical_grid(subset,offsets,true)
+    if regular.len() == 0 { return [] }
+    let rows: Vec<WeightPair> = []
+    for i in 0..(regular.len()/3) {
+        rows.push(WeightPair { left: regular[3*i], right: regular[3*i+1], regular: regular[3*i+2] })
+    }
+    for i in 0..4 {
+        let master = weighted_packet(subset,weight_master(i),false)
+        let shifts = optical_grid(master,offsets,true)
+        for j in 0..rows.len() {
+            rows[j].deltas[i] = shifts[3*j+2]-rows[j].regular
+        }
+    }
+    // A pair missing from Regular can still be active elsewhere.
+    let pairs: Vec<WeightPair> = []
+    for row in rows {
+        let active = row.regular != 0
+        for delta in row.deltas {
+            if delta != 0 { active = true }
+        }
+        if active { pairs.push(row) }
+    }
+    move pairs
+}
+
+priv fn weight_gdef(mut b: Vec<u8>, pairs: [WeightPair]) {
+    // Version 1.3, no glyph classes. GPOS references this variation store.
+    for field in [1i32,3,0,0,0,0,0] { short(mut b,field) }
+    long(mut b,18)
+    let deltas: Vec<i32> = []
+    for pair in pairs {
+        for delta in pair.deltas { deltas.push(delta) }
+    }
+    weight_store(mut b,deltas)
+}
+
+priv fn weight_gpos(mut b: Vec<u8>, pairs: [WeightPair], ids: [i32]) {
+    layout_header(mut b,"kern")
+    // One PairPos lookup with a single format 1 subtable.
+    for field in [1i32,4,2,0,1,8] { short(mut b,field) }
+    let subtable = b.len()
+    let lefts: Vec<i32> = []
+    for pair in pairs {
+        let gid = ids[pair.left.to_u64()]
+        if lefts.len() == 0 || lefts[lefts.len()-1] != gid { lefts.push(gid) }
+    }
+    short(mut b,1)
+    short(mut b,0)
+    short(mut b,0x44)
+    short(mut b,0)
+    short(mut b,lefts.len().to_i32())
+    for i in 0..lefts.len() { short(mut b,0) }
+    let first = 0u64
+    for i in 0..lefts.len() {
+        set_short(mut b,subtable+10+2*i,b.len()-subtable)
+        let end = first+1
+        while end < pairs.len() && pairs[end].left == pairs[first].left { end += 1 }
+        short(mut b,(end-first).to_i32())
+        // XAdvance and XAdvDevice. Each VariationIndex offset is relative
+        // to its PairSet. The six-byte indices follow all the pair records.
+        for j in first..end {
+            short(mut b,ids[pairs[j].right.to_u64()])
+            short(mut b,pairs[j].regular)
+            short(mut b,(2+6*(end-first+j-first)).to_i32())
+        }
+        for j in first..end {
+            short(mut b,0)
+            short(mut b,j.to_i32())
+            short(mut b,0x8000)
+        }
+        first = end
+    }
+    set_short(mut b,subtable+2,b.len()-subtable)
+    coverage(mut b,lefts)
+}

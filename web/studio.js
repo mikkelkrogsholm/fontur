@@ -8,6 +8,9 @@
   const status=msg=>$('typeStatus').textContent=msg;
   const weight=()=>Number($('typeWeight').value);
   for(const [w,name] of weights)$('typeWeight').add(new Option(name,w));
+  $('typeWeight').add(new Option('Variable · 300–900','variable'));
+  const axis=weightAxis('typeAxis',[$('typeProof')]);
+  const variable=()=>$('typeWeight').value==='variable';
   $('typeWeight').value='400';
   function draw(){
     const glyph=unpack(record(current())).get(current());
@@ -19,10 +22,12 @@
   }
   async function proof(){
     const ticket=++serial;
+    axis(variable());
+    $('typeSave').textContent=variable()?'Save variable TTF':'Save TTF';
     draw();
     $('typeProof').style.fontFamily='';
     try{
-      const data=familyFont(packet(),'Studio Proof',weight());
+      const data=variable()?variableFont(packet(),'Studio Proof'):familyFont(packet(),'Studio Proof',weight());
       const font=await new FontFace('Studio'+ticket,data).load();
       if(ticket!==serial)return;
       if(previewFace)document.fonts.delete(previewFace);
@@ -80,7 +85,7 @@
         (design.extensionError?'Extension unavailable for these outlines.':design.missing.length?'Extension requires '+design.missing.join(' '):design.expanded.size-design.source.size+' generated drawings.');
       $('extendType').checked=design.expanded.size>design.source.size;
       $('extendType').disabled=design.expanded===design.source;
-      $('typeWeight').value='400';
+      $('typeWeight').value=$('typeAxis').value='400';
       $('typeChar').replaceChildren();
       populate();
       if(!modal.open)modal.showModal();
@@ -93,6 +98,7 @@
       const data=packet();
       const make=w=>({name:base+'-'+weights.get(w)+'.ttf',bytes:familyFont(data,name,w)});
       if(all)download(familyZip(Array.from(weights.keys(),make)),'application/zip',base+'-Family.zip');
+      else if(variable())download(variableFont(data,name),'font/ttf',base+'-Variable.ttf');
       else{
         const file=make(weight());
         download(file.bytes,'font/ttf',file.name);

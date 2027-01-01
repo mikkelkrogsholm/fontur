@@ -272,10 +272,8 @@ priv fn word_chain(mut b: Vec<u8>, mut refs: Vec<CoverageRef>, distance: i32,
     }
 }
 
-fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
-    let start = b.len()
-    // Both script records share a default LangSys. The only feature exposes
-    // the chaining lookup. Its single-substitution lookups run on demand.
+// A single feature and its first lookup shared by DFLT and Latin.
+priv fn layout_header(mut b: Vec<u8>, feature_tag: str) {
     let header: [i32; 5] = [1,0,10,36,50]
     for v in header { short(mut b,v) }
     short(mut b,2)
@@ -286,10 +284,14 @@ fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
     let scripts: [i32; 6] = [4,0,0,65535,1,0]
     for v in scripts { short(mut b,v) }
     short(mut b,1)
-    tag(mut b,"calt")
+    tag(mut b,feature_tag)
     let feature: [i32; 4] = [8,0,1,0]
     for v in feature { short(mut b,v) }
-    let list = start+50
+}
+
+fn write_context(mut b: Vec<u8>, forms: [ContextForms], glyph_count: u64) {
+    layout_header(mut b,"calt")
+    let list = b.len()
     let triggers = Vec.filled<i32>(glyph_count,0)
     let active: Vec<i32> = []
     let plain: Vec<i32> = []

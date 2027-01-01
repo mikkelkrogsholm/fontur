@@ -1,0 +1,113 @@
+@font-face {
+  font-family: "Fontur Variable";
+  src: url("examples/Fontur-Variable.ttf") format("truetype");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+.section-head { border-top: 0; padding-block: clamp(18px, 2.4vw, 36px); }
+h1 {
+  font-size: clamp(40px, 5vw, 76px);
+  letter-spacing: -.065em;
+  line-height: .96;
+}
+
+.poster {
+  aspect-ratio: auto;
+  height: clamp(180px, 26vw, 375px);
+  display: grid;
+  place-items: center;
+}
+
+#specimen {
+  font: 500 min(17vw, 245px)/1.2 "Fontur Variable", sans-serif;
+  font-synthesis: none;
+  white-space: pre;
+}
+
+.axis {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5vw;
+  padding-block: 12px;
+}
+
+.axis label { display: flex; align-items: baseline; gap: 12px; font-weight: bold; }
+output {
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.05em;
+}
+
+#weight {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  appearance: none;
+  background: linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat;
+  cursor: pointer;
+}
+
+#weight::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: var(--vermilion);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+#weight::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--vermilion);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.stops {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr 2fr 0;
+  margin-inline: 12px;
+  margin-top: -3px;
+}
+
+.stops button {
+  justify-self: start;
+  transform: translateX(-50%);
+  position: relative;
+  min-height: 40px;
+  padding: 5px 0 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: 13px var(--mono);
+  color: var(--ink);
+}
+
+.stops button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 6px;
+  width: 1px;
+  background: currentColor;
+}
+
+.stops button:hover, .stops [aria-pressed=true] { color: var(--warning); text-decoration: underline; text-underline-offset: .24em; }
+.stops button:focus-visible { outline-offset: 0; }
+.proof input { text-transform: none; }
+.making { margin-top: 10px; }
+@media (max-width: 760px) {
+  .axis { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .axis label { justify-content: space-between; align-items: center; }
+  output { font-size: 30px; }
+  .stops button { font-size: 12px; }
+}
+@media (max-width: 430px) {
+  .stops { display: flex; justify-content: space-between; margin-inline: 0; }
+  .stops button { transform: none; }
+  .stops button::before { content: none; }
+}

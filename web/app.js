@@ -514,19 +514,37 @@ $('export').onclick=async()=>{
   }
   $('coverage').textContent=fullLatin?'350 characters, including distinct lowercase, space and nonbreaking space.':
     face.glyphs.size+' glyphs plus space. Lowercase keys use the same shapes.';
-  $('weight').value='400';
+  $('weight').value=$('axis').value='400';
   $('weightSample').dataset.text=fullLatin?'Håndværk 82':all.split(' ').slice(0,7).join('');
   $('naming').showModal();
   await previewWeight();
 };
+// Dragging only changes the axis on the loaded face.
+function weightAxis(id,controls){
+  const axis=$(id);
+  const apply=()=>{
+    $(id+'Value').value=axis.value;
+    for(const node of controls)node.style.fontVariationSettings=$(id+'Tools').hidden?'':'"wght" '+axis.value;
+  };
+  axis.oninput=apply;
+  return active=>{
+    $(id+'Tools').hidden=!active;
+    apply();
+  };
+}
+const exportAxis=weightAxis('axis',[$('weightSample'),$('exportProof'),$('exportContextProof')]);
 async function previewWeight(){
   const version=++proofVersion;
-  const weight=Number($('weight').value);
+  const weight=$('weight').value, variable=weight==='variable';
+  exportAxis(variable);
+  $('saveLabel').textContent=variable?'Save variable TTF':'Save TTF';
   const proof=$('exportProof'), example=$('exportContextProof'), sample=$('weightSample');
   sample.textContent=sample.dataset.text;
   sample.dataset.loaded='';
   try{
-    const font=new FontFace('CurrentProof',familyFont(face.packet,'Fontur Preview',weight,face.context?.packet));
+    const bytes=variable?variableFont(face.packet,'Fontur Preview',face.context?.packet):
+      familyFont(face.packet,'Fontur Preview',Number(weight),face.context?.packet);
+    const font=new FontFace('CurrentProof',bytes);
     await font.load();
     if(version!==proofVersion)return;
     if(currentFont)document.fonts.delete(currentFont);
@@ -547,6 +565,8 @@ function saveFonts(all){
     if(all){
       const files=Array.from(weights,([w,style])=>({name:base+'-'+style+'.ttf',bytes:get(w)}));
       download(familyZip(files),'application/zip',base+'-Family.zip');
+    }else if($('weight').value==='variable'){
+      download(variableFont(face.packet,name,face.context?.packet),'font/ttf',base+'-Variable.ttf');
     }else{
       const w=Number($('weight').value);
       download(get(w),'font/ttf',base+(w===400?'':'-'+weights.get(w))+'.ttf');

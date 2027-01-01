@@ -1,0 +1,73 @@
+namespace fontur
+
+test "variation deltas distinguish signed bytes, signed words and zero runs at 64" {
+    let encoded: Vec<u8> = []
+    let zeros = Vec.filled<i32>(65,0)
+    packed_deltas(mut encoded,zeros)
+    packed_deltas(mut encoded,[-128,0,127])
+    packed_deltas(mut encoded,[-129,128])
+    let expected: [u8; 11] = [191,128,2,128,0,127,65,255,127,0,128]
+    assert encoded.len() == expected.len()
+    for i in 0..expected.len() { assert encoded[i] == expected[i] }
+}
+
+test "variable font preserves contextual forms in glyph order and advances" {
+    let base: [i32; 16] = [65,650,4,1,50,0,1,50,650,1,420,650,1,420,0,3]
+    let alt: [i32; 16] = [65,725,4,1,50,0,1,50,650,1,490,650,1,490,0,3]
+    let out = Vec.filled<u8>(8192,0)
+    let size = variable_font(base,std.bytes.of_str("Variable"),alt,mut out).to_u64()
+    assert size > 0 && size%4 == 0
+    assert checksum(out[0..size]) == 0xb1b0afba
+    let data = out[0..size]
+    assert sfnt_slice(data,0x47535542).len() > 0
+    let fvar = sfnt_slice(data,0x66766172)
+    assert be32(fvar,16) == 0x77676874 && be16(fvar,12) == 5
+    for i in 0..5 { assert be16(fvar,40+8*i) == WEIGHT_STOPS[i].to_u64() }
+    let gvar = sfnt_slice(data,0x67766172)
+    assert be16(gvar,12) == 4 && be32(gvar,28) == 0
+    assert be32(gvar,32) > 0 && be32(gvar,36) > be32(gvar,32)
+    let hvar = sfnt_slice(data,0x48564152)
+    assert be16(hvar,60) == 4
+    for gid in 2..4 {
+        assert be16(hvar,74+8*gid) == 65536-24
+        assert be16(hvar,80+8*gid) == 58
+    }
+}
+
+test "variable writer rejects incomplete packets, duplicate alternates and insufficient space atomically" {
+    let base: [i32; 16] = [65,650,4,1,50,0,1,50,650,1,420,650,1,420,0,3]
+    let family = std.bytes.of_str("Test")
+    let out = Vec.filled<u8>(8192,88)
+    assert variable_font(base[0..15],family,[],mut out) == 0
+    assert variable_font(base,family,base,mut out) == 0
+    assert variable_font(base,std.bytes.of_str(" - "),[],mut out) == 0
+    assert variable_font(base,family,[],mut out[0..64]) == 0
+    for value in out { assert value == 88 }
+}
+
+test "variable pair offsets address the correct GDEF row from each PairSet" {
+    let ids = Vec.filled<i32>(100,0)
+    ids[65] = 2
+    ids[86] = 3
+    let pairs: [WeightPair; 2] = [
+        WeightPair { left: 65, right: 86, regular: 0, deltas: [0,-5,-9,-18] },
+        WeightPair { left: 86, right: 65, regular: -20, deltas: [2,0,-1,-4] }
+    ]
+    let gdef: Vec<u8> = []
+    let gpos: Vec<u8> = []
+    weight_gdef(mut gdef,pairs)
+    weight_gpos(mut gpos,pairs,ids)
+    let store = be32(gdef,14)
+    let rows = store+be32(gdef,store+8)
+    assert be16(gdef,rows) == 2 && be16(gdef,rows+20) == 65536-18
+    let list = be16(gpos,8)
+    let lookup = list+be16(gpos,list+2)
+    let table = lookup+be16(gpos,lookup+6)
+    assert be16(gpos,table+4) == 0x44 && be16(gpos,table+8) == 2
+    for i in 0..2 {
+        let group = table+be16(gpos,table+10+2*i)
+        let device = group+be16(gpos,group+6)
+        assert be16(gpos,group) == 1 && be16(gpos,group+2) == 3-i
+        assert be16(gpos,device+2) == i && be16(gpos,device+4) == 0x8000
+    }
+}

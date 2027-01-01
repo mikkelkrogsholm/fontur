@@ -179,3 +179,13 @@ function relatedDrawings(packet,draft,codes){
   const size=e.ft_related(...buffer(packet),...buffer(Int32Array.from(draft)),...buffer(codes),...out);
   return new Int32Array(e.memory.buffer,out[0],size).slice();
 }
+
+function variableFont(packet,family,alternates=new Int32Array()){
+  checkContextPackets(packet,alternates);
+  const {e,buffer}=runtime();
+  const out=buffer(new Uint8Array(Math.min(8388608,131072+8*(packet.length+alternates.length))));
+  const size=e.ft_variable(...buffer(packet),...buffer(new TextEncoder().encode(family)),
+                           buffer(alternates.length?alternates:new Int32Array(1))[0],alternates.length,...out);
+  if(!size)throw Error('Variable export failed. Try a static weight or simplify the outlines.');
+  return new Uint8Array(e.memory.buffer,out[0],size).slice();
+}

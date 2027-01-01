@@ -1,0 +1,236 @@
+namespace fontur
+
+const WEIGHT_AXIS_TAG: u32 = 0x77676874
+const WEIGHT_STOPS: [i32; 5] = [300,400,500,700,900]
+const WEIGHT_NAMES: [i32; 5] = [257,17,258,259,260]
+
+// The default drawing is the Regular master. The other four peaks are
+// normalized around it, rounded to the nearest F2DOT14 coordinate.
+const WEIGHT_PEAKS: [i32; 4] = [-16384,3277,9830,16384]
+const WEIGHT_STARTS: [i32; 4] = [-16384,0,3277,9830]
+const WEIGHT_ENDS: [i32; 4] = [0,9830,16384,16384]
+
+priv fn weight_master(i: u64) -> f64 {
+    weight_distance(WEIGHT_STOPS[if i == 0 { 0 } else { i+1 }])
+}
+
+priv fn weight_fvar(mut b: Vec<u8>) {
+    // Version 1.0, one 20-byte axis, five 8-byte named instances.
+    for field in [1i32,0,16,2,1,20,5,8] { short(mut b,field) }
+    long(mut b,WEIGHT_AXIS_TAG)
+    for value in [300u32,400,900] { long(mut b,value << 16) }
+    short(mut b,0)
+    short(mut b,256)
+    for i in 0..WEIGHT_STOPS.len() {
+        short(mut b,WEIGHT_NAMES[i])
+        short(mut b,0)
+        long(mut b,WEIGHT_STOPS[i].to_u32() << 16)
+    }
+}
+
+priv fn weight_stat(mut b: Vec<u8>) {
+    // Version 1.1. Name 17 supplies the fallback if Regular is elided.
+    for field in [1i32,1,8,1] { short(mut b,field) }
+    long(mut b,20)
+    short(mut b,5)
+    long(mut b,28)
+    short(mut b,17)
+    long(mut b,WEIGHT_AXIS_TAG)
+    short(mut b,256)
+    short(mut b,0)
+    // Relative to the offsets array. Regular uses four extra bytes to
+    // link to Bold. The remaining records are format 1.
+    for offset in [10i32,22,38,50,62] { short(mut b,offset) }
+    for i in 0..WEIGHT_STOPS.len() {
+        let regular = WEIGHT_STOPS[i] == 400
+        short(mut b,if regular { 3 } else { 1 })
+        short(mut b,0)
+        short(mut b,if regular { 2 } else { 0 })
+        short(mut b,WEIGHT_NAMES[i])
+        long(mut b,WEIGHT_STOPS[i].to_u32() << 16)
+        if regular { long(mut b,700 << 16) }
+    }
+}
+
+// One run covers up to 64 points. Choose the narrowest representation
+// that holds the entire run, including whole runs of zero deltas.
+priv fn packed_deltas(mut b: Vec<u8>, values: [i32]) {
+    let at = 0u64
+    while at < values.len() {
+        let end = std.num.min(at+64,values.len())
+        let flags = 128u64
+        for i in at..end {
+            if values[i] < -128 || values[i] > 127 {
+                flags = 64
+                break
+            }
+            if values[i] != 0 { flags = 0 }
+        }
+        b.push((flags+end-at-1).to_u8())
+        if flags == 64 {
+            for i in at..end { short(mut b,values[i]) }
+        } else if flags == 0 {
+            for i in at..end { b.push((values[i]&255).to_u8()) }
+        }
+        at = end
+    }
+}
+
+priv fn weight_tuple(mut b: Vec<u8>, base: [i32], master: [i32]) -> bool {
+    if master.len() != base.len() || master[2] != base[2] { return false }
+    let count = base[2].to_u64()
+    let values = Vec.filled<i32>(count+4,0)
+    for i in 0..count {
+        let at = 4+3*i
+        if master[at+2] != base[at+2] { return false }
+        values[i] = master[at]-base[at]
+    }
+    // hmtx uses lsb == xMin. The left phantom stays at zero, and the
+    // right phantom moves by the advance delta. No vertical metrics.
+    values[count+1] = master[1]-base[1]
+    packed_deltas(mut b,values)
+    for i in 0..count { values[i] = master[5+3*i]-base[5+3*i] }
+    values[count+1] = 0
+    packed_deltas(mut b,values)
+    true
+}
+
+priv fn weight_extents(master: [i32], body: i32, layout: FontLayout) -> FontLayout {
+    let result = layout
+    for i in 0..master[2].to_u64() {
+        let y = master[5+3*i]
+        result.ascender = std.num.max(result.ascender,y)
+        result.descender = std.num.min(result.descender,y)
+    }
+    if master[0] == body { result.x_height = drawing_height(master,body == 105) }
+    result
+}
+
+priv fn weight_glyph(mut b: Vec<u8>, glyph: [i32], mut advances: [i32],
+                     mut layouts: [FontLayout], body: i32) -> i32 {
+    // The static weight transform leaves drawings over 256 points alone.
+    if glyph[2] > 256 {
+        for i in 0..4 { layouts[i] = weight_extents(glyph,body,layouts[i]) }
+        return 0
+    }
+    let start = b.len()
+    short(mut b,0x8004)
+    short(mut b,36)
+    for i in 0..4 {
+        short(mut b,0)
+        short(mut b,0x4000+i.to_i32())
+        short(mut b,WEIGHT_STARTS[i])
+        short(mut b,WEIGHT_ENDS[i])
+    }
+    // One shared packed point count of zero means every outline point
+    // and all four phantom points are explicit in every tuple.
+    b.push(0)
+    let changed = 0i32
+    for i in 0..4 {
+        let master = weighted_packet(glyph,weight_master(i),false)
+        let at = b.len()
+        if !weight_tuple(mut b,glyph,master) { return -1 }
+        advances[i] = master[1]-glyph[1]
+        layouts[i] = weight_extents(master,body,layouts[i])
+        set_short(mut b,start+4+8*i,b.len()-at)
+        if !same_outline(glyph,master) { changed |= 1 << i.to_i32() }
+    }
+    changed
+}
+
+priv fn weight_gvar(mut b: Vec<u8>, words: [i32], alternates: [i32],
+                    mut advances: [i32], mut layouts: [FontLayout], body: i32) -> bool {
+    let total = advances.len()/4
+    let start = b.len()
+    let tuples = 20+4*(total+1)
+    long(mut b,65536)
+    short(mut b,1)
+    short(mut b,4)
+    long(mut b,tuples.to_u32())
+    short(mut b,total.to_i32())
+    short(mut b,1)
+    long(mut b,(tuples+8).to_u32())
+    for i in 0..(total+1) { long(mut b,0) }
+    for peak in WEIGHT_PEAKS { short(mut b,peak) }
+    let data = b.len()
+    // Glyph zero and space have no variations. Base drawings precede
+    // contextual forms in exactly the same order as in glyf and hmtx.
+    let gid = 2u64
+    let changed = 0i32
+    for part in 0..2 {
+        let packet = if part == 0 { words } else { alternates }
+        let at = 0u64
+        while at < packet.len() {
+            let end = at+4+3*packet[at+2].to_u64()
+            let mask = weight_glyph(mut b,packet[at..end],mut advances[4*gid..4*gid+4],
+                                    mut layouts,if part == 0 { body } else { 0 })
+            if mask < 0 { return false }
+            changed |= mask
+            gid += 1
+            put(mut b,start+20+4*gid,(b.len()-data).to_u32())
+            at = end
+        }
+        // Enforce the same base-packet change rule as each static weight.
+        if changed != 15 { return false }
+    }
+    gid == total
+}
+
+// Supply the same advances to layout engines without requiring them to
+// interpolate the outlines. Each glyph ID directly indexes one delta row.
+priv fn weight_hvar(mut b: Vec<u8>, advances: [i32]) {
+    long(mut b,65536)
+    long(mut b,20)
+    for i in 0..3 { long(mut b,0) }
+    weight_store(mut b,advances)
+}
+
+// Keep the vertical clipping and line metrics synchronized with the
+// static masters, including ascenders from contextual alternates.
+priv fn weight_mvar(mut b: Vec<u8>, layouts: [FontLayout], base: FontLayout,
+                    expanded: bool, contextual: bool) {
+    for field in [1i32,0,0,8,5,52] { short(mut b,field) }
+    // hasc, hcla, hcld, hdsc and xhgt in ascending tag order.
+    let tags: [u32; 5] = [0x68617363,0x68636c61,0x68636c64,0x68647363,0x78686774]
+    for i in 0..tags.len() {
+        long(mut b,tags[i])
+        long(mut b,i.to_u32())
+    }
+    let deltas = Vec.filled<i32>(20,0)
+    for i in 0..4 {
+        if expanded || contextual {
+            deltas[i] = layouts[i].ascender-base.ascender
+            deltas[4+i] = deltas[i]
+        }
+        if expanded {
+            deltas[8+i] = base.descender-layouts[i].descender
+            deltas[12+i] = -deltas[8+i]
+            deltas[16+i] = layouts[i].x_height-base.x_height
+        }
+    }
+    weight_store(mut b,deltas)
+}
+
+priv fn weight_store(mut b: Vec<u8>, deltas: [i32]) {
+    // One ItemVariationStore with a single subtable following its regions.
+    short(mut b,1)
+    long(mut b,12)
+    short(mut b,1)
+    long(mut b,40)
+    short(mut b,1)
+    short(mut b,4)
+    for i in 0..4 {
+        short(mut b,WEIGHT_STARTS[i])
+        short(mut b,WEIGHT_PEAKS[i])
+        short(mut b,WEIGHT_ENDS[i])
+    }
+    short(mut b,(deltas.len()/4).to_i32())
+    for field in [4i32,4,0,1,2,3] { short(mut b,field) }
+    for delta in deltas { short(mut b,delta) }
+}
+
+@export("ft_variable")
+pub fn variable_font(words: [i32], family: [u8], alternates: [i32], mut out: [u8]) -> u32 {
+    if alternates.len() > CONTEXT_MAX_WORDS || drawing_index(words,true).len() == 0 { return 0 }
+    write_font(words,family,alternates,400,true,mut out)
+}

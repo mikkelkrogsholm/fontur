@@ -271,3 +271,7 @@ dialog p.sub{margin:7px 0}
 #guidePairs span{font:11px var(--mono);text-align:center;padding:4px 4px 8px}
 #guidePairs span+span{background:#fffaf6;color:var(--deep)}
 #guidePairs svg{width:100%;height:78px;display:block}
+.axisTools{margin:12px 0}
+.axisTools output{float:right;font:12px var(--mono)}
+.axisTools input[type=range]{width:100%;margin:6px 0}
+@media(max-width:440px){#studio .typeGrid:has(#typeWeight){grid-template-columns:1fr}}
