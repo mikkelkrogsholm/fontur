@@ -46,3 +46,22 @@ test "related changes require visible evidence and never overwrite protected dra
         }
     }
 }
+
+test "slanted derivatives carry proportions without tilting the stems again" {
+    let packet: Vec<i32> = []
+    let style = LatinStyle {}
+    for cp in [110i32,104] { latin_lowercase(cp,style,mut packet) }
+    latin_add_accents(style,mut packet)
+    for cp in [75i32,78] {
+        for word in [cp,280,4,0,20,0,1,20,720,1,120,720,1,120,0,3] { packet.push(word) }
+    }
+    let draft: Vec<i32> = []
+    latin_lowercase(110,LatinStyle { arch_width: 395.0 },mut draft)
+    assert shear_records(mut packet,0.2) && shear_records(mut draft,0.2)
+    let out = Vec.filled<i32>(packet.len(),0)
+    let count = related_drawings(packet,draft,[110u32,104,241],mut out).to_u64()
+    let changed = latin_records(out[0..count])
+    assert !changed.is_empty() && changed[241] != 0 && changed[104] != 0
+    let h = latin_record(out,changed,104)
+    assert std.f64.abs(packet_stem_slant(h)-0.2) < 0.01
+}

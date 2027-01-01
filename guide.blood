@@ -115,6 +115,8 @@ pub fn related_drawings(packet: [i32], draft: [i32], available: [u32], mut out: 
     let cp = draft[0].to_u32()
     let original = latin_record(packet,index,cp.to_u64())
     if !allowed[cp.to_u64()] || original.is_empty() || original[3] != 1 { return 0 }
+    let box = latin_bounds(draft)
+    if box.top-box.bottom < 8.0 || box.right-box.left < 8.0 { return 0 }
     let slope = packet_slant(packet,index)
     let before = guide_span(original,slope)
     let after = guide_span(draft,slope)
