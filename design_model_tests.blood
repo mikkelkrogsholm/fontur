@@ -28,3 +28,17 @@ test "a higher contrast round reduces lowercase height and stroke depth" {
         previous = fit
     }
 }
+
+test "broad crossbars preserve more of a narrow round while slants fit tighter" {
+    let model = DesignModel {
+        scale: 1.0, cap_width: 425.0, upright: 90.0, bar: 80.0,
+        serif: 0.0, round_width: 500.0, wall: 90.0, control: 0.414, round_bar: 80.0
+    }
+    let plain = fit_lowercase(LatinStyle {},model,[],740.0)
+    let italic = fit_lowercase(LatinStyle { slanted: true },model,[],740.0)
+    model.cap_width = 550.0
+    let broad = fit_lowercase(LatinStyle {},model,[],740.0)
+    assert italic.round_width < plain.round_width
+    assert broad.round_width > plain.round_width && broad.round_width <= model.round_width
+    assert broad.diagonal_width > plain.diagonal_width
+}

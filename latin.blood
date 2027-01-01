@@ -180,10 +180,14 @@ priv fn latin_scan(record: [i32], axis: f64, vertical: bool) -> LatinSpan {
 }
 
 fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
+    estimate_style(words,index,false)
+}
+
+priv fn estimate_style(words: [i32], index: [u64], slanted: bool) -> LatinStyle {
     let upright = latin_record(words,index,72)
     if upright.len() == 0 { upright = latin_record(words,index,75) }
     let round = latin_record(words,index,79)
-    if upright.len() == 0 || round.len() == 0 { return LatinStyle {} }
+    if upright.len() == 0 || round.len() == 0 { return LatinStyle { slanted: slanted } }
 
     let h = latin_bounds(upright)
     let o = latin_bounds(round)
@@ -231,6 +235,7 @@ fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
                   (bounds.right-bounds.left+bounds.top-bounds.bottom)/2.0
               }
     let style = LatinStyle {
+        slanted: slanted,
         x_height: height,
         ascender: ascender,
         descent: std.num.clamp(157.0+stem*0.105,160.0,180.0),
@@ -335,8 +340,7 @@ pub fn expand_latin(words: [i32], mut out: [i32]) -> u32 {
 }
 
 priv fn latin_construct(words: [i32], index: [u64], slanted: bool, mut out: [i32]) -> u32 {
-    let style = latin_style(words,index)
-    style.slanted = slanted
+    let style = estimate_style(words,index,slanted)
     let result: Vec<i32> = []
     for value in words { result.push(value) }
     for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {
