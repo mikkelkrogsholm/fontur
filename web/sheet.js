@@ -15,7 +15,7 @@ function sheetCall({data,evenodd,probe},labels='',options=[]){
   }
   if(!labels)return len;
   const packet=new Int32Array(e.memory.buffer,out[0],len).slice();
-  if(probe)sheetOrigins.set(packet,{snapshot:packet.slice(),probe:probe.slice(),codes});
+  sheetOrigins.set(packet,{snapshot:packet.slice(),probe:probe?.slice(),codes});
   return {packet,glyphs:unpack(packet)};
 }
 function readSheet(url){

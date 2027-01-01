@@ -14,6 +14,8 @@ priv struct DesignModel {
     control: f64
     round_bar: f64
     overshoot: f64 = 0.0
+    upper_lift: f64 = 0.0
+    lower_lift: f64 = 0.0
 }
 
 // A straight-only sheet does not need a round donor. A present donor
@@ -38,10 +40,14 @@ priv fn design_model(stem: [i32], cap: [i32], round: [i32]) -> Option<DesignMode
     let control = 0.414
     let round_bar = 0.0
     let overshoot = 0.0
+    let upper_lift = 0.0
+    let lower_lift = 0.0
     if !round.is_empty() {
         let o = latin_bounds(round)
         if o.top-o.bottom < 8.0 || o.right-o.left < 4.0 { return .None }
         overshoot = std.num.clamp(((o.top-o.bottom)/y_scale-CAP_HEIGHT)*0.5,0.0,18.0)
+        upper_lift = (o.top-tb.top)/y_scale
+        lower_lift = (tb.bottom-o.bottom)/y_scale
         // Normalize the round donor to cap height without its optical overshoot.
         let normalize = std.num.clamp((tb.top-tb.bottom)/(o.top-o.bottom),0.90,1.05)
         ow = (o.right-o.left)*normalize
@@ -60,7 +66,8 @@ priv fn design_model(stem: [i32], cap: [i32], round: [i32]) -> Option<DesignMode
     }
     .Some(DesignModel {
         scale: y_scale, cap_width: tw, upright: upright, bar: bar,
-        serif: serif, round_width: ow, wall: side, control: control, round_bar: round_bar, overshoot: overshoot
+        serif: serif, round_width: ow, wall: side, control: control, round_bar: round_bar,
+        overshoot: overshoot, upper_lift: upper_lift, lower_lift: lower_lift
     })
 }
 
@@ -185,5 +192,30 @@ priv fn lowercase_cell(style: LatinStyle, model: DesignModel,
         fit.cell_weight = 1.0
         fit.cell = std.num.max(style.cell,mean+2.0*style.bearing)
     }
+    fit
+}
+
+// On a shared SVG baseline the upper round projects past T independently
+// of the lower overshoot. Blend only where both edges support a common
+// frame and let an established cell take precedence over optical width.
+priv fn sheet_proportions(style: LatinStyle, model: DesignModel) -> LatinStyle {
+    let high = model.upper_lift/CAP_HEIGHT
+    let low = model.lower_lift/CAP_HEIGHT
+    let aligned = std.num.clamp(1.0-std.f64.abs(high-low)/0.022,0.0,1.0)
+    let evidence = aligned*std.num.clamp(high/0.006,0.0,1.0)*(1.0-style.cell_weight)
+    if evidence <= 0.0 || model.round_bar <= 0.0 { return style }
+    let flat = std.num.clamp((0.013-high)/0.004,0.0,1.0)
+    let lift = std.num.clamp((high-0.012)/0.005,0.0,1.0)
+    let contrast = std.num.clamp((0.82-model.round_bar*model.scale/model.wall)/0.46,0.0,1.0)
+    let serif = std.num.clamp(model.serif/model.upright,0.0,1.0)
+    let narrow = std.num.clamp((1.02-model.round_width/(CAP_HEIGHT*model.scale))/0.17,0.0,1.0)
+    let short_beam = std.num.clamp((0.90-model.cap_width/model.round_width)/0.14,0.0,1.0)
+    let contraction = flat*(0.035+0.030*serif)
+    let expansion = 0.082*contrast*lift+0.042*short_beam*narrow*(1.0-serif)
+    let factor = 1.0+evidence*(expansion-contraction)
+    let fit = style
+    fit.round_width = std.num.clamp(style.round_width*factor,230.0,935.0)
+    fit.arch_width = std.num.clamp(style.arch_width*factor,228.0,930.0)
+    fit.x_height = std.num.min(style.x_height*(1.0+0.044*evidence*lift*contrast*narrow),style.ascender-94.0)
     fit
 }

@@ -213,3 +213,24 @@ test "even low contrast slabs fill a typewriter cell while varied spans and hair
         assert lowercase_cell(style,model,packet,index).cell_weight == 0.0
     }
 }
+
+test "upper and lower lifts distinguish projection from a displaced baseline" {
+    let model = DesignModel {
+        scale: 1.0, cap_width: 540.0, upright: 100.0, bar: 42.0, serif: 70.0,
+        round_width: 615.0, wall: 110.0, control: 0.414, round_bar: 36.0,
+        upper_lift: 7.0, lower_lift: 7.0
+    }
+    let base = LatinStyle {}
+    let compact = sheet_proportions(base,model)
+    assert compact.round_width < base.round_width && compact.arch_width < base.arch_width
+    model.upper_lift = 12.0
+    model.lower_lift = 12.0
+    let raised = sheet_proportions(base,model)
+    assert raised.round_width > base.round_width && raised.arch_width > base.arch_width
+    assert raised.x_height > base.x_height
+    let mono = sheet_proportions(LatinStyle { cell_weight: 1.0 },model)
+    assert mono.round_width == base.round_width && mono.x_height == base.x_height
+    model.lower_lift = -12.0
+    let shifted = sheet_proportions(base,model)
+    assert shifted.round_width == base.round_width && shifted.x_height == base.x_height
+}

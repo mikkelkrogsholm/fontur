@@ -40,7 +40,7 @@ function expandLatin(packet){
   const result=buffer(new Int32Array(Math.min(1200000,packet.length+600000)));
   const hint=sheetOrigins.get(packet);
   const len=hint&&packet.length===hint.snapshot.length&&packet.every((x,i)=>x===hint.snapshot[i])
-    ?e.ft_latin_sheet(...buffer(packet),...buffer(hint.probe),...buffer(hint.codes),...result)
+    ?e.ft_latin_sheet(...buffer(packet),...(hint.probe?buffer(hint.probe):[0,0]),...buffer(hint.codes),...result)
     :e.ft_latin(...buffer(packet),...result);
   if(!len) throw Error('The Latin glyph packet could not be expanded.');
   const expanded=new Int32Array(e.memory.buffer,result[0],len).slice();

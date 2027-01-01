@@ -181,10 +181,10 @@ priv fn latin_scan(record: [i32], axis: f64, vertical: bool) -> LatinSpan {
 }
 
 fn latin_style(words: [i32], index: [u64]) -> LatinStyle {
-    estimate_style(words,index,false)
+    estimate_style(words,index,false,false)
 }
 
-priv fn estimate_style(words: [i32], index: [u64], slanted: bool) -> LatinStyle {
+priv fn estimate_style(words: [i32], index: [u64], slanted: bool, sheet: bool) -> LatinStyle {
     let upright = latin_record(words,index,72)
     if upright.len() == 0 { upright = latin_record(words,index,75) }
     let round = latin_record(words,index,79)
@@ -263,7 +263,8 @@ priv fn estimate_style(words: [i32], index: [u64], slanted: bool) -> LatinStyle 
     if k.is_empty() || cap.is_empty() || k[3] != 0 || cap[3] != 0 || round[3] != 0 { return style }
     let .Some(model) = design_model(k,cap,round) else { return style }
     let fitted = fit_lowercase(style,model,latin_record(words,index,85),oh)
-    lowercase_cell(fitted,model,words,index)
+    let spaced = lowercase_cell(fitted,model,words,index)
+    if sheet { sheet_proportions(spaced,model) } else { spaced }
 }
 
 // Geometry is local. Compute the final bearings from the drawn extents.
@@ -358,16 +359,16 @@ pub fn expand_sheet_latin(words: [i32], probe: [u8], codes: [u32], mut out: [i32
         for i in 0..words.len() { neutral[i] = words[i] }
         if !shear_records(mut neutral,-slope) { return 0 }
         let hint = sheet_origin_hint(probe,codes,slope)
-        let n = latin_construct(neutral,index,slope,hint,mut out).to_u64()
+        let n = latin_construct(neutral,index,slope,hint,!codes.is_empty(),mut out).to_u64()
         if n < words.len() { return 0 }
         for i in 0..words.len() { out[i] = words[i] }
         return n.to_u32()
     }
-    latin_construct(words,index,0.0,0.0,mut out)
+    latin_construct(words,index,0.0,0.0,!codes.is_empty(),mut out)
 }
 
-priv fn latin_construct(words: [i32], index: [u64], slope: f64, hint: f64, mut out: [i32]) -> u32 {
-    let style = estimate_style(words,index,slope > 0.0)
+priv fn latin_construct(words: [i32], index: [u64], slope: f64, hint: f64, sheet: bool, mut out: [i32]) -> u32 {
+    let style = estimate_style(words,index,slope > 0.0,sheet)
     let result: Vec<i32> = []
     for value in words { result.push(value) }
     for cp in [98i32,100,104,105,106,108,109,110,111,112,113,114,117] {
