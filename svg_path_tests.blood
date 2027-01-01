@@ -1,0 +1,71 @@
+namespace fontur
+
+test "SVG path packets retain absolute controls and closure flags" {
+    let source = std.bytes.of_str("M1,2 l3e0-1 Q5 1 5 2 t1 1 C7 4 8 4 9 3 s2-1 3-1 z")
+    let out = Vec.filled<f64>(60,0.0)
+    let size = svg_path(source,[],mut out)
+    assert size == 36
+    let expected = [
+        1.0f64,2.0,1.0, 4.0,1.0,1.0,
+        5.0,1.0,0.0, 5.0,2.0,1.0,
+        5.0,3.0,0.0, 6.0,3.0,1.0,
+        7.0,4.0,4.0, 8.0,4.0,4.0, 9.0,3.0,1.0,
+        10.0,2.0,4.0, 11.0,2.0,4.0, 12.0,2.0,3.0
+    ]
+    for i in 0..size.to_u64() { assert out[i] == expected[i] }
+}
+
+test "SVG path transforms compose and drawing after close restarts at the move" {
+    let source = std.bytes.of_str("M1 2 H4 V6 z h-3 v4 z")
+    let transform = std.bytes.of_str("translate(5 7) scale(2 -3)")
+    let out = Vec.filled<f64>(18,0.0)
+    assert svg_path(source,transform,mut out) == 18
+    let expected = [7.0f64,1.0,1.0, 13.0,1.0,1.0, 13.0,-11.0,3.0,
+                    7.0,1.0,1.0, 1.0,1.0,1.0, 1.0,-11.0,3.0]
+    for i in 0..18 { assert out[i] == expected[i] }
+}
+
+test "SVG arcs and their cubic representation use the same fitting pipeline" {
+    let source = std.bytes.of_str("M100 0 A100 100 0 0 1 0 100 L0 0 Z")
+    let transform = std.bytes.of_str("matrix(2 .25 .5 1 3 6)")
+    let out = Vec.filled<f64>(240,0.0)
+    let size = svg_path(source,transform,mut out)
+    assert size > 15
+    assert out[0] == 203.0 && out[1] == 31.0 && out[2] == 1.0
+    assert out[5] == 4.0 && out[8] == 4.0
+    let n = size.to_u64()
+    assert out[n-6] == 53.0 && out[n-5] == 106.0 && out[n-4] == 1.0
+    assert out[n-3] == 3.0 && out[n-2] == 6.0 && out[n-1] == 3.0
+    let base = [68i32,740,4,0, 20,0,1, 20,720,1, 720,720,1, 720,0,3]
+    let fitted = Vec.filled<i32>(244,0)
+    let fitted_size = outline(out[0..n],base,mut fitted)
+    assert fitted_size > 16
+    assert fitted[0] == 68 && fitted[fitted_size.to_u64()-1] == 3
+}
+
+test "SVG path errors leave the output untouched" {
+    let out = Vec.filled<f64>(6,42.0)
+    for source in ["", "L0 0", "M0 0 L2e 0 Z", "M0 0 A2 2 0 2 0 4 4 Z"] {
+        assert svg_path(std.bytes.of_str(source),[],mut out) == -1
+    }
+    assert svg_path([255],[],mut out) == -1
+    for source in ["M0 0 L1 0", "M0 0 Z", "M0 0 L1 0 M2 2 L3 2 L3 3 Z", "M0 0 L1 0 L1 1 Z Z"] {
+        assert svg_path(std.bytes.of_str(source),[],mut out) == -2
+    }
+    let source = std.bytes.of_str("M0 0 L10 0 L0 10 Z")
+    assert svg_path(source,std.bytes.of_str("rotate(2 3)"),mut out) == -3
+    assert svg_path(source,std.bytes.of_str("scale(100001)"),mut out) == -3
+    assert svg_path(source,Vec.filled<u8>(16385,32),mut out) == -4
+    assert svg_path(Vec.filled<u8>(200001,32),[],mut out) == -4
+    assert svg_path(source,[],mut out) == -5
+    for word in out { assert word == 42.0 }
+}
+
+test "SVG path input is capped at 16000 points before fitting" {
+    let path = "M0 0"
+    for i in 0..16000 { path.push(" 1 1") }
+    path.push(" Z")
+    let out = Vec.filled<f64>(48000,42.0)
+    assert svg_path(std.bytes.of_str(path),[],mut out) == -4
+    assert out[0] == 42.0 && out[47999] == 42.0
+}

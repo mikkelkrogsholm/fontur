@@ -20,7 +20,24 @@ async function check(name){
   assert.match(await page.textContent('#structureLabel'),/Current · K/);
   const bad=['','M0 0 L1 0 1 1','M0 0A0 1 2 3 4 5Z','M0 0L10 10L0 10L6 0Z','M0 0H100V100H0V.001Z','M0 0H100V100H0ZM.001 20v5h5v-5z','M0 0,,2 2 0 3Z','M0 0L1 1 2 2Z',
     'M0 0h1e999v1Z','M0 0h20v20zM1 1h.00001v.00001z'].map(svg);
-  bad.push(artwork.replace('<path','<path transform="scale(2)"'),artwork.replace('<path','<script/> <path'));
+  for(const t of ['scale(0)','rotate(2 3)','translate(NaN)','scale(1e9)','skew(90)','scale(2),']){
+   bad.push(artwork.replace('<path','<path transform="'+t+'"'));
+  }
+  for(const fragment of ['<script/>','<path d="M1 1Z"/>','<g/>'])bad.push(artwork.replace('<path',fragment+'<path'));
+  for(const attr of ['style="stroke:black"','onload="alert()"','fill-rule="evenodd"','fill="none"','stroke="black"']){
+   bad.push(artwork.replace('<path','<path '+attr));
+  }
+  const transformed='<svg xmlns="http://www.w3.org/2000/svg" transform="translate(4 5)"><g transform="scale(2 3)"><g transform="translate(5 6)"><path transform="skewX(45)" d="M0 0H50V40H0Z"/></g></g></svg>';
+  bad.push(transformed.replace('<g ','<g onclick="alert()" '),transformed.replace('scale(2 3)','bogus(2)'));
+  const [nested,flat,smooth,explicit,arc]=await page.evaluate(samples=>samples.map(s=>
+   Array.from(fitOutline(s,face.records.get('K')))),[
+    transformed,svg('M14 23H114L194 143H94Z'),
+    svg('M0 30 Q20 0 40 30 T80 30 V100 H0 Z'),svg('M0 30 Q20 0 40 30 Q60 60 80 30 V100 H0 Z'),
+    svg('M100 0 A100 100 0 0 1 0 100 L0 0 Z')
+   ]);
+  assert.deepEqual(nested,flat);
+  assert.deepEqual(smooth,explicit);
+  assert.ok(arc[2]>4);
   const accepted=await page.evaluate(list=>list.filter(s=>{
    try{fitOutline(s,face.records.get('K'));return true}catch{return false}
   }),bad);

@@ -55,7 +55,11 @@ Display, Slab and Relay are editable examples based on three drawings of **KONTU
 
 Open, paste or drop a PNG, JPEG, WebP or SVG. Use a single horizontal row of upright capitals with clear space between them. Dark ink on white or transparent paper works best. For a reversed sign, switch on **Light lettering on dark paper**.
 
-Type one label per shape, left to right. Fontur accepts **A–Z, Æ, Ø, Å and 0–9**. A dash skips a shape. When a letter repeats, the first drawing wins. SVG input is rasterized before tracing.
+Type one label per shape, left to right. Fontur accepts **A–Z, Æ, Ø, Å and 0–9**. A dash skips a shape. When a letter repeats, the first drawing wins. Fontur rasterizes whole drawing sheets before tracing.
+
+For a single vector glyph, open **Review letters** or **Review glyphs**, select a letter and choose **Import SVG outline**. Try the [slanted D](examples/struktur-d.svg) on an unlocked, generated D. **Accept** replaces that drawing. **Keep as alternate** saves a variation. [Struktur 0.9](https://github.com/mikkelkrogsholm/struktur/tree/v0.9.0) reads the path and its transforms directly, without a pixel grid.
+
+Use one solid filled path with closed contours. Wind holes in the opposite direction. Arcs, smooth curves and nested group transforms work. Convert strokes to outlines and remove styles first. Fontur fits curves to TrueType quadratics and rejects touching or collapsed contours. See the [ten-design checks](docs/struktur-0.9/trials.md).
 
 - To generate all 46 base glyphs and enable Full Latin, draw **KONTUR** with the default build settings. An O with a clear hole supplies the curves. A T supplies the top bar. A straight upright supplies stem width and evidence of serifs.
 - If a suggested letter feels wrong, include your own drawing in the row. For example, label nine drawings **KONTURSÆ8** to replace the suggested S, Æ and 8. Your versions keep their own shapes and advances.
@@ -97,7 +101,8 @@ Fontur fits quadratic curves directly to monochrome type, so the SVG and font ca
 
 | Source | What it does |
 | --- | --- |
-| [trace.blood](trace.blood) | Separates letters, follows boundaries and counters, and fits quadratic Bézier curves. |
+| [trace.blood](trace.blood) | Separates letters, follows boundaries and counters, and fits quadratic Bézier curves with Struktur. |
+| [svg_path.blood](svg_path.blood) | Converts typed Struktur path segments to bounded Fontur outline records. |
 | [lettering.blood](lettering.blood) | Measures stroke widths, proportions, terminals and the shoulder of O. Prioritizes supplied outlines and assembles the alphabet. |
 | [angular.blood](angular.blood) | Intersects diagonal strokes and builds A, M, V, W, X, Y and Z. |
 | [round.blood](round.blood), [oval.blood](oval.blood), [open.blood](open.blood) | Build B, C, D, G, J, P, Q and S using quadratic curves. |

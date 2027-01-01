@@ -10,9 +10,9 @@ async function check(name){
   const {page,faults}=await offline(browser,1200);
   page.setDefaultTimeout(7500);
   const press=id=>page.locator(id).press('Enter');
-  const load=async()=>{
+  const load=async(custom)=>{
     await page.setInputFiles('#outlineFile',{name:'round.svg',mimeType:'image/svg+xml',
-      buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><path d="'+svg+'"/></svg>')});
+      buffer:custom||Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><path d="'+svg+'"/></svg>')});
     await page.waitForSelector('#reviewProposedFigure');
   };
   await page.fill('#text','D');
@@ -54,6 +54,14 @@ r=json.loads(sys.argv[2])[4:]
 assert list(g.coordinates)==list(zip(r[::3],r[1::3]))
 assert g.numberOfContours==2 and len(g.coordinates)==82
 `,file,JSON.stringify(JSON.parse(saved.bytes).review.edits.D.accepted)]);
+  await page.keyboard.press('Escape');
+  await load(fs.readFileSync('examples/struktur-d.svg'));
+  const arc=await page.evaluate(()=>Array.from(reviewDraft.record));
+  arc[3]=1; // Accept promotes the imported draft to a constructed primary.
+  await press('#reviewAccept');
+  const project=await download(page,'#saveProject');
+  await open(page,project);
+  assert.deepEqual(await page.evaluate(()=>Array.from(face.records.get('D'))),arc);
   assert.deepEqual(faults,[]);
   console.log(name,'primary locked, accepted, reopened and exported');
  }finally{await browser.close()}

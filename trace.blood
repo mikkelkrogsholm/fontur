@@ -49,7 +49,7 @@ priv fn xy(x: f64, y: f64) -> Point {
 }
 
 priv fn length(v: Point) -> f64 {
-    curve_geometry.length(v.x,v.y)
+    struktur.length(v.x,v.y)
 }
 
 priv fn diff(a: Point, b: Point) -> Point {
@@ -76,14 +76,11 @@ priv fn fit(p: [Point], dist: [f64], a: u64, b: u64, tol: f64, depth: u32, mut o
         return
     }
     let worst = 0.0
-    let quadratic = curve_geometry.QuadraticFit {}
+    let quadratic = struktur.QuadraticFit {}
     let split_at = (a+b)/2
     for i in (a+1)..b {
         let t = (dist[i]-dist[a])/span
-        let u = 1.0-t
-        let weight = curve_geometry.quadratic_weight(t)
-        quadratic.add(weight,p[i].x-u*u*start.x-t*t*end.x,
-                             p[i].y-u*u*start.y-t*t*end.y)
+        quadratic.sample(t,[start.x,start.y],[p[i].x,p[i].y],[end.x,end.y])
         let d = diff(p[i],start)
         let err = std.f64.abs(d.x*chord.y-d.y*chord.x)
         if err > worst {
@@ -98,15 +95,15 @@ priv fn fit(p: [Point], dist: [f64], a: u64, b: u64, tol: f64, depth: u32, mut o
     }
     if quadratic.mass > 0.00001 && chord_len > span*0.68 {
         let control = quadratic.control()
-        let c = Point { x: control[0], y: control[1] }
-        let good = c.x >= 0.0 && c.y >= 0.0 && c.y <= 1024.0
+        let c = Point { x: control.x, y: control.y }
+        let good = control.valid && c.x >= 0.0 && c.y >= 0.0 && c.y <= 1024.0
         for i in (a+1)..b {
             let t = (dist[i]-dist[a])/span
             let u = 1.0-t
-            let weight = curve_geometry.quadratic_weight(t)
+            let weight = struktur.quadratic_weight(t)
             let dx = p[i].x-u*u*start.x-weight*c.x-t*t*end.x
             let dy = p[i].y-u*u*start.y-weight*c.y-t*t*end.y
-            if curve_geometry.squared_length(dx,dy) > tol*tol {
+            if struktur.squared_length(dx,dy) > tol*tol {
                 good = false
                 break
             }

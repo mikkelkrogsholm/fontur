@@ -1,0 +1,104 @@
+namespace fontur
+
+priv enum PathError {
+    InvalidUtf8 { at: u64 }
+    Transform { cause: struktur.SvgError }
+    Contour
+    Coordinate
+    Limit
+}
+
+priv const PATH_WORD_LIMIT: u64 = 48000
+
+priv fn add_path_point(mut words: Vec<f64>, point: [f64;2], flag: f64) fails { PathError } {
+    if words.len() >= PATH_WORD_LIMIT { fail .Limit }
+    for value in point {
+        if !(value >= -1000000.0 && value <= 1000000.0) { fail .Coordinate }
+        words.push(value)
+    }
+    words.push(flag)
+}
+
+priv fn path_words(path: struktur.Path) -> Vec<f64> fails { PathError, struktur.SvgError } {
+    let count = path.segment_count()
+    if count > PATH_WORD_LIMIT/3*2 { fail .Limit }
+    let words: Vec<f64> = []
+    let first = [0.0f64,0.0]
+    let begin = 0u64
+    let open = false
+    for i in 0..count {
+        let segment = path.segment_at(i)?
+        let command = segment.command()
+        if command is .Close {
+            if !open || words.len()-begin < 9 { fail .Contour }
+            let last = words.len()-1
+            words[last] = 3.0
+            open = false
+            continue
+        }
+        if command is .Move(p) {
+            if open { fail .Contour }
+            first = p
+        }
+        // A drawing command after Z starts a contour at the previous move.
+        if !open {
+            begin = words.len()
+            add_path_point(mut words,first,1.0)?
+            open = true
+        }
+        match command {
+            .Move(_) | .Close => ()
+            .Line(p) => add_path_point(mut words,p,1.0)?
+            .Quadratic(a,p) => {
+                add_path_point(mut words,a,0.0)?
+                add_path_point(mut words,p,1.0)?
+            }
+            .Cubic(a,b,p) => {
+                add_path_point(mut words,a,4.0)?
+                add_path_point(mut words,b,4.0)?
+                add_path_point(mut words,p,1.0)?
+            }
+        }
+    }
+    if open || words.is_empty() { fail .Contour }
+    words
+}
+
+priv fn parse_path_words(data: [u8], transform: [u8]) -> Vec<f64> fails { PathError, struktur.SvgError } {
+    if data.len() > 200000 || transform.len() > 16384 { fail .Limit }
+    let d = try { std.text.from_utf8_slice(data)? } catch {
+        std.Malformed { at } => fail .InvalidUtf8 { at }
+    }
+    let svg_transform = try { std.text.from_utf8_slice(transform)? } catch {
+        std.Malformed { at } => fail .Transform { cause: struktur.SvgError {
+            kind: .InvalidInput, offset: .Some(at), message: "Invalid UTF-8 in SVG transform"
+        } }
+    }
+    let matrix = try { struktur.parse_transform(svg_transform)? } catch {
+        struktur.SvgError { kind, message, offset } => fail .Transform {
+            cause: struktur.SvgError { kind, message, offset }
+        }
+    }
+    path_words(struktur.parse_path(d,matrix)?)?
+}
+
+// Return the number of f64 words in the packet, or a negative error code.
+// An empty transform list is the identity. Errors leave the output untouched.
+@export("ft_path")
+pub fn svg_path(data: [u8], transform: [u8], mut out: [f64]) -> i32 {
+    let words = try { parse_path_words(data,transform)? } catch {
+        PathError.InvalidUtf8 { .. } => return -1
+        PathError.Contour => return -2
+        PathError.Coordinate => return -3
+        PathError.Limit => return -4
+        PathError.Transform { cause } => return if cause.kind is .LimitExceeded { -4 } else { -3 }
+        struktur.SvgError { kind, .. } => return match kind {
+            .InvalidInput | .Unsupported => -1
+            .Degenerate => -2
+            .LimitExceeded => -4
+        }
+    }
+    if words.len() > out.len() { return -5 }
+    for i in 0..words.len() { out[i] = words[i] }
+    words.len().to_i32()
+}
