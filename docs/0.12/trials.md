@@ -101,3 +101,22 @@ See [individual results](results.md). Reference fonts and proofs stay local.
 * 15 applies O compression to figures, adjusts the hyphen and restores
   the earlier C aperture. Capitals reach 76.398% and extras 69.141%.
   Lowercase remains at 59.6365%. Keep. 100 weights and 80 settings pass.
+* 16 rebalances the spiral, question hook and comma. Reject. A 0.05
+  point gain on extras conceals a 15-point loss for @ in upright Mono
+  and a worse question mark on average. No change in points. All 80
+  stress exports pass. Return to 15 and change strategy.
+* 17 shears generated lowercase letters and their accents around a
+  shared writing axis. Keep. All eight slanted designs improve and
+  upright results are unchanged. Lowercase reaches 60.690%. Total
+  lowercase advances shrink by 0.9–8.1% for the slanted faces. The
+  largest spacing change is in slanted Mono. All 80 extreme and 100
+  family exports pass. The compact scores match 15.
+* 18 fits the counters of a and g to the two different strokes,
+  accounts for italic contrast and adjusts the e crossbar. Keep.
+  Lowercase reaches 61.006% with roughly seven fewer Latin points
+  than 17. 100 weights and 80 settings pass. Cursive construction is
+  still uncertain when the only drawings are capitals.
+  Frozen-workshop migration passes in Chromium, Firefox and WebKit.
+  The test saves a supplied lock, a generated lock and an accepted pen
+  edit on 00, reopens on 18, saves again and compares paths, advances
+  and provenance after the second load.

@@ -16,6 +16,7 @@ bash tests/extremes012.sh "$1" >"$d/extremes.log" 2>&1 & extremes=$!
 ) >"$d/presets.log" 2>&1 & presets=$!
 (
   node tests/joins012.cjs "$1"
+  node tests/migration012.cjs "$1"
   node tests/offline.cjs
   FONTUR_FULL_SHEET=build/012/00/upright/Heavy.svg node tests/sheet-browser.cjs "$d"
   node tests/project.cjs "$d/project" all
