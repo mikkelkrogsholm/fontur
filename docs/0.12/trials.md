@@ -208,13 +208,19 @@ See [individual results](results.md). Reference fonts and proofs stay local.
   seven-letter scores match 34. Reviewing the imported n exposed a
   limitation. Its acute and tilde forms inherited width but not stroke.
 
+* 36 reuses the fitted base under compatible marks and translates each
+  mark in the upright frame. The six-letter scores and proof sheets
+  match 32 byte for byte. The independent seven-letter result is
+  unchanged because it excludes the directly supplied base and its
+  accented forms. All 20 guided fonts pass strict geometry.
+
 ## Current selection
 
-Trial 35 (`d4d4f53`) is the local workshop. There have been 33 distinct
+Trial 36 (`68d14f0`) is the local workshop. There have been 34 distinct
 candidates, two repeat builds and the baseline. The supplied path
 and advance checks pass on every trial.
 
-| Measure | 0124c65 | Trial 35 | Target |
+| Measure | 0124c65 | Trial 36 | Target |
 | --- | ---: | ---: | ---: |
 | Withheld capitals | 71.7625% | 76.398% | 76% |
 | Lowercase | 53.4555% | 65.223% | 65% |
@@ -233,9 +239,9 @@ separately from this KONTUR-only benchmark.
 
 ## Reproduction and safeguards
 
-Use `python3 tests/ledger012.py {00..35}` to refresh the measured rows
+Use `python3 tests/ledger012.py {00..36}` to refresh the measured rows
 from the local run directories. The two repeated builds (02 and 09)
-are included for reproducibility. `python3 tests/originals012.py {00..35}`
+are included for reproducibility. `python3 tests/originals012.py {00..36}`
 checks the exact six supplied packet records, including advances, in all
 twenty designs against 00. Every comparison passed. On the current
 build, `bash tests/qa012.sh NN` runs the five-weight, geometry, browser,
@@ -251,11 +257,13 @@ establish an optimal seventh glyph across every possible source.
 
 A single SVG is fitted to the predicted height. It supplies proportions,
 not independent x-height evidence. Related edits transfer the change in
-width after removing the slant. They leave the curve sequence intact.
+width after removing the slant. They leave the curve sequence of related letters intact.
+Direct accent derivatives can reuse the new outline when the base
+can be verified and the marks are clear. Dotted i and j are excluded.
 Ignore width differences below 1% or two units. Limit a proposal to ±16%,
 dampen the change for other family members and skip unsafe contours.
 
-Run `node tests/guided012.cjs 35` with the matching build. A separate
+Run `node tests/guided012.cjs 36` with the matching build. A separate
 local fixture supplies n directly from the reference outlines. The scorer
 excludes n and its accented forms on **both** sides, leaving 120 letters
 per design. It compares exported fonts using Pillow and FreeType at a
@@ -288,3 +296,20 @@ benchmark uses Chromium. All 20 guided fonts pass strict geometry.
 
 Twelve improve, three stay unchanged and five decline. Slanted Display
 loses 1.31 points. Review the suggestions before applying a group.
+
+## Final verification
+
+Trial 36 passes all 88 Blood tests and the complete QA suite. Across
+20 sources, the 120 supplied records are unchanged and each of the
+three reconstruction scores improves on every design compared with 00.
+The five weights per design retain 350 mappings, with no weight ties
+or reversals. The 80 settings, 34 presets and 1,220 joins also pass.
+
+Chromium, Firefox and WebKit pass migration, offline export and the
+separate guided review. The latter covers a stale lock, a protected
+drawing, an existing revision, saved alternates, exact reuse of n under
+the tilde, discard, grouped acceptance and reopening. The contextual
+export retains its extra glyph and calt feature. The standard export
+passes strict contour checks in all three engines.
+
+See [the local workshop guide](workshop.md) to try it.

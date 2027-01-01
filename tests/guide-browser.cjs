@@ -70,6 +70,7 @@ async function run(name){
       return chars;
     };
     await preview();
+    await page.waitForSelector('#toast',{state:'hidden'});
     await page.locator('#reviewPanel').screenshot({path:dest+'/'+name+'.png'});
     await press('#saveProject');
     assert.match(await page.textContent('#toast'),/Accept or discard/);
