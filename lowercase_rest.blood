@@ -248,14 +248,14 @@ priv fn oval_slash_end(p: Point, q: Point, slope: f64, extent: f64, mut words: V
     lower_at(xy(q.x+qx,q.y+slope*qx),mut words)
 }
 
-priv fn lower_oslash(s: LatinStyle, mut words: Vec<i32>) {
+priv fn lower_oslash(s: LatinStyle, capital: bool, mut words: Vec<i32>) {
     let w = std.num.max(s.round_width,2.0*s.wall+72.0)
     let h = s.x_height
     let m = xy(w*0.5,h*0.5)
     let ry = m.y+s.overshoot
     let ix = m.x-s.wall
     let iy = ry-s.bar
-    let slope = h/w*0.94
+    let slope = h/w*(if capital { 1.07 } else { 0.94 })
     let pen = (s.stem*0.24+s.bar*0.19)*std.f64.sqrt(1.0+slope*slope)
     let half = std.num.min(pen,std.num.min(ix*slope,iy)*0.63)
     let top = xy(m.x,m.y+ry)
@@ -267,6 +267,14 @@ priv fn lower_oslash(s: LatinStyle, mut words: Vec<i32>) {
     let a = slash_cross(upper,m,slope,half)
     let b = slash_cross(upper,m,slope,-half)
     let extent = std.num.clamp(s.wall*0.31,23.0,45.0)*std.f64.sqrt(1.0+slope*slope)
+    if capital {
+        // Project both edges onto the slash axis. A perpendicular cut
+        // near the corner keeps the terminal clear of the bowl.
+        let p = quarter_at(upper,a)
+        let q = quarter_at(upper,b)
+        let end = w*0.99+slope*(h+s.overshoot+16.0)
+        extent = std.num.max(extent,end-std.num.max(p.x+slope*p.y,q.x+slope*q.y))
+    }
     lower_at(top,mut words)
     quarter_slice(upper,0.0,a,0.0,mut words)
     oval_slash_end(quarter_at(upper,a),quarter_at(upper,b),slope,extent,mut words)
@@ -566,7 +574,7 @@ fn latin_rest(cp: i32, donor: [i32], s: LatinStyle, mut words: Vec<i32>) {
         121 => lower_y(s,mut words)
         229 => lower_aring(s,mut words)
         230 => lower_ae(s,mut words)
-        248 => lower_oslash(s,mut words)
+        248 => lower_oslash(s,false,mut words)
         _ => lower_diagonal(cp,donor,s,mut words)
     }
     let round = cp == 97 || cp == 99 || cp == 101 || cp == 103 || cp == 115 || cp >= 229

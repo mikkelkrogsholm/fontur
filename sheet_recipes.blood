@@ -1,11 +1,13 @@
 namespace fontur
 
 priv fn sheet_oslash(style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
-    let s = LatinStyle { x_height: CAP_HEIGHT, overshoot: 0.0, round_width: style.round_width,
-                         stem: style.upright, wall: style.round_side, bar: style.horizontal,
+    let bar = if style.round_bar > 0.0 { style.round_bar } else { style.horizontal }
+    let lift = 1.0+2.0*style.overshoot/CAP_HEIGHT
+    let s = LatinStyle { x_height: CAP_HEIGHT, overshoot: style.overshoot, round_width: style.oval_span,
+                         stem: style.upright, wall: style.round_side*lift, bar: bar*lift,
                          control: style.round_control }
     let at = latin_begin(216,mut words)
-    lower_oslash(s,mut words)
+    lower_oslash(s,true,mut words)
     latin_finish(at,gap.to_f64(),gap.to_f64(),s,mut words)
 }
 
@@ -191,7 +193,13 @@ priv fn sheet_construct(seen: [u8], opts: [u32], mut words: Vec<i32>) fails { Sh
     let ow = model.round_width
     let serif = model.serif
     let factor = opts[2].to_f64()/90.0
+    let oval_span = ow
+    if extra {
+        let o = latin_bounds(round)
+        oval_span = o.right-o.left
+    }
     let style = CapitalStyle {
+        oval_span: std.num.clamp(oval_span*factor,260.0,1260.0),
         width: std.num.clamp((tw*0.56+ow*0.44)*factor,260.0,1260.0),
         upright: model.upright, horizontal: model.bar,
         paired: paired_stems(latin_record(neutral,index,78),model.upright,factor),
@@ -259,6 +267,10 @@ priv fn sheet_span(code: u32, style: CapitalStyle) -> CapitalStyle {
         66 => { fit.round_width *= 1.0-0.13*plain*proportional }
         67 | 68 | 71 => { fit.round_width *= 1.0-0.085*plain*proportional }
         83 => { fit.round_width *= 0.81*proportional+1.06*shared }
+        198 => {
+            fit.width *= 1.0+0.055*proportional
+            fit.round_width *= 1.0+0.055*proportional
+        }
         _ => {}
     }
     fit

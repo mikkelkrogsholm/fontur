@@ -41,7 +41,32 @@ priv fn sheet_number(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i3
 
 priv fn sheet_mark(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
     let adjusted = style
-    if code == 63 { adjusted.width *= 0.90+0.10*style.shared_cell }
-    else if code != 64 && code != 45 { adjusted.upright *= 1.12 }
+    let lift = style.overshoot
+    if code == 63 { adjusted.width *= 0.95+0.06*style.shared_cell }
+    else if code == 64 { adjusted.round_width *= 0.91 }
+    else if code == 45 { adjusted.width *= 0.94 }
+    else { adjusted.upright *= 1.12 }
+    let start = words.len()
     punctuation(code,adjusted,gap,mut words)
+    // Align the question mark with O and center the dash between
+    // baseline and x-height. Open up the colon without scaling its dots.
+    for i in 0..words[start+2].to_u64() {
+        let p = start+5+3*i
+        let y = words[p].to_f64()
+        let value = match code {
+            64 => (y+161.0)*1.055-155.0
+            63 => y+(2.0*y/CAP_HEIGHT-1.0)*lift
+            58 => if y > 253.0 { y+12.0+lift*0.6 } else { y-lift*0.7 }
+            45 => y+lift
+            44 => if y < 0.0 { std.num.max(-174.0,y*1.17) } else { y }
+            _ => y
+        }
+        words[p] = (if value < 0.0 { value-0.5 } else { value+0.5 }).to_i32()
+        if code == 44 {
+            words[p-1] = gap+((words[p-1]-gap).to_f64()*1.14+0.5).to_i32()
+        }
+    }
+    if code == 44 {
+        words[start+1] = 2*gap+((words[start+1]-2*gap).to_f64()*1.14+0.5).to_i32()
+    }
 }

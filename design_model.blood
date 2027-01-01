@@ -103,12 +103,9 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
     fit.control = std.num.clamp(model.control,0.27,0.63)
     fit.overshoot = std.num.clamp((round_height-CAP_HEIGHT*scale)*0.43,5.0,14.0)
     let ratio = 0.785-0.037*contrast
-    // Slanted terminals project beyond the neutral outline when the
-    // shear is restored. Condensed bowls still need a clear counter.
-    let projection = if style.slanted { fit.serif } else { 0.0 }
     let round_ratio = (if style.slanted { 0.675 } else { 0.732 })+0.12*compressed
     let limit = if style.slanted { 0.91 } else { 0.975 }
-    let width = model.round_width*(round_ratio+(limit-round_ratio)*shared)-projection*0.52
+    let width = model.round_width*(round_ratio+(limit-round_ratio)*shared)
     fit.round_width = std.num.clamp(width+(style.round_width-width)*style.cell_weight,230.0,935.0)
     // The full diagonal spans the terminals. Its donor is fitted again
     // during construction, so do not narrow it like a straight shoulder.
@@ -132,7 +129,7 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
             let span = (sides.right-sides.left)*ratio
             // The U section excludes its feet. Restore the space taken
             // by the two terminals in the arch recipe.
-            let body = (style.arch_width+span)*0.5+1.30*fit.serif-projection*0.90
+            let body = (style.arch_width+span)*0.5+1.30*fit.serif
             let cell_span = std.num.max(body,model.round_width*0.94)
             fit.arch_width = std.num.clamp(body+(cell_span-body)*shared,228.0,930.0)
         }

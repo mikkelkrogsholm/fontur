@@ -145,3 +145,21 @@ test "broad low rounds shorten the body and narrow high rounds support taller as
     assert !cell_stem(condensed)
     assert condensed.round_width/model.round_width > tall.round_width/710.0
 }
+
+test "sheet slash clears the round donor and raised marks preserve a valid record" {
+    let style = CapitalStyle { width: 610.0, oval_span: 650.0, round_width: 630.0,
+        round_side: 95.0, upright: 92.0, horizontal: 78.0, round_bar: 72.0, overshoot: 12.0 }
+    let slash: Vec<i32> = []
+    sheet_oslash(style,30,mut slash)
+    let o = latin_bounds(slash)
+    assert o.top > 732.0 && o.bottom < -12.0 && o.right-o.left >= style.oval_span
+    assert latin_record_end(slash,0) == slash.len()
+    for cp in [44u32,45,58,63,64] {
+        let mark: Vec<i32> = []
+        sheet_mark(cp,style,30,mut mark)
+        assert latin_record_end(mark,0) == mark.len()
+        let bounds = latin_bounds(mark)
+        if cp == 63 { assert bounds.top == 732.0 && bounds.bottom == -12.0 }
+        if cp == 58 { assert bounds.top > 506.0 && bounds.bottom < 0.0 }
+    }
+}

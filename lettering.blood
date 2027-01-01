@@ -8,6 +8,7 @@ struct CapitalStyle {
     horizontal: f64 = 0.0
     crossbar: f64 = 0.0
     round_width: f64 = 0.0
+    oval_span: f64 = 0.0
     round_side: f64 = 0.0
     round_control: f64 = 0.414
     serif: f64 = 0.0
@@ -455,7 +456,9 @@ priv fn construct_extra(ink: [u8], w: u64, round: Option<Sample>, cut: u8, style
                 sheet_oslash(style,gap,mut words)
             }
         }
-        if seen[198] == 0 { join_ae(style,opts[3].to_f64()/100.0,gap,mut words) }
+        if seen[198] == 0 {
+            join_ae(if vector { sheet_span(198,style) } else { style },opts[3].to_f64()/100.0,gap,mut words)
+        }
     }
     if (opts[5] & 256) != 0 {
         let signs: [u32; 7] = [46,44,58,45,33,63,64]
