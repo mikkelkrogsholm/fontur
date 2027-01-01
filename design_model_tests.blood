@@ -247,7 +247,10 @@ test "wide rounds inform the writing line while low serif arches tighten most" {
     let italic = sheet_proportions(base,model)
     assert italic.x_height < plain.x_height && plain.x_height < base.x_height
     model.serif = 72.0
+    let slanted = sheet_proportions(base,model)
+    base.slanted = false
     let compact = sheet_proportions(base,model)
+    assert slanted.arch_width > compact.arch_width && slanted.round_width > compact.round_width
     assert compact.arch_width/plain.arch_width < compact.round_width/plain.round_width
     assert compact.round_width < plain.round_width && compact.x_height == base.x_height
     base.cell_weight = 1.0
@@ -256,5 +259,7 @@ test "wide rounds inform the writing line while low serif arches tighten most" {
     base.cell_weight = 0.0
     model.upper_lift = 13.0
     model.lower_lift = 13.0
+    assert sheet_proportions(base,model).x_height == base.x_height
+    base.slanted = true
     assert sheet_proportions(base,model).x_height > base.x_height*1.05
 }

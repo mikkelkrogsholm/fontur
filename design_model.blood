@@ -217,13 +217,14 @@ priv fn sheet_proportions(style: LatinStyle, model: DesignModel) -> LatinStyle {
     // more of the arch span than of a round. Limit each correction
     // independently so that a heavy shoulder retains its counter.
     let feet = std.num.clamp(serif/0.60,0.0,1.0)
-    let compact = evidence*flat*feet
+    // The slanted body already accounts for the projected feet.
+    let compact = if style.slanted { 0.0 } else { evidence*flat*feet }
     let fit = style
     fit.round_width = std.num.clamp(style.round_width*factor*(1.0-0.058*compact),230.0,935.0)
     fit.arch_width = std.num.clamp(style.arch_width*factor*(1.0-0.100*compact),228.0,930.0)
-    // Let round lift and stroke contrast inform the writing line
-    // independently of horizontal compression.
-    let rise = lift*contrast*(if style.slanted { 0.065 } else { 0.046 })
+    // Upright bodies need extra height as the round narrows. A slanted
+    // body is already compressed, even with a broad capital donor.
+    let rise = lift*contrast*(if style.slanted { 0.065 } else { 0.044*narrow })
     let drop = flat*(1.0-feet)*(if style.slanted { 0.022 } else { 0.013 })
     fit.x_height = std.num.min(style.x_height*(1.0+evidence*(rise-drop)),style.ascender-94.0)
     fit
