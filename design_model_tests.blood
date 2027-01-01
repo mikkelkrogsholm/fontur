@@ -54,3 +54,30 @@ test "the stemmed k follows the arch when full diagonals spread" {
     latin_rest(107,[],style,mut broad)
     assert narrow[1] == broad[1] && narrow[1] < 500
 }
+
+test "sheet figures retain tabular advances and round overshoot across spacing extremes" {
+    let style = CapitalStyle {
+        width: 610.0, round_width: 655.0, upright: 92.0, horizontal: 82.0,
+        round_side: 96.0, overshoot: 12.0, crossbar: 360.0
+    }
+    let previous = 0.0
+    for shared in [0.0f64,1.0] {
+        style.shared_cell = shared
+        let advance = 0i32
+        for code in 48..58 {
+            let packet: Vec<i32> = []
+            sheet_number(code.to_u32(),style,0,mut packet)
+            assert latin_record_end(packet,0) == packet.len()
+            let bounds = latin_bounds(packet)
+            if code == 48 {
+                advance = packet[1]
+                assert bounds.top == 732.0 && bounds.bottom == -12.0
+                assert bounds.right-bounds.left > previous
+                previous = bounds.right-bounds.left
+            }
+            if code == 52 { assert bounds.top == 720.0 && bounds.bottom == 0.0 }
+            assert packet[1] == advance
+            assert bounds.left >= 0.0 && bounds.right <= advance.to_f64()
+        }
+    }
+}

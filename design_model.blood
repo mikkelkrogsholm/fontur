@@ -13,6 +13,7 @@ priv struct DesignModel {
     wall: f64
     control: f64
     round_bar: f64
+    overshoot: f64 = 0.0
 }
 
 // A straight-only sheet does not need a round donor. A present donor
@@ -36,9 +37,11 @@ priv fn design_model(stem: [i32], cap: [i32], round: [i32]) -> Option<DesignMode
     let side = upright
     let control = 0.414
     let round_bar = 0.0
+    let overshoot = 0.0
     if !round.is_empty() {
         let o = latin_bounds(round)
         if o.top-o.bottom < 8.0 || o.right-o.left < 4.0 { return .None }
+        overshoot = std.num.clamp(((o.top-o.bottom)/y_scale-CAP_HEIGHT)*0.5,0.0,18.0)
         // Normalize the round donor to cap height without its optical overshoot.
         let normalize = std.num.clamp((tb.top-tb.bottom)/(o.top-o.bottom),0.90,1.05)
         ow = (o.right-o.left)*normalize
@@ -57,8 +60,18 @@ priv fn design_model(stem: [i32], cap: [i32], round: [i32]) -> Option<DesignMode
     }
     .Some(DesignModel {
         scale: y_scale, cap_width: tw, upright: upright, bar: bar,
-        serif: serif, round_width: ow, wall: side, control: control, round_bar: round_bar
+        serif: serif, round_width: ow, wall: side, control: control, round_bar: round_bar, overshoot: overshoot
     })
+}
+
+priv fn shared_cell(model: DesignModel) -> f64 {
+    let scale = std.num.clamp(model.scale,0.68,1.02)
+    // A broad crossbar relative to a narrow O is evidence of a shared
+    // cell even when the sheet has stripped the original advances.
+    // Leave actual spacing to the supplied I.
+    let broad = std.num.clamp((model.cap_width/model.round_width-0.93)/0.15,0.0,1.0)
+    let narrow = std.num.clamp((0.93-model.round_width/(CAP_HEIGHT*scale))/0.20,0.0,1.0)
+    broad*narrow
 }
 
 // A round's vertical and horizontal sections separate stroke contrast
@@ -70,12 +83,7 @@ priv fn fit_lowercase(style: LatinStyle, model: DesignModel, cup: [i32], round_h
     let weight = std.num.clamp(model.upright,22.0,245.0)
     let cross = if model.round_bar > 0.0 { model.round_bar*scale } else { style.bar }
     let contrast = std.num.clamp((0.88-cross/model.wall)/0.58,0.0,1.0)
-    // A broad crossbar relative to a narrow O is evidence of a shared
-    // cell even when the sheet has stripped the original advances.
-    // Leave actual spacing to the supplied I.
-    let broad = std.num.clamp((model.cap_width/model.round_width-0.93)/0.15,0.0,1.0)
-    let narrow = std.num.clamp((0.93-model.round_width/(CAP_HEIGHT*scale))/0.20,0.0,1.0)
-    let shared = broad*narrow
+    let shared = shared_cell(model)
     // A compressed cell needs more height to keep the counters open.
     // The top stroke of a round can be much finer than a straight bar,
     // so avoid inferring a low body from the curved stroke alone.

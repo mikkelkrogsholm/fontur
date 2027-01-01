@@ -1,0 +1,48 @@
+namespace fontur
+
+// Fit each recipe inside a common tabular advance. The open diagonal of
+// four takes more room than a closed bowl. A shared cell needs a broad
+// foot on one, even when there are no serifs on the supplied capitals.
+priv fn sheet_number(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let shared = style.shared_cell
+    let extension = std.num.clamp(style.serif/style.upright,0.0,1.0)
+    let compact = 0.89-0.05*extension
+    let ordinary = compact+(1.10-compact)*shared
+    let cell_scale = 0.97+0.13*shared
+    let size = if code == 52 { cell_scale }
+               else if code == 49 { 0.98+0.28*shared }
+               else { ordinary }
+    let base = figure_style(style)
+    let cell = std.num.max(CAP_HEIGHT*0.37,base.width*cell_scale)
+    let adjusted = style
+    adjusted.width *= size
+    adjusted.round_width *= size
+    let figures = figure_style(adjusted)
+    // Leave room for the bevel at the tip of the foot in scaled fractions.
+    figures.serif = std.num.min(figures.serif,(figures.horizontal*0.94-4.0)/0.168)
+    let start = words.len()
+    number(code,figures,gap,mut words)
+    let advance = (cell+0.5).to_i32()+2*gap
+    let offset = (advance-words[start+1])/2
+    words[start+1] = advance
+    let high = if code == 48 || code == 50 || code == 51 || code == 54 || code == 56 || code == 57 {
+        style.overshoot
+    } else { 0.0 }
+    let low = if code == 48 || code == 51 || code == 53 || code == 54 || code == 56 || code == 57 {
+        style.overshoot
+    } else { 0.0 }
+    for i in 0..words[start+2].to_u64() {
+        let p = start+4+3*i
+        words[p] += offset
+        let y = words[p+1].to_f64()*(CAP_HEIGHT+high+low)/CAP_HEIGHT-low
+        words[p+1] = (if y < 0.0 { y-0.5 } else { y+0.5 }).to_i32()
+    }
+}
+
+priv fn sheet_mark(code: u32, style: CapitalStyle, gap: i32, mut words: Vec<i32>) {
+    let adjusted = style
+    if code == 45 { adjusted.width *= 1.16+0.12*style.shared_cell }
+    else if code == 63 { adjusted.width *= 0.90+0.10*style.shared_cell }
+    else if code != 64 { adjusted.upright *= 1.12 }
+    punctuation(code,adjusted,gap,mut words)
+}

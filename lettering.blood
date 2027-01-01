@@ -15,6 +15,8 @@ struct CapitalStyle {
     broad_bar: f64 = 0.0
     upper_bowl: UpperBowl = UpperBowl {}
     round_bar: f64 = 0.0
+    shared_cell: f64 = 0.0
+    overshoot: f64 = 0.0
 }
 
 @derive(Copy)
@@ -431,13 +433,10 @@ priv fn construct_extra(ink: [u8], w: u64, round: Option<Sample>, cut: u8, style
     }
     if (opts[5] & 128) != 0 {
         let figures = figure_style(style)
-        if round is .None {
-            // Extreme contrast can make the bevel in 1 deeper than its
-            // shelf. Leave four font units at the tip for scaled fractions.
-            figures.serif = std.num.min(figures.serif,(figures.horizontal*0.94-4.0)/0.168)
-        }
         for code in [48u32,49,52,55,54,56,57,50,51,53] {
-            if seen[code.to_u64()] == 0 { number(code,figures,opts[1].to_i32(),mut words) }
+            if seen[code.to_u64()] != 0 { continue }
+            if round is .None { sheet_number(code,style,opts[1].to_i32(),mut words) }
+            else { number(code,figures,opts[1].to_i32(),mut words) }
         }
     }
     if (opts[5] & 64) != 0 {
@@ -456,7 +455,9 @@ priv fn construct_extra(ink: [u8], w: u64, round: Option<Sample>, cut: u8, style
     if (opts[5] & 256) != 0 {
         let signs: [u32; 7] = [46,44,58,45,33,63,64]
         for code in signs {
-            if seen[code.to_u64()] == 0 { punctuation(code,style,opts[1].to_i32(),mut words) }
+            if seen[code.to_u64()] != 0 { continue }
+            if round is .None { sheet_mark(code,style,opts[1].to_i32(),mut words) }
+            else { punctuation(code,style,opts[1].to_i32(),mut words) }
         }
     }
 }
